@@ -61,8 +61,8 @@
       "day": 2,
       "lane": "binary-reverse-engineering",
       "status": "blocked",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_02/metadata_forensics_day_02_looks_can_be_deceiving": {
       "file": "./content/markdown/day_02/metadata_forensics_day_02_looks_can_be_deceiving.md",
@@ -71,8 +71,8 @@
       "day": 2,
       "lane": "metadata-forensics",
       "status": "reconstructed",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_02/mobile_android_day_02_deep_link_drift": {
       "file": "./content/markdown/day_02/mobile_android_day_02_deep_link_drift.md",
@@ -81,8 +81,8 @@
       "day": 2,
       "lane": "mobile-android",
       "status": "blocked",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_02/script_analysis_day_02_encoded_intent": {
       "file": "./content/markdown/day_02/script_analysis_day_02_encoded_intent.md",
@@ -91,8 +91,8 @@
       "day": 2,
       "lane": "script-analysis",
       "status": "reconstructed",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_02/warmups_day_02": {
       "file": "./content/markdown/day_02/warmups_day_02.md",
@@ -101,8 +101,8 @@
       "day": 2,
       "lane": "warmups",
       "status": "blocked",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_03/binary_reverse_engineering_day_03_managed_configuration": {
       "file": "./content/markdown/day_03/binary_reverse_engineering_day_03_managed_configuration.md",
@@ -311,8 +311,8 @@
       "day": 7,
       "lane": "binary-reverse-engineering",
       "status": "reconstructed",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_07/metadata_forensics_day_07_seven_zip_no_relation": {
       "file": "./content/markdown/day_07/metadata_forensics_day_07_seven_zip_no_relation.md",
@@ -321,8 +321,8 @@
       "day": 7,
       "lane": "metadata-forensics",
       "status": "reconstructed",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_07/mobile_android_day_07_webview_bridge": {
       "file": "./content/markdown/day_07/mobile_android_day_07_webview_bridge.md",
@@ -331,8 +331,8 @@
       "day": 7,
       "lane": "mobile-android",
       "status": "verified",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_07/script_analysis_day_07_node_operation_graphs": {
       "file": "./content/markdown/day_07/script_analysis_day_07_node_operation_graphs.md",
@@ -341,8 +341,8 @@
       "day": 7,
       "lane": "script-analysis",
       "status": "verified",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_07/warmups_day_07": {
       "file": "./content/markdown/day_07/warmups_day_07.md",
@@ -351,8 +351,8 @@
       "day": 7,
       "lane": "warmups",
       "status": "reconstructed",
-      "hasContent": false,
-      "legacyFallback": true
+      "hasContent": true,
+      "legacyFallback": false
     },
     "day_08/binary_reverse_engineering_day_08_swift_network_configuration": {
       "file": "./content/markdown/day_08/binary_reverse_engineering_day_08_swift_network_configuration.md",
