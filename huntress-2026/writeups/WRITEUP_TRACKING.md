@@ -1,6 +1,6 @@
 # Suivi central des write-ups Huntress
 
-Généré le 2026-11-22T13:56:15.744Z.
+Généré le 2026-11-22T14:04:31.883Z.
 
 - Challenges inventoriés : **190**
 - Fiches publiées : **18**
@@ -36,11 +36,11 @@ Généré le 2026-11-22T13:56:15.744Z.
 | `day_04/mobile_android_day_04_pending_intent_relay` | to_verify | notes, expert | 64 | Markdown complet mais statut blocked conservé : assignment Single et answer_id absents localement. Time et Mastery ont des manifests CORRECT ; les valeurs e860 de reproduction locale sont séparées de l'attempt aa2c validé. |
 | `day_04/script_analysis_day_04_shell_contrast` | to_verify | notes, expert | 65 | Markdown complet ; replays locaux 231/231 Single, 231/231 Time et 462/462 Mastery ; VALID.txt/manifests archivés CORRECT. Assignment Single détaillé absent, flags volontairement exclus. |
 | `day_04/warmups_day_04` | to_verify | notes, expert | 155 | Markdown complet ; Single reproduit localement sans submit détaillé ; trois Time manifests CORRECT et Mastery 18/18 CORRECT dans le manifest canonique. |
-| `day_05/binary_reverse_engineering_day_05_rust_runtime_shapes` | missing | — | 21 | Preuves locales présentes, mais fiche non publiée. |
-| `day_05/metadata_forensics_day_05_chunk_norris` | missing | — | 26 | Preuves locales présentes, mais fiche non publiée. |
-| `day_05/mobile_android_day_05_backup_spill` | missing | — | 22 | Preuves locales présentes, mais fiche non publiée. |
-| `day_05/script_analysis_day_05_python_carrier_lab` | missing | — | 46 | Preuves locales présentes, mais fiche non publiée. |
-| `day_05/warmups_day_05` | missing | — | 46 | Preuves locales présentes, mais fiche non publiée. |
+| `day_05/binary_reverse_engineering_day_05_rust_runtime_shapes` | to_verify | notes, expert | 21 | Markdown complet ; Single 40 champs reproduits localement mais SHA différent de l’archive CherryTree ; Time Trial sans assignment ; Mastery 80 champs et manifest exception, sans CORRECT/ACCEPTED. |
+| `day_05/metadata_forensics_day_05_chunk_norris` | to_verify | notes, expert | 26 | Markdown complet ; Single et Time CORRECT, Mastery courant 2/2 CORRECT ; tentative historique 18 questions archivée en exception et exclue des succès. |
+| `day_05/mobile_android_day_05_backup_spill` | blocked | notes, expert | 22 | Fiche documentée mais bloquée : Single APK absent du workspace et Time Trial sans assignment/answer_id/artefact ; seul le Mastery 3/3 est vérifiable. |
+| `day_05/script_analysis_day_05_python_carrier_lab` | blocked | notes, expert | 46 | Fiche blocked : les deux JSON source sont vides (0 octet) et aucun prompt, assignment, artefact, PoC Python, answer_id ou manifest n’a été retrouvé. |
+| `day_05/warmups_day_05` | to_verify | notes, expert | 46 | Markdown complet ; Single CORRECT, Time Trial CORRECT et Mastery 23/23 CORRECT dans les journaux/manifests ; valeur Time non conservée dans le résumé source. |
 | `day_06/binary_reverse_engineering_day_06_java_bytecode_loader` | missing | — | 22 | Preuves locales présentes, mais fiche non publiée. |
 | `day_06/metadata_forensics_day_06_portable_deception` | missing | — | 56 | Preuves locales présentes, mais fiche non publiée. |
 | `day_06/mobile_android_day_06_provider_paths` | missing | — | 22 | Preuves locales présentes, mais fiche non publiée. |
