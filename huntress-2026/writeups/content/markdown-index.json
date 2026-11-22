@@ -261,7 +261,7 @@
       "day": 6,
       "lane": "binary-reverse-engineering",
       "status": "blocked",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_06/metadata_forensics_day_06_portable_deception": {
@@ -271,7 +271,7 @@
       "day": 6,
       "lane": "metadata-forensics",
       "status": "reconstructed",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_06/mobile_android_day_06_provider_paths": {
@@ -281,7 +281,7 @@
       "day": 6,
       "lane": "mobile-android",
       "status": "reconstructed",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_06/script_analysis_day_06_bash_behavior_graphs": {
@@ -291,7 +291,7 @@
       "day": 6,
       "lane": "script-analysis",
       "status": "reconstructed",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_06/warmups_day_06": {
@@ -301,7 +301,7 @@
       "day": 6,
       "lane": "warmups",
       "status": "reconstructed",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_07/binary_reverse_engineering_day_07_kotlin_staging_logic": {
