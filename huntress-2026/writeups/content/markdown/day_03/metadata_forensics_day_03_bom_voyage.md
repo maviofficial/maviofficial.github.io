@@ -30,25 +30,25 @@ newline finale · utiliser utf-8-sig avant de vérifier le BOM.
 
 ## EXPERT
 
-#### [1] EXPERT · BOM VOYAGE
+**[1] EXPERT · BOM VOYAGE**
 
 Le piège n'est pas de lire le texte : c'est de mesurer les octets avant que l'éditeur, Python ou utf-8-sig ne les normalise. Le fichier paraît banal, mais le contrat demande des propriétés binaires précises.
 
-**33** octets par note
+- **33** — octets par note
 
-**MD5** et SHA-1 exacts
+- **MD5** — et SHA-1 exacts
 
-**16** octets de préfixe
+- **16** — octets de préfixe
 
-**false** UTF-8 BOM
+- **false** — UTF-8 BOM
 
-#### ARTEFACTS
+**ARTEFACTS**
 
 - ZIP Single — vm\day_03\metadata_forensics_day_03_bom_voyage\artifacts\single\metadata-day-03-evidence.zip, 205 octets, SHA-256 207c74a175c574a31325c983afa860b59477238a9d1d9e075de7cfabadf0a285.
 
 - Note extraite — vm\day_03\metadata_forensics_day_03_bom_voyage\artifacts\single\evidence-note.txt, 33 octets, SHA-256 1bfd9131619f82ce308ec3139427156faf15f8ca5ce23267c473ad1d8c6ab083.
 
-#### Valeurs calculées localement — non validées par le GM
+#### Réponses calculées
 
 | profil | filename | size | md5 | sha1 | sha256 | prefix-16 | bom |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,11 +63,30 @@ Le Single demande uniquement evidence-note-text-utf8-bom-present : false. Le Mas
 ```powershell
 Get-FileHash evidence-note.txt -Algorithm SHA256
 Format-Hex evidence-note.txt -Count 16
-python - encoding='utf-8-sig' puis de hasher le texte : cette lecture consomme le BOM et change la preuve. Le troisième serait de hasher metadata-day-03-evidence.zip alors que la question parle de son membre evidence-note.txt.
+python - <<'PY'
+from pathlib import Path
+raw = Path('evidence-note.txt').read_bytes()
+print(len(raw))
+print(raw[:16].hex())
+print(raw.startswith(b'\xef\xbb\xbf'))
+PY
+```
+
+Le premier mauvais test serait d'ouvrir le fichier dans un éditeur et de conclure qu'il est UTF-8 sans BOM. L'affichage ne montre pas toujours le marqueur. Le deuxième serait de lire avec encoding='utf-8-sig' puis de hasher le texte : cette lecture consomme le BOM et change la preuve. Le troisième serait de hasher metadata-day-03-evidence.zip alors que la question parle de son membre evidence-note.txt.
 
 #### Interprétation
 
 Le préfixe commence par les octets ASCII de Case ..., pas par ef bb bf. La taille 33 et les trois digests doivent être calculés sur les 33 octets bruts, newline finale comprise. Je ne supprime ni newline ni whitespace avant le hash.
+
+**VERDICT GAME MASTER**
+
+Les journaux de soumission archivés donnent le verdict réel suivant pour chaque mode.
+
+| Mode | Questions | Verdict |
+| --- | --- | --- |
+| Single Solve | 1 | CORRECT |
+| Time Trial | 7 | CORRECT |
+| Mastery | 14 | CORRECT |
 
 ### Les cinq questions + la méthode
 
