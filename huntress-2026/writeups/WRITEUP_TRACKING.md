@@ -1,6 +1,6 @@
 # Suivi central des write-ups Huntress
 
-Généré le 2026-11-22T14:04:31.883Z.
+Généré le 2026-11-22T14:06:44.301Z.
 
 - Challenges inventoriés : **190**
 - Fiches publiées : **18**
@@ -41,11 +41,11 @@ Généré le 2026-11-22T14:04:31.883Z.
 | `day_05/mobile_android_day_05_backup_spill` | blocked | notes, expert | 22 | Fiche documentée mais bloquée : Single APK absent du workspace et Time Trial sans assignment/answer_id/artefact ; seul le Mastery 3/3 est vérifiable. |
 | `day_05/script_analysis_day_05_python_carrier_lab` | blocked | notes, expert | 46 | Fiche blocked : les deux JSON source sont vides (0 octet) et aucun prompt, assignment, artefact, PoC Python, answer_id ou manifest n’a été retrouvé. |
 | `day_05/warmups_day_05` | to_verify | notes, expert | 46 | Markdown complet ; Single CORRECT, Time Trial CORRECT et Mastery 23/23 CORRECT dans les journaux/manifests ; valeur Time non conservée dans le résumé source. |
-| `day_06/binary_reverse_engineering_day_06_java_bytecode_loader` | missing | — | 22 | Preuves locales présentes, mais fiche non publiée. |
-| `day_06/metadata_forensics_day_06_portable_deception` | missing | — | 56 | Preuves locales présentes, mais fiche non publiée. |
-| `day_06/mobile_android_day_06_provider_paths` | missing | — | 22 | Preuves locales présentes, mais fiche non publiée. |
-| `day_06/script_analysis_day_06_bash_behavior_graphs` | missing | — | 40 | Preuves locales présentes, mais fiche non publiée. |
-| `day_06/warmups_day_06` | missing | — | 47 | Preuves locales présentes, mais fiche non publiée. |
+| `day_06/binary_reverse_engineering_day_06_java_bytecode_loader` | blocked | notes, expert | 22 | Markdown complet ; Mastery 96/96 reproduit localement sur deux ZIP, mais manifest exception ; aucun assignment Single ou Time retenu et aucun CORRECT/ACCEPTED démontré. |
+| `day_06/metadata_forensics_day_06_portable_deception` | to_verify | notes, expert | 56 | Markdown complet ; Single CORRECT et une tentative Time CORRECT ; quatre autres Time et quatre Mastery archivés en exception ; aucune anomalie/impostor distinct ne doit être inventé. |
+| `day_06/mobile_android_day_06_provider_paths` | to_verify | notes, expert | 22 | Markdown complet ; Time et Mastery CORRECT avec APK/assignments ; Single ANS reproduit localement mais answer_id/case_id/package manquants, donc identité Single non vérifiable. |
+| `day_06/script_analysis_day_06_bash_behavior_graphs` | to_verify | notes, expert | 40 | Markdown complet ; Mastery 798/798 CORRECT sur l’attempt 264d9c0b ; quatre autres Mastery en exception ; assignments/ZIP Single et Time absents. |
+| `day_06/warmups_day_06` | to_verify | notes, expert | 47 | Markdown complet ; Mastery 28/28 reproduit et manifest CORRECT ; blob Single référencé mais absent des copies locales ; aucun assignment/résultat Time Trial retrouvé. |
 | `day_07/binary_reverse_engineering_day_07_kotlin_staging_logic` | missing | — | 21 | Preuves locales présentes, mais fiche non publiée. |
 | `day_07/metadata_forensics_day_07_seven_zip_no_relation` | missing | — | 38 | Preuves locales présentes, mais fiche non publiée. |
 | `day_07/mobile_android_day_07_webview_bridge` | missing | — | 23 | Preuves locales présentes, mais fiche non publiée. |
