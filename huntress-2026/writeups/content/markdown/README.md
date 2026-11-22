@@ -36,8 +36,8 @@ La palette reprend exactement les valeurs de `huntress-2026/app.js` (`LANE_COLOR
 - `aliasOf` signale un ancien dossier alias : ne pas le traiter comme un challenge supplémentaire.
 - Les fiches dont les sections sont encore vides restent « À documenter » ; aucune solution n'est inventée.
 
-Les sections vides ne sont pas considérées comme du contenu. Les 50 entrées ayant un `legacyFallback` continuent donc d'afficher leur contenu JSON historique jusqu'à ce qu'un véritable texte Markdown soit ajouté. Dès qu'une section contient du texte, le Markdown devient prioritaire.
+Les sections vides ne sont pas considérées comme du contenu. Les 48 entrées de challenge ayant un `legacyFallback` continuent donc d'afficher leur contenu JSON historique jusqu'à ce qu'un véritable texte Markdown soit ajouté. Dès qu'une section contient du texte, le Markdown devient prioritaire.
 
 Le dossier `day_30/warmups_day_30` est conservé comme alias historique de `day_30/warmups_day_30_percent_percent`. Le fichier canonique de **Percent Percent** est donc `day_30/warmups_day_30_percent_percent.md`.
 
-Les 50 entrées présentes dans `writeup-content-catalog.json` conservent un fallback vers leur contenu JSON historique tant que leur fichier Markdown n'a pas été rédigé.
+Les 48 entrées de challenge présentes dans `writeup-content-catalog.json` conservent un fallback vers leur contenu JSON historique tant que leur fichier Markdown n'a pas été rédigé.
