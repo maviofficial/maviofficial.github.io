@@ -104,7 +104,7 @@ L'archive Single utilisée pour cette lecture a le SHA-256 7c4e11a97d97bda53d42e
 | vtable_symbol | `.rdata$_ZTV15DiscoveryEngine` | `_ZTV15DiscoveryEngine` |
 | imports | KERNEL32.dll, msvcrt.dll | — |
 
-Les deux ZIP Mastery ont respectivement les SHA-256 6a35d7872fea9031c98e32cad6978b6fabd1fa87afe0c83c22e43baba530074d et 027b47a60553a81f17c507da14d64d2db60a2e923c1fb8e628ae002fbcd8b9e1. Dans la variante PE, les alias COFF .text$_ZNK15DiscoveryEngine5scoreEPKc et les entrées sectionnelles existent, mais je conserve le symbole manglé primaire attendu par le champ.
+La tentative Mastery officiellement validée est `ecb73609-2ee9-4b9a-a6f3-a106fd2db0b6`. Les deux artefacts attribués à cette tentative portent les SHA-256 `8c78c4eaa6235a25e4b3f033b6e5d562c0d321889fd0a4459be723158479d1ca` et `9b07769d1bc97535a8a1294ba506ca666845937ae2cc1fb4d232ba1bc9d37815`. Le PoC V14 a corrigé la sélection des symboles PE/COFF ; le Game Master a alors répondu `CORRECT`. Pour le set1 PE32+, les réponses acceptées sont les alias COFF qualifiés par section `.text$_ZNK15DiscoveryEngine5scoreEPKc` et `.rdata$_ZTV15DiscoveryEngine`. Pour le set2 ELF64, les symboles Itanium bruts restent `_ZNK15DiscoveryEngine5scoreEPKc` et `_ZTV15DiscoveryEngine`.
 
 Conclusion : la difficulté n'est pas de faire tourner le binaire : c'est de relier format, section, symbole, classe C++ et configuration à la bonne livraison. Le lot Mastery a été validé par CORRECT.
 
