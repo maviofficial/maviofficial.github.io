@@ -58,9 +58,7 @@ Le PoC parcourt l'APK comme une archive, refuse les chemins dangereux, sélectio
 | Livraison / fichier | SHA-256 APK | Case | Package | Réponse |
 | --- | --- | --- | --- | --- |
 | Single | `9211e52f1844b86ef8f75622dc36df52e6e7e9935b48cf1d24ded475148cac07` | `MOB-02-15B6E1B835` | `com.huntress.mobile.d02.v15b6e1b8356f` | ANS-A7900B567A0EEA49 |
-| `set1.answer` | `d4fc8be22d0197dafdb8d0980d5a8547e5fbeb661b8b88c4b4ec58a5d6173cbb` | `MOB-02-4A1200AF32` | `com.huntress.mobile.d02.v4a1200af3236` | ANS-F96A68C4A6A29FBE |
-| `set2.answer` | `94464a726a4ad802a23333043c4941d73298378dcab70449879e790c551d8385` | `MOB-02-55556139E9` | `com.huntress.mobile.d02.v55556139e9ac` | ANS-AEBAD906C4ED0A6D |
-| `set3.answer` | `de970e5e8533d0e67c02573a973f74845d94cc071eed145b7059f958e24d9cb8` | `MOB-02-0F67445B89` | `com.huntress.mobile.d02.v0f67445b890b` | ANS-DD567984C2573B0E |
+
 
 À retenir : un deep link est une piste de routage ; la preuve de réponse vient du contenu structuré de l'APK et de la correspondance case/package/answer.
 
