@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T13:50:55.457Z",
+  "generatedAt": "2026-11-22T13:56:15.744Z",
   "sources": {
     "officialRoot": "D:\\mika\\BNIA\\huntress_2027",
     "complementRoot": "D:\\mika\\BNIA\\pwn\\huntress_2027",
@@ -11,9 +11,9 @@
     "published": 18,
     "unpublished": 172,
     "statuses": {
-      "to_verify": 16,
+      "to_verify": 21,
       "reference": 2,
-      "missing": 172
+      "missing": 167
     }
   },
   "records": [
@@ -1021,10 +1021,13 @@
       "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints",
       "day": 4,
       "lane": "binary-reverse-engineering",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single 32 champs reproduits localement sans submit archivé ; Time 32/32 CORRECT et Mastery 64/64 CORRECT dans les manifests. Revue du rendu encore requise.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1067,10 +1070,13 @@
       "path": "day_04/metadata_forensics_day_04_picture_this",
       "day": 4,
       "lane": "metadata-forensics",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single 1/1 CORRECT, quatre Time CORRECT, trois Mastery complets ACCEPTED puis CORRECT, variante compacte CORRECT ; une tentative exception explicitement exclue.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1113,10 +1119,13 @@
       "path": "day_04/mobile_android_day_04_pending_intent_relay",
       "day": 4,
       "lane": "mobile-android",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet mais statut blocked conservé : assignment Single et answer_id absents localement. Time et Mastery ont des manifests CORRECT ; les valeurs e860 de reproduction locale sont séparées de l'attempt aa2c validé.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1159,10 +1168,13 @@
       "path": "day_04/script_analysis_day_04_shell_contrast",
       "day": 4,
       "lane": "script-analysis",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; replays locaux 231/231 Single, 231/231 Time et 462/462 Mastery ; VALID.txt/manifests archivés CORRECT. Assignment Single détaillé absent, flags volontairement exclus.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1205,10 +1217,13 @@
       "path": "day_04/warmups_day_04",
       "day": 4,
       "lane": "warmups",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single reproduit localement sans submit détaillé ; trois Time manifests CORRECT et Mastery 18/18 CORRECT dans le manifest canonique.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
