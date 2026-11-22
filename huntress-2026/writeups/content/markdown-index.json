@@ -1,0 +1,1888 @@
+{
+  "schemaVersion": 1,
+  "source": "writeup-tree.json + mavi-ranks.json",
+  "challengeCount": 188,
+  "welcomeExcluded": 2,
+  "entries": {
+    "day_01/binary_reverse_engineering_day_01_c_elf_orientation": {
+      "file": "./content/markdown/day_01/binary_reverse_engineering_day_01_c_elf_orientation.md",
+      "id": "binary_reverse_engineering_day_01_c_elf_orientation",
+      "title": "⚙️ ELF Aware",
+      "day": 1,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_01/metadata_forensics_day_01_hash_to_ride": {
+      "file": "./content/markdown/day_01/metadata_forensics_day_01_hash_to_ride.md",
+      "id": "metadata_forensics_day_01_hash_to_ride",
+      "title": "🔎 You Must Be This Hash to Ride",
+      "day": 1,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_01/mobile_android_day_01_exported_trust": {
+      "file": "./content/markdown/day_01/mobile_android_day_01_exported_trust.md",
+      "id": "mobile_android_day_01_exported_trust",
+      "title": "📱 Exported Trust",
+      "day": 1,
+      "lane": "mobile-android",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_01/script_analysis_day_01_native_signals": {
+      "file": "./content/markdown/day_01/script_analysis_day_01_native_signals.md",
+      "id": "script_analysis_day_01_native_signals",
+      "title": "📜 Power Play",
+      "day": 1,
+      "lane": "script-analysis",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_01/warmups_day_01": {
+      "file": "./content/markdown/day_01/warmups_day_01.md",
+      "id": "warmups_day_01",
+      "title": "👶 A Little Based",
+      "day": 1,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_02/binary_reverse_engineering_day_02_cpp_and_pe_orientation": {
+      "file": "./content/markdown/day_02/binary_reverse_engineering_day_02_cpp_and_pe_orientation.md",
+      "id": "binary_reverse_engineering_day_02_cpp_and_pe_orientation",
+      "title": "⚙️ Mangled",
+      "day": 2,
+      "lane": "binary-reverse-engineering",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_02/metadata_forensics_day_02_looks_can_be_deceiving": {
+      "file": "./content/markdown/day_02/metadata_forensics_day_02_looks_can_be_deceiving.md",
+      "id": "metadata_forensics_day_02_looks_can_be_deceiving",
+      "title": "🔎 Looks Can Be Deceiving",
+      "day": 2,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_02/mobile_android_day_02_deep_link_drift": {
+      "file": "./content/markdown/day_02/mobile_android_day_02_deep_link_drift.md",
+      "id": "mobile_android_day_02_deep_link_drift",
+      "title": "📱 Deep Link Drift",
+      "day": 2,
+      "lane": "mobile-android",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_02/script_analysis_day_02_encoded_intent": {
+      "file": "./content/markdown/day_02/script_analysis_day_02_encoded_intent.md",
+      "id": "script_analysis_day_02_encoded_intent",
+      "title": "📜 Host With the Most",
+      "day": 2,
+      "lane": "script-analysis",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_02/warmups_day_02": {
+      "file": "./content/markdown/day_02/warmups_day_02.md",
+      "id": "warmups_day_02",
+      "title": "👶 Half a Turn",
+      "day": 2,
+      "lane": "warmups",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_03/binary_reverse_engineering_day_03_managed_configuration": {
+      "file": "./content/markdown/day_03/binary_reverse_engineering_day_03_managed_configuration.md",
+      "id": "binary_reverse_engineering_day_03_managed_configuration",
+      "title": "⚙️ Table Manners",
+      "day": 3,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_03/metadata_forensics_day_03_bom_voyage": {
+      "file": "./content/markdown/day_03/metadata_forensics_day_03_bom_voyage.md",
+      "id": "metadata_forensics_day_03_bom_voyage",
+      "title": "🔎 BOM Voyage",
+      "day": 3,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_03/mobile_android_day_03_intent_injection": {
+      "file": "./content/markdown/day_03/mobile_android_day_03_intent_injection.md",
+      "id": "mobile_android_day_03_intent_injection",
+      "title": "📱 Intent Injection",
+      "day": 3,
+      "lane": "mobile-android",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_03/script_analysis_day_03_batch_expansion": {
+      "file": "./content/markdown/day_03/script_analysis_day_03_batch_expansion.md",
+      "id": "script_analysis_day_03_batch_expansion",
+      "title": "📜 Expansion Pack",
+      "day": 3,
+      "lane": "script-analysis",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_03/warmups_day_03": {
+      "file": "./content/markdown/day_03/warmups_day_03.md",
+      "id": "warmups_day_03",
+      "title": "👶 Hex Appeal",
+      "day": 3,
+      "lane": "warmups",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints": {
+      "file": "./content/markdown/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints.md",
+      "id": "binary_reverse_engineering_day_04_go_runtime_fingerprints",
+      "title": "⚙️ Go Fish",
+      "day": 4,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_04/metadata_forensics_day_04_picture_this": {
+      "file": "./content/markdown/day_04/metadata_forensics_day_04_picture_this.md",
+      "id": "metadata_forensics_day_04_picture_this",
+      "title": "🔎 Picture This",
+      "day": 4,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_04/mobile_android_day_04_pending_intent_relay": {
+      "file": "./content/markdown/day_04/mobile_android_day_04_pending_intent_relay.md",
+      "id": "mobile_android_day_04_pending_intent_relay",
+      "title": "📱 Pending Intent Relay",
+      "day": 4,
+      "lane": "mobile-android",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_04/script_analysis_day_04_shell_contrast": {
+      "file": "./content/markdown/day_04/script_analysis_day_04_shell_contrast.md",
+      "id": "script_analysis_day_04_shell_contrast",
+      "title": "📜 Dim and Dimmer",
+      "day": 4,
+      "lane": "script-analysis",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_04/warmups_day_04": {
+      "file": "./content/markdown/day_04/warmups_day_04.md",
+      "id": "warmups_day_04",
+      "title": "👶 Two of a Kind",
+      "day": 4,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes": {
+      "file": "./content/markdown/day_05/binary_reverse_engineering_day_05_rust_runtime_shapes.md",
+      "id": "binary_reverse_engineering_day_05_rust_runtime_shapes",
+      "title": "⚙️ Rust Belt",
+      "day": 5,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_05/metadata_forensics_day_05_chunk_norris": {
+      "file": "./content/markdown/day_05/metadata_forensics_day_05_chunk_norris.md",
+      "id": "metadata_forensics_day_05_chunk_norris",
+      "title": "🔎 Chunk Norris",
+      "day": 5,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_05/mobile_android_day_05_backup_spill": {
+      "file": "./content/markdown/day_05/mobile_android_day_05_backup_spill.md",
+      "id": "mobile_android_day_05_backup_spill",
+      "title": "📱 Backup Spill",
+      "day": 5,
+      "lane": "mobile-android",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_05/script_analysis_day_05_python_carrier_lab": {
+      "file": "./content/markdown/day_05/script_analysis_day_05_python_carrier_lab.md",
+      "id": "script_analysis_day_05_python_carrier_lab",
+      "title": "📜 Hatch Careful",
+      "day": 5,
+      "lane": "script-analysis",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_05/warmups_day_05": {
+      "file": "./content/markdown/day_05/warmups_day_05.md",
+      "id": "warmups_day_05",
+      "title": "👶 By the Numbers",
+      "day": 5,
+      "lane": "warmups",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_06/binary_reverse_engineering_day_06_java_bytecode_loader": {
+      "file": "./content/markdown/day_06/binary_reverse_engineering_day_06_java_bytecode_loader.md",
+      "id": "binary_reverse_engineering_day_06_java_bytecode_loader",
+      "title": "⚙️ Pool Party",
+      "day": 6,
+      "lane": "binary-reverse-engineering",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_06/metadata_forensics_day_06_portable_deception": {
+      "file": "./content/markdown/day_06/metadata_forensics_day_06_portable_deception.md",
+      "id": "metadata_forensics_day_06_portable_deception",
+      "title": "🔎 Portable Deception",
+      "day": 6,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_06/mobile_android_day_06_provider_paths": {
+      "file": "./content/markdown/day_06/mobile_android_day_06_provider_paths.md",
+      "id": "mobile_android_day_06_provider_paths",
+      "title": "📱 Provider Paths",
+      "day": 6,
+      "lane": "mobile-android",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_06/script_analysis_day_06_bash_behavior_graphs": {
+      "file": "./content/markdown/day_06/script_analysis_day_06_bash_behavior_graphs.md",
+      "id": "script_analysis_day_06_bash_behavior_graphs",
+      "title": "📜 Shell We Begin",
+      "day": 6,
+      "lane": "script-analysis",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_06/warmups_day_06": {
+      "file": "./content/markdown/day_06/warmups_day_06.md",
+      "id": "warmups_day_06",
+      "title": "👶 Eight Is Enough",
+      "day": 6,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_07/binary_reverse_engineering_day_07_kotlin_staging_logic": {
+      "file": "./content/markdown/day_07/binary_reverse_engineering_day_07_kotlin_staging_logic.md",
+      "id": "binary_reverse_engineering_day_07_kotlin_staging_logic",
+      "title": "⚙️ Routine Check",
+      "day": 7,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_07/metadata_forensics_day_07_seven_zip_no_relation": {
+      "file": "./content/markdown/day_07/metadata_forensics_day_07_seven_zip_no_relation.md",
+      "id": "metadata_forensics_day_07_seven_zip_no_relation",
+      "title": "🔎 Seven-Zip, No Relation",
+      "day": 7,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_07/mobile_android_day_07_webview_bridge": {
+      "file": "./content/markdown/day_07/mobile_android_day_07_webview_bridge.md",
+      "id": "mobile_android_day_07_webview_bridge",
+      "title": "📱 WebView Bridge",
+      "day": 7,
+      "lane": "mobile-android",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_07/script_analysis_day_07_node_operation_graphs": {
+      "file": "./content/markdown/day_07/script_analysis_day_07_node_operation_graphs.md",
+      "id": "script_analysis_day_07_node_operation_graphs",
+      "title": "📜 Node by Node",
+      "day": 7,
+      "lane": "script-analysis",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_07/warmups_day_07": {
+      "file": "./content/markdown/day_07/warmups_day_07.md",
+      "id": "warmups_day_07",
+      "title": "👶 Percent Chance",
+      "day": 7,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_08/binary_reverse_engineering_day_08_swift_network_configuration": {
+      "file": "./content/markdown/day_08/binary_reverse_engineering_day_08_swift_network_configuration.md",
+      "id": "binary_reverse_engineering_day_08_swift_network_configuration",
+      "title": "⚙️ Swift Justice",
+      "day": 8,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_08/metadata_forensics_day_08_whats_in_the_box": {
+      "file": "./content/markdown/day_08/metadata_forensics_day_08_whats_in_the_box.md",
+      "id": "metadata_forensics_day_08_whats_in_the_box",
+      "title": "🔎 What’s in the Box?",
+      "day": 8,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_08/mobile_android_day_08_cleartext_session": {
+      "file": "./content/markdown/day_08/mobile_android_day_08_cleartext_session.md",
+      "id": "mobile_android_day_08_cleartext_session",
+      "title": "📱 Cleartext Session",
+      "day": 8,
+      "lane": "mobile-android",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_08/script_analysis_day_08_cross_language_iocs": {
+      "file": "./content/markdown/day_08/script_analysis_day_08_cross_language_iocs.md",
+      "id": "script_analysis_day_08_cross_language_iocs",
+      "title": "📜 Lost in Translation",
+      "day": 8,
+      "lane": "script-analysis",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_08/warmups_day_08": {
+      "file": "./content/markdown/day_08/warmups_day_08.md",
+      "id": "warmups_day_08",
+      "title": "👶 Entity Relations",
+      "day": 8,
+      "lane": "warmups",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_09/binary_reverse_engineering_day_09_nim_generated_runtime": {
+      "file": "./content/markdown/day_09/binary_reverse_engineering_day_09_nim_generated_runtime.md",
+      "id": "binary_reverse_engineering_day_09_nim_generated_runtime",
+      "title": "⚙️ Nimble",
+      "day": 9,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_09/metadata_forensics_day_09_built_different": {
+      "file": "./content/markdown/day_09/metadata_forensics_day_09_built_different.md",
+      "id": "metadata_forensics_day_09_built_different",
+      "title": "🔎 Built Different",
+      "day": 9,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_09/mobile_android_day_09_trust_everyone": {
+      "file": "./content/markdown/day_09/mobile_android_day_09_trust_everyone.md",
+      "id": "mobile_android_day_09_trust_everyone",
+      "title": "📱 Trust Everyone",
+      "day": 9,
+      "lane": "mobile-android",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_09/script_analysis_day_09_stager_relationships": {
+      "file": "./content/markdown/day_09/script_analysis_day_09_stager_relationships.md",
+      "id": "script_analysis_day_09_stager_relationships",
+      "title": "📜 All the World's a Stager",
+      "day": 9,
+      "lane": "script-analysis",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_09/warmups_day_09": {
+      "file": "./content/markdown/day_09/warmups_day_09.md",
+      "id": "warmups_day_09",
+      "title": "👶 Escape Room",
+      "day": 9,
+      "lane": "warmups",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_10/binary_reverse_engineering_day_10_zig_cross_platform_services": {
+      "file": "./content/markdown/day_10/binary_reverse_engineering_day_10_zig_cross_platform_services.md",
+      "id": "binary_reverse_engineering_day_10_zig_cross_platform_services",
+      "title": "⚙️ Zig Zag",
+      "day": 10,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_10/metadata_forensics_day_10_where_do_we_begin": {
+      "file": "./content/markdown/day_10/metadata_forensics_day_10_where_do_we_begin.md",
+      "id": "metadata_forensics_day_10_where_do_we_begin",
+      "title": "🔎 Where Do We Begin?",
+      "day": 10,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_10/mobile_android_day_10_network_config_split": {
+      "file": "./content/markdown/day_10/mobile_android_day_10_network_config_split.md",
+      "id": "mobile_android_day_10_network_config_split",
+      "title": "📱 Network Config Split",
+      "day": 10,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_10/script_analysis_day_10_wmi_persistence_reconstruction": {
+      "file": "./content/markdown/day_10/script_analysis_day_10_wmi_persistence_reconstruction.md",
+      "id": "script_analysis_day_10_wmi_persistence_reconstruction",
+      "title": "📜 Bind Over Matter",
+      "day": 10,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_10/warmups_day_10": {
+      "file": "./content/markdown/day_10/warmups_day_10.md",
+      "id": "warmups_day_10",
+      "title": "👶 Thirty-Two Below",
+      "day": 10,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_11/binary_reverse_engineering_day_11_d_collection_planner": {
+      "file": "./content/markdown/day_11/binary_reverse_engineering_day_11_d_collection_planner.md",
+      "id": "binary_reverse_engineering_day_11_d_collection_planner",
+      "title": "⚙️ D-Day",
+      "day": 11,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_11/metadata_forensics_day_11_whats_my_name_again": {
+      "file": "./content/markdown/day_11/metadata_forensics_day_11_whats_my_name_again.md",
+      "id": "metadata_forensics_day_11_whats_my_name_again",
+      "title": "🔎 What’s My Name Again?",
+      "day": 11,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_11/mobile_android_day_11_local_secrets": {
+      "file": "./content/markdown/day_11/mobile_android_day_11_local_secrets.md",
+      "id": "mobile_android_day_11_local_secrets",
+      "title": "📱 Local Secrets",
+      "day": 11,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_11/script_analysis_day_11_native_api_semantics": {
+      "file": "./content/markdown/day_11/script_analysis_day_11_native_api_semantics.md",
+      "id": "script_analysis_day_11_native_api_semantics",
+      "title": "📜 By Any Other Name",
+      "day": 11,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_11/warmups_day_11": {
+      "file": "./content/markdown/day_11/warmups_day_11.md",
+      "id": "warmups_day_11",
+      "title": "👶 Safe Travels",
+      "day": 11,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_12/binary_reverse_engineering_day_12_pascal_archive_stager": {
+      "file": "./content/markdown/day_12/binary_reverse_engineering_day_12_pascal_archive_stager.md",
+      "id": "binary_reverse_engineering_day_12_pascal_archive_stager",
+      "title": "⚙️ Pascal's Wager",
+      "day": 12,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_12/metadata_forensics_day_12_managed_expectations": {
+      "file": "./content/markdown/day_12/metadata_forensics_day_12_managed_expectations.md",
+      "id": "metadata_forensics_day_12_managed_expectations",
+      "title": "🔎 Managed Expectations",
+      "day": 12,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_12/mobile_android_day_12_sqlite_assumptions": {
+      "file": "./content/markdown/day_12/mobile_android_day_12_sqlite_assumptions.md",
+      "id": "mobile_android_day_12_sqlite_assumptions",
+      "title": "📱 SQLite Assumptions",
+      "day": 12,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_12/script_analysis_day_12_autoit_workflow_pair": {
+      "file": "./content/markdown/day_12/script_analysis_day_12_autoit_workflow_pair.md",
+      "id": "script_analysis_day_12_autoit_workflow_pair",
+      "title": "📜 AutoIt Takes Two",
+      "day": 12,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_12/warmups_day_12": {
+      "file": "./content/markdown/day_12/warmups_day_12.md",
+      "id": "warmups_day_12",
+      "title": "👶 Back at You",
+      "day": 12,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_13/binary_reverse_engineering_day_13_crystal_dns_configuration": {
+      "file": "./content/markdown/day_13/binary_reverse_engineering_day_13_crystal_dns_configuration.md",
+      "id": "binary_reverse_engineering_day_13_crystal_dns_configuration",
+      "title": "⚙️ Crystal Clear",
+      "day": 13,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_13/metadata_forensics_day_13_product_placement": {
+      "file": "./content/markdown/day_13/metadata_forensics_day_13_product_placement.md",
+      "id": "metadata_forensics_day_13_product_placement",
+      "title": "🔎 Product Placement",
+      "day": 13,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_13/mobile_android_day_13_keystore_misuse": {
+      "file": "./content/markdown/day_13/mobile_android_day_13_keystore_misuse.md",
+      "id": "mobile_android_day_13_keystore_misuse",
+      "title": "📱 Keystore Misuse",
+      "day": 13,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_13/script_analysis_day_13_archive_delivery_chain": {
+      "file": "./content/markdown/day_13/script_analysis_day_13_archive_delivery_chain.md",
+      "id": "script_analysis_day_13_archive_delivery_chain",
+      "title": "📜 Zip Code",
+      "day": 13,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_13/warmups_day_13": {
+      "file": "./content/markdown/day_13/warmups_day_13.md",
+      "id": "warmups_day_13",
+      "title": "👶 Opposite Day",
+      "day": 13,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_14/binary_reverse_engineering_day_14_objective_c_persistence_descriptor": {
+      "file": "./content/markdown/day_14/binary_reverse_engineering_day_14_objective_c_persistence_descriptor.md",
+      "id": "binary_reverse_engineering_day_14_objective_c_persistence_descriptor",
+      "title": "⚙️ Selective Memory",
+      "day": 14,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_14/metadata_forensics_day_14_shortcut_home": {
+      "file": "./content/markdown/day_14/metadata_forensics_day_14_shortcut_home.md",
+      "id": "metadata_forensics_day_14_shortcut_home",
+      "title": "🔎 The Shortcut Home",
+      "day": 14,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_14/mobile_android_day_14_predictable_crypto": {
+      "file": "./content/markdown/day_14/mobile_android_day_14_predictable_crypto.md",
+      "id": "mobile_android_day_14_predictable_crypto",
+      "title": "📱 Predictable Crypto",
+      "day": 14,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_14/script_analysis_day_14_msbuild_trusted_project_abuse": {
+      "file": "./content/markdown/day_14/script_analysis_day_14_msbuild_trusted_project_abuse.md",
+      "id": "script_analysis_day_14_msbuild_trusted_project_abuse",
+      "title": "📜 Trust the Process",
+      "day": 14,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_14/warmups_day_14": {
+      "file": "./content/markdown/day_14/warmups_day_14.md",
+      "id": "warmups_day_14",
+      "title": "👶 Seven Steps",
+      "day": 14,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_15/binary_reverse_engineering_day_15_assembly_and_symbol_loss": {
+      "file": "./content/markdown/day_15/binary_reverse_engineering_day_15_assembly_and_symbol_loss.md",
+      "id": "binary_reverse_engineering_day_15_assembly_and_symbol_loss",
+      "title": "⚙️ Stripped",
+      "day": 15,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_15/metadata_forensics_day_15_word_to_the_wise": {
+      "file": "./content/markdown/day_15/metadata_forensics_day_15_word_to_the_wise.md",
+      "id": "metadata_forensics_day_15_word_to_the_wise",
+      "title": "🔎 A Word to the Wise",
+      "day": 15,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_15/mobile_android_day_15_native_library_secrets": {
+      "file": "./content/markdown/day_15/mobile_android_day_15_native_library_secrets.md",
+      "id": "mobile_android_day_15_native_library_secrets",
+      "title": "📱 Native Library Secrets",
+      "day": 15,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_15/script_analysis_day_15_credential_store_clues": {
+      "file": "./content/markdown/day_15/script_analysis_day_15_credential_store_clues.md",
+      "id": "script_analysis_day_15_credential_store_clues",
+      "title": "📜 Crumb Trail",
+      "day": 15,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_15/warmups_day_15": {
+      "file": "./content/markdown/day_15/warmups_day_15.md",
+      "id": "warmups_day_15",
+      "title": "👶 Room Forty-Seven",
+      "day": 15,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_16/binary_reverse_engineering_day_16_webassembly_optimization_equivalence": {
+      "file": "./content/markdown/day_16/binary_reverse_engineering_day_16_webassembly_optimization_equivalence.md",
+      "id": "binary_reverse_engineering_day_16_webassembly_optimization_equivalence",
+      "title": "⚙️ Wasm Up",
+      "day": 16,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_16/metadata_forensics_day_16_return_to_sender": {
+      "file": "./content/markdown/day_16/metadata_forensics_day_16_return_to_sender.md",
+      "id": "metadata_forensics_day_16_return_to_sender",
+      "title": "🔎 Return to Sender",
+      "day": 16,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_16/mobile_android_day_16_jni_boundary": {
+      "file": "./content/markdown/day_16/mobile_android_day_16_jni_boundary.md",
+      "id": "mobile_android_day_16_jni_boundary",
+      "title": "📱 JNI Boundary",
+      "day": 16,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_16/script_analysis_day_16_obfuscation_equivalence": {
+      "file": "./content/markdown/day_16/script_analysis_day_16_obfuscation_equivalence.md",
+      "id": "script_analysis_day_16_obfuscation_equivalence",
+      "title": "📜 Same Same, But Different",
+      "day": 16,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_16/warmups_day_16": {
+      "file": "./content/markdown/day_16/warmups_day_16.md",
+      "id": "warmups_day_16",
+      "title": "👶 Dot Com",
+      "day": 16,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_17/binary_reverse_engineering_day_17_encoded_configuration_recovery": {
+      "file": "./content/markdown/day_17/binary_reverse_engineering_day_17_encoded_configuration_recovery.md",
+      "id": "binary_reverse_engineering_day_17_encoded_configuration_recovery",
+      "title": "⚙️ Decoder Ring",
+      "day": 17,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_17/metadata_forensics_day_17_hear_me_out": {
+      "file": "./content/markdown/day_17/metadata_forensics_day_17_hear_me_out.md",
+      "id": "metadata_forensics_day_17_hear_me_out",
+      "title": "🔎 Hear Me Out",
+      "day": 17,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_17/mobile_android_day_17_name_collapse": {
+      "file": "./content/markdown/day_17/mobile_android_day_17_name_collapse.md",
+      "id": "mobile_android_day_17_name_collapse",
+      "title": "📱 Name Collapse",
+      "day": 17,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_17/script_analysis_day_17_download_graph": {
+      "file": "./content/markdown/day_17/script_analysis_day_17_download_graph.md",
+      "id": "script_analysis_day_17_download_graph",
+      "title": "📜 Fetch Quest",
+      "day": 17,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_17/warmups_day_17": {
+      "file": "./content/markdown/day_17/warmups_day_17.md",
+      "id": "warmups_day_17",
+      "title": "👶 Bacon Bits",
+      "day": 17,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_18/binary_reverse_engineering_day_18_control_flow_reconstruction": {
+      "file": "./content/markdown/day_18/binary_reverse_engineering_day_18_control_flow_reconstruction.md",
+      "id": "binary_reverse_engineering_day_18_control_flow_reconstruction",
+      "title": "⚙️ Flow State",
+      "day": 18,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_18/metadata_forensics_day_18_frame_of_reference": {
+      "file": "./content/markdown/day_18/metadata_forensics_day_18_frame_of_reference.md",
+      "id": "metadata_forensics_day_18_frame_of_reference",
+      "title": "🔎 Frame of Reference",
+      "day": 18,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_18/mobile_android_day_18_encrypted_strings": {
+      "file": "./content/markdown/day_18/mobile_android_day_18_encrypted_strings.md",
+      "id": "mobile_android_day_18_encrypted_strings",
+      "title": "📱 Encrypted Strings",
+      "day": 18,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_18/script_analysis_day_18_process_story": {
+      "file": "./content/markdown/day_18/script_analysis_day_18_process_story.md",
+      "id": "script_analysis_day_18_process_story",
+      "title": "📜 Orphan Process",
+      "day": 18,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_18/warmups_day_18": {
+      "file": "./content/markdown/day_18/warmups_day_18.md",
+      "id": "warmups_day_18",
+      "title": "👶 Off the Rails",
+      "day": 18,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/binary_reverse_engineering_day_19_static_unpacking": {
+      "file": "./content/markdown/day_19/binary_reverse_engineering_day_19_static_unpacking.md",
+      "id": "binary_reverse_engineering_day_19_static_unpacking",
+      "title": "⚙️ Jack in the Box",
+      "day": 19,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/metadata_forensics_day_19_little_endian_on_the_prairie": {
+      "file": "./content/markdown/day_19/metadata_forensics_day_19_little_endian_on_the_prairie.md",
+      "id": "metadata_forensics_day_19_little_endian_on_the_prairie",
+      "title": "🔎 Little Endian on the Prairie",
+      "day": 19,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/mobile_android_day_19_reflection_maze": {
+      "file": "./content/markdown/day_19/mobile_android_day_19_reflection_maze.md",
+      "id": "mobile_android_day_19_reflection_maze",
+      "title": "📱 Reflection Maze",
+      "day": 19,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/script_analysis_day_19_managed_assembly_bridge": {
+      "file": "./content/markdown/day_19/script_analysis_day_19_managed_assembly_bridge.md",
+      "id": "script_analysis_day_19_managed_assembly_bridge",
+      "title": "📜 Sharp Practice",
+      "day": 19,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/warmups_day_19": {
+      "file": "./content/markdown/day_19/warmups_day_19.md",
+      "id": "warmups_day_19",
+      "title": "👶 Little Things",
+      "day": 19,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/web_exploitation_day_01_backup_exposure": {
+      "file": "./content/markdown/day_19/web_exploitation_day_01_backup_exposure.md",
+      "id": "web_exploitation_day_01_backup_exposure",
+      "title": "🌐 Back Up a Minute",
+      "day": 19,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/web_exploitation_day_02_idor": {
+      "file": "./content/markdown/day_19/web_exploitation_day_02_idor.md",
+      "id": "web_exploitation_day_02_idor",
+      "title": "🌐 Permission to Slip",
+      "day": 19,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_19/web_exploitation_day_03_sqli": {
+      "file": "./content/markdown/day_19/web_exploitation_day_03_sqli.md",
+      "id": "web_exploitation_day_03_sqli",
+      "title": "🌐 Query Me This",
+      "day": 19,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_20/binary_reverse_engineering_day_20_resources_and_overlays": {
+      "file": "./content/markdown/day_20/binary_reverse_engineering_day_20_resources_and_overlays.md",
+      "id": "binary_reverse_engineering_day_20_resources_and_overlays",
+      "title": "⚙️ Resourceful",
+      "day": 20,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_20/metadata_forensics_day_20_universal_appeal": {
+      "file": "./content/markdown/day_20/metadata_forensics_day_20_universal_appeal.md",
+      "id": "metadata_forensics_day_20_universal_appeal",
+      "title": "🔎 Universal Appeal",
+      "day": 20,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_20/mobile_android_day_20_loaded_later": {
+      "file": "./content/markdown/day_20/mobile_android_day_20_loaded_later.md",
+      "id": "mobile_android_day_20_loaded_later",
+      "title": "📱 Loaded Later",
+      "day": 20,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_20/script_analysis_day_20_jenkins_pipeline_intrusion": {
+      "file": "./content/markdown/day_20/script_analysis_day_20_jenkins_pipeline_intrusion.md",
+      "id": "script_analysis_day_20_jenkins_pipeline_intrusion",
+      "title": "📜 The Butler Did It",
+      "day": 20,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_20/warmups_day_20": {
+      "file": "./content/markdown/day_20/warmups_day_20.md",
+      "id": "warmups_day_20",
+      "title": "👶 Big Entrance",
+      "day": 20,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_20/web_exploitation_day_04_lfi": {
+      "file": "./content/markdown/day_20/web_exploitation_day_04_lfi.md",
+      "id": "web_exploitation_day_04_lfi",
+      "title": "🌐 Stay in Your Directory",
+      "day": 20,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_20/web_exploitation_day_05_administratively_speaking": {
+      "file": "./content/markdown/day_20/web_exploitation_day_05_administratively_speaking.md",
+      "id": "web_exploitation_day_05_administratively_speaking",
+      "title": "🌐 Administratively Speaking",
+      "day": 20,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/binary_reverse_engineering_day_21_shared_library_boundaries": {
+      "file": "./content/markdown/day_21/binary_reverse_engineering_day_21_shared_library_boundaries.md",
+      "id": "binary_reverse_engineering_day_21_shared_library_boundaries",
+      "title": "⚙️ Shared Custody",
+      "day": 21,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/metadata_forensics_day_21_package_deal": {
+      "file": "./content/markdown/day_21/metadata_forensics_day_21_package_deal.md",
+      "id": "metadata_forensics_day_21_package_deal",
+      "title": "🔎 Package Deal",
+      "day": 21,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/mobile_android_day_21_debug_me_if_you_can": {
+      "file": "./content/markdown/day_21/mobile_android_day_21_debug_me_if_you_can.md",
+      "id": "mobile_android_day_21_debug_me_if_you_can",
+      "title": "📱 Debug Me If You Can",
+      "day": 21,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/script_analysis_day_21_github_actions_persistence": {
+      "file": "./content/markdown/day_21/script_analysis_day_21_github_actions_persistence.md",
+      "id": "script_analysis_day_21_github_actions_persistence",
+      "title": "📜 Actions Speak Louder",
+      "day": 21,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/warmups_day_21": {
+      "file": "./content/markdown/day_21/warmups_day_21.md",
+      "id": "warmups_day_21",
+      "title": "👶 Under Pressure",
+      "day": 21,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/web_exploitation_day_06_reflect_upon_this": {
+      "file": "./content/markdown/day_21/web_exploitation_day_06_reflect_upon_this.md",
+      "id": "web_exploitation_day_06_reflect_upon_this",
+      "title": "🌐 Reflect Upon This",
+      "day": 21,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/web_exploitation_day_07_stored_xss": {
+      "file": "./content/markdown/day_21/web_exploitation_day_07_stored_xss.md",
+      "id": "web_exploitation_day_07_stored_xss",
+      "title": "🌐 Stored for Later",
+      "day": 21,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_21/web_exploitation_day_08_session_impression": {
+      "file": "./content/markdown/day_21/web_exploitation_day_08_session_impression.md",
+      "id": "web_exploitation_day_08_session_impression",
+      "title": "🌐 Session Impression",
+      "day": 21,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_22/binary_reverse_engineering_day_22_managed_native_bridge": {
+      "file": "./content/markdown/day_22/binary_reverse_engineering_day_22_managed_native_bridge.md",
+      "id": "binary_reverse_engineering_day_22_managed_native_bridge",
+      "title": "⚙️ Bridge Troll",
+      "day": 22,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_22/metadata_forensics_day_22_main_character_energy": {
+      "file": "./content/markdown/day_22/metadata_forensics_day_22_main_character_energy.md",
+      "id": "metadata_forensics_day_22_main_character_energy",
+      "title": "🔎 Main Character Energy",
+      "day": 22,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_22/mobile_android_day_22_root_of_trust": {
+      "file": "./content/markdown/day_22/mobile_android_day_22_root_of_trust.md",
+      "id": "mobile_android_day_22_root_of_trust",
+      "title": "📱 Root of Trust",
+      "day": 22,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_22/script_analysis_day_22_installer_script_chain": {
+      "file": "./content/markdown/day_22/script_analysis_day_22_installer_script_chain.md",
+      "id": "script_analysis_day_22_installer_script_chain",
+      "title": "📜 Next, Next, Finish",
+      "day": 22,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_22/warmups_day_22": {
+      "file": "./content/markdown/day_22/warmups_day_22.md",
+      "id": "warmups_day_22",
+      "title": "👶 Deflated Ego",
+      "day": 22,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_22/web_exploitation_day_09_forged_with_care": {
+      "file": "./content/markdown/day_22/web_exploitation_day_09_forged_with_care.md",
+      "id": "web_exploitation_day_09_forged_with_care",
+      "title": "🌐 Forged With Care",
+      "day": 22,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_22/web_exploitation_day_10_uploading_expectations": {
+      "file": "./content/markdown/day_22/web_exploitation_day_10_uploading_expectations.md",
+      "id": "web_exploitation_day_10_uploading_expectations",
+      "title": "🌐 Uploading Expectations",
+      "day": 22,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/binary_reverse_engineering_day_23_anti_analysis_recognition": {
+      "file": "./content/markdown/day_23/binary_reverse_engineering_day_23_anti_analysis_recognition.md",
+      "id": "binary_reverse_engineering_day_23_anti_analysis_recognition",
+      "title": "⚙️ Trust Issues",
+      "day": 23,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/metadata_forensics_day_23_page_me_maybe": {
+      "file": "./content/markdown/day_23/metadata_forensics_day_23_page_me_maybe.md",
+      "id": "metadata_forensics_day_23_page_me_maybe",
+      "title": "🔎 Page Me Maybe",
+      "day": 23,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/mobile_android_day_23_hook_line_and_signal": {
+      "file": "./content/markdown/day_23/mobile_android_day_23_hook_line_and_signal.md",
+      "id": "mobile_android_day_23_hook_line_and_signal",
+      "title": "📱 Hook Line and Signal",
+      "day": 23,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/script_analysis_day_23_game_resource_loader": {
+      "file": "./content/markdown/day_23/script_analysis_day_23_game_resource_loader.md",
+      "id": "script_analysis_day_23_game_resource_loader",
+      "title": "📜 Press Start to Decode",
+      "day": 23,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/warmups_day_23": {
+      "file": "./content/markdown/day_23/warmups_day_23.md",
+      "id": "warmups_day_23",
+      "title": "👶 Eighty-Five Alive",
+      "day": 23,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/web_exploitation_day_11_template_temper": {
+      "file": "./content/markdown/day_23/web_exploitation_day_11_template_temper.md",
+      "id": "web_exploitation_day_11_template_temper",
+      "title": "🌐 Template Temper",
+      "day": 23,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/web_exploitation_day_12_ask_again_later": {
+      "file": "./content/markdown/day_23/web_exploitation_day_12_ask_again_later.md",
+      "id": "web_exploitation_day_12_ask_again_later",
+      "title": "🌐 Ask Again Later",
+      "day": 23,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_23/web_exploitation_day_13_posted_too_much": {
+      "file": "./content/markdown/day_23/web_exploitation_day_13_posted_too_much.md",
+      "id": "web_exploitation_day_13_posted_too_much",
+      "title": "🌐 Posted Too Much",
+      "day": 23,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_24/binary_reverse_engineering_day_24_patch_diffing": {
+      "file": "./content/markdown/day_24/binary_reverse_engineering_day_24_patch_diffing.md",
+      "id": "binary_reverse_engineering_day_24_patch_diffing",
+      "title": "⚙️ Spot the Difference",
+      "day": 24,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_24/metadata_forensics_day_24_event_horizon": {
+      "file": "./content/markdown/day_24/metadata_forensics_day_24_event_horizon.md",
+      "id": "metadata_forensics_day_24_event_horizon",
+      "title": "🔎 Event Horizon",
+      "day": 24,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_24/mobile_android_day_24_emulator_alibi": {
+      "file": "./content/markdown/day_24/mobile_android_day_24_emulator_alibi.md",
+      "id": "mobile_android_day_24_emulator_alibi",
+      "title": "📱 Emulator Alibi",
+      "day": 24,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_24/script_analysis_day_24_jsp_webshell_source": {
+      "file": "./content/markdown/day_24/script_analysis_day_24_jsp_webshell_source.md",
+      "id": "script_analysis_day_24_jsp_webshell_source",
+      "title": "📜 Web of Lies",
+      "day": 24,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_24/warmups_day_24": {
+      "file": "./content/markdown/day_24/warmups_day_24.md",
+      "id": "warmups_day_24",
+      "title": "👶 String Theory",
+      "day": 24,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_24/web_exploitation_day_14_the_api_has_opinions": {
+      "file": "./content/markdown/day_24/web_exploitation_day_14_the_api_has_opinions.md",
+      "id": "web_exploitation_day_14_the_api_has_opinions",
+      "title": "🌐 The API Has Opinions",
+      "day": 24,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_24/web_exploitation_day_15_fetch_quest": {
+      "file": "./content/markdown/day_24/web_exploitation_day_15_fetch_quest.md",
+      "id": "web_exploitation_day_15_fetch_quest",
+      "title": "🌐 Fetch Quest",
+      "day": 24,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/binary_reverse_engineering_day_25_synthetic_vulnerability_root_cause": {
+      "file": "./content/markdown/day_25/binary_reverse_engineering_day_25_synthetic_vulnerability_root_cause.md",
+      "id": "binary_reverse_engineering_day_25_synthetic_vulnerability_root_cause",
+      "title": "⚙️ Out of Bounds",
+      "day": 25,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/metadata_forensics_day_25_hive_mind": {
+      "file": "./content/markdown/day_25/metadata_forensics_day_25_hive_mind.md",
+      "id": "metadata_forensics_day_25_hive_mind",
+      "title": "🔎 Hive Mind",
+      "day": 25,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/mobile_android_day_25_integrity_signals": {
+      "file": "./content/markdown/day_25/mobile_android_day_25_integrity_signals.md",
+      "id": "mobile_android_day_25_integrity_signals",
+      "title": "📱 Integrity Signals",
+      "day": 25,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/script_analysis_day_25_phoenix_stage_chain": {
+      "file": "./content/markdown/day_25/script_analysis_day_25_phoenix_stage_chain.md",
+      "id": "script_analysis_day_25_phoenix_stage_chain",
+      "title": "📜 Ashes to Assets",
+      "day": 25,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/warmups_day_25": {
+      "file": "./content/markdown/day_25/warmups_day_25.md",
+      "id": "warmups_day_25",
+      "title": "👶 You Have a Point",
+      "day": 25,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/web_exploitation_day_16_shell_company": {
+      "file": "./content/markdown/day_25/web_exploitation_day_16_shell_company.md",
+      "id": "web_exploitation_day_16_shell_company",
+      "title": "🌐 Shell Company",
+      "day": 25,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/web_exploitation_day_17_reset_expectations": {
+      "file": "./content/markdown/day_25/web_exploitation_day_17_reset_expectations.md",
+      "id": "web_exploitation_day_17_reset_expectations",
+      "title": "🌐 Reset Expectations",
+      "day": 25,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_25/web_exploitation_day_18_resolver_revolt": {
+      "file": "./content/markdown/day_25/web_exploitation_day_18_resolver_revolt.md",
+      "id": "web_exploitation_day_18_resolver_revolt",
+      "title": "🌐 Resolver Revolt",
+      "day": 25,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_26/binary_reverse_engineering_day_26_crash_triage": {
+      "file": "./content/markdown/day_26/binary_reverse_engineering_day_26_crash_triage.md",
+      "id": "binary_reverse_engineering_day_26_crash_triage",
+      "title": "⚙️ Crash Course",
+      "day": 26,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_26/metadata_forensics_day_26_before_you_go": {
+      "file": "./content/markdown/day_26/metadata_forensics_day_26_before_you_go.md",
+      "id": "metadata_forensics_day_26_before_you_go",
+      "title": "🔎 Before You Go",
+      "day": 26,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_26/mobile_android_day_26_split_decision": {
+      "file": "./content/markdown/day_26/mobile_android_day_26_split_decision.md",
+      "id": "mobile_android_day_26_split_decision",
+      "title": "📱 Split Decision",
+      "day": 26,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_26/script_analysis_day_26_beam_message_flow": {
+      "file": "./content/markdown/day_26/script_analysis_day_26_beam_message_flow.md",
+      "id": "script_analysis_day_26_beam_message_flow",
+      "title": "📜 Mixed Signals",
+      "day": 26,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_26/warmups_day_26": {
+      "file": "./content/markdown/day_26/warmups_day_26.md",
+      "id": "warmups_day_26",
+      "title": "👶 Food for Thought",
+      "day": 26,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_26/web_exploitation_day_19_trust_the_webhook": {
+      "file": "./content/markdown/day_26/web_exploitation_day_19_trust_the_webhook.md",
+      "id": "web_exploitation_day_19_trust_the_webhook",
+      "title": "🌐 Trust the Webhook",
+      "day": 26,
+      "lane": "web-exploitation",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_26/web_exploitation_day_20_serialized_offender": {
+      "file": "./content/markdown/day_26/web_exploitation_day_20_serialized_offender.md",
+      "id": "web_exploitation_day_20_serialized_offender",
+      "title": "🌐 Serialized Offender",
+      "day": 26,
+      "lane": "web-exploitation",
+      "status": "blocked",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_27/binary_reverse_engineering_day_27_compiler_attribution": {
+      "file": "./content/markdown/day_27/binary_reverse_engineering_day_27_compiler_attribution.md",
+      "id": "binary_reverse_engineering_day_27_compiler_attribution",
+      "title": "⚙️ Compiler Says What",
+      "day": 27,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_27/metadata_forensics_day_27_packet_loss_prevention": {
+      "file": "./content/markdown/day_27/metadata_forensics_day_27_packet_loss_prevention.md",
+      "id": "metadata_forensics_day_27_packet_loss_prevention",
+      "title": "🔎 Packet Loss Prevention",
+      "day": 27,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_27/mobile_android_day_27_dependency_surface": {
+      "file": "./content/markdown/day_27/mobile_android_day_27_dependency_surface.md",
+      "id": "mobile_android_day_27_dependency_surface",
+      "title": "📱 Dependency Surface",
+      "day": 27,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_27/script_analysis_day_27_docker_build_attribution": {
+      "file": "./content/markdown/day_27/script_analysis_day_27_docker_build_attribution.md",
+      "id": "script_analysis_day_27_docker_build_attribution",
+      "title": "📜 FROM Whence It Came",
+      "day": 27,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_27/warmups_day_27": {
+      "file": "./content/markdown/day_27/warmups_day_27.md",
+      "id": "warmups_day_27",
+      "title": "👶 Monkey Business",
+      "day": 27,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_27/web_exploitation_day_21_double_spent": {
+      "file": "./content/markdown/day_27/web_exploitation_day_21_double_spent.md",
+      "id": "web_exploitation_day_21_double_spent",
+      "title": "🌐 Double Spent",
+      "day": 27,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_27/web_exploitation_day_22_socket_to_me": {
+      "file": "./content/markdown/day_27/web_exploitation_day_22_socket_to_me.md",
+      "id": "web_exploitation_day_22_socket_to_me",
+      "title": "🌐 Socket to Me",
+      "day": 27,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_27/web_exploitation_day_23_forwarded_misgivings": {
+      "file": "./content/markdown/day_27/web_exploitation_day_23_forwarded_misgivings.md",
+      "id": "web_exploitation_day_23_forwarded_misgivings",
+      "title": "🌐 Forwarded Misgivings",
+      "day": 27,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_28/binary_reverse_engineering_day_28_family_clustering": {
+      "file": "./content/markdown/day_28/binary_reverse_engineering_day_28_family_clustering.md",
+      "id": "binary_reverse_engineering_day_28_family_clustering",
+      "title": "⚙️ Family Resemblance",
+      "day": 28,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_28/metadata_forensics_day_28_where_it_all_began": {
+      "file": "./content/markdown/day_28/metadata_forensics_day_28_where_it_all_began.md",
+      "id": "metadata_forensics_day_28_where_it_all_began",
+      "title": "🔎 Where It All Began",
+      "day": 28,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_28/mobile_android_day_28_protocol_reconstruction": {
+      "file": "./content/markdown/day_28/mobile_android_day_28_protocol_reconstruction.md",
+      "id": "mobile_android_day_28_protocol_reconstruction",
+      "title": "📱 Protocol Reconstruction",
+      "day": 28,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_28/script_analysis_day_28_terraform_cloud_timeline": {
+      "file": "./content/markdown/day_28/script_analysis_day_28_terraform_cloud_timeline.md",
+      "id": "script_analysis_day_28_terraform_cloud_timeline",
+      "title": "📜 Out of Order",
+      "day": 28,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_28/warmups_day_28": {
+      "file": "./content/markdown/day_28/warmups_day_28.md",
+      "id": "warmups_day_28",
+      "title": "👶 Back in Sixteen",
+      "day": 28,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_28/web_exploitation_day_24_fail_open_friday": {
+      "file": "./content/markdown/day_28/web_exploitation_day_24_fail_open_friday.md",
+      "id": "web_exploitation_day_24_fail_open_friday",
+      "title": "🌐 Fail Open Friday",
+      "day": 28,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_28/web_exploitation_day_25_if_a_breach_falls_in_a_log": {
+      "file": "./content/markdown/day_28/web_exploitation_day_25_if_a_breach_falls_in_a_log.md",
+      "id": "web_exploitation_day_25_if_a_breach_falls_in_a_log",
+      "title": "🌐 If a Breach Falls in a Log",
+      "day": 28,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_29/binary_reverse_engineering_day_29_variant_diffing": {
+      "file": "./content/markdown/day_29/binary_reverse_engineering_day_29_variant_diffing.md",
+      "id": "binary_reverse_engineering_day_29_variant_diffing",
+      "title": "⚙️ Fraternal Twins",
+      "day": 29,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_29/metadata_forensics_day_29_trust_issues": {
+      "file": "./content/markdown/day_29/metadata_forensics_day_29_trust_issues.md",
+      "id": "metadata_forensics_day_29_trust_issues",
+      "title": "🔎 Trust Issues",
+      "day": 29,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_29/mobile_android_day_29_white_box_key_recovery": {
+      "file": "./content/markdown/day_29/mobile_android_day_29_white_box_key_recovery.md",
+      "id": "mobile_android_day_29_white_box_key_recovery",
+      "title": "📱 White Box Key Recovery",
+      "day": 29,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_29/script_analysis_day_29_makefile_variant_diff": {
+      "file": "./content/markdown/day_29/script_analysis_day_29_makefile_variant_diff.md",
+      "id": "script_analysis_day_29_makefile_variant_diff",
+      "title": "📜 Make It Make Sense",
+      "day": 29,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_29/warmups_day_29": {
+      "file": "./content/markdown/day_29/warmups_day_29.md",
+      "id": "warmups_day_29",
+      "title": "👶 Rotten Base",
+      "day": 29,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_29/web_exploitation_day_26_trust_the_build": {
+      "file": "./content/markdown/day_29/web_exploitation_day_26_trust_the_build.md",
+      "id": "web_exploitation_day_26_trust_the_build",
+      "title": "🌐 Trust the Build",
+      "day": 29,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_29/web_exploitation_day_27_internal_affairs": {
+      "file": "./content/markdown/day_29/web_exploitation_day_27_internal_affairs.md",
+      "id": "web_exploitation_day_27_internal_affairs",
+      "title": "🌐 Internal Affairs",
+      "day": 29,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/binary_reverse_engineering_day_30_multi_binary_campaign": {
+      "file": "./content/markdown/day_30/binary_reverse_engineering_day_30_multi_binary_campaign.md",
+      "id": "binary_reverse_engineering_day_30_multi_binary_campaign",
+      "title": "⚙️ Campaign Trail",
+      "day": 30,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/binary_reverse_engineering_day_30_sha1_hulud": {
+      "file": "./content/markdown/day_30/binary_reverse_engineering_day_30_sha1_hulud.md",
+      "id": "binary_reverse_engineering_day_30_multi_binary_campaign",
+      "title": "⚙️ Campaign Trail",
+      "day": 30,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "hasContent": false,
+      "legacyFallback": true
+    },
+    "day_30/metadata_forensics_day_30_seeing_double": {
+      "file": "./content/markdown/day_30/metadata_forensics_day_30_seeing_double.md",
+      "id": "metadata_forensics_day_30_seeing_double",
+      "title": "🔎 Seeing Double",
+      "day": 30,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/mobile_android_day_30_layered_protections": {
+      "file": "./content/markdown/day_30/mobile_android_day_30_layered_protections.md",
+      "id": "mobile_android_day_30_layered_protections",
+      "title": "📱 Layered Protections",
+      "day": 30,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/script_analysis_day_30_beanshell_jsp_graph": {
+      "file": "./content/markdown/day_30/script_analysis_day_30_beanshell_jsp_graph.md",
+      "id": "script_analysis_day_30_beanshell_jsp_graph",
+      "title": "📜 Spill the Beans",
+      "day": 30,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/warmups_day_30": {
+      "file": "./content/markdown/day_30/warmups_day_30.md",
+      "id": "warmups_day_30",
+      "title": "👶 Percent Percent",
+      "day": 30,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/warmups_day_30_percent_percent": {
+      "file": "./content/markdown/day_30/warmups_day_30_percent_percent.md",
+      "id": "warmups_day_30",
+      "title": "👶 Percent Percent",
+      "day": 30,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/web_exploitation_day_28_pass_the_identity": {
+      "file": "./content/markdown/day_30/web_exploitation_day_28_pass_the_identity.md",
+      "id": "web_exploitation_day_28_pass_the_identity",
+      "title": "🌐 Pass the Identity",
+      "day": 30,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_30/web_exploitation_day_29_queue_the_confusion": {
+      "file": "./content/markdown/day_30/web_exploitation_day_29_queue_the_confusion.md",
+      "id": "web_exploitation_day_29_queue_the_confusion",
+      "title": "🌐 Queue the Confusion",
+      "day": 30,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_31/binary_reverse_engineering_day_31_reversing_gauntlet": {
+      "file": "./content/markdown/day_31/binary_reverse_engineering_day_31_reversing_gauntlet.md",
+      "id": "binary_reverse_engineering_day_31_reversing_gauntlet",
+      "title": "⚙️ Final Boss",
+      "day": 31,
+      "lane": "binary-reverse-engineering",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_31/metadata_forensics_day_31_no_artifact_left_behind": {
+      "file": "./content/markdown/day_31/metadata_forensics_day_31_no_artifact_left_behind.md",
+      "id": "metadata_forensics_day_31_no_artifact_left_behind",
+      "title": "🔎 No Artifact Left Behind",
+      "day": 31,
+      "lane": "metadata-forensics",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_31/mobile_android_day_31_mobile_arena_gauntlet": {
+      "file": "./content/markdown/day_31/mobile_android_day_31_mobile_arena_gauntlet.md",
+      "id": "mobile_android_day_31_mobile_arena_gauntlet",
+      "title": "📱 Mobile Arena Gauntlet",
+      "day": 31,
+      "lane": "mobile-android",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_31/script_analysis_day_31_xslt_final_gauntlet": {
+      "file": "./content/markdown/day_31/script_analysis_day_31_xslt_final_gauntlet.md",
+      "id": "script_analysis_day_31_xslt_final_gauntlet",
+      "title": "📜 The Full Transform",
+      "day": 31,
+      "lane": "script-analysis",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_31/warmups_day_31": {
+      "file": "./content/markdown/day_31/warmups_day_31.md",
+      "id": "warmups_day_31",
+      "title": "👶 One More Thing",
+      "day": 31,
+      "lane": "warmups",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_31/web_exploitation_day_30_framework_roulette": {
+      "file": "./content/markdown/day_31/web_exploitation_day_30_framework_roulette.md",
+      "id": "web_exploitation_day_30_framework_roulette",
+      "title": "🌐 Framework Roulette",
+      "day": 31,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    },
+    "day_31/web_exploitation_day_31_full_stack_incident": {
+      "file": "./content/markdown/day_31/web_exploitation_day_31_full_stack_incident.md",
+      "id": "web_exploitation_day_31_full_stack_incident",
+      "title": "🌐 Full Stack Incident",
+      "day": 31,
+      "lane": "web-exploitation",
+      "status": "pending",
+      "hasContent": false,
+      "legacyFallback": false
+    }
+  }
+}
