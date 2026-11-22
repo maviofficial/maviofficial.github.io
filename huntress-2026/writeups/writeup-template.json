@@ -3,6 +3,12 @@
   "source": "shared-writeup-template",
   "template": "./templates/writeup-template.html",
   "stylesheet": "./writeups.css",
+  "engine": "./engine/writeup-engine.js",
+  "lanePalette": "./config/lane-palette.js",
+  "asciiGenerator": "./generators/ascii-banner.js",
+  "contentIndex": "./content/markdown-index.json",
+  "contentDirectory": "./content/markdown/",
+  "asciiBannerColor": "#00ff41",
   "notesClasses": [
     "public",
     "boite",

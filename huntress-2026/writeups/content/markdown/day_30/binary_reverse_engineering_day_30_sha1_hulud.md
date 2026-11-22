@@ -1,9 +1,8 @@
 ---
 schema: "mavi-writeup/v1"
-id: "binary_reverse_engineering_day_30_multi_binary_campaign"
-title: "⚙️ Campaign Trail"
+id: "binary_reverse_engineering_day_30_sha1_hulud"
+title: "SHA1-HULUD"
 day: 30
 lane: "binary-reverse-engineering"
 status: "verified"
 ---
-

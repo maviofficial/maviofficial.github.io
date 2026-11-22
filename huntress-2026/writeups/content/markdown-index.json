@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "source": "writeup-tree.json + mavi-ranks.json",
+  "source": "writeup-tree.json + mavi-ranks.json + writeup-content-catalog.json",
   "challengeCount": 188,
   "welcomeExcluded": 2,
   "entries": {
@@ -1736,8 +1736,8 @@
     },
     "day_30/binary_reverse_engineering_day_30_sha1_hulud": {
       "file": "./content/markdown/day_30/binary_reverse_engineering_day_30_sha1_hulud.md",
-      "id": "binary_reverse_engineering_day_30_multi_binary_campaign",
-      "title": "⚙️ Campaign Trail",
+      "id": "binary_reverse_engineering_day_30_sha1_hulud",
+      "title": "SHA1-HULUD",
       "day": 30,
       "lane": "binary-reverse-engineering",
       "status": "verified",
@@ -1776,13 +1776,15 @@
     },
     "day_30/warmups_day_30": {
       "file": "./content/markdown/day_30/warmups_day_30.md",
-      "id": "warmups_day_30",
+      "id": "warmups_day_30__placeholder",
       "title": "👶 Percent Percent",
       "day": 30,
       "lane": "warmups",
       "status": "pending",
       "hasContent": false,
-      "legacyFallback": false
+      "legacyFallback": false,
+      "isAlias": true,
+      "aliasOf": "day_30/warmups_day_30_percent_percent"
     },
     "day_30/warmups_day_30_percent_percent": {
       "file": "./content/markdown/day_30/warmups_day_30_percent_percent.md",
@@ -1884,5 +1886,6 @@
       "hasContent": false,
       "legacyFallback": false
     }
-  }
+  },
+  "aliasCount": 1
 }
