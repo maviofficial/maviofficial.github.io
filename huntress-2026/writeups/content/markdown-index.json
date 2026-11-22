@@ -111,7 +111,7 @@
       "day": 3,
       "lane": "binary-reverse-engineering",
       "status": "reconstructed",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_03/metadata_forensics_day_03_bom_voyage": {
@@ -120,8 +120,8 @@
       "title": "🔎 BOM Voyage",
       "day": 3,
       "lane": "metadata-forensics",
-      "status": "verified",
-      "hasContent": false,
+      "status": "reconstructed",
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_03/mobile_android_day_03_intent_injection": {
@@ -130,8 +130,8 @@
       "title": "📱 Intent Injection",
       "day": 3,
       "lane": "mobile-android",
-      "status": "blocked",
-      "hasContent": false,
+      "status": "reconstructed",
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_03/script_analysis_day_03_batch_expansion": {
@@ -141,7 +141,7 @@
       "day": 3,
       "lane": "script-analysis",
       "status": "verified",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_03/warmups_day_03": {
@@ -151,7 +151,7 @@
       "day": 3,
       "lane": "warmups",
       "status": "verified",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints": {
