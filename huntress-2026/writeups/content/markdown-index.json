@@ -211,7 +211,7 @@
       "day": 5,
       "lane": "binary-reverse-engineering",
       "status": "reconstructed",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_05/metadata_forensics_day_05_chunk_norris": {
@@ -220,8 +220,8 @@
       "title": "🔎 Chunk Norris",
       "day": 5,
       "lane": "metadata-forensics",
-      "status": "verified",
-      "hasContent": false,
+      "status": "reconstructed",
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_05/mobile_android_day_05_backup_spill": {
@@ -230,8 +230,8 @@
       "title": "📱 Backup Spill",
       "day": 5,
       "lane": "mobile-android",
-      "status": "verified",
-      "hasContent": false,
+      "status": "blocked",
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_05/script_analysis_day_05_python_carrier_lab": {
@@ -240,8 +240,8 @@
       "title": "📜 Hatch Careful",
       "day": 5,
       "lane": "script-analysis",
-      "status": "verified",
-      "hasContent": false,
+      "status": "blocked",
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_05/warmups_day_05": {
@@ -251,7 +251,7 @@
       "day": 5,
       "lane": "warmups",
       "status": "verified",
-      "hasContent": false,
+      "hasContent": true,
       "legacyFallback": true
     },
     "day_06/binary_reverse_engineering_day_06_java_bytecode_loader": {
