@@ -13,7 +13,7 @@ Un fichier Markdown indépendant par dossier de challenge : 188 fichiers, répar
 
 ## Couleurs des lanes
 
-La palette reprend les valeurs de `huntress-2026/app.js` (`LANE_COLORS`). Le moteur applique la couleur de la lane aux accents de la fiche et aux éléments de navigation. La bannière ASCII conserve volontairement le vert néon DAY01 `#00ff41`.
+La palette reprend exactement les valeurs de `huntress-2026/app.js` (`LANE_COLORS`). Le moteur applique la couleur de la lane aux accents de la fiche et aux éléments de navigation. La bannière ASCII conserve volontairement le vert néon DAY01 `#00ff41`.
 
 | Lane | Couleur |
 |---|---|
@@ -28,14 +28,16 @@ La palette reprend les valeurs de `huntress-2026/app.js` (`LANE_COLORS`). Le mot
 ## Règles de rédaction
 
 - Modifier uniquement le fichier `.md` du challenge concerné.
+- Chaque fiche démarre avec `## MES NOTES` et `## EXPERT` ; ajouter `## MÉDIAS` et `## CYBER` uniquement lorsqu'ils sont utiles.
 - Conserver `id`, `title`, `day`, `lane` et `status` dans le frontmatter.
-- Utiliser `## MES NOTES`, `## EXPERT`, `## MÉDIAS` et `## CYBER` lorsque ces modes sont pertinents.
 - Markdown standard accepté ; les fragments HTML historiques restent compatibles et sont assainis au rendu.
 - Ne jamais ajouter de CSS, JavaScript, bannière ASCII ou couleur de lane dans un fichier de challenge.
 - Les statuts possibles sont `verified`, `reconstructed`, `blocked` et `pending`.
 - `aliasOf` signale un ancien dossier alias : ne pas le traiter comme un challenge supplémentaire.
-- Les fiches vides restent « À documenter » ; aucune solution n’est inventée.
+- Les fiches dont les sections sont encore vides restent « À documenter » ; aucune solution n'est inventée.
+
+Les sections vides ne sont pas considérées comme du contenu. Les 50 entrées ayant un `legacyFallback` continuent donc d'afficher leur contenu JSON historique jusqu'à ce qu'un véritable texte Markdown soit ajouté. Dès qu'une section contient du texte, le Markdown devient prioritaire.
 
 Le dossier `day_30/warmups_day_30` est conservé comme alias historique de `day_30/warmups_day_30_percent_percent`. Le fichier canonique de **Percent Percent** est donc `day_30/warmups_day_30_percent_percent.md`.
 
-Les 50 entrées présentes dans `writeup-content-catalog.json` conservent un fallback vers leur contenu JSON historique tant que leur fichier Markdown n’a pas été rédigé.
+Les 50 entrées présentes dans `writeup-content-catalog.json` conservent un fallback vers leur contenu JSON historique tant que leur fichier Markdown n'a pas été rédigé.

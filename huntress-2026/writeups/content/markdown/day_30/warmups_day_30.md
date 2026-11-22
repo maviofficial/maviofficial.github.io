@@ -8,3 +8,7 @@ status: "pending"
 isAlias: true
 aliasOf: "day_30/warmups_day_30_percent_percent"
 ---
+
+## MES NOTES
+
+## EXPERT

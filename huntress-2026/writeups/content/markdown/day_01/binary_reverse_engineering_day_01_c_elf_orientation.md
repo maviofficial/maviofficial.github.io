@@ -7,3 +7,6 @@ lane: "binary-reverse-engineering"
 status: "verified"
 ---
 
+## MES NOTES
+
+## EXPERT
