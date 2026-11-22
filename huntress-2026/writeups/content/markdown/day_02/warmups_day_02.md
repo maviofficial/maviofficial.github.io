@@ -101,7 +101,7 @@ def solve_blob(path: str) -> str:
     if not lines:
         raise ValueError("Aucune ligne décodée")
     answer = lines[-1]                            # 4. la dernière ligne non vide est la consigne
-    if not re.fullmatch(r"[a-z]+-[a-z]+-[a-z]+-\\d{2}", answer):  # 5. valider le format
+    if not re.fullmatch(r"[a-z]+-[a-z]+-[a-z]+-\d{2}", answer):  # 5. valider le format
         raise ValueError("Slug inattendu")
     return answer
 ```
