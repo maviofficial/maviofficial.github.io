@@ -60,7 +60,7 @@
       "title": "⚙️ Mangled",
       "day": 2,
       "lane": "binary-reverse-engineering",
-      "status": "blocked",
+      "status": "reconstructed",
       "hasContent": true,
       "legacyFallback": true
     },
@@ -80,7 +80,7 @@
       "title": "📱 Deep Link Drift",
       "day": 2,
       "lane": "mobile-android",
-      "status": "blocked",
+      "status": "reconstructed",
       "hasContent": true,
       "legacyFallback": true
     },
@@ -100,7 +100,7 @@
       "title": "👶 Half a Turn",
       "day": 2,
       "lane": "warmups",
-      "status": "blocked",
+      "status": "verified",
       "hasContent": true,
       "legacyFallback": true
     },
