@@ -1,6 +1,6 @@
 # Suivi central des write-ups Huntress
 
-Généré le 2026-11-22T13:27:41.459Z.
+Généré le 2026-11-22T13:50:55.457Z.
 
 - Challenges inventoriés : **190**
 - Fiches publiées : **18**
@@ -26,11 +26,11 @@ Généré le 2026-11-22T13:27:41.459Z.
 | `day_02/mobile_android_day_02_deep_link_drift` | to_verify | notes, expert | 28 | Markdown rédigé ; Single calculé localement sans SUBMIT ; Time Trial et Mastery non démontrés. |
 | `day_02/script_analysis_day_02_encoded_intent` | to_verify | notes, expert | 34 | Markdown rédigé ; 87/87 calculés localement par set, Time Trial en exception ; aucun SUBMIT/CORRECT GM. |
 | `day_02/warmups_day_02` | to_verify | notes, expert | 32 | Markdown rédigé ; Single et Time Trial CORRECT ; Mastery sets 1–3 ACCEPTED puis timeout, sans CORRECT final. |
-| `day_03/binary_reverse_engineering_day_03_managed_configuration` | to_verify | expert, notes | 50 | Deux modes présents, validation technique et éditoriale encore requise. |
-| `day_03/metadata_forensics_day_03_bom_voyage` | to_verify | expert, notes | 99 | Deux modes présents, validation technique et éditoriale encore requise. |
-| `day_03/mobile_android_day_03_intent_injection` | to_verify | expert, notes | 137 | Deux modes présents, validation technique et éditoriale encore requise. |
-| `day_03/script_analysis_day_03_batch_expansion` | to_verify | expert, notes | 147 | Deux modes présents, validation technique et éditoriale encore requise. |
-| `day_03/warmups_day_03` | to_verify | expert, notes | 239 | Deux modes présents, validation technique et éditoriale encore requise. |
+| `day_03/binary_reverse_engineering_day_03_managed_configuration` | to_verify | notes, expert | 50 | Markdown complet ; Single Solve CORRECT 24/24 avec tentative et hash conservés ; Time Trial et Mastery non confirmés. Revue éditoriale/rendu encore requise. |
+| `day_03/metadata_forensics_day_03_bom_voyage` | to_verify | notes, expert | 99 | Markdown complet ; calculs locaux conservés ; Single sans preuve SUBMIT/CORRECT, Time Trial arrêté avant soumission et Mastery sans CORRECT final. |
+| `day_03/mobile_android_day_03_intent_injection` | to_verify | notes, expert | 137 | Markdown reconstruit ; la source rapporte CORRECT pour Single, Time Trial et Mastery, mais le statut canonique reste blocked et les attempt_id ne figurent pas dans la fiche. Vérification de provenance requise. |
+| `day_03/script_analysis_day_03_batch_expansion` | to_verify | notes, expert | 147 | Markdown complet ; la source rapporte CORRECT pour Single 159/159, Time Trial 159/159 et Mastery 318/318. Revue technique et rendu encore requis. |
+| `day_03/warmups_day_03` | to_verify | notes, expert | 239 | Markdown complet ; la source rapporte CORRECT pour les trois modes et conserve les 13 réponses Mastery. Revue technique et rendu encore requise. |
 | `day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints` | missing | — | 32 | Preuves locales présentes, mais fiche non publiée. |
 | `day_04/metadata_forensics_day_04_picture_this` | missing | — | 67 | Preuves locales présentes, mais fiche non publiée. |
 | `day_04/mobile_android_day_04_pending_intent_relay` | missing | — | 64 | Preuves locales présentes, mais fiche non publiée. |
