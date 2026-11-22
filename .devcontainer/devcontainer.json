@@ -1,0 +1,17 @@
+{
+  "name": "Mavi — Private DEV Preview",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "containerEnv": {
+    "HOST": "0.0.0.0",
+    "PORT": "4173"
+  },
+  "forwardPorts": [4173],
+  "portsAttributes": {
+    "4173": {
+      "label": "Mavi — Private DEV Preview",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "postStartCommand": "bash .devcontainer/start-preview.sh"
+}
