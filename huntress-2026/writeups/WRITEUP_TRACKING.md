@@ -1,6 +1,6 @@
 # Suivi central des write-ups Huntress
 
-Généré le 2026-11-22T14:06:44.301Z.
+Généré le 2026-11-22T14:11:14.219Z.
 
 - Challenges inventoriés : **190**
 - Fiches publiées : **18**
@@ -46,11 +46,11 @@ Généré le 2026-11-22T14:06:44.301Z.
 | `day_06/mobile_android_day_06_provider_paths` | to_verify | notes, expert | 22 | Markdown complet ; Time et Mastery CORRECT avec APK/assignments ; Single ANS reproduit localement mais answer_id/case_id/package manquants, donc identité Single non vérifiable. |
 | `day_06/script_analysis_day_06_bash_behavior_graphs` | to_verify | notes, expert | 40 | Markdown complet ; Mastery 798/798 CORRECT sur l’attempt 264d9c0b ; quatre autres Mastery en exception ; assignments/ZIP Single et Time absents. |
 | `day_06/warmups_day_06` | to_verify | notes, expert | 47 | Markdown complet ; Mastery 28/28 reproduit et manifest CORRECT ; blob Single référencé mais absent des copies locales ; aucun assignment/résultat Time Trial retrouvé. |
-| `day_07/binary_reverse_engineering_day_07_kotlin_staging_logic` | missing | — | 21 | Preuves locales présentes, mais fiche non publiée. |
-| `day_07/metadata_forensics_day_07_seven_zip_no_relation` | missing | — | 38 | Preuves locales présentes, mais fiche non publiée. |
-| `day_07/mobile_android_day_07_webview_bridge` | missing | — | 23 | Preuves locales présentes, mais fiche non publiée. |
-| `day_07/script_analysis_day_07_node_operation_graphs` | missing | — | 31 | Preuves locales présentes, mais fiche non publiée. |
-| `day_07/warmups_day_07` | missing | — | 20 | Preuves locales présentes, mais fiche non publiée. |
+| `day_07/binary_reverse_engineering_day_07_kotlin_staging_logic` | to_verify | notes, expert | 21 | Markdown complet ; Single et Time 56/56 CORRECT ; Mastery 112/112 reproduit localement mais sans verdict Game Master archivé ; coroutine state machine non reconstruite. |
+| `day_07/metadata_forensics_day_07_seven_zip_no_relation` | to_verify | notes, expert | 38 | Markdown complet ; Single CORRECT ; Time Windows CORRECT mais copie WSL en exception ; cinq manifests Mastery en exception malgré les reconstructions locales. |
+| `day_07/mobile_android_day_07_webview_bridge` | to_verify | notes, expert | 23 | Markdown complet ; Single, Time Trial et Mastery CORRECT dans les journaux ; preuve statique APK/JSON seulement, aucun WebView dynamique ni réseau observé. |
+| `day_07/script_analysis_day_07_node_operation_graphs` | blocked | notes, expert | 31 | Fiche blocked : content/7-script-analysis-node-operation-graphs.json et writeup/content.json sont vides ; aucun prompt, script, artefact, PoC, answer_id ou manifest accessible. |
+| `day_07/warmups_day_07` | to_verify | notes, expert | 20 | Markdown complet ; Single et Time Trial CORRECT avec reçus Mavi ; scoreboard Mastery CORRECT sans answer_id personnels ; les 33 réponses détaillées viennent d’une archive complémentaire distincte. |
 | `day_08/binary_reverse_engineering_day_08_swift_network_configuration` | missing | — | 40 | Preuves locales présentes, mais fiche non publiée. |
 | `day_08/metadata_forensics_day_08_whats_in_the_box` | missing | — | 24 | Preuves locales présentes, mais fiche non publiée. |
 | `day_08/mobile_android_day_08_cleartext_session` | missing | — | 25 | Preuves locales présentes, mais fiche non publiée. |
