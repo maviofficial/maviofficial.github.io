@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T13:27:41.459Z",
+  "generatedAt": "2026-11-22T13:50:55.457Z",
   "sources": {
     "officialRoot": "D:\\mika\\BNIA\\huntress_2027",
     "complementRoot": "D:\\mika\\BNIA\\pwn\\huntress_2027",
@@ -721,11 +721,11 @@
       "day": 3,
       "lane": "binary-reverse-engineering",
       "status": "to_verify",
-      "reason": "Deux modes présents, validation technique et éditoriale encore requise.",
+      "reason": "Markdown complet ; Single Solve CORRECT 24/24 avec tentative et hash conservés ; Time Trial et Mastery non confirmés. Revue éditoriale/rendu encore requise.",
       "published": true,
       "modes": [
-        "expert",
-        "notes"
+        "notes",
+        "expert"
       ],
       "localizedModes": {
         "en": [
@@ -780,11 +780,11 @@
       "day": 3,
       "lane": "metadata-forensics",
       "status": "to_verify",
-      "reason": "Deux modes présents, validation technique et éditoriale encore requise.",
+      "reason": "Markdown complet ; calculs locaux conservés ; Single sans preuve SUBMIT/CORRECT, Time Trial arrêté avant soumission et Mastery sans CORRECT final.",
       "published": true,
       "modes": [
-        "expert",
-        "notes"
+        "notes",
+        "expert"
       ],
       "localizedModes": {
         "en": [
@@ -838,11 +838,11 @@
       "day": 3,
       "lane": "mobile-android",
       "status": "to_verify",
-      "reason": "Deux modes présents, validation technique et éditoriale encore requise.",
+      "reason": "Markdown reconstruit ; la source rapporte CORRECT pour Single, Time Trial et Mastery, mais le statut canonique reste blocked et les attempt_id ne figurent pas dans la fiche. Vérification de provenance requise.",
       "published": true,
       "modes": [
-        "expert",
-        "notes"
+        "notes",
+        "expert"
       ],
       "localizedModes": {
         "en": [
@@ -901,11 +901,11 @@
       "day": 3,
       "lane": "script-analysis",
       "status": "to_verify",
-      "reason": "Deux modes présents, validation technique et éditoriale encore requise.",
+      "reason": "Markdown complet ; la source rapporte CORRECT pour Single 159/159, Time Trial 159/159 et Mastery 318/318. Revue technique et rendu encore requis.",
       "published": true,
       "modes": [
-        "expert",
-        "notes"
+        "notes",
+        "expert"
       ],
       "localizedModes": {
         "en": [
@@ -965,11 +965,11 @@
       "day": 3,
       "lane": "warmups",
       "status": "to_verify",
-      "reason": "Deux modes présents, validation technique et éditoriale encore requise.",
+      "reason": "Markdown complet ; la source rapporte CORRECT pour les trois modes et conserve les 13 réponses Mastery. Revue technique et rendu encore requise.",
       "published": true,
       "modes": [
-        "expert",
-        "notes"
+        "notes",
+        "expert"
       ],
       "localizedModes": {
         "en": [
