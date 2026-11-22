@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T14:04:31.883Z",
+  "generatedAt": "2026-11-22T14:06:44.301Z",
   "sources": {
     "officialRoot": "D:\\mika\\BNIA\\huntress_2027",
     "complementRoot": "D:\\mika\\BNIA\\pwn\\huntress_2027",
@@ -11,10 +11,10 @@
     "published": 18,
     "unpublished": 172,
     "statuses": {
-      "to_verify": 24,
+      "to_verify": 28,
       "reference": 2,
-      "blocked": 2,
-      "missing": 162
+      "blocked": 3,
+      "missing": 157
     }
   },
   "records": [
@@ -1513,10 +1513,13 @@
       "path": "day_06/binary_reverse_engineering_day_06_java_bytecode_loader",
       "day": 6,
       "lane": "binary-reverse-engineering",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "blocked",
+      "reason": "Markdown complet ; Mastery 96/96 reproduit localement sur deux ZIP, mais manifest exception ; aucun assignment Single ou Time retenu et aucun CORRECT/ACCEPTED démontré.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1559,10 +1562,13 @@
       "path": "day_06/metadata_forensics_day_06_portable_deception",
       "day": 6,
       "lane": "metadata-forensics",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single CORRECT et une tentative Time CORRECT ; quatre autres Time et quatre Mastery archivés en exception ; aucune anomalie/impostor distinct ne doit être inventé.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1605,10 +1611,13 @@
       "path": "day_06/mobile_android_day_06_provider_paths",
       "day": 6,
       "lane": "mobile-android",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Time et Mastery CORRECT avec APK/assignments ; Single ANS reproduit localement mais answer_id/case_id/package manquants, donc identité Single non vérifiable.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1651,10 +1660,13 @@
       "path": "day_06/script_analysis_day_06_bash_behavior_graphs",
       "day": 6,
       "lane": "script-analysis",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Mastery 798/798 CORRECT sur l’attempt 264d9c0b ; quatre autres Mastery en exception ; assignments/ZIP Single et Time absents.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1697,10 +1709,13 @@
       "path": "day_06/warmups_day_06",
       "day": 6,
       "lane": "warmups",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Mastery 28/28 reproduit et manifest CORRECT ; blob Single référencé mais absent des copies locales ; aucun assignment/résultat Time Trial retrouvé.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
