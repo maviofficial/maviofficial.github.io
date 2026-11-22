@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T14:06:44.301Z",
+  "generatedAt": "2026-11-22T14:11:14.219Z",
   "sources": {
     "officialRoot": "D:\\mika\\BNIA\\huntress_2027",
     "complementRoot": "D:\\mika\\BNIA\\pwn\\huntress_2027",
@@ -11,10 +11,10 @@
     "published": 18,
     "unpublished": 172,
     "statuses": {
-      "to_verify": 28,
+      "to_verify": 32,
       "reference": 2,
-      "blocked": 3,
-      "missing": 157
+      "blocked": 4,
+      "missing": 152
     }
   },
   "records": [
@@ -1758,10 +1758,13 @@
       "path": "day_07/binary_reverse_engineering_day_07_kotlin_staging_logic",
       "day": 7,
       "lane": "binary-reverse-engineering",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single et Time 56/56 CORRECT ; Mastery 112/112 reproduit localement mais sans verdict Game Master archivé ; coroutine state machine non reconstruite.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1804,10 +1807,13 @@
       "path": "day_07/metadata_forensics_day_07_seven_zip_no_relation",
       "day": 7,
       "lane": "metadata-forensics",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single CORRECT ; Time Windows CORRECT mais copie WSL en exception ; cinq manifests Mastery en exception malgré les reconstructions locales.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1850,10 +1856,13 @@
       "path": "day_07/mobile_android_day_07_webview_bridge",
       "day": 7,
       "lane": "mobile-android",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single, Time Trial et Mastery CORRECT dans les journaux ; preuve statique APK/JSON seulement, aucun WebView dynamique ni réseau observé.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1895,10 +1904,13 @@
       "path": "day_07/script_analysis_day_07_node_operation_graphs",
       "day": 7,
       "lane": "script-analysis",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "blocked",
+      "reason": "Fiche blocked : content/7-script-analysis-node-operation-graphs.json et writeup/content.json sont vides ; aucun prompt, script, artefact, PoC, answer_id ou manifest accessible.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1940,10 +1952,13 @@
       "path": "day_07/warmups_day_07",
       "day": 7,
       "lane": "warmups",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single et Time Trial CORRECT avec reçus Mavi ; scoreboard Mastery CORRECT sans answer_id personnels ; les 33 réponses détaillées viennent d’une archive complémentaire distincte.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
