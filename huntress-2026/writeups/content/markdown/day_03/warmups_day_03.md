@@ -77,7 +77,16 @@ Je commence par le hash et la taille, puis je lis le fichier en binaire. Je ne r
 sha256sum blob_1.txt
 file blob_1.txt
 xxd -g 1 -l 64 blob_1.txt
-python - answer_id doit rester lié à sa livraison et à son numéro de set.
+python - <<'PY'
+from pathlib import Path
+raw = Path('blob_1.txt').read_text(encoding='utf-8-sig')
+clear = bytes.fromhex(''.join(raw.split())).decode('utf-8')
+print(clear)
+print(next(line.strip() for line in reversed(clear.splitlines()) if line.strip()))
+PY
+```
+
+Le premier test naïf serait de chercher un slug dans le texte brut avec strings ou grep. Ce test ne prouve rien : la réponse n'existe qu'après décodage. Le deuxième piège est de prendre la première ligne décodée ; l'énoncé demande la dernière ligne non vide. Enfin, pour le Mastery, je ne réutilise pas le blob précédent : chaque answer_id doit rester lié à sa livraison et à son numéro de set.
 
 #### Pourquoi les mauvais tests échouent
 
