@@ -1,14 +1,14 @@
 # Suivi central des write-ups Huntress
 
-Généré le 2026-11-20T22:57:48.847Z.
+Généré le 2026-11-22T13:27:41.459Z.
 
 - Challenges inventoriés : **190**
 - Fiches publiées : **18**
 - Fiches absentes : **172**
-- in_progress : **3**
+- in_progress : **0**
 - missing : **172**
 - reference : **2**
-- to_verify : **13**
+- to_verify : **16**
 
 ## État par challenge
 
@@ -21,11 +21,11 @@ Généré le 2026-11-20T22:57:48.847Z.
 | `day_01/script_analysis_day_01_native_signals` | to_verify | notes, expert | 37 | Deux modes présents, validation technique et éditoriale encore requise. |
 | `day_01/warmups_day_01` | reference | notes, expert | 28 | Fiche de référence existante, à préserver et contrôler. |
 | `day_01/welcome_robots` | reference | notes, expert | 12 | Fiche de référence existante, à préserver et contrôler. |
-| `day_02/binary_reverse_engineering_day_02_cpp_and_pe_orientation` | to_verify | expert | 32 | Deux modes présents, validation technique et éditoriale encore requise. |
-| `day_02/metadata_forensics_day_02_looks_can_be_deceiving` | in_progress | expert | 22 | Challenge attribué à un agent spécialisé du lot courant. |
-| `day_02/mobile_android_day_02_deep_link_drift` | in_progress | expert | 28 | Challenge attribué à un agent spécialisé du lot courant. |
-| `day_02/script_analysis_day_02_encoded_intent` | to_verify | expert | 34 | Deux modes présents, validation technique et éditoriale encore requise. |
-| `day_02/warmups_day_02` | in_progress | expert | 32 | Challenge attribué à un agent spécialisé du lot courant. |
+| `day_02/binary_reverse_engineering_day_02_cpp_and_pe_orientation` | to_verify | notes, expert | 32 | Markdown rédigé ; Mastery CORRECT V14 confirmé, Single documenté localement, Time Trial non démontré ; rendu à vérifier. |
+| `day_02/metadata_forensics_day_02_looks_can_be_deceiving` | to_verify | notes, expert | 22 | Markdown rédigé ; calculs locaux conservés, Time Trial et Mastery arrêtés avant SUBMIT ; aucun verdict GM. |
+| `day_02/mobile_android_day_02_deep_link_drift` | to_verify | notes, expert | 28 | Markdown rédigé ; Single calculé localement sans SUBMIT ; Time Trial et Mastery non démontrés. |
+| `day_02/script_analysis_day_02_encoded_intent` | to_verify | notes, expert | 34 | Markdown rédigé ; 87/87 calculés localement par set, Time Trial en exception ; aucun SUBMIT/CORRECT GM. |
+| `day_02/warmups_day_02` | to_verify | notes, expert | 32 | Markdown rédigé ; Single et Time Trial CORRECT ; Mastery sets 1–3 ACCEPTED puis timeout, sans CORRECT final. |
 | `day_03/binary_reverse_engineering_day_03_managed_configuration` | to_verify | expert, notes | 50 | Deux modes présents, validation technique et éditoriale encore requise. |
 | `day_03/metadata_forensics_day_03_bom_voyage` | to_verify | expert, notes | 99 | Deux modes présents, validation technique et éditoriale encore requise. |
 | `day_03/mobile_android_day_03_intent_injection` | to_verify | expert, notes | 137 | Deux modes présents, validation technique et éditoriale encore requise. |
