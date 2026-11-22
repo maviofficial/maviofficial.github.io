@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-22T13:56:15.744Z",
+  "generatedAt": "2026-11-22T14:04:31.883Z",
   "sources": {
     "officialRoot": "D:\\mika\\BNIA\\huntress_2027",
     "complementRoot": "D:\\mika\\BNIA\\pwn\\huntress_2027",
@@ -11,9 +11,10 @@
     "published": 18,
     "unpublished": 172,
     "statuses": {
-      "to_verify": 21,
+      "to_verify": 24,
       "reference": 2,
-      "missing": 167
+      "blocked": 2,
+      "missing": 162
     }
   },
   "records": [
@@ -1267,10 +1268,13 @@
       "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes",
       "day": 5,
       "lane": "binary-reverse-engineering",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single 40 champs reproduits localement mais SHA différent de l’archive CherryTree ; Time Trial sans assignment ; Mastery 80 champs et manifest exception, sans CORRECT/ACCEPTED.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1313,10 +1317,13 @@
       "path": "day_05/metadata_forensics_day_05_chunk_norris",
       "day": 5,
       "lane": "metadata-forensics",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single et Time CORRECT, Mastery courant 2/2 CORRECT ; tentative historique 18 questions archivée en exception et exclue des succès.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1359,10 +1366,13 @@
       "path": "day_05/mobile_android_day_05_backup_spill",
       "day": 5,
       "lane": "mobile-android",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "blocked",
+      "reason": "Fiche documentée mais bloquée : Single APK absent du workspace et Time Trial sans assignment/answer_id/artefact ; seul le Mastery 3/3 est vérifiable.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1405,10 +1415,13 @@
       "path": "day_05/script_analysis_day_05_python_carrier_lab",
       "day": 5,
       "lane": "script-analysis",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "blocked",
+      "reason": "Fiche blocked : les deux JSON source sont vides (0 octet) et aucun prompt, assignment, artefact, PoC Python, answer_id ou manifest n’a été retrouvé.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
@@ -1451,10 +1464,13 @@
       "path": "day_05/warmups_day_05",
       "day": 5,
       "lane": "warmups",
-      "status": "missing",
-      "reason": "Preuves locales présentes, mais fiche non publiée.",
+      "status": "to_verify",
+      "reason": "Markdown complet ; Single CORRECT, Time Trial CORRECT et Mastery 23/23 CORRECT dans les journaux/manifests ; valeur Time non conservée dans le résumé source.",
       "published": false,
-      "modes": [],
+      "modes": [
+        "notes",
+        "expert"
+      ],
       "localizedModes": {
         "en": [],
         "pt": []
