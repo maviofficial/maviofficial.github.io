@@ -1,6 +1,6 @@
 # Suivi central des write-ups Huntress
 
-Généré le 2026-11-22T13:50:55.457Z.
+Généré le 2026-11-22T13:56:15.744Z.
 
 - Challenges inventoriés : **190**
 - Fiches publiées : **18**
@@ -31,11 +31,11 @@ Généré le 2026-11-22T13:50:55.457Z.
 | `day_03/mobile_android_day_03_intent_injection` | to_verify | notes, expert | 137 | Markdown reconstruit ; la source rapporte CORRECT pour Single, Time Trial et Mastery, mais le statut canonique reste blocked et les attempt_id ne figurent pas dans la fiche. Vérification de provenance requise. |
 | `day_03/script_analysis_day_03_batch_expansion` | to_verify | notes, expert | 147 | Markdown complet ; la source rapporte CORRECT pour Single 159/159, Time Trial 159/159 et Mastery 318/318. Revue technique et rendu encore requis. |
 | `day_03/warmups_day_03` | to_verify | notes, expert | 239 | Markdown complet ; la source rapporte CORRECT pour les trois modes et conserve les 13 réponses Mastery. Revue technique et rendu encore requise. |
-| `day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints` | missing | — | 32 | Preuves locales présentes, mais fiche non publiée. |
-| `day_04/metadata_forensics_day_04_picture_this` | missing | — | 67 | Preuves locales présentes, mais fiche non publiée. |
-| `day_04/mobile_android_day_04_pending_intent_relay` | missing | — | 64 | Preuves locales présentes, mais fiche non publiée. |
-| `day_04/script_analysis_day_04_shell_contrast` | missing | — | 65 | Preuves locales présentes, mais fiche non publiée. |
-| `day_04/warmups_day_04` | missing | — | 155 | Preuves locales présentes, mais fiche non publiée. |
+| `day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints` | to_verify | notes, expert | 32 | Markdown complet ; Single 32 champs reproduits localement sans submit archivé ; Time 32/32 CORRECT et Mastery 64/64 CORRECT dans les manifests. Revue du rendu encore requise. |
+| `day_04/metadata_forensics_day_04_picture_this` | to_verify | notes, expert | 67 | Markdown complet ; Single 1/1 CORRECT, quatre Time CORRECT, trois Mastery complets ACCEPTED puis CORRECT, variante compacte CORRECT ; une tentative exception explicitement exclue. |
+| `day_04/mobile_android_day_04_pending_intent_relay` | to_verify | notes, expert | 64 | Markdown complet mais statut blocked conservé : assignment Single et answer_id absents localement. Time et Mastery ont des manifests CORRECT ; les valeurs e860 de reproduction locale sont séparées de l'attempt aa2c validé. |
+| `day_04/script_analysis_day_04_shell_contrast` | to_verify | notes, expert | 65 | Markdown complet ; replays locaux 231/231 Single, 231/231 Time et 462/462 Mastery ; VALID.txt/manifests archivés CORRECT. Assignment Single détaillé absent, flags volontairement exclus. |
+| `day_04/warmups_day_04` | to_verify | notes, expert | 155 | Markdown complet ; Single reproduit localement sans submit détaillé ; trois Time manifests CORRECT et Mastery 18/18 CORRECT dans le manifest canonique. |
 | `day_05/binary_reverse_engineering_day_05_rust_runtime_shapes` | missing | — | 21 | Preuves locales présentes, mais fiche non publiée. |
 | `day_05/metadata_forensics_day_05_chunk_norris` | missing | — | 26 | Preuves locales présentes, mais fiche non publiée. |
 | `day_05/mobile_android_day_05_backup_spill` | missing | — | 22 | Preuves locales présentes, mais fiche non publiée. |
