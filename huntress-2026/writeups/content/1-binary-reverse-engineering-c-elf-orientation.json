@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "match": "1|binary-reverse-engineering|c-elf-orientation",
+  "status": "verified",
+  "sources": [
+    {
+      "path": "day_01/day_01.json",
+      "detail": "Catalogue local : id officiel, nom, titre, jour, lane et description du challenge."
+    },
+    {
+      "path": "day_01/gm_live_list.json",
+      "detail": "Relevé local des trois parcours ELF Aware : Single Solve, Time Trial et Mastery."
+    },
+    {
+      "path": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/poc.py",
+      "detail": "PoC local pour les artefacts Single Solve et Time Trial : parsing ELF statique, .huntress, .symtab, symbole et recover_code."
+    },
+    {
+      "path": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/poc_mastery.py",
+      "detail": "PoC local Mastery : association explicite des sets et answer_id aux ELF attribués, y compris le profil stripped."
+    },
+    {
+      "path": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/attempts/single_solve.json",
+      "detail": "Assignment Single Solve archivé avec les neuf questions, answer_id et formats exacts."
+    },
+    {
+      "path": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/attempts/mastery.json",
+      "detail": "Assignment Mastery archivé avec les deux sets de neuf questions et leurs formats exacts."
+    },
+    {
+      "path": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/artifacts/mastery/attempts/b9881bfe-78cf-4314-bebd-f4da57fd41d3/manifest.json",
+      "detail": "Manifeste local : deux livraisons Mastery, SHA-256 et verdict CORRECT."
+    },
+    {
+      "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_01\\binary_reverse_engineering_day_01_c_elf_orientation\\attempts\\single_solve.json",
+      "detail": "Assignment Single Solve lu en lecture seule depuis WSL, avec le même contrat de neuf champs."
+    },
+    {
+      "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_01\\binary_reverse_engineering_day_01_c_elf_orientation\\attempts\\time_trial.json",
+      "detail": "Assignment Time Trial lu en lecture seule depuis WSL, avec 36 answer_id répartis sur quatre slots."
+    },
+    {
+      "path": "huntress_2026.ctb — nœud ELF_Aware",
+      "detail": "Notes CherryTree et sorties historiques readelf/objdump/PoC. Les données d’accès présentes dans le nœud ne sont pas recopiées."
+    }
+  ],
+  "challenge": {
+    "id": "binary-reverse-engineering-day-01-c-elf-orientation",
+    "name": "⚙️ ELF Aware",
+    "title": "⚙️ ELF Aware",
+    "day": 1,
+    "lane": "binary-reverse-engineering",
+    "summary": "Before you can reverse anything, you have to learn to read. These plain C binaries are your primer: headers, section tables, symbol tables. Start with `readelf -h -S` and work your way down.",
+    "description": "Orientation Binary du Jour 1 : lire des binaires C simples en commençant par leur en-tête ELF, leurs sections et leurs tables de symboles.",
+    "modes": [
+      {
+        "mode": "single_solve",
+        "timer": "untimed",
+        "timerState": "no server deadline recorded locally",
+        "done": "Submit the nine exact values under the nine answer_id returned for the assigned evidence.zip."
+      },
+      {
+        "mode": "time_trial",
+        "timer": "server-enforced countdown",
+        "timerState": "The archived WSL assignment had deadline 2026-10-30T07:46:58.363Z; that timer is no longer running.",
+        "done": "Submit all 36 slot answers under the exact slot answer_id values before the deadline."
+      },
+      {
+        "mode": "mastery",
+        "timer": "bundle timer when a scored attempt is started",
+        "timerState": "The archived practice assignment had no deadline; another archived attempt recorded a deadline, now expired.",
+        "done": "Submit the nine answers for each of the two delivered evidence.zip sets under set1.* and set2.*."
+      }
+    ],
+    "question": {
+      "single_solve": [
+        {"question": "What ELF class is the executable?", "answerId": "elf_class", "artifact": "evidence.zip", "answerFormat": "exact_text; exact artifact-derived value only; use none only when the requested field is absent"},
+        {"question": "What byte order does the ELF header declare?", "answerId": "endianness", "artifact": "evidence.zip", "answerFormat": "exact_text; exact artifact-derived value only; use none only when the requested field is absent"},
+        {"question": "What machine architecture does the ELF header declare?", "answerId": "machine", "artifact": "evidence.zip", "answerFormat": "exact_text; exact artifact-derived value only; use none only when the requested field is absent"},
+        {"question": "What ELF object type is this file?", "answerId": "elf_type", "artifact": "evidence.zip", "answerFormat": "exact_text; exact artifact-derived value only; use none only when the requested field is absent"},
+        {"question": "Recover the exact string stored in the custom .huntress section.", "answerId": "marker", "artifact": "evidence.zip", "answerFormat": "exact_text; exact artifact-derived value only; use none only when the requested field is absent"},
+        {"question": "Does the final file retain a .symtab section? Answer true or false.", "answerId": "has_symtab", "artifact": "evidence.zip", "answerFormat": "enum: true or false"},
+        {"question": "Recover the designated analysis symbol", "answerId": "exported_symbol", "artifact": "evidence.zip", "answerFormat": "exact_text; exact artifact-derived value only; use none only when the requested field is absent"},
+        {"question": "Recover the constant returned by recover_code", "answerId": "recover_code", "artifact": "evidence.zip", "answerFormat": "integer; base-10 integer with no units or explanatory text"},
+        {"question": "Give the ELF entry point as lowercase hexadecimal with a 0x prefix.", "answerId": "entry_point", "artifact": "evidence.zip", "answerFormat": "pattern: lowercase hexadecimal with a 0x prefix and no explanatory text"}
+      ],
+      "time_trial": [
+        {"question": "What is the exact slot0 elf class value for field slot0_elf_class in the delivered evidence set?", "answerId": "slot0_elf_class", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot0 endianness value for field slot0_endianness in the delivered evidence set?", "answerId": "slot0_endianness", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot0 machine value for field slot0_machine in the delivered evidence set?", "answerId": "slot0_machine", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot0 elf type value for field slot0_elf_type in the delivered evidence set?", "answerId": "slot0_elf_type", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot0 marker value for field slot0_marker in the delivered evidence set?", "answerId": "slot0_marker", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot0 has symtab value for field slot0_has_symtab in the delivered evidence set?", "answerId": "slot0_has_symtab", "artifact": "evidence.zip", "answerFormat": "enum: true or false"},
+        {"question": "What is the exact slot0 exported symbol value for field slot0_exported_symbol in the delivered evidence set?", "answerId": "slot0_exported_symbol", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot0 recover code value for field slot0_recover_code in the delivered evidence set?", "answerId": "slot0_recover_code", "artifact": "evidence.zip", "answerFormat": "integer; base-10 integer"},
+        {"question": "What is the exact slot0 entry point value for field slot0_entry_point in the delivered evidence set?", "answerId": "slot0_entry_point", "artifact": "evidence.zip", "answerFormat": "pattern: lowercase hexadecimal with a 0x prefix"},
+        {"question": "What is the exact slot1 elf class value for field slot1_elf_class in the delivered evidence set?", "answerId": "slot1_elf_class", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot1 endianness value for field slot1_endianness in the delivered evidence set?", "answerId": "slot1_endianness", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot1 machine value for field slot1_machine in the delivered evidence set?", "answerId": "slot1_machine", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot1 elf type value for field slot1_elf_type in the delivered evidence set?", "answerId": "slot1_elf_type", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot1 marker value for field slot1_marker in the delivered evidence set?", "answerId": "slot1_marker", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot1 has symtab value for field slot1_has_symtab in the delivered evidence set?", "answerId": "slot1_has_symtab", "artifact": "evidence.zip", "answerFormat": "enum: true or false"},
+        {"question": "What is the exact slot1 exported symbol value for field slot1_exported_symbol in the delivered evidence set?", "answerId": "slot1_exported_symbol", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot1 recover code value for field slot1_recover_code in the delivered evidence set?", "answerId": "slot1_recover_code", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot1 entry point value for field slot1_entry_point in the delivered evidence set?", "answerId": "slot1_entry_point", "artifact": "evidence.zip", "answerFormat": "pattern: lowercase hexadecimal with a 0x prefix"},
+        {"question": "What is the exact slot2 elf class value for field slot2_elf_class in the delivered evidence set?", "answerId": "slot2_elf_class", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot2 endianness value for field slot2_endianness in the delivered evidence set?", "answerId": "slot2_endianness", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot2 machine value for field slot2_machine in the delivered evidence set?", "answerId": "slot2_machine", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot2 elf type value for field slot2_elf_type in the delivered evidence set?", "answerId": "slot2_elf_type", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot2 marker value for field slot2_marker in the delivered evidence set?", "answerId": "slot2_marker", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot2 has symtab value for field slot2_has_symtab in the delivered evidence set?", "answerId": "slot2_has_symtab", "artifact": "evidence.zip", "answerFormat": "enum: true or false"},
+        {"question": "What is the exact slot2 exported symbol value for field slot2_exported_symbol in the delivered evidence set?", "answerId": "slot2_exported_symbol", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot2 recover code value for field slot2_recover_code in the delivered evidence set?", "answerId": "slot2_recover_code", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot2 entry point value for field slot2_entry_point in the delivered evidence set?", "answerId": "slot2_entry_point", "artifact": "evidence.zip", "answerFormat": "pattern: lowercase hexadecimal with a 0x prefix"},
+        {"question": "What is the exact slot3 elf class value for field slot3_elf_class in the delivered evidence set?", "answerId": "slot3_elf_class", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot3 endianness value for field slot3_endianness in the delivered evidence set?", "answerId": "slot3_endianness", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot3 machine value for field slot3_machine in the delivered evidence set?", "answerId": "slot3_machine", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot3 elf type value for field slot3_elf_type in the delivered evidence set?", "answerId": "slot3_elf_type", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot3 marker value for field slot3_marker in the delivered evidence set?", "answerId": "slot3_marker", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot3 has symtab value for field slot3_has_symtab in the delivered evidence set?", "answerId": "slot3_has_symtab", "artifact": "evidence.zip", "answerFormat": "enum: true or false"},
+        {"question": "What is the exact slot3 exported symbol value for field slot3_exported_symbol in the delivered evidence set?", "answerId": "slot3_exported_symbol", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot3 recover code value for field slot3_recover_code in the delivered evidence set?", "answerId": "slot3_recover_code", "artifact": "evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What is the exact slot3 entry point value for field slot3_entry_point in the delivered evidence set?", "answerId": "slot3_entry_point", "artifact": "evidence.zip", "answerFormat": "pattern: lowercase hexadecimal with a 0x prefix"}
+      ],
+      "mastery": [
+        {"question": "What ELF class is the executable?", "answerId": "set1.elf_class", "artifact": "delivery 1: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What byte order does the ELF header declare?", "answerId": "set1.endianness", "artifact": "delivery 1: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What machine architecture does the ELF header declare?", "answerId": "set1.machine", "artifact": "delivery 1: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What ELF object type is this file?", "answerId": "set1.elf_type", "artifact": "delivery 1: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "Recover the exact string stored in the custom .huntress section.", "answerId": "set1.marker", "artifact": "delivery 1: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "Does the final file retain a .symtab section? Answer true or false.", "answerId": "set1.has_symtab", "artifact": "delivery 1: evidence.zip", "answerFormat": "enum: true or false"},
+        {"question": "Recover the designated analysis symbol", "answerId": "set1.exported_symbol", "artifact": "delivery 1: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "Recover the constant returned by recover_code", "answerId": "set1.recover_code", "artifact": "delivery 1: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "Give the ELF entry point as lowercase hexadecimal with a 0x prefix.", "answerId": "set1.entry_point", "artifact": "delivery 1: evidence.zip", "answerFormat": "pattern: lowercase hexadecimal with a 0x prefix"},
+        {"question": "What ELF class is the executable?", "answerId": "set2.elf_class", "artifact": "delivery 2: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What byte order does the ELF header declare?", "answerId": "set2.endianness", "artifact": "delivery 2: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What machine architecture does the ELF header declare?", "answerId": "set2.machine", "artifact": "delivery 2: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "What ELF object type is this file?", "answerId": "set2.elf_type", "artifact": "delivery 2: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "Recover the exact string stored in the custom .huntress section.", "answerId": "set2.marker", "artifact": "delivery 2: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "Does the final file retain a .symtab section? Answer true or false.", "answerId": "set2.has_symtab", "artifact": "delivery 2: evidence.zip", "answerFormat": "enum: true or false"},
+        {"question": "Recover the designated analysis symbol", "answerId": "set2.exported_symbol", "artifact": "delivery 2: evidence.zip", "answerFormat": "exact_text"},
+        {"question": "Recover the constant returned by recover_code", "answerId": "set2.recover_code", "artifact": "delivery 2: evidence.zip", "answerFormat": "integer; base-10 integer"},
+        {"question": "Give the ELF entry point as lowercase hexadecimal with a 0x prefix.", "answerId": "set2.entry_point", "artifact": "delivery 2: evidence.zip", "answerFormat": "pattern: lowercase hexadecimal with a 0x prefix"}
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "name": "evidence.zip / symbol-orientation.elf",
+      "purpose": "Single Solve ELF used for the header, custom section, symbol-table and recover_code answers.",
+      "sha256": "90bb41ce9d55b924436486cb123db1d0a79a885697599511c44da5c336fad9b4",
+      "memberSha256": "5098bda9538efc474e224fab8918dec9aa6f80996b213ffa78791aa923ebedbe",
+      "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_01\\binary_reverse_engineering_day_01_c_elf_orientation\\artifacts\\single\\evidence.zip"
+    },
+    {
+      "name": "01_evidence.zip / stripped-profile.elf",
+      "purpose": "Mastery delivery 1: stripped profile with no .symtab and no named analysis symbol; recover_code is proved by the unique constant-return pattern.",
+      "sha256": "0f1b9afeaef7d504563e460df9ee52ad7d010736429b5a1b137419c94f3f4978",
+      "memberSha256": "0334283017d279785eebf542e3ff3f7ac3fad36c2db8a216499f31a1d8db4385",
+      "path": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/artifacts/mastery/attempts/b9881bfe-78cf-4314-bebd-f4da57fd41d3/01_evidence.zip"
+    },
+    {
+      "name": "02_evidence.zip / immediate-recovery.elf",
+      "purpose": "Mastery delivery 2: ELF retaining .symtab and recover_code; the PoC locates the named function and reads its immediate return constant.",
+      "sha256": "7151db62bad2b6865693a1e6dd9af63f8aaf14a6227a388eb44d1c7b3931ed84",
+      "memberSha256": "1a77ad2615a5e7b2ae7deb48ac0071d525981b2c1d10065f95426a26208119d5",
+      "path": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/artifacts/mastery/attempts/b9881bfe-78cf-4314-bebd-f4da57fd41d3/02_evidence.zip"
+    },
+    {
+      "name": "01_evidence.zip / slot-0.elf … slot-3.elf",
+      "purpose": "Archived WSL Time Trial delivery with four ELF members. It is kept as evidence for the c508d2c1 assignment and verdict; the historical FAST trace used for the flag is a separate attempt and is not conflated with these member hashes.",
+      "sha256": "60e72e4bdb60a5e848b8ec091382399110713bc57a16e94d3e0e48167e7877a2",
+      "members": [
+        {"name": "slot-0.elf", "bytes": 15560, "sha256": "1a77ad2615a5e7b2ae7deb48ac0071d525981b2c1d10065f95426a26208119d5"},
+        {"name": "slot-1.elf", "bytes": 15560, "sha256": "fe00f21a2e5f24729b722f595398f68e9045602b78888b143594c3d61b045f89"},
+        {"name": "slot-2.elf", "bytes": 15560, "sha256": "fe00f21a2e5f24729b722f595398f68e9045602b78888b143594c3d61b045f89"},
+        {"name": "slot-3.elf", "bytes": 15560, "sha256": "fe00f21a2e5f24729b722f595398f68e9045602b78888b143594c3d61b045f89"}
+      ],
+      "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_01\\binary_reverse_engineering_day_01_c_elf_orientation\\artifacts\\time\\attempts\\c508d2c1-013a-4e27-984b-eff0491cf24a\\01_evidence.zip"
+    }
+  ],
+  "derivedAnswers": [
+    {
+      "mode": "single_solve",
+      "variant": "symbol-orientation.elf",
+      "source": "local reproduction from exact WSL archive bytes",
+      "answers": {"elf_class": "ELF64", "endianness": "little", "machine": "x86-64", "elf_type": "ET_EXEC", "marker": "BR01-SYMBOL-ORIENTATION", "has_symtab": "true", "exported_symbol": "recover_code", "recover_code": "1337", "entry_point": "0x401030"}
+    },
+    {
+      "mode": "mastery",
+      "variant": "b9881bfe-78cf-4314-bebd-f4da57fd41d3",
+      "source": "local reproduction from exact archived delivery bytes",
+      "answers": {"set1.elf_class": "ELF64", "set1.endianness": "little", "set1.machine": "x86-64", "set1.elf_type": "ET_EXEC", "set1.marker": "BR01-STRIPPED-PROFILE", "set1.has_symtab": "false", "set1.exported_symbol": "none", "set1.recover_code": "4099", "set1.entry_point": "0x401030", "set2.elf_class": "ELF64", "set2.endianness": "little", "set2.machine": "x86-64", "set2.elf_type": "ET_EXEC", "set2.marker": "BR01-IMMEDIATE-RECOVERY", "set2.has_symtab": "true", "set2.exported_symbol": "recover_code", "set2.recover_code": "7331", "set2.entry_point": "0x401030"}
+    },
+    {
+      "mode": "time_trial",
+      "variant": "historical FAST trace; attempt owned:0b229e1c4cf48431c9fb",
+      "source": "historical CherryTree trace; kept separate from the WSL c508d2c1 archive",
+      "answers": {"slot0_elf_class": "ELF64", "slot0_endianness": "little", "slot0_machine": "x86-64", "slot0_elf_type": "ET_EXEC", "slot0_marker": "BR01-SYMBOL-ORIENTATION", "slot0_has_symtab": "true", "slot0_exported_symbol": "recover_code", "slot0_recover_code": "1337", "slot0_entry_point": "0x401030", "slot1_elf_class": "ELF64", "slot1_endianness": "little", "slot1_machine": "x86-64", "slot1_elf_type": "ET_EXEC", "slot1_marker": "BR01-SECTION-BEACON", "slot1_has_symtab": "true", "slot1_exported_symbol": "inspect_section", "slot1_recover_code": "none", "slot1_entry_point": "0x401030", "slot2_elf_class": "ELF64", "slot2_endianness": "little", "slot2_machine": "x86-64", "slot2_elf_type": "ET_EXEC", "slot2_marker": "BR01-SECTION-BEACON", "slot2_has_symtab": "true", "slot2_exported_symbol": "inspect_section", "slot2_recover_code": "none", "slot2_entry_point": "0x401030", "slot3_elf_class": "ELF64", "slot3_endianness": "little", "slot3_machine": "x86-64", "slot3_elf_type": "ET_EXEC", "slot3_marker": "BR01-STRIPPED-PROFILE", "slot3_has_symtab": "false", "slot3_exported_symbol": "none", "slot3_recover_code": "none", "slot3_entry_point": "0x401030"}
+    }
+  ],
+  "commands": [
+    {
+      "shell": "bash",
+      "command": "readelf -h symbol-orientation.elf",
+      "output": "Class: ELF64; Data: 2's complement, little endian; Type: EXEC (Executable file); Machine: Advanced Micro Devices X86-64; Entry point address: 0x401030.",
+      "provenance": "historical",
+      "source": "huntress_2026.ctb — nœud ELF_Aware"
+    },
+    {
+      "shell": "bash",
+      "command": "readelf -p .huntress symbol-orientation.elf",
+      "output": "String dump of section '.huntress': BR01-SYMBOL-ORIENTATION.",
+      "provenance": "historical",
+      "source": "huntress_2026.ctb — nœud ELF_Aware"
+    },
+    {
+      "shell": "bash",
+      "command": "readelf -SW symbol-orientation.elf | grep -E '\\.symtab[[:space:]]'",
+      "output": ".symtab SYMTAB present.",
+      "provenance": "historical",
+      "source": "huntress_2026.ctb — nœud ELF_Aware"
+    },
+    {
+      "shell": "bash",
+      "command": "readelf -Ws symbol-orientation.elf | grep recover_code",
+      "output": "GLOBAL FUNC recover_code at 0x401120.",
+      "provenance": "historical",
+      "source": "huntress_2026.ctb — nœud ELF_Aware"
+    },
+    {
+      "shell": "bash",
+      "command": "objdump -d -M intel --disassemble=recover_code symbol-orientation.elf",
+      "output": "0x401120: mov eax,0x539; ret — 0x539 is 1337.",
+      "provenance": "historical",
+      "source": "huntress_2026.ctb — nœud ELF_Aware"
+    },
+    {
+      "shell": "Python",
+      "command": "poc.py / poc_mastery.py",
+      "output": "The PoCs read the exact assigned bytes, associate fields to the actual ELF members, handle stripped profiles without inventing symbols, and prepare answers under the exact answer_id values. No binary execution and no network call were used for this local reproduction.",
+      "provenance": "local reproduction",
+      "source": "day_01/binary_reverse_engineering_day_01_c_elf_orientation/poc.py and poc_mastery.py"
+    }
+  ],
+  "annotations": [
+    {"type": "observation", "title": "Le header donne le cadre", "text": "La classe, l’endianness, la machine, le type et le point d’entrée sont des champs directs de l’en-tête ELF. La valeur lue doit rester exactement au format demandé."},
+    {"type": "observation", "title": "La section custom porte le marqueur", "text": "La section .huntress est une preuve distincte du header : elle doit être lue directement, sans déduire la chaîne depuis le nom du fichier."},
+    {"type": "hypothesis", "title": "Le symbole désigné doit être confirmé", "text": "La présence d’un nom dans .symtab ne suffit pas à parler d’export dynamique. Le PoC vérifie la table, le type du symbole et son association avec le code."},
+    {"type": "declic", "title": "Le retour se lit dans les octets", "text": "Pour recover_code, le désassemblage de la fonction nommée montre mov eax,0x539 puis ret; les variantes stripped utilisent seulement un motif constant unique démontré par le PoC."},
+    {"type": "fausse-piste", "title": "Ne pas mélanger les livraisons", "text": "Les valeurs Single Solve, Time Trial et Mastery viennent de variantes différentes. Le Time Trial historique utilisé pour le flag est conservé séparément de l’archive WSL c508d2c1; aucune valeur n’est transférée d’un autre mode."},
+    {"type": "strategy", "title": "Automatiser le contrat, pas le verdict", "text": "Le PoC automatise le parsing, le hash et le routage des answer_id, mais le verdict reste celui du Game Master archivé. Il n’exécute pas le binaire et ne soumet pas pendant cette reconstruction."},
+    {"type": "validation", "title": "Deux validations officielles sont archivées", "text": "Le manifeste WSL Time Trial contient un submit CORRECT sur 36 answer_id; le manifeste local Mastery b9881bfe contient un submit CORRECT sur les 18 answer_id set1/set2. Le flag est recopié uniquement depuis une trace historique CORRECT distincte, avec son attempt_id."}
+  ],
+  "expertNotes": "ELF Aware se résout par couches : magic et en-tête, sections, symboles, puis code. La voie robuste est de lire les octets exacts de l’archive, de calculer la classe ELF64, l’endianness little, x86-64, ET_EXEC et l’entry point, puis de vérifier .huntress et .symtab. Dans le profil nommé, recover_code est localisé par la table des symboles et son immédiat est décodé statiquement. Dans le profil stripped, has_symtab=false et exported_symbol=none sont des résultats de l’absence démontrée; le PoC n’invente pas de nom. En Mastery, l’association se fait par livraison et non par un ordre supposé des noms.",
+  "personalNotes": "J’ai créé un framework personnel pour faire le cycle du Game Master, du téléchargement et du PoC jusqu’au verdict. Pour ELF Aware, les traces montrent le passage par readelf pour les headers, .huntress et .symtab, puis objdump pour lire la constante de recover_code. Le point important reste de garder chaque variante et chaque tentative séparées : le Time Trial historique et le Mastery local n’utilisent pas les mêmes livraisons.",
+  "validation": [
+    {
+      "challengeId": "binary-reverse-engineering-day-01-c-elf-orientation",
+      "mode": "single_solve",
+      "attemptId": "8068e0e7-465e-4829-a593-596f73b97291",
+      "answerId": ["elf_class", "endianness", "machine", "elf_type", "marker", "has_symtab", "exported_symbol", "recover_code", "entry_point"],
+      "result": "LOCAL_REPRODUCTION",
+      "source": "WSL single_solve assignment + exact evidence.zip bytes + local poc.py; no Game Master submit record was archived in that JSON."
+    },
+    {
+      "challengeId": "binary-reverse-engineering-day-01-c-elf-orientation/time_trial",
+      "mode": "time_trial",
+      "attemptId": "c508d2c1-013a-4e27-984b-eff0491cf24a",
+      "answerId": ["slot0_elf_class", "slot0_endianness", "slot0_machine", "slot0_elf_type", "slot0_marker", "slot0_has_symtab", "slot0_exported_symbol", "slot0_recover_code", "slot0_entry_point", "slot1_elf_class", "slot1_endianness", "slot1_machine", "slot1_elf_type", "slot1_marker", "slot1_has_symtab", "slot1_exported_symbol", "slot1_recover_code", "slot1_entry_point", "slot2_elf_class", "slot2_endianness", "slot2_machine", "slot2_elf_type", "slot2_marker", "slot2_has_symtab", "slot2_exported_symbol", "slot2_recover_code", "slot2_entry_point", "slot3_elf_class", "slot3_endianness", "slot3_machine", "slot3_elf_type", "slot3_marker", "slot3_has_symtab", "slot3_exported_symbol", "slot3_recover_code", "slot3_entry_point"],
+      "result": "CORRECT",
+      "source": "WSL artifacts/time/attempts/c508d2c1-013a-4e27-984b-eff0491cf24a/manifest.json; archived verdict_at_archiving=solved and submit result=CORRECT."
+    },
+    {
+      "challengeId": "binary-reverse-engineering-day-01-c-elf-orientation/mastery",
+      "mode": "mastery",
+      "attemptId": "b9881bfe-78cf-4314-bebd-f4da57fd41d3",
+      "answerId": ["set1.elf_class", "set1.endianness", "set1.machine", "set1.elf_type", "set1.marker", "set1.has_symtab", "set1.exported_symbol", "set1.recover_code", "set1.entry_point", "set2.elf_class", "set2.endianness", "set2.machine", "set2.elf_type", "set2.marker", "set2.has_symtab", "set2.exported_symbol", "set2.recover_code", "set2.entry_point"],
+      "result": "CORRECT",
+      "source": "day_01/.../artifacts/mastery/attempts/b9881bfe-78cf-4314-bebd-f4da57fd41d3/manifest.json; verdict_at_archiving=CORRECT."
+    },
+    {
+      "challengeId": "binary-reverse-engineering-day-01-c-elf-orientation/time_trial",
+      "mode": "time_trial",
+      "attemptId": "owned:0b229e1c4cf48431c9fb",
+      "answerId": ["slot0_elf_class", "slot0_endianness", "slot0_machine", "slot0_elf_type", "slot0_marker", "slot0_has_symtab", "slot0_exported_symbol", "slot0_recover_code", "slot0_entry_point", "slot1_elf_class", "slot1_endianness", "slot1_machine", "slot1_elf_type", "slot1_marker", "slot1_has_symtab", "slot1_exported_symbol", "slot1_recover_code", "slot1_entry_point", "slot2_elf_class", "slot2_endianness", "slot2_machine", "slot2_elf_type", "slot2_marker", "slot2_has_symtab", "slot2_exported_symbol", "slot2_recover_code", "slot2_entry_point", "slot3_elf_class", "slot3_endianness", "slot3_machine", "slot3_elf_type", "slot3_marker", "slot3_has_symtab", "slot3_exported_symbol", "slot3_recover_code", "slot3_entry_point"],
+      "result": "CORRECT",
+      "source": "huntress_2026.ctb — historical FAST submit trace with solved_by.name=mavi; kept separate from attempt c508d2c1."
+    }
+  ],
+  "flag": {
+    "value": "2b3148b5b226de7704d879ae719ef0c2",
+    "verified": true,
+    "challengeId": "binary-reverse-engineering-day-01-c-elf-orientation/time_trial",
+    "variant": "time_trial",
+    "attemptId": "owned:0b229e1c4cf48431c9fb",
+    "answerId": ["slot0_elf_class", "slot0_endianness", "slot0_machine", "slot0_elf_type", "slot0_marker", "slot0_has_symtab", "slot0_exported_symbol", "slot0_recover_code", "slot0_entry_point", "slot1_elf_class", "slot1_endianness", "slot1_machine", "slot1_elf_type", "slot1_marker", "slot1_has_symtab", "slot1_exported_symbol", "slot1_recover_code", "slot1_entry_point", "slot2_elf_class", "slot2_endianness", "slot2_machine", "slot2_elf_type", "slot2_marker", "slot2_has_symtab", "slot2_exported_symbol", "slot2_recover_code", "slot2_entry_point", "slot3_elf_class", "slot3_endianness", "slot3_machine", "slot3_elf_type", "slot3_marker", "slot3_has_symtab", "slot3_exported_symbol", "slot3_recover_code", "slot3_entry_point"],
+    "method": "local static ELF PoC followed by the archived Game Master submit",
+    "verdict": "CORRECT",
+    "source": "huntress_2026.ctb — historical ELF Aware FAST submit trace; no private access data copied."
+  }
+}

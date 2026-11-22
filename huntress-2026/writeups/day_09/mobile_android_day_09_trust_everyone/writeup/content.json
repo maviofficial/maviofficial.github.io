@@ -1,0 +1,637 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_09/mobile_android_day_09_trust_everyone",
+  "day": 9,
+  "lane": "mobile-android",
+  "status": "verified",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "9|mobile-android|trust-everyone",
+    "status": "verified",
+    "evidenceStatus": "verified_from_mavi_assignments_apk_hashes_offline_poc_replay_manifests_and_owned_receipts",
+    "sources": [
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\poc.py",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\poc_mastery.py",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027_test_account\\day_09\\mobile_android_day_09_trust_everyone\\poc.py",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027_test_account\\day_09\\mobile_android_day_09_trust_everyone\\poc_mastery.py",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\attempts\\single_solve.json",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\attempts\\time_trial.json",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\attempts\\mastery.json",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\artifacts\\time\\attempts\\6428df68-d3ae-4b96-bcec-a07780244c6c\\manifest.json",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\artifacts\\mastery\\attempts\\b5c21321-d711-4b80-bfce-8e4538a1e31c\\manifest.json",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\owned\\single",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\owned\\time",
+      "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_09\\mobile_android_day_09_trust_everyone\\owned\\mastery"
+    ],
+    "challenge": {
+      "id": "mobile-android-day-09-trust-everyone",
+      "title": "📱 Trust Everyone",
+      "day": 9,
+      "lane": "mobile-android",
+      "summary": "Exploit a challenge CA accepted by a permissive trust implementation.",
+      "description": "Exploit a challenge CA accepted by a permissive trust implementation.",
+      "modes": {
+        "single_solve": {
+          "id": "mobile-android-day-09-trust-everyone",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": 1,
+          "answer_ids": [
+            "answer"
+          ],
+          "answer_format": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text",
+          "attempt_id": "ab5ceca8-418f-4b3b-8fbb-c43dd79b4f8d",
+          "deadline": null,
+          "evidence_status": "Mavi attempts/single_solve.json assignment + owned/single CORRECT header"
+        },
+        "time_trial": {
+          "id": "mobile-android-day-09-trust-everyone/time_trial",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": 1,
+          "answer_ids": [
+            "answer"
+          ],
+          "answer_format": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text",
+          "attempt_id": "6428df68-d3ae-4b96-bcec-a07780244c6c",
+          "started_at": "2026-10-30T07:42:42.639Z",
+          "deadline": "2026-10-30T07:43:32.639Z",
+          "evidence_status": "Mavi assignment + local manifest submit CORRECT + owned/time CORRECT header; deadline elapsed"
+        },
+        "mastery": {
+          "id": "mobile-android-day-09-trust-everyone/mastery",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": 5,
+          "answer_ids": [
+            "set1.answer",
+            "set2.answer",
+            "set3.answer",
+            "set4.answer",
+            "set5.answer"
+          ],
+          "answer_format": "Under each exact answer_id, submit only ANS- followed by 16 uppercase hexadecimal characters; no spaces or explanatory text",
+          "attempt_id": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+          "started_at": "2026-10-30T07:47:00.355Z",
+          "deadline": null,
+          "evidence_status": "Mavi assignment + local manifest submit CORRECT + owned/mastery CORRECT header"
+        }
+      },
+      "question": {
+        "single_solve": {
+          "id": "answer",
+          "case_id": "MOB-09-FA83E02832",
+          "package": "com.huntress.mobile.d09.vfa83e028326f",
+          "artifact": "trust_everyone.apk",
+          "text": "For case MOB-09-FA83E02832 in package com.huntress.mobile.d09.vfa83e028326f: Exploit a challenge CA accepted by a permissive trust implementation. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact"
+        },
+        "time_trial": {
+          "id": "answer",
+          "case_id": "MOB-09-72F5DB6C9B",
+          "package": "com.huntress.mobile.d09.v72f5db6c9bc0",
+          "artifact": "trust_everyone_time_trial.apk",
+          "text": "For case MOB-09-72F5DB6C9B in package com.huntress.mobile.d09.v72f5db6c9bc0: Exploit a challenge CA accepted by a permissive trust implementation. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact"
+        },
+        "mastery": [
+          {
+            "id": "set1.answer",
+            "set": 1,
+            "case_id": "MOB-09-D50A867167",
+            "package": "com.huntress.mobile.d09.vd50a8671675e",
+            "artifact": "delivery 1: trust_everyone_mastery_01.apk",
+            "text": "For case MOB-09-D50A867167 in package com.huntress.mobile.d09.vd50a8671675e: Exploit a challenge CA accepted by a permissive trust implementation. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "id": "set2.answer",
+            "set": 2,
+            "case_id": "MOB-09-BE5EAFB96F",
+            "package": "com.huntress.mobile.d09.vbe5eafb96f81",
+            "artifact": "delivery 2: trust_everyone_mastery_02.apk",
+            "text": "For case MOB-09-BE5EAFB96F in package com.huntress.mobile.d09.vbe5eafb96f81: Exploit a challenge CA accepted by a permissive trust implementation. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "id": "set3.answer",
+            "set": 3,
+            "case_id": "MOB-09-0FF13536E8",
+            "package": "com.huntress.mobile.d09.v0ff13536e8a8",
+            "artifact": "delivery 3: trust_everyone_mastery_03.apk",
+            "text": "For case MOB-09-0FF13536E8 in package com.huntress.mobile.d09.v0ff13536e8a8: Exploit a challenge CA accepted by a permissive trust implementation. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "id": "set4.answer",
+            "set": 4,
+            "case_id": "MOB-09-39E9E0FC4D",
+            "package": "com.huntress.mobile.d09.v39e9e0fc4d87",
+            "artifact": "delivery 4: trust_everyone_mastery_04.apk",
+            "text": "For case MOB-09-39E9E0FC4D in package com.huntress.mobile.d09.v39e9e0fc4d87: Exploit a challenge CA accepted by a permissive trust implementation. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "id": "set5.answer",
+            "set": 5,
+            "case_id": "MOB-09-FB584ADFEC",
+            "package": "com.huntress.mobile.d09.vfb584adfec8a",
+            "artifact": "delivery 5: trust_everyone_mastery_05.apk",
+            "text": "For case MOB-09-FB584ADFEC in package com.huntress.mobile.d09.vfb584adfec8a: Exploit a challenge CA accepted by a permissive trust implementation. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          }
+        ]
+      },
+      "answerId": {
+        "single_solve": "answer",
+        "time_trial": "answer",
+        "mastery": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer",
+          "set4.answer",
+          "set5.answer"
+        ]
+      },
+      "answerFormat": {
+        "single_solve": "ANS- followed by exactly 16 uppercase hexadecimal characters; exact; no spaces or explanatory text",
+        "time_trial": "ANS- followed by exactly 16 uppercase hexadecimal characters; exact; no spaces or explanatory text",
+        "mastery": "One value in the same format under each of the five exact answer_id keys"
+      },
+      "done": "The challenge is complete when the Single answer, the Time Trial answer, or all five Mastery answers are submitted under the exact answer_id keys and the Game Master returns CORRECT. This writeup performed no submit or retry."
+    },
+    "artifacts": [
+      {
+        "name": "trust_everyone.apk",
+        "purpose": "Mavi Single APK; contains AndroidManifest.xml, classes.dex, assets/huntress_puzzle.json, and three META-INF entries.",
+        "sha256": "7c1f182a03ec7852f49d8ed138457d62d122f0cbe17babe217a5fb35a3060a0a",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/single/trust_everyone.apk",
+        "mode": "single_solve",
+        "answer_id": "answer",
+        "available_local": true,
+        "provenance": "Mavi attempts/single_solve.json assignment + local APK bytes"
+      },
+      {
+        "name": "trust_everyone_1.apk",
+        "purpose": "Local Single mirror; byte-for-byte duplicate of trust_everyone.apk, not an independent assignment.",
+        "sha256": "7c1f182a03ec7852f49d8ed138457d62d122f0cbe17babe217a5fb35a3060a0a",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/single/trust_everyone_1.apk",
+        "mode": "single_solve",
+        "answer_id": "answer",
+        "duplicate_of": "trust_everyone.apk",
+        "available_local": true,
+        "provenance": "Mavi local artifact folder; same SHA-256 and same six ZIP members"
+      },
+      {
+        "name": "01_trust_everyone_time_trial.apk",
+        "purpose": "Mavi Time Trial APK bound to answer for attempt 6428df68-d3ae-4b96-bcec-a07780244c6c.",
+        "sha256": "f6e2770c542d08a3ba0a558a679ed677468b1f8e8ff5eb3a15eb01f6af9903d7",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/time/attempts/6428df68-d3ae-4b96-bcec-a07780244c6c/01_trust_everyone_time_trial.apk",
+        "mode": "time_trial",
+        "answer_id": "answer",
+        "attempt_id": "6428df68-d3ae-4b96-bcec-a07780244c6c",
+        "available_local": true,
+        "provenance": "Mavi time assignment + local manifest"
+      },
+      {
+        "name": "01_trust_everyone_mastery_01.apk",
+        "purpose": "Mavi Mastery delivery 1 bound to set1.answer.",
+        "sha256": "8404e8f71dbab11e739e8420f268bb115fe491f60f08b423794046a959ea1cee",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/mastery/attempts/b5c21321-d711-4b80-bfce-8e4538a1e31c/01_trust_everyone_mastery_01.apk",
+        "mode": "mastery",
+        "answer_id": "set1.answer",
+        "attempt_id": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "delivery": 0,
+        "available_local": true,
+        "provenance": "Mavi Mastery assignment + local manifest delivery 0"
+      },
+      {
+        "name": "02_trust_everyone_mastery_02.apk",
+        "purpose": "Mavi Mastery delivery 2 bound to set2.answer.",
+        "sha256": "0607d508b68dbb23f9bbeb5f8149aff761f6abb54160edeb82e6be3147b3b1ad",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/mastery/attempts/b5c21321-d711-4b80-bfce-8e4538a1e31c/02_trust_everyone_mastery_02.apk",
+        "mode": "mastery",
+        "answer_id": "set2.answer",
+        "attempt_id": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "delivery": 1,
+        "available_local": true,
+        "provenance": "Mavi Mastery assignment + local manifest delivery 1"
+      },
+      {
+        "name": "03_trust_everyone_mastery_03.apk",
+        "purpose": "Mavi Mastery delivery 3 bound to set3.answer.",
+        "sha256": "53dda00fafdb3d26bb7f54a69c345f484cf1a67eacb2718ce549fd7f3c936dcd",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/mastery/attempts/b5c21321-d711-4b80-bfce-8e4538a1e31c/03_trust_everyone_mastery_03.apk",
+        "mode": "mastery",
+        "answer_id": "set3.answer",
+        "attempt_id": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "delivery": 2,
+        "available_local": true,
+        "provenance": "Mavi Mastery assignment + local manifest delivery 2"
+      },
+      {
+        "name": "04_trust_everyone_mastery_04.apk",
+        "purpose": "Mavi Mastery delivery 4 bound to set4.answer.",
+        "sha256": "22823d9854af7452a94294808794a7fed0a51aabf5a325f705f7556cdd133f0d",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/mastery/attempts/b5c21321-d711-4b80-bfce-8e4538a1e31c/04_trust_everyone_mastery_04.apk",
+        "mode": "mastery",
+        "answer_id": "set4.answer",
+        "attempt_id": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "delivery": 3,
+        "available_local": true,
+        "provenance": "Mavi Mastery assignment + local manifest delivery 3"
+      },
+      {
+        "name": "05_trust_everyone_mastery_05.apk",
+        "purpose": "Mavi Mastery delivery 5 bound to set5.answer.",
+        "sha256": "2ae3324ebc6ea627a2b9993363c7f51f84c33683f120aef5ed04585cfcbc6a82",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/artifacts/mastery/attempts/b5c21321-d711-4b80-bfce-8e4538a1e31c/05_trust_everyone_mastery_05.apk",
+        "mode": "mastery",
+        "answer_id": "set5.answer",
+        "attempt_id": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "delivery": 4,
+        "available_local": true,
+        "provenance": "Mavi Mastery assignment + local manifest delivery 4"
+      }
+    ],
+    "commands": [
+      {
+        "shell": "Python 3",
+        "command": "Load Mavi poc.py and poc_mastery.py; build local contexts from attempts/*.json and exact APK paths; call solve() and audit_last_answers(); do not import networking modules or call the Game Master.",
+        "output": "Single: Puzzle Day 09 trust_everyone.apk!assets/huntress_puzzle.json | codec=base64 | code valide; single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s); answers={answer: ANS-3D3B80395240B8EE}. Time: Puzzle Day 09 trust_everyone_time_trial.apk!assets/huntress_puzzle.json | codec=base64 | code valide; time_trial | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s); answers={answer: ANS-BC0D4965CAB66142}. Mastery: five codec=base64 valid-puzzle lines; mastery | 5/5 réponse(s) prouvées | 5 APK/ZIP attribué(s); answers={set1.answer: ANS-3F26B4CA4FFAD798, set2.answer: ANS-9D8FFC791BEC5178, set3.answer: ANS-6469D1FAC8E5E871, set4.answer: ANS-51928882C0A5C4CD, set5.answer: ANS-342515B3E90EAD57}.",
+        "source": "Mavi poc.py, poc_mastery.py, attempts/*.json, artifacts/**/*.apk",
+        "provenance": "replay from local bytes only; no submit or retry"
+      },
+      {
+        "shell": "Python 3 / hashlib + zipfile",
+        "command": "Hash every APK and inspect only ZIP names, assets/huntress_puzzle.json, classes.dex labels, and AndroidManifest.xml size.",
+        "output": "All seven APKs are 12704 bytes and have six ZIP members: AndroidManifest.xml, assets/huntress_puzzle.json, classes.dex, and three META-INF entries. Single and trust_everyone_1 share SHA-256 7c1f182a03ec7852f49d8ed138457d62d122f0cbe17babe217a5fb35a3060a0a. Time is f6e2770c542d08a3ba0a558a679ed677468b1f8e8ff5eb3a15eb01f6af9903d7. Mastery deliveries are 8404e8f71dbab11e739e8420f268bb115fe491f60f08b423794046a959ea1cee, 0607d508b68dbb23f9bbeb5f8149aff761f6abb54160edeb82e6be3147b3b1ad, 53dda00fafdb3d26bb7f54a69c345f484cf1a67eacb2718ce549fd7f3c936dcd, 22823d9854af7452a94294808794a7fed0a51aabf5a325f705f7556cdd133f0d, 2ae3324ebc6ea627a2b9993363c7f51f84c33683f120aef5ed04585cfcbc6a82.",
+        "source": "Mavi artifacts and attempts manifests",
+        "provenance": "hashes recalculated from local WSL bytes"
+      },
+      {
+        "shell": "Python 3 / ZIP asset and DEX scan",
+        "command": "For each exact APK, read assets/huntress_puzzle.json and scan classes.dex strings; do not execute the APK.",
+        "output": "Every puzzle asset has schema=huntress.mobile.puzzle.v1, day=9, codec=base64. DEX identity labels match the assignments: MOB-09-FA83E02832, MOB-09-72F5DB6C9B, MOB-09-D50A867167, MOB-09-BE5EAFB96F, MOB-09-0FF13536E8, MOB-09-39E9E0FC4D, MOB-09-FB584ADFEC and their matching com.huntress.mobile.d09 packages.",
+        "source": "Mavi APK bytes + poc.py static parser",
+        "provenance": "asset/DEX identity correlation is local evidence, not a server call"
+      },
+      {
+        "shell": "WSL aapt + strings",
+        "command": "aapt dump xmltree trust_everyone.apk AndroidManifest.xml; strings -a classes.dex | grep -i -E 'trust|x509|ssl|https|certificate|backend|huntress|challenge|unlock'.",
+        "output": "Package com.huntress.mobile.d09.vfa83e028326f; min/target SDK 23; INTERNET permission; usesCleartextTraffic=0x0; meta-data huntress.day=9; meta-data huntress.mechanic=permissive X509 trust manager; exported MainActivity and ChallengeActivity; deep link huntress09://trust-everyone/unlock. DEX strings include DAY-09:trust_manager:permissive X509 trust manager and the assigned case reference.",
+        "source": "Mavi Single APK AndroidManifest.xml and classes.dex",
+        "provenance": "static Android inspection only; no Android runtime or endpoint"
+      },
+      {
+        "shell": "Python 3 / local manifest parse",
+        "command": "Read the existing Mavi time and mastery manifest.json files and report verdict_at_archiving, submit result, and answer_ids.",
+        "output": "Time manifest: verdict_at_archiving=solved; submits[0].result=CORRECT; answer_ids=[answer]. Mastery manifest: verdict_at_archiving=CORRECT; submits[0].result=CORRECT; answer_ids=[set1.answer,set2.answer,set3.answer,set4.answer,set5.answer].",
+        "source": "Mavi artifacts/time/**/manifest.json and artifacts/mastery/**/manifest.json",
+        "provenance": "stored local verdict evidence; no new request"
+      },
+      {
+        "shell": "PowerShell / local owned header read",
+        "command": "Read only the first line of Mavi owned/single, owned/time, and owned/mastery.",
+        "output": "owned/single: 2026-10-30T07:32:55+00:00 CORRECT mobile-android-day-09-trust-everyone. owned/time: 2026-10-30T07:54:11+00:00 CORRECT mobile-android-day-09-trust-everyone/time_trial. owned/mastery: 2026-10-30T07:54:12+00:00 CORRECT mobile-android-day-09-trust-everyone/mastery. Account markers were redacted from this output.",
+        "source": "Mavi owned/single, owned/time, owned/mastery",
+        "provenance": "real local receipt headers; account material omitted"
+      },
+      {
+        "shell": "Python 3 / source comparison",
+        "command": "SHA-256 both PoC files under Mavi and the matching test-account challenge path, then unified-diff them.",
+        "output": "Mavi poc.py and test_account poc.py: 29684 bytes, SHA-256 e67ba6fa5abaed2790d39811bbfbf92c5da9448eb67f126bdbfcc0b9f712bf7e; diff identical. Mavi poc_mastery.py and test_account poc_mastery.py: 2094 bytes, SHA-256 0647e6bd61bff76dcbaeceffbb72bf2e5574a3b6daab00939d33d1a9b16b8fae; diff identical.",
+        "source": "Mavi challenge folder and \\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027_test_account\\day_09\\mobile_android_day_09_trust_everyone",
+        "provenance": "source-only comparison; no test-account verdict inferred"
+      }
+    ],
+    "ownedEvidence": {
+      "huntress_2027": {
+        "account": "Mavi",
+        "single": {
+          "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/owned/single",
+          "exists": true,
+          "size": 80284,
+          "sha256": "af1fd7ca8c0b15b02d35b0117593708238c1ee00635b1bb1dd787a908aba3a5a",
+          "header": "[2026-10-30T07:32:55+00:00] CORRECT mobile-android-day-09-trust-everyone [owned:<redacted>]",
+          "observed": "Mavi local receipt header is CORRECT for Single."
+        },
+        "time_trial": {
+          "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/owned/time",
+          "exists": true,
+          "size": 131977,
+          "sha256": "88c5454dbfe34e0ba18f248616d365b9f2bb3cdfad6189b1b4cd54b1780422d5",
+          "header": "[2026-10-30T07:54:11+00:00] CORRECT mobile-android-day-09-trust-everyone/time_trial [owned:<redacted>]",
+          "observed": "Mavi local receipt header is CORRECT for Time Trial."
+        },
+        "mastery": {
+          "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/mobile_android_day_09_trust_everyone/owned/mastery",
+          "exists": true,
+          "size": 131974,
+          "sha256": "8fbd0adb90447eebdd40c93cb29adbf43db88d5312ee6691d206c7bd55894529",
+          "header": "[2026-10-30T07:54:12+00:00] CORRECT mobile-android-day-09-trust-everyone/mastery [owned:<redacted>]",
+          "observed": "Mavi local receipt header is CORRECT for Mastery."
+        }
+      },
+      "huntress_2027_test_account": {
+        "account": "huntress_2027_test_account",
+        "challenge_path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027_test_account\\day_09\\mobile_android_day_09_trust_everyone",
+        "single": {
+          "exists": false
+        },
+        "time_trial": {
+          "exists": false
+        },
+        "mastery": {
+          "exists": false
+        },
+        "note": "The matching test-account folder contains only poc.py and poc_mastery.py; no artifacts, attempts, manifests, or owned receipts were used as evidence."
+      }
+    },
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Player contract is exact",
+        "text": "Each mode asks for the exact backend answer code for the case named in its question. The answer field is answer for Single/Time and set1.answer through set5.answer for Mastery; normalization is exact and the format is ANS- plus 16 uppercase hexadecimal characters."
+      },
+      {
+        "type": "observation",
+        "title": "The Android mechanic is named in the APK",
+        "text": "The manifest labels the mechanic as a permissive X509 trust manager, includes INTERNET, sets usesCleartextTraffic to false, exports the challenge activity, and declares huntress09://trust-everyone/unlock. DEX strings independently carry the Day 09 mechanic and case identity."
+      },
+      {
+        "type": "method",
+        "title": "The answer source is the asset JSON",
+        "text": "poc.py opens each assigned APK as a ZIP in memory, requires schema huntress.mobile.puzzle.v1 and day 9, applies only the codec declared by the asset (base64 here), and validates the ANS shape. It does not execute Dalvik code or contact an endpoint."
+      },
+      {
+        "type": "method",
+        "title": "Mastery mapping is explicit",
+        "text": "poc_mastery.py reuses the shared decoder. Each Mastery answer is bound by the exact assignment answer_id, set number, delivery filename/index, DEX case/package identity, and recalculated artifact SHA-256; directory order alone is not used as proof."
+      },
+      {
+        "type": "validation",
+        "title": "Local replay and stored verdict are separate",
+        "text": "The offline replay proves the seven answer values from exact local APK bytes. Mavi owned headers and the stored time/mastery manifests separately provide CORRECT verdict evidence. No submit or retry was made while producing this record."
+      },
+      {
+        "type": "validation",
+        "title": "Time manifest wording is preserved",
+        "text": "The Time Trial manifest records verdict_at_archiving=solved while its stored submit entry is result=CORRECT; the writeup preserves both facts and uses CORRECT for the validation result."
+      },
+      {
+        "type": "provenance",
+        "title": "Mavi and the test account stay separate",
+        "text": "The only matching mounted test-account folder is huntress_2027_test_account. Its two PoC files are byte-identical to Mavi's, but it has no local challenge artifact, assignment, manifest, or owned receipt; it contributes no verdict or answer to Mavi's proof."
+      }
+    ],
+    "expertNotes": "The APK presents a permissive X509 trust-manager boundary, but the assigned bytes are self-contained for this challenge. The reproducible path is static: verify the APK hash, inspect the manifest and DEX identity, read assets/huntress_puzzle.json, base64-decode the declared payload, and enforce ANS-[0-9A-F]{16}. The final status is based on the independent combination of Mavi assignment data, exact local bytes, offline PoC audit, stored manifests, and Mavi owned receipts; the test-account source comparison is not treated as validation.",
+    "personalNotes": "J'ai gardé les trois modes Mavi séparés et j'ai rejoué le même décodeur hors réseau sur le Single, le Time Trial et les cinq livraisons Mastery. Le point important est de distinguer la valeur calculée, son answer_id exact, le SHA-256 de l'APK et le verdict stocké CORRECT. Le miroir test_account a seulement servi à vérifier que le PoC n'a pas divergé; aucune preuve de ce compte n'est mélangée à Mavi.",
+    "verifiedAnswers": [
+      {
+        "mode": "single_solve",
+        "challengeId": "mobile-android-day-09-trust-everyone",
+        "attemptId": "ab5ceca8-418f-4b3b-8fbb-c43dd79b4f8d",
+        "answerId": "answer",
+        "value": "ANS-3D3B80395240B8EE",
+        "artifactSha256": "7c1f182a03ec7852f49d8ed138457d62d122f0cbe17babe217a5fb35a3060a0a",
+        "method": "poc.py local offline replay; assets/huntress_puzzle.json codec=base64",
+        "verdict": "CORRECT",
+        "source": "Mavi attempts/single_solve.json + local Single APK + owned/single",
+        "provenance": "assignment, exact local bytes, answer_id answer, shape validation, and Mavi CORRECT receipt concordant",
+        "verified": true
+      },
+      {
+        "mode": "time_trial",
+        "challengeId": "mobile-android-day-09-trust-everyone/time_trial",
+        "attemptId": "6428df68-d3ae-4b96-bcec-a07780244c6c",
+        "answerId": "answer",
+        "value": "ANS-BC0D4965CAB66142",
+        "artifactSha256": "f6e2770c542d08a3ba0a558a679ed677468b1f8e8ff5eb3a15eb01f6af9903d7",
+        "method": "poc.py local offline replay; exact Time Trial APK",
+        "verdict": "CORRECT",
+        "source": "Mavi attempts/time_trial.json + time manifest submit + owned/time",
+        "provenance": "assignment, deadline, exact local bytes, answer_id answer, stored submit CORRECT, and Mavi CORRECT receipt concordant",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-09-trust-everyone/mastery",
+        "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "answerId": "set1.answer",
+        "value": "ANS-3F26B4CA4FFAD798",
+        "artifactSha256": "8404e8f71dbab11e739e8420f268bb115fe491f60f08b423794046a959ea1cee",
+        "method": "poc_mastery.py local offline replay; delivery 0 bound to set 1",
+        "verdict": "CORRECT",
+        "source": "Mavi mastery manifest submit + owned/mastery",
+        "provenance": "set1.answer, delivery 0, exact APK, base64 asset, and stored CORRECT verdict concordant",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-09-trust-everyone/mastery",
+        "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "answerId": "set2.answer",
+        "value": "ANS-9D8FFC791BEC5178",
+        "artifactSha256": "0607d508b68dbb23f9bbeb5f8149aff761f6abb54160edeb82e6be3147b3b1ad",
+        "method": "poc_mastery.py local offline replay; delivery 1 bound to set 2",
+        "verdict": "CORRECT",
+        "source": "Mavi mastery manifest submit + owned/mastery",
+        "provenance": "set2.answer, delivery 1, exact APK, base64 asset, and stored CORRECT verdict concordant",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-09-trust-everyone/mastery",
+        "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "answerId": "set3.answer",
+        "value": "ANS-6469D1FAC8E5E871",
+        "artifactSha256": "53dda00fafdb3d26bb7f54a69c345f484cf1a67eacb2718ce549fd7f3c936dcd",
+        "method": "poc_mastery.py local offline replay; delivery 2 bound to set 3",
+        "verdict": "CORRECT",
+        "source": "Mavi mastery manifest submit + owned/mastery",
+        "provenance": "set3.answer, delivery 2, exact APK, base64 asset, and stored CORRECT verdict concordant",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-09-trust-everyone/mastery",
+        "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "answerId": "set4.answer",
+        "value": "ANS-51928882C0A5C4CD",
+        "artifactSha256": "22823d9854af7452a94294808794a7fed0a51aabf5a325f705f7556cdd133f0d",
+        "method": "poc_mastery.py local offline replay; delivery 3 bound to set 4",
+        "verdict": "CORRECT",
+        "source": "Mavi mastery manifest submit + owned/mastery",
+        "provenance": "set4.answer, delivery 3, exact APK, base64 asset, and stored CORRECT verdict concordant",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-09-trust-everyone/mastery",
+        "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "answerId": "set5.answer",
+        "value": "ANS-342515B3E90EAD57",
+        "artifactSha256": "2ae3324ebc6ea627a2b9993363c7f51f84c33683f120aef5ed04585cfcbc6a82",
+        "method": "poc_mastery.py local offline replay; delivery 4 bound to set 5",
+        "verdict": "CORRECT",
+        "source": "Mavi mastery manifest submit + owned/mastery",
+        "provenance": "set5.answer, delivery 4, exact APK, base64 asset, and stored CORRECT verdict concordant",
+        "verified": true
+      }
+    ],
+    "validationRecords": [
+      {
+        "challengeId": "mobile-android-day-09-trust-everyone",
+        "mode": "single_solve",
+        "attemptId": "ab5ceca8-418f-4b3b-8fbb-c43dd79b4f8d",
+        "answerId": "answer",
+        "result": "CORRECT",
+        "account": "Mavi",
+        "source": "Mavi owned/single first-line receipt + exact Single assignment and APK",
+        "method": "poc.py replayed locally; no submit during this writeup",
+        "provenance": "Mavi personal validation",
+        "verified": true
+      },
+      {
+        "challengeId": "mobile-android-day-09-trust-everyone/time_trial",
+        "mode": "time_trial",
+        "attemptId": "6428df68-d3ae-4b96-bcec-a07780244c6c",
+        "answerId": "answer",
+        "result": "CORRECT",
+        "account": "Mavi",
+        "source": "Mavi time manifest submit result + owned/time first-line receipt",
+        "method": "poc.py replayed locally; manifest archival field solved is preserved separately",
+        "provenance": "Mavi personal validation",
+        "verified": true
+      },
+      {
+        "challengeId": "mobile-android-day-09-trust-everyone/mastery",
+        "mode": "mastery",
+        "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "answerId": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer",
+          "set4.answer",
+          "set5.answer"
+        ],
+        "result": "CORRECT",
+        "account": "Mavi",
+        "source": "Mavi mastery manifest submit result + owned/mastery first-line receipt",
+        "method": "poc_mastery.py replayed locally over all five exact APKs; no submit during this writeup",
+        "provenance": "Mavi personal validation",
+        "verified": true
+      }
+    ],
+    "validation": {
+      "challengeId": "mobile-android-day-09-trust-everyone/mastery",
+      "mode": "mastery",
+      "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+      "answerId": [
+        "set1.answer",
+        "set2.answer",
+        "set3.answer",
+        "set4.answer",
+        "set5.answer"
+      ],
+      "result": "CORRECT",
+      "source": "Mavi local mastery manifest + owned/mastery + offline 5/5 replay",
+      "account": "Mavi",
+      "verified": true
+    },
+    "complementaryAccounts": {
+      "huntress_2027_test_account": {
+        "scope": "source comparison only; never used to establish Mavi validation",
+        "challengePath": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027_test_account\\day_09\\mobile_android_day_09_trust_everyone",
+        "poc.py": {
+          "bytes": 29684,
+          "sha256": "e67ba6fa5abaed2790d39811bbfbf92c5da9448eb67f126bdbfcc0b9f712bf7e",
+          "matches_mavi": true
+        },
+        "poc_mastery.py": {
+          "bytes": 2094,
+          "sha256": "0647e6bd61bff76dcbaeceffbb72bf2e5574a3b6daab00939d33d1a9b16b8fae",
+          "matches_mavi": true
+        },
+        "finding": "No artifacts, attempts, manifests, or owned receipts exist in the matching test-account challenge path; no verdict or answer was inferred for this account."
+      }
+    },
+    "evidenceGaps": [
+      "No live Game Master request was made during this audit, so no current API response is claimed.",
+      "The Time Trial manifest uses verdict_at_archiving=solved while its stored submit entry is CORRECT; both raw facts are retained.",
+      "The Single mode has no local manifest in this folder; its Mavi CORRECT receipt is paired with the exact Single assignment, APK hash, and 1/1 offline replay.",
+      "No dynamic Android execution or network replay is claimed; the technical reproduction is static and JSON-only."
+    ],
+    "flagStatus": "No separate flag or transient account material is included; Mavi answer codes, artifact hashes, answer_ids, and stored CORRECT verdicts are retained.",
+    "modeEvidence": {
+      "single_solve": {
+        "account": "Mavi",
+        "attemptId": "ab5ceca8-418f-4b3b-8fbb-c43dd79b4f8d",
+        "questions": 1,
+        "answerIds": 1,
+        "result": "CORRECT",
+        "replay": "1/1",
+        "source": "Single assignment + APK SHA-256 7c1f... + owned/single"
+      },
+      "time_trial": {
+        "account": "Mavi",
+        "attemptId": "6428df68-d3ae-4b96-bcec-a07780244c6c",
+        "deadline": "2026-10-30T07:43:32.639Z",
+        "questions": 1,
+        "answerIds": 1,
+        "result": "CORRECT",
+        "replay": "1/1",
+        "source": "Time assignment + manifest submit + APK SHA-256 f6e2... + owned/time"
+      },
+      "mastery": {
+        "account": "Mavi",
+        "attemptId": "b5c21321-d711-4b80-bfce-8e4538a1e31c",
+        "questions": 5,
+        "answerIds": 5,
+        "result": "CORRECT",
+        "replay": "5/5",
+        "source": "Mastery assignment + manifest submit + five APK SHA-256 values + owned/mastery"
+      }
+    }
+  },
+  "legacySource": "content/9-mobile-android-trust-everyone.json"
+}

@@ -1,0 +1,32 @@
+<div class="personal-notes-sequence detailed-notes">
+  <div class="boite"><span class="t">A reter</span>
+    <p>Power Play resolve-se de forma totalmente estática. Verifico o hash do ZIP, listo os membros, descifro-os em memória, procuro chamadas literais a <code>FromBase64String</code> e leio o JSON descodificado. Nunca inicio PowerShell, visito uma URL ou escolho um valor apenas porque parece plausível.</p>
+    <p>Os três comportamentos ficam separados: <code>resource_hijacking / T1496</code> para wallet e primitivas de recursos, <code>synthetic_collection / T1555.003</code> para acesso ao cofre do browser, e <code>synthetic_impact / T1486</code> quando cifra, extensão alvo e nota de recuperação concordam. O solver liga cada valor ao <code>answer_id</code> exato e produz <strong>15/15 respostas derivadas dos bytes</strong>.</p>
+    <p>A armadilha principal: <code>infected</code> abre a prova; nunca torna código não confiável seguro para executar. Se houver dois candidatos ou hash diferente, paro e revejo a proveniência.</p>
+  </div>
+  <div class="nt"><h3 class="h1">Cheatsheet Power Play</h3>
+    <pre>1. Hash
+   Get-FileHash .\evidence.zip -Algorithm SHA256
+
+2. Listar e testar sem lançar
+   7z l -slt .\evidence.zip
+   7z t -pinfected .\evidence.zip
+
+3. Apenas constantes PowerShell
+   Select-String -Path .\*.ps1 -Pattern 'FromBase64String'
+   Get-Content .\resource-sample.ps1 -Raw
+
+4. Descodificação segura
+   Base64 → UTF-8 → JSON; nunca Invoke-Expression
+
+5. Classificação
+   wallet + recurso       → resource_hijacking / T1496
+   Login Data / browser   → synthetic_collection / T1555.003
+   cifra + recuperação    → synthetic_impact / T1486
+
+6. Envio
+   answer_id exato + valor exato
+   proveniência ambígua ou hash errado → não enviar</pre>
+    <p class="retenir"><strong>Regra pessoal:</strong> um valor só é fiável quando consigo ligá-lo a um ficheiro, stage, comportamento e identificador da pergunta.</p>
+  </div>
+</div>

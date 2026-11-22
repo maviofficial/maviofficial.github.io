@@ -1,0 +1,12 @@
+<div class="personal-notes-sequence detailed-notes"><div class="boite "><span class="t">À retenir</span><p>Je travaille toujours sur le blob attribué, jamais sur une chaîne recopiée. Je vérifie hash + taille, je décode toutes les couches, puis je prends la dernière ligne non vide. En Mastery, je garde strictement le mapping <code>answer_id → set → livraison</code>. Un slug ressemblant à la bonne forme n'est pas une preuve.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>sha256sum blob.txt
+file blob.txt
+xxd -g 1 -l 64 blob.txt
+
+# Hex sans modifier les octets
+python -c &quot;from pathlib import Path; raw=Path(&#x27;blob.txt&#x27;).read_text(encoding=&#x27;utf-8-sig&#x27;); print(bytes.fromhex(&#x27;&#x27;.join(raw.split())).decode(&#x27;utf-8&#x27;))&quot;
+
+# Dernière ligne non vide
+message.splitlines() → reversed() → strip()
+
+Pièges : première ligne ≠ réponse · strings ne décode rien ·
+blob.txt peut être réutilisé dans plusieurs sets · ne pas exécuter.</pre></div></div>

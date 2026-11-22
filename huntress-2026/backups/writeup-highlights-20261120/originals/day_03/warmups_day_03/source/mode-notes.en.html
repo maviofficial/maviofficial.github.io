@@ -1,0 +1,8 @@
+<div class="personal-notes-sequence detailed-notes"><div class="boite "><span class="t">What I keep</span><p>Hash and size the assigned blob. Decode every layer. Use the last non-empty decoded line. In Mastery keep <code>answer_id → set → delivery</code>; never trust a filename alone.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>sha256sum blob.txt
+file blob.txt
+xxd -g 1 -l 64 blob.txt
+bytes.fromhex(&#x27;&#x27;.join(text.split()))
+last = next(x.strip() for x in reversed(message.splitlines()) if x.strip())
+
+Pitfalls: first line is not necessarily the answer; strings does not decode;
+blob.txt may be reused across sets; never execute the artifact.</pre></div></div>

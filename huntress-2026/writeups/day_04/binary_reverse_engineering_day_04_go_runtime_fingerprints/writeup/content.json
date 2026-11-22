@@ -1,0 +1,2210 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints",
+  "day": 4,
+  "lane": "binary-reverse-engineering",
+  "status": "reconstructed",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "4|binary-reverse-engineering|go-fish",
+    "status": "reconstructed",
+    "sources": [
+      {
+        "path": "day_04/gm_live_list.json",
+        "detail": "Catalogue local : id binary-reverse-engineering-day-04-go-runtime-fingerprints, titre ⚙️ Go Fish, jour 4, lane binary-reverse-engineering et trois entrées de mode."
+      },
+      {
+        "path": "huntress_2026.ctb",
+        "detail": "Nœud binary_reverse_engineering_day_04_go_runtime_fingerprints : assignment Single Solve, attempt 693c9eaa-5cfb-4010-a146-6c7ec82c92db, prompt, 32 questions et answer_id exacts."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/poc.py",
+        "detail": "Moteur statique local : lecture WinZip AES en mémoire, parcours ZIP borné, parsing ELF/PE, détection Go via .go.buildinfo/.gopclntab, scan HCFG, XOR, CRC32 et JSON. Aucun binaire exécuté et aucun réseau."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/poc_mastery.py",
+        "detail": "Wrapper Mastery qui réutilise le moteur statique et conserve le routage des 64 answer_id set1/set2."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/attempts/time_trial_78f00ee2-b41f-41d7-bcf5-58a8c3a88b1d.json",
+        "detail": "Assignment Time Trial WSL : 32 questions, deadline et attempt_id exacts."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/attempts/mastery.json",
+        "detail": "Assignment Mastery local : 64 questions, 32 answer_id set1.* et 32 set2.* avec deux deliveries."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/mastery/attempts/2243349a-c0f4-4f8b-9e33-984e4d5c5beb/manifest.json",
+        "detail": "Manifest Mastery local : deux archives, SHA-256 exacts et submit groupé result=CORRECT sur les 64 answer_id."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/2b5dee53-9b7a-4df4-941c-a30f64df572e/manifest.json",
+        "detail": "Manifest Time local : submit groupé result=CORRECT sur les 32 answer_id."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/ec2dd57c-29f3-4984-9596-45a67990a2db/manifest.json",
+        "detail": "Deuxième manifest Time local : submit groupé result=CORRECT sur les 32 answer_id."
+      },
+      {
+        "path": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/fcc05f5d-2454-4945-bf29-95b3e1330b05/manifest.json",
+        "detail": "Troisième manifest Time local : submit groupé result=CORRECT sur les 32 answer_id."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/single/evidence.zip",
+        "detail": "Archive Single exacte référencée par l’assignment CherryTree : 852723 octets, SHA-256 7c99f149a6aeebecdee3f614cbbc24d9d762c819033a3a3b26a0b31a1fd19fdf. Lecture seule."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/78f00ee2-b41f-41d7-bcf5-58a8c3a88b1d/01_evidence.zip",
+        "detail": "Archive Time exacte de la tentative archivée : 852137 octets, SHA-256 43a3e807f5a2e996164868148a4ab6d51f572eafcc87e38144a2e86562aeb20b."
+      },
+      {
+        "path": "C:/Users/mva/Desktop/chatgpt/ctf-huntress-2026/index/conversations.json",
+        "detail": "Une ligne metadata-only titrée « Correctif Go Fish intégré » existe pour le projet, mais fullTranscript=false et transcriptPath=null ; elle n’est pas utilisée comme preuve ni comme transcript."
+      },
+      {
+        "path": "day_04/Cours_Complet_RE_Binaire_Go_Fish_Huntress.pdf",
+        "detail": "PDF présent dans day_04. Aucun texte n’a été utilisé pour fabriquer une réponse ; les valeurs retenues proviennent du PoC et des octets."
+      }
+    ],
+    "challenge": {
+      "id": "binary-reverse-engineering-day-04-go-runtime-fingerprints",
+      "name": "⚙️ Go Fish",
+      "title": "⚙️ Go Fish",
+      "day": 4,
+      "lane": "binary-reverse-engineering",
+      "prompt": "Go binaries are chatty: they ship with build info, function names, and file paths baked right in. Fish them out and map what this one was built to do.",
+      "summary": "Analyser statiquement les traces d’exécution et de construction d’un bundle Go : ELF, build info/runtime fingerprints, en-têtes, HCFG XOR/CRC32 et JSON de configuration.",
+      "description": "Go binaries are chatty: they ship with build info, function names, and file paths baked right in. Fish them out and map what this one was built to do.",
+      "modes": [
+        {
+          "mode": "single_solve",
+          "id": "binary-reverse-engineering-day-04-go-runtime-fingerprints",
+          "timer": "untimed",
+          "timerState": "Aucun chronomètre. L’assignment Single et l’archive exacte sont conservés, mais aucun submit Game Master Single n’est archivé.",
+          "attemptId": "693c9eaa-5cfb-4010-a146-6c7ec82c92db",
+          "startedAt": "2026-10-18T20:25:15.618Z",
+          "deadline": null,
+          "done": "Soumettre les 32 valeurs sous les 32 answer_id Single Solve."
+        },
+        {
+          "mode": "time_trial",
+          "id": "binary-reverse-engineering-day-04-go-runtime-fingerprints/time_trial",
+          "timer": "server-enforced countdown",
+          "timerState": "Assignment WSL archivé avec deadline 2026-10-30T07:47:22.767Z ; la tentative est échue. Le manifest conserve result=CORRECT.",
+          "attemptId": "78f00ee2-b41f-41d7-bcf5-58a8c3a88b1d",
+          "startedAt": "2026-10-30T07:46:32.767Z",
+          "deadline": "2026-10-30T07:47:22.767Z",
+          "done": "Soumettre les 32 valeurs sous les 32 answer_id Time Trial avant la deadline."
+        },
+        {
+          "mode": "mastery",
+          "id": "binary-reverse-engineering-day-04-go-runtime-fingerprints/mastery",
+          "timer": "bundle timer",
+          "timerState": "Assignment archivé avec deadline 2026-11-01T02:08:13.296Z ; la tentative est échue. Le manifest conserve result=CORRECT pour 64 answer_id, répartis sur set1/set2.",
+          "attemptId": "2243349a-c0f4-4f8b-9e33-984e4d5c5beb",
+          "startedAt": "2026-11-01T02:06:53.296Z",
+          "deadline": "2026-11-01T02:08:13.296Z",
+          "done": "Soumettre les 64 valeurs sous set1.* et set2.* ; le lot archivé a renvoyé CORRECT."
+        }
+      ],
+      "question": {
+        "single_solve": [
+          {
+            "question": "What is the exact artifact sha256 1 value for field d01_artifact_sha256_1 in the delivered evidence set?",
+            "answerId": "d01_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis elf class value for field d01_analysis_elf_class in the delivered evidence set?",
+            "answerId": "d01_analysis_elf_class",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable-header machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal machine code is accepted.",
+            "answerId": "d01_analysis_machine",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "executable-header machine architecture label or its equivalent decimal or hexadecimal code; common file, readelf, and objdump labels are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 1 ELF, submit the section names in section-header-table order as a JSON array of strings. The mandatory null section at index 0 has an empty name; including or omitting that one leading empty string is accepted. Do not substitute the section type NULL for its empty name.",
+            "answerId": "d01_analysis_section_names",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of section-name strings in section-header-table order; an optional leading empty string represents section index 0"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis symbols value for field d01_analysis_symbols in the delivered evidence set?",
+            "answerId": "d01_analysis_symbols",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "compact valid JSON array with exact values and order; no Markdown or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In the bundled Day 1 ELF, find the recover_code FUNC symbol in the symbol table and disassemble its bytes. Submit its decoded instructions in execution order as a JSON array of strings, without addresses or byte columns. If that symbol is absent, submit []. Unrelated format example: [\"nop\",\"ret\"].",
+            "answerId": "d01_analysis_disassembly",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of instruction strings in execution order; an empty array if the recover_code symbol is absent. Intel or AT&T spelling of the same constant-return instructions is accepted."
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the ELF header e_type value. The standard ELF symbolic constant, the GNU readelf label, or the equivalent decimal or hexadecimal e_type code is accepted.",
+            "answerId": "d01_analysis_elf_type",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF e_type symbolic constant, readelf label, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the byte order identified by the ELF EI_DATA field. A plain byte-order name, the GNU readelf description, the ELF symbolic constant, or the equivalent decimal or hexadecimal EI_DATA code is accepted.",
+            "answerId": "d01_analysis_endianness",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF byte-order name, readelf description, EI_DATA symbolic constant, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact artifact sha256 1 value for field d02_artifact_sha256_1 in the delivered evidence set?",
+            "answerId": "d02_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the Day 2 C++ specimen in the bundled archive, identify its executable container from the final bytes. Submit ELF for an Executable and Linkable Format specimen or PE for a Windows Portable Executable specimen; letter case and a more specific ELF32, ELF64, PE32, or PE32+ label are accepted.",
+            "answerId": "d02_analysis_format",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE; letter case is ignored and ELF32, ELF64, PE32, PE32+, or Portable Executable are accepted when they identify the same container"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config campaign value for field d02_analysis_config_campaign in the delivered evidence set?",
+            "answerId": "d02_analysis_config_campaign",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config domain value for field d02_analysis_config_domain in the delivered evidence set?",
+            "answerId": "d02_analysis_config_domain",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config mutex value for field d02_analysis_config_mutex in the delivered evidence set?",
+            "answerId": "d02_analysis_config_mutex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config url value for field d02_analysis_config_url in the delivered evidence set?",
+            "answerId": "d02_analysis_config_url",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config crc32 hex value for field d02_analysis_config_crc32_hex in the delivered evidence set?",
+            "answerId": "d02_analysis_config_crc32_hex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix and no explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis xor key hex value for field d02_analysis_xor_key_hex in the delivered evidence set?",
+            "answerId": "d02_analysis_xor_key_hex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix and no explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact artifact sha256 1 value for field d03_artifact_sha256_1 in the delivered evidence set?",
+            "answerId": "d03_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact artifact sha256 2 value for field d03_artifact_sha256_2 in the delivered evidence set?",
+            "answerId": "d03_artifact_sha256_2",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 3 managed binary, identify its combined executable-container and managed-runtime format classification. Submit one compound token containing both parts, not just the generic container label. A tool-specific container label such as a bitness-qualified form is accepted when it identifies the same container. Unrelated syntax example: sample_vm.",
+            "answerId": "d03_analysis_format",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "one container_runtime token; PE, PE32, or PE32+ may name the same container and CLI, CLR, or .NET may name the managed part; underscore, slash, hyphen, or space separators and letter case are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 3 managed PE binary, report the processor architecture identified by the PE/COFF Machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal Machine code is accepted.",
+            "answerId": "d03_analysis_machine",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "PE/COFF Machine architecture label or its equivalent decimal or hexadecimal code; common file, objdump, and IMAGE_FILE_MACHINE labels are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis metadata version value for field d03_analysis_metadata_version in the delivered evidence set?",
+            "answerId": "d03_analysis_metadata_version",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config campaign value for field d03_analysis_config_campaign in the delivered evidence set?",
+            "answerId": "d03_analysis_config_campaign",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config domain value for field d03_analysis_config_domain in the delivered evidence set?",
+            "answerId": "d03_analysis_config_domain",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config mutex value for field d03_analysis_config_mutex in the delivered evidence set?",
+            "answerId": "d03_analysis_config_mutex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact artifact sha256 1 value for field d04_artifact_sha256_1 in the delivered evidence set?",
+            "answerId": "d04_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable header. A normalized architecture name, a standard tool or symbolic label, or an equivalent standard machine code is accepted.",
+            "answerId": "d04_analysis_architecture",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "processor architecture name, standard tool or symbolic label, or equivalent executable-header machine code"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the requested specimen in the bundled archive, identify its executable container from the final bytes. Submit an ELF or PE container label; letter case and a more specific ELF32, ELF64, PE32, PE32+, or Portable Executable label are accepted when they identify the same container.",
+            "answerId": "d04_analysis_format",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE executable-container label; bitness-qualified standard labels and letter-case differences are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config campaign value for field d04_analysis_config_campaign in the delivered evidence set?",
+            "answerId": "d04_analysis_config_campaign",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config domain value for field d04_analysis_config_domain in the delivered evidence set?",
+            "answerId": "d04_analysis_config_domain",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config mutex value for field d04_analysis_config_mutex in the delivered evidence set?",
+            "answerId": "d04_analysis_config_mutex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config url value for field d04_analysis_config_url in the delivered evidence set?",
+            "answerId": "d04_analysis_config_url",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "What is the exact analysis config crc32 hex value for field d04_analysis_config_crc32_hex in the delivered evidence set?",
+            "answerId": "d04_analysis_config_crc32_hex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix and no explanatory text"
+            },
+            "normalization": "exact"
+          }
+        ],
+        "time_trial": [
+          {
+            "question": "In evidence.zip, Use all d01-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d01-- members in ZIP central-directory order (1-based).",
+            "answerId": "d01_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d01-- members in ZIP central-directory order. Read ELF EI_CLASS and submit ELF32 or ELF64 exactly.",
+            "answerId": "d01_analysis_elf_class",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "enum",
+              "accepted_values": [
+                "ELF32",
+                "ELF64"
+              ]
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable-header machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal machine code is accepted.",
+            "answerId": "d01_analysis_machine",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "executable-header machine architecture label or its equivalent decimal or hexadecimal code; common file, readelf, and objdump labels are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 1 ELF, submit the section names in section-header-table order as a JSON array of strings. The mandatory null section at index 0 has an empty name; including or omitting that one leading empty string is accepted. Do not substitute the section type NULL for its empty name.",
+            "answerId": "d01_analysis_section_names",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of section-name strings in section-header-table order; an optional leading empty string represents section index 0"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d01-- members in ZIP central-directory order. Submit every nonempty SHT_SYMTAB symbol name in symbol-table entry order as a JSON string array; preserve duplicates.",
+            "answerId": "d01_analysis_symbols",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "compact valid JSON array with exact values and order; no Markdown or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In the bundled Day 1 ELF, find the recover_code FUNC symbol in the symbol table and disassemble its bytes. Submit its decoded instructions in execution order as a JSON array of strings, without addresses or byte columns. If that symbol is absent, submit []. Unrelated format example: [\"nop\",\"ret\"]. A stripped ELF (one without a .symtab section) has no recover_code symbol, even if the function's code is still present and can be found by disassembly; it still takes [].",
+            "answerId": "d01_analysis_disassembly",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of instruction strings in execution order; an empty array if the recover_code symbol is absent. Intel or AT&T spelling of the same constant-return instructions is accepted."
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the ELF header e_type value. The standard ELF symbolic constant, the GNU readelf label, or the equivalent decimal or hexadecimal e_type code is accepted.",
+            "answerId": "d01_analysis_elf_type",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF e_type symbolic constant, readelf label, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the byte order identified by the ELF EI_DATA field. A plain byte-order name, the GNU readelf description, the ELF symbolic constant, or the equivalent decimal or hexadecimal EI_DATA code is accepted.",
+            "answerId": "d01_analysis_endianness",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF byte-order name, readelf description, EI_DATA symbolic constant, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d02-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d02-- members in ZIP central-directory order (1-based).",
+            "answerId": "d02_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the Day 2 C++ specimen in the bundled archive, identify its executable container from the final bytes. Submit ELF for an Executable and Linkable Format specimen or PE for a Windows Portable Executable specimen; letter case and a more specific ELF32, ELF64, PE32, or PE32+ label are accepted.",
+            "answerId": "d02_analysis_format",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE; letter case is ignored and ELF32, ELF64, PE32, PE32+, or Portable Executable are accepted when they identify the same container"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "d02_analysis_config_campaign",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "d02_analysis_config_domain",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "d02_analysis_config_mutex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level url property, without JSON quotes.",
+            "answerId": "d02_analysis_config_url",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Read the little-endian uint32 at HCFG header bytes 8..11 and render it as 0x plus exactly eight lowercase hexadecimal digits.",
+            "answerId": "d02_analysis_config_crc32_hex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Render header byte 5 as 0x plus exactly two lowercase hexadecimal digits.",
+            "answerId": "d02_analysis_xor_key_hex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d03-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d03-- members in ZIP central-directory order (1-based).",
+            "answerId": "d03_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d03-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 2, where members are the d03-- members in ZIP central-directory order (1-based).",
+            "answerId": "d03_artifact_sha256_2",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 3 managed binary, identify its combined executable-container and managed-runtime format classification. Submit one compound token containing both parts, not just the generic container label. A tool-specific container label such as a bitness-qualified form is accepted when it identifies the same container. Unrelated syntax example: sample_vm.",
+            "answerId": "d03_analysis_format",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "one container_runtime token; PE, PE32, or PE32+ may name the same container and CLI, CLR, or .NET may name the managed part; underscore, slash, hyphen, or space separators and letter case are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the bundled Day 3 managed PE binary, report the processor architecture identified by the PE/COFF Machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal Machine code is accepted.",
+            "answerId": "d03_analysis_machine",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "PE/COFF Machine architecture label or its equivalent decimal or hexadecimal code; common file, objdump, and IMAGE_FILE_MACHINE labels are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Read the CLR metadata-root version string at BSJB + 16 using its declared length, remove trailing NUL bytes, and submit the exact text.",
+            "answerId": "d03_analysis_metadata_version",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "d03_analysis_config_campaign",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "d03_analysis_config_domain",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "d03_analysis_config_mutex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d04-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d04-- members in ZIP central-directory order (1-based).",
+            "answerId": "d04_artifact_sha256_1",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable header. A normalized architecture name, a standard tool or symbolic label, or an equivalent standard machine code is accepted.",
+            "answerId": "d04_analysis_architecture",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "processor architecture name, standard tool or symbolic label, or equivalent executable-header machine code"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "For the requested specimen in the bundled archive, identify its executable container from the final bytes. Submit an ELF or PE container label; letter case and a more specific ELF32, ELF64, PE32, PE32+, or Portable Executable label are accepted when they identify the same container.",
+            "answerId": "d04_analysis_format",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE executable-container label; bitness-qualified standard labels and letter-case differences are accepted"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "d04_analysis_config_campaign",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "d04_analysis_config_domain",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "d04_analysis_config_mutex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level url property, without JSON quotes.",
+            "answerId": "d04_analysis_config_url",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "question": "In evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Read the little-endian uint32 at HCFG header bytes 8..11 and render it as 0x plus exactly eight lowercase hexadecimal digits.",
+            "answerId": "d04_analysis_config_crc32_hex",
+            "artifact": "evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact"
+          }
+        ],
+        "mastery": [
+          {
+            "question": "In delivery 1: evidence.zip, Use all d01-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d01-- members in ZIP central-directory order (1-based).",
+            "answerId": "set1.d01_artifact_sha256_1",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d01-- members in ZIP central-directory order. Read ELF EI_CLASS and submit ELF32 or ELF64 exactly.",
+            "answerId": "set1.d01_analysis_elf_class",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "enum",
+              "accepted_values": [
+                "ELF32",
+                "ELF64"
+              ]
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable-header machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal machine code is accepted.",
+            "answerId": "set1.d01_analysis_machine",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "executable-header machine architecture label or its equivalent decimal or hexadecimal code; common file, readelf, and objdump labels are accepted"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the bundled Day 1 ELF, submit the section names in section-header-table order as a JSON array of strings. The mandatory null section at index 0 has an empty name; including or omitting that one leading empty string is accepted. Do not substitute the section type NULL for its empty name.",
+            "answerId": "set1.d01_analysis_section_names",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of section-name strings in section-header-table order; an optional leading empty string represents section index 0"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d01-- members in ZIP central-directory order. Submit every nonempty SHT_SYMTAB symbol name in symbol-table entry order as a JSON string array; preserve duplicates.",
+            "answerId": "set1.d01_analysis_symbols",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "compact valid JSON array with exact values and order; no Markdown or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In the bundled Day 1 ELF, find the recover_code FUNC symbol in the symbol table and disassemble its bytes. Submit its decoded instructions in execution order as a JSON array of strings, without addresses or byte columns. If that symbol is absent, submit []. Unrelated format example: [\"nop\",\"ret\"]. A stripped ELF (one without a .symtab section) has no recover_code symbol, even if the function's code is still present and can be found by disassembly; it still takes [].",
+            "answerId": "set1.d01_analysis_disassembly",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of instruction strings in execution order; an empty array if the recover_code symbol is absent. Intel or AT&T spelling of the same constant-return instructions is accepted."
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the ELF header e_type value. The standard ELF symbolic constant, the GNU readelf label, or the equivalent decimal or hexadecimal e_type code is accepted.",
+            "answerId": "set1.d01_analysis_elf_type",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF e_type symbolic constant, readelf label, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the byte order identified by the ELF EI_DATA field. A plain byte-order name, the GNU readelf description, the ELF symbolic constant, or the equivalent decimal or hexadecimal EI_DATA code is accepted.",
+            "answerId": "set1.d01_analysis_endianness",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF byte-order name, readelf description, EI_DATA symbolic constant, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d02-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d02-- members in ZIP central-directory order (1-based).",
+            "answerId": "set1.d02_artifact_sha256_1",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the Day 2 C++ specimen in the bundled archive, identify its executable container from the final bytes. Submit ELF for an Executable and Linkable Format specimen or PE for a Windows Portable Executable specimen; letter case and a more specific ELF32, ELF64, PE32, or PE32+ label are accepted.",
+            "answerId": "set1.d02_analysis_format",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE; letter case is ignored and ELF32, ELF64, PE32, PE32+, or Portable Executable are accepted when they identify the same container"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "set1.d02_analysis_config_campaign",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "set1.d02_analysis_config_domain",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "set1.d02_analysis_config_mutex",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level url property, without JSON quotes.",
+            "answerId": "set1.d02_analysis_config_url",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Read the little-endian uint32 at HCFG header bytes 8..11 and render it as 0x plus exactly eight lowercase hexadecimal digits.",
+            "answerId": "set1.d02_analysis_config_crc32_hex",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Render header byte 5 as 0x plus exactly two lowercase hexadecimal digits.",
+            "answerId": "set1.d02_analysis_xor_key_hex",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d03-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d03-- members in ZIP central-directory order (1-based).",
+            "answerId": "set1.d03_artifact_sha256_1",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d03-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 2, where members are the d03-- members in ZIP central-directory order (1-based).",
+            "answerId": "set1.d03_artifact_sha256_2",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the bundled Day 3 managed binary, identify its combined executable-container and managed-runtime format classification. Submit one compound token containing both parts, not just the generic container label. A tool-specific container label such as a bitness-qualified form is accepted when it identifies the same container. Unrelated syntax example: sample_vm.",
+            "answerId": "set1.d03_analysis_format",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "one container_runtime token; PE, PE32, or PE32+ may name the same container and CLI, CLR, or .NET may name the managed part; underscore, slash, hyphen, or space separators and letter case are accepted"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the bundled Day 3 managed PE binary, report the processor architecture identified by the PE/COFF Machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal Machine code is accepted.",
+            "answerId": "set1.d03_analysis_machine",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "PE/COFF Machine architecture label or its equivalent decimal or hexadecimal code; common file, objdump, and IMAGE_FILE_MACHINE labels are accepted"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Read the CLR metadata-root version string at BSJB + 16 using its declared length, remove trailing NUL bytes, and submit the exact text.",
+            "answerId": "set1.d03_analysis_metadata_version",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "set1.d03_analysis_config_campaign",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "set1.d03_analysis_config_domain",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "set1.d03_analysis_config_mutex",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d04-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d04-- members in ZIP central-directory order (1-based).",
+            "answerId": "set1.d04_artifact_sha256_1",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable header. A normalized architecture name, a standard tool or symbolic label, or an equivalent standard machine code is accepted.",
+            "answerId": "set1.d04_analysis_architecture",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "processor architecture name, standard tool or symbolic label, or equivalent executable-header machine code"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "For the requested specimen in the bundled archive, identify its executable container from the final bytes. Submit an ELF or PE container label; letter case and a more specific ELF32, ELF64, PE32, PE32+, or Portable Executable label are accepted when they identify the same container.",
+            "answerId": "set1.d04_analysis_format",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE executable-container label; bitness-qualified standard labels and letter-case differences are accepted"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "set1.d04_analysis_config_campaign",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "set1.d04_analysis_config_domain",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "set1.d04_analysis_config_mutex",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level url property, without JSON quotes.",
+            "answerId": "set1.d04_analysis_config_url",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 1: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Read the little-endian uint32 at HCFG header bytes 8..11 and render it as 0x plus exactly eight lowercase hexadecimal digits.",
+            "answerId": "set1.d04_analysis_config_crc32_hex",
+            "artifact": "delivery 1: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d01-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d01-- members in ZIP central-directory order (1-based).",
+            "answerId": "set2.d01_artifact_sha256_1",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d01-- members in ZIP central-directory order. Read ELF EI_CLASS and submit ELF32 or ELF64 exactly.",
+            "answerId": "set2.d01_analysis_elf_class",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "enum",
+              "accepted_values": [
+                "ELF32",
+                "ELF64"
+              ]
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable-header machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal machine code is accepted.",
+            "answerId": "set2.d01_analysis_machine",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "executable-header machine architecture label or its equivalent decimal or hexadecimal code; common file, readelf, and objdump labels are accepted"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the bundled Day 1 ELF, submit the section names in section-header-table order as a JSON array of strings. The mandatory null section at index 0 has an empty name; including or omitting that one leading empty string is accepted. Do not substitute the section type NULL for its empty name.",
+            "answerId": "set2.d01_analysis_section_names",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of section-name strings in section-header-table order; an optional leading empty string represents section index 0"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d01-- members in ZIP central-directory order. Submit every nonempty SHT_SYMTAB symbol name in symbol-table entry order as a JSON string array; preserve duplicates.",
+            "answerId": "set2.d01_analysis_symbols",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "compact valid JSON array with exact values and order; no Markdown or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In the bundled Day 1 ELF, find the recover_code FUNC symbol in the symbol table and disassemble its bytes. Submit its decoded instructions in execution order as a JSON array of strings, without addresses or byte columns. If that symbol is absent, submit []. Unrelated format example: [\"nop\",\"ret\"]. A stripped ELF (one without a .symtab section) has no recover_code symbol, even if the function's code is still present and can be found by disassembly; it still takes [].",
+            "answerId": "set2.d01_analysis_disassembly",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "json",
+              "syntax": "JSON array of instruction strings in execution order; an empty array if the recover_code symbol is absent. Intel or AT&T spelling of the same constant-return instructions is accepted."
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the ELF header e_type value. The standard ELF symbolic constant, the GNU readelf label, or the equivalent decimal or hexadecimal e_type code is accepted.",
+            "answerId": "set2.d01_analysis_elf_type",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF e_type symbolic constant, readelf label, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the bundled Day 1 ELF, report the byte order identified by the ELF EI_DATA field. A plain byte-order name, the GNU readelf description, the ELF symbolic constant, or the equivalent decimal or hexadecimal EI_DATA code is accepted.",
+            "answerId": "set2.d01_analysis_endianness",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF byte-order name, readelf description, EI_DATA symbolic constant, or equivalent decimal or hexadecimal code"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d02-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d02-- members in ZIP central-directory order (1-based).",
+            "answerId": "set2.d02_artifact_sha256_1",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the Day 2 C++ specimen in the bundled archive, identify its executable container from the final bytes. Submit ELF for an Executable and Linkable Format specimen or PE for a Windows Portable Executable specimen; letter case and a more specific ELF32, ELF64, PE32, or PE32+ label are accepted.",
+            "answerId": "set2.d02_analysis_format",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE; letter case is ignored and ELF32, ELF64, PE32, PE32+, or Portable Executable are accepted when they identify the same container"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "set2.d02_analysis_config_campaign",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "set2.d02_analysis_config_domain",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "set2.d02_analysis_config_mutex",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level url property, without JSON quotes.",
+            "answerId": "set2.d02_analysis_config_url",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Read the little-endian uint32 at HCFG header bytes 8..11 and render it as 0x plus exactly eight lowercase hexadecimal digits.",
+            "answerId": "set2.d02_analysis_config_crc32_hex",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d02-- members in ZIP central-directory order. Parse the native section table and use the HCFG record starting at byte 0 of the section named exactly .hcfg. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Render header byte 5 as 0x plus exactly two lowercase hexadecimal digits.",
+            "answerId": "set2.d02_analysis_xor_key_hex",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d03-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d03-- members in ZIP central-directory order (1-based).",
+            "answerId": "set2.d03_artifact_sha256_1",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d03-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 2, where members are the d03-- members in ZIP central-directory order (1-based).",
+            "answerId": "set2.d03_artifact_sha256_2",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the bundled Day 3 managed binary, identify its combined executable-container and managed-runtime format classification. Submit one compound token containing both parts, not just the generic container label. A tool-specific container label such as a bitness-qualified form is accepted when it identifies the same container. Unrelated syntax example: sample_vm.",
+            "answerId": "set2.d03_analysis_format",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "one container_runtime token; PE, PE32, or PE32+ may name the same container and CLI, CLR, or .NET may name the managed part; underscore, slash, hyphen, or space separators and letter case are accepted"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the bundled Day 3 managed PE binary, report the processor architecture identified by the PE/COFF Machine field. A normalized architecture name, a standard tool or symbolic label, or the equivalent decimal or hexadecimal Machine code is accepted.",
+            "answerId": "set2.d03_analysis_machine",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "PE/COFF Machine architecture label or its equivalent decimal or hexadecimal code; common file, objdump, and IMAGE_FILE_MACHINE labels are accepted"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Read the CLR metadata-root version string at BSJB + 16 using its declared length, remove trailing NUL bytes, and submit the exact text.",
+            "answerId": "set2.d03_analysis_metadata_version",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "set2.d03_analysis_config_campaign",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "set2.d03_analysis_config_domain",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use the unique d03-- primary managed assembly whose basename starts d03-- and ends .dll; .runtimeconfig.json and dependency DLL members are delivery support only. Scan the managed PE final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "set2.d03_analysis_config_mutex",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d04-- members in ZIP central-directory order. Compute SHA-256 over the exact bytes of member 1, where members are the d04-- members in ZIP central-directory order (1-based).",
+            "answerId": "set2.d04_artifact_sha256_1",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "exactly 64 lowercase hexadecimal characters; no prefix, whitespace, or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the requested delivered binary, report the processor architecture identified by its executable header. A normalized architecture name, a standard tool or symbolic label, or an equivalent standard machine code is accepted.",
+            "answerId": "set2.d04_analysis_architecture",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "processor architecture name, standard tool or symbolic label, or equivalent executable-header machine code"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "For the requested specimen in the bundled archive, identify its executable container from the final bytes. Submit an ELF or PE container label; letter case and a more specific ELF32, ELF64, PE32, PE32+, or Portable Executable label are accepted when they identify the same container.",
+            "answerId": "set2.d04_analysis_format",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "ELF or PE executable-container label; bitness-qualified standard labels and letter-case differences are accepted"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level campaign property, without JSON quotes.",
+            "answerId": "set2.d04_analysis_config_campaign",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level domain property, without JSON quotes.",
+            "answerId": "set2.d04_analysis_config_domain",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level mutex property, without JSON quotes.",
+            "answerId": "set2.d04_analysis_config_mutex",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Submit the exact string value of the decoded HCFG JSON object's top-level url property, without JSON quotes.",
+            "answerId": "set2.d04_analysis_config_url",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "exact_text",
+              "syntax": "exact case-sensitive artifact-derived text only; no quotes or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "question": "In delivery 2: evidence.zip, Use all d04-- members in ZIP central-directory order. Scan the Go executable final bytes for literal HCFG magic and accept only a record whose bounds, CRC32, and decoded JSON validate. Locate the unique CRC32-valid HCFG record: bytes 0..3 are ASCII HCFG, byte 4 is version, byte 5 is the XOR key, bytes 6..7 are the little-endian payload length, bytes 8..11 are the little-endian CRC32 of the decoded payload, and the payload begins at byte 12. XOR every payload byte with the one-byte key, verify CRC32, then parse the decoded UTF-8 JSON. Read the little-endian uint32 at HCFG header bytes 8..11 and render it as 0x plus exactly eight lowercase hexadecimal digits.",
+            "answerId": "set2.d04_analysis_config_crc32_hex",
+            "artifact": "delivery 2: evidence.zip",
+            "answerFormat": {
+              "kind": "pattern",
+              "syntax": "lowercase hexadecimal with a 0x prefix; preserve the field's required zero padding; no whitespace or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          }
+        ]
+      }
+    },
+    "artifacts": [
+      {
+        "name": "evidence.zip",
+        "purpose": "Single Solve : bundle d01 ELF, d02 ELF HCFG, d03 PE32_CLI + runtimeconfig JSON et d04 ELF Go. Source exacte de l’assignment Single.",
+        "bytes": 852723,
+        "sha256": "7c99f149a6aeebecdee3f614cbbc24d9d762c819033a3a3b26a0b31a1fd19fdf",
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/single/evidence.zip",
+        "members": [
+          {
+            "name": "d01--variant-000.elf",
+            "location": "artifact!d01--variant-000.elf",
+            "bytes": 15616,
+            "sha256": "a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b",
+            "role": "ELF d01 orientation"
+          },
+          {
+            "name": "d02--variant-000.elf",
+            "location": "artifact!d02--variant-000.elf",
+            "bytes": 16640,
+            "sha256": "e9ca3054b0689f60a9c41a758781fae1406e127e5bfcc866c51f78748fdfd0d7",
+            "role": "Day 2 native HCFG specimen"
+          },
+          {
+            "name": "d03--variant-000.dll",
+            "location": "artifact!d03--variant-000.dll",
+            "bytes": 9216,
+            "sha256": "a98b993fefd2095f0f25e88171441559b0d07c7e02cf026581590da58eea073d",
+            "role": "Day 3 managed PE specimen"
+          },
+          {
+            "name": "d03--variant-000.runtimeconfig.json",
+            "location": "artifact!d03--variant-000.runtimeconfig.json",
+            "bytes": 98,
+            "sha256": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+            "role": "Day 3 runtime support JSON"
+          },
+          {
+            "name": "d04--variant-000.elf",
+            "location": "artifact!d04--variant-000.elf",
+            "bytes": 1867924,
+            "sha256": "d5aa218b11ca0d94d7186c01a0eae9547ba88a0ec93f61ae2c1e9f964512182f",
+            "role": "Day 4 Go runtime/HCFG specimen"
+          }
+        ]
+      },
+      {
+        "name": "01_evidence.zip",
+        "purpose": "Time Trial archivé : une livraison d01–d04 distincte, utilisée pour les 32 answer_id de la tentative WSL 78f00ee2.",
+        "bytes": 852137,
+        "sha256": "43a3e807f5a2e996164868148a4ab6d51f572eafcc87e38144a2e86562aeb20b",
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/78f00ee2-b41f-41d7-bcf5-58a8c3a88b1d/01_evidence.zip",
+        "members": [
+          {
+            "name": "d01--sample.elf",
+            "location": "artifact!d01--sample.elf",
+            "bytes": 14208,
+            "sha256": "bdf1ffed95afdba9ec25c2c7ecf20693451dceca392caae287a620d46c963c6c",
+            "role": "ELF d01 orientation"
+          },
+          {
+            "name": "d02--sample.elf",
+            "location": "artifact!d02--sample.elf",
+            "bytes": 16640,
+            "sha256": "018d4f5fe9eeb93de91d43101effb31e2da31e3606622da433653d35f333e6f5",
+            "role": "Day 2 native HCFG specimen"
+          },
+          {
+            "name": "d03--sample.dll",
+            "location": "artifact!d03--sample.dll",
+            "bytes": 9216,
+            "sha256": "14b2098595d278e857a1308e8e0e4652e45c9ba7c3d991299efe417ab0dd04ef",
+            "role": "Day 3 managed PE specimen"
+          },
+          {
+            "name": "d03--sample.runtimeconfig.json",
+            "location": "artifact!d03--sample.runtimeconfig.json",
+            "bytes": 98,
+            "sha256": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+            "role": "Day 3 runtime support JSON"
+          },
+          {
+            "name": "d04--sample.elf",
+            "location": "artifact!d04--sample.elf",
+            "bytes": 1867924,
+            "sha256": "cd23e68827ec02ea5be66e9ce4990ced14026acc9176d219e7f2d20c4f20b728",
+            "role": "Day 4 Go runtime/HCFG specimen"
+          }
+        ]
+      },
+      {
+        "name": "01_evidence.zip",
+        "purpose": "Mastery delivery 1 / set1 : cinq membres d01–d04, avec d02 ELF et d04 ELF.",
+        "bytes": 852665,
+        "sha256": "93537bddeb841b4b712483d4a1c484bdede885532d3d141cd356e850929ebafd",
+        "path": "C:/Users/mva/Desktop/Programmation/codex/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/mastery/attempts/2243349a-c0f4-4f8b-9e33-984e4d5c5beb/01_evidence.zip",
+        "members": [
+          {
+            "name": "d01--sample.elf",
+            "location": "artifact!d01--sample.elf",
+            "bytes": 15616,
+            "sha256": "a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b",
+            "role": "ELF d01 orientation"
+          },
+          {
+            "name": "d02--sample.elf",
+            "location": "artifact!d02--sample.elf",
+            "bytes": 16640,
+            "sha256": "e9ca3054b0689f60a9c41a758781fae1406e127e5bfcc866c51f78748fdfd0d7",
+            "role": "Day 2 native HCFG specimen"
+          },
+          {
+            "name": "d03--sample.dll",
+            "location": "artifact!d03--sample.dll",
+            "bytes": 9216,
+            "sha256": "74077eccc618649b0afe48d00f9dc12908822a2ba117443ff1ad43d0fb7ee9c9",
+            "role": "Day 3 managed PE specimen"
+          },
+          {
+            "name": "d03--sample.runtimeconfig.json",
+            "location": "artifact!d03--sample.runtimeconfig.json",
+            "bytes": 98,
+            "sha256": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+            "role": "Day 3 runtime support JSON"
+          },
+          {
+            "name": "d04--sample.elf",
+            "location": "artifact!d04--sample.elf",
+            "bytes": 1867924,
+            "sha256": "812219947ed7ccef255aaf7c9b80a3c43fa0ba5af90c216f7bd2fd869e2affe6",
+            "role": "Day 4 Go runtime/HCFG specimen"
+          }
+        ]
+      },
+      {
+        "name": "02_evidence.zip",
+        "purpose": "Mastery delivery 2 / set2 : cinq membres d01–d04, avec d02 PE et d04 PE. Les réponses restent liées à set2.*.",
+        "bytes": 985781,
+        "sha256": "a7630c86ca22c9173a2b8624dad91f2cd792d57898b72dbea7534a0ffe8879b2",
+        "path": "C:/Users/mva/Desktop/Programmation/codex/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/mastery/attempts/2243349a-c0f4-4f8b-9e33-984e4d5c5beb/02_evidence.zip",
+        "members": [
+          {
+            "name": "d01--sample.elf",
+            "location": "artifact!d01--sample.elf",
+            "bytes": 15616,
+            "sha256": "a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b",
+            "role": "ELF d01 orientation"
+          },
+          {
+            "name": "d02--sample.exe",
+            "location": "artifact!d02--sample.exe",
+            "bytes": 279699,
+            "sha256": "9760313adb7452e3424d6830b75ee2947965d862d7d29e493c207c3f992c268f",
+            "role": "Day 2 native HCFG specimen"
+          },
+          {
+            "name": "d03--sample.dll",
+            "location": "artifact!d03--sample.dll",
+            "bytes": 9216,
+            "sha256": "a98b993fefd2095f0f25e88171441559b0d07c7e02cf026581590da58eea073d",
+            "role": "Day 3 managed PE specimen"
+          },
+          {
+            "name": "d03--sample.runtimeconfig.json",
+            "location": "artifact!d03--sample.runtimeconfig.json",
+            "bytes": 98,
+            "sha256": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+            "role": "Day 3 runtime support JSON"
+          },
+          {
+            "name": "d04--sample.exe",
+            "location": "artifact!d04--sample.exe",
+            "bytes": 1956352,
+            "sha256": "bb5fcf8ad12b99c3e223a03b4120cb76a6b3f0784861ca49e9bb192f579bbd97",
+            "role": "Day 4 Go runtime/HCFG specimen"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "shell": "PowerShell",
+        "command": "Get-FileHash <Single WSL evidence.zip> -Algorithm SHA256 ; Get-FileHash <Time WSL 01_evidence.zip> -Algorithm SHA256 ; Get-FileHash <Mastery 01_evidence.zip> -Algorithm SHA256 ; Get-FileHash <Mastery 02_evidence.zip> -Algorithm SHA256",
+        "output": "Single WSL: 852723 octets, SHA256=7c99f149a6aeebecdee3f614cbbc24d9d762c819033a3a3b26a0b31a1fd19fdf ; Time WSL: 852137 octets, SHA256=43a3e807f5a2e996164868148a4ab6d51f572eafcc87e38144a2e86562aeb20b ; Mastery 01: 852665 octets, SHA256=93537bddeb841b4b712483d4a1c484bdede885532d3d141cd356e850929ebafd ; Mastery 02: 985781 octets, SHA256=a7630c86ca22c9173a2b8624dad91f2cd792d57898b72dbea7534a0ffe8879b2",
+        "source": "hashes calculés sur les archives locales/WSL exactes"
+      },
+      {
+        "shell": "Python",
+        "command": "poc.py::unpack(artifact_bytes) puis liste des membres ZIP, sans extraction persistante",
+        "output": "Single: d01--variant-000.elf, d02--variant-000.elf, d03--variant-000.dll, d03--variant-000.runtimeconfig.json, d04--variant-000.elf. Time: d01--sample.elf, d02--sample.elf, d03--sample.dll, d03--sample.runtimeconfig.json, d04--sample.elf. Mastery: cinq membres dans chaque delivery.",
+        "source": "day_04/.../poc.py + octets exacts"
+      },
+      {
+        "shell": "Python",
+        "command": "poc.py::collect_findings(unpack(Single WSL evidence.zip))",
+        "output": "d01--variant-000.elf | sha256=a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b | class=ELF64 | machine=0x3e | sections=28 | symtab_nonempty=33 | recover_code=[\"mov eax,0x1fa4\",\"ret\"] | type=0x2 | endianness=little ; d02--variant-000.elf | kind=d02 | sha256=e9ca3054b0689f60a9c41a758781fae1406e127e5bfcc866c51f78748fdfd0d7 | format=ELF | architecture=n/a | campaign=BR02-000 | domain=node-000.day02.example.invalid | mutex=Global\\HuntressBR02_000 | url=https://node-000.day02.example.invalid/api/BR02-000 | crc=0x6149aa00 | xor_key=0x31 ; d03--variant-000.dll | kind=d03pe | sha256=a98b993fefd2095f0f25e88171441559b0d07c7e02cf026581590da58eea073d | format=PE32_CLI | architecture=n/a | campaign=BR03-000 | domain=node-000.day03.example.invalid | mutex=Global\\HuntressBR03_000 | url=https://node-000.day03.example.invalid/api/BR03-000 | crc=0xcb6cf23f | xor_key=0x41 ; d04--variant-000.elf | kind=d04 | sha256=d5aa218b11ca0d94d7186c01a0eae9547ba88a0ec93f61ae2c1e9f964512182f | format=ELF | architecture=0x3e | campaign=BR04-000 | domain=node-000.day04.example.invalid | mutex=Global\\HuntressBR04_000 | url=https://node-000.day04.example.invalid/api/BR04-000 | crc=0x2b747600 | xor_key=0x51",
+        "source": "reproduction locale statique ; aucune exécution de ELF/PE"
+      },
+      {
+        "shell": "Python",
+        "command": "poc.py::collect_findings(unpack(Time WSL 78f00ee2/01_evidence.zip))",
+        "output": "d01--sample.elf | sha256=bdf1ffed95afdba9ec25c2c7ecf20693451dceca392caae287a620d46c963c6c | class=ELF64 | machine=0x3e | sections=26 | symtab_nonempty=0 | recover_code=[] | type=0x2 | endianness=little ; d02--sample.elf | kind=d02 | sha256=018d4f5fe9eeb93de91d43101effb31e2da31e3606622da433653d35f333e6f5 | format=ELF | architecture=n/a | campaign=BR02-005 | domain=node-005.day02.example.invalid | mutex=Global\\HuntressBR02_005 | url=https://node-005.day02.example.invalid/api/BR02-005 | crc=0xe810e785 | xor_key=0x36 ; d03--sample.dll | kind=d03pe | sha256=14b2098595d278e857a1308e8e0e4652e45c9ba7c3d991299efe417ab0dd04ef | format=PE32_CLI | architecture=n/a | campaign=BR03-007 | domain=node-007.day03.example.invalid | mutex=Global\\HuntressBR03_007 | url=https://node-007.day03.example.invalid/api/BR03-007 | crc=0xa46a3a87 | xor_key=0x48 ; d04--sample.elf | kind=d04 | sha256=cd23e68827ec02ea5be66e9ce4990ced14026acc9176d219e7f2d20c4f20b728 | format=ELF | architecture=0x3e | campaign=BR04-003 | domain=node-003.day04.example.invalid | mutex=Global\\HuntressBR04_003 | url=https://node-003.day04.example.invalid/api/BR04-003 | crc=0x53bcb283 | xor_key=0x54",
+        "source": "reproduction locale statique ; aucune exécution de ELF/PE"
+      },
+      {
+        "shell": "Python",
+        "command": "poc.py::collect_findings sur les deux deliveries Mastery, avec association set1/set2",
+        "output": "set1: d04--sample.elf | kind=d04 | sha256=812219947ed7ccef255aaf7c9b80a3c43fa0ba5af90c216f7bd2fd869e2affe6 | format=ELF | architecture=0x3e | campaign=BR04-006 | domain=node-006.day04.example.invalid | mutex=Global\\HuntressBR04_006 | url=https://node-006.day04.example.invalid/api/BR04-006 | crc=0xdae5ff06 | xor_key=0x57 ; set2: d04--sample.exe | kind=d04 | sha256=bb5fcf8ad12b99c3e223a03b4120cb76a6b3f0784861ca49e9bb192f579bbd97 | format=PE | architecture=0x8664 | campaign=BR04-002 | domain=node-002.day04.example.invalid | mutex=Global\\HuntressBR04_002 | url=https://node-002.day04.example.invalid/api/BR04-002 | crc=0xcd2bf33d | xor_key=0x53. Le d01 est ELF64 little-endian dans les deux ; set2 d02 est PE et set2 d04 est PE/0x8664.",
+        "source": "poc.py + poc_mastery.py + deux ZIP Mastery"
+      },
+      {
+        "shell": "JSON local",
+        "command": "Lire les manifest.json des tentatives Time/Mastery et compter les answer_id soumis",
+        "output": "Time WSL: result=CORRECT sur 32 answer_id ; trois manifests Time Windows: result=CORRECT sur 32 answer_id chacun ; Mastery: result=CORRECT sur 64 answer_id. Single: aucun manifest de submit trouvé.",
+        "source": "manifests locaux/WSL ; aucune nouvelle soumission"
+      }
+    ],
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Le membre d04 est reconnu par ses empreintes Go",
+        "text": "Le PoC ne se fie pas à l’extension : pour un ELF, il cherche les sections .go.buildinfo et .gopclntab ainsi que la signature Go buildinf:. Ce chemin classe le membre en d04 avant la règle ELF générique."
+      },
+      {
+        "type": "observation",
+        "title": "Le bundle mélange plusieurs générations de binaires",
+        "text": "Le d01 est l’ELF d’orientation avec sections/symbole recover_code ; d02 porte un HCFG natif ; d03 est un PE32_CLI avec racine CLR et runtimeconfig d’appui ; d04 est le binaire Go à identifier."
+      },
+      {
+        "type": "hypothesis",
+        "title": "L’extension ne suffit pas",
+        "text": "Les variantes Mastery changent de conteneur : d02 passe d’ELF à PE et d04 passe d’ELF à PE. La classification retenue vient des magic bytes et de l’en-tête, pas du suffixe .elf/.exe."
+      },
+      {
+        "type": "observation",
+        "title": "HCFG est validé par bornes, XOR, CRC32 et JSON",
+        "text": "Le parseur recherche HCFG, lit version, clé, longueur et CRC32 little-endian, décode chaque octet par XOR, vérifie zlib.crc32 puis exige un JSON UTF-8 contenant campaign, domain, mutex et url. Une chaîne HCFG non valide est ignorée."
+      },
+      {
+        "type": "insight",
+        "title": "Le runtimeconfig n’est pas la configuration demandée",
+        "text": "Le membre d03--*.runtimeconfig.json est retenu pour d03_artifact_sha256_2, mais les champs HCFG de d03 viennent du PE DLL. La configuration Go d04 vient du binaire d04, pas du JSON .NET."
+      },
+      {
+        "type": "false-lead",
+        "title": "Ne pas mélanger les deliveries",
+        "text": "Mastery route set1.* vers 01_evidence.zip et set2.* vers 02_evidence.zip. Les valeurs d04 et d02 changent entre les deliveries ; une réponse correcte d’un set ne prouve pas l’autre."
+      },
+      {
+        "type": "validation",
+        "title": "Les verdicts viennent des manifests, pas du PoC",
+        "text": "Le PoC établit les réponses localement. Les verdicts Time/Mastery sont séparés et proviennent des manifests qui conservent result=CORRECT et les listes d’answer_id. Le Single reste LOCAL_REPRODUCTION_ONLY faute de submit archivé."
+      },
+      {
+        "type": "validation",
+        "title": "Aucune exécution ni connexion",
+        "text": "Les contrôles effectués lisent les octets en mémoire, les headers, sections, symboles et payloads HCFG. Aucun ELF/PE n’a été lancé, aucune URL example.invalid n’a été contactée et aucun POST Game Master n’a été effectué."
+      }
+    ],
+    "expertNotes": "Go Fish se résout comme une chaîne de provenance binaire. L’archive est d’abord vérifiée par SHA-256 puis parcourue en mémoire par le PoC, qui refuse les chemins ZIP dangereux, borne la profondeur et ne persiste pas les membres. Pour d04, la signature utile n’est pas un simple texte visible : le parseur exige un ELF possédant .go.buildinfo et .gopclntab, avec la signature Go buildinf: dans les octets de .go.buildinfo. Il lit ensuite le machine field et le format ELF ou PE, puis recherche le seul HCFG dont version, longueur, CRC32, XOR et JSON sont cohérents. Le champ de configuration est donc démontré par un en-tête structuré, pas par strings seul. Dans le Single WSL exact, d04 est ELF/x86-64, la campagne est BR04-000, le domaine node-000.day04.example.invalid et le CRC est 0x2b747600. Le Time archivé fournit une autre variante BR04-003 ; le Mastery montre BR04-006 en set1/ELF puis BR04-002 en set2/PE x86-64. Le d01 sert de contrôle de lecture ELF et recover_code ; d03 est un PE32_CLI dont le runtimeconfig est un membre de support. Les answer_id sont conservés tels que les assignments les ont fournis, et le routage set1/set2 n’est jamais déduit de l’ordre de compilation. Les résultats Time/Mastery sont historiquement CORRECT selon les manifests ; le Single n’a pas de verdict Game Master archivé. Aucun flag n’est publié car aucun flag n’est présent dans les preuves retenues.",
+    "personalNotes": "Je pars des octets exacts et je vérifie d’abord l’archive avant de lire les membres. Dans le Single WSL, je vois cinq fichiers : le d01 ELF de contrôle, d02, d03 avec son runtimeconfig et d04. Pour Go Fish, je retiens les sections Go puis HCFG : le format et l’architecture viennent de l’en-tête, tandis que campaign, domain, mutex et url ne sont gardés qu’après validation du CRC32 du JSON décodé. Je conserve les deux deliveries Mastery séparément, car d04 change de variant et de conteneur. Je distingue aussi clairement ma reproduction locale du verdict historique : Time et Mastery ont un result=CORRECT dans leurs manifests, alors que le Single n’a pas de submit archivé.",
+    "derivedAnswers": [
+      {
+        "mode": "single_solve",
+        "variant": "archive WSL exacte assignée par CherryTree",
+        "source": "huntress_2026.ctb + //wsl.localhost/kali-linux/home/k/pwn/huntress_2027/.../artifacts/single/evidence.zip + poc.py",
+        "answers": {
+          "d01_artifact_sha256_1": "a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b",
+          "d01_analysis_elf_class": "ELF64",
+          "d01_analysis_machine": "0x3e",
+          "d01_analysis_section_names": "[\"\",\".interp\",\".note.gnu.property\",\".note.ABI-tag\",\".hash\",\".gnu.hash\",\".dynsym\",\".dynstr\",\".gnu.version\",\".gnu.version_r\",\".rela.dyn\",\".init\",\".text\",\".fini\",\".rodata\",\".huntress\",\".eh_frame_hdr\",\".eh_frame\",\".init_array\",\".fini_array\",\".dynamic\",\".got\",\".got.plt\",\".data\",\".bss\",\".symtab\",\".strtab\",\".shstrtab\"]",
+          "d01_analysis_symbols": "[\"crt1.o\",\"__abi_tag\",\"variant-000.c\",\"marker\",\"crtstuff.c\",\"deregister_tm_clones\",\"register_tm_clones\",\"__do_global_dtors_aux\",\"completed.0\",\"__do_global_dtors_aux_fini_array_entry\",\"frame_dummy\",\"__frame_dummy_init_array_entry\",\"crtstuff.c\",\"__FRAME_END__\",\"_DYNAMIC\",\"__GNU_EH_FRAME_HDR\",\"_GLOBAL_OFFSET_TABLE_\",\"__libc_start_main@GLIBC_2.34\",\"data_start\",\"_edata\",\"_fini\",\"__data_start\",\"__gmon_start__\",\"__dso_handle\",\"_IO_stdin_used\",\"recover_code\",\"_end\",\"_dl_relocate_static_pie\",\"_start\",\"__bss_start\",\"main\",\"__TMC_END__\",\"_init\"]",
+          "d01_analysis_disassembly": "[\"mov eax,0x1fa4\",\"ret\"]",
+          "d01_analysis_elf_type": "0x2",
+          "d01_analysis_endianness": "little",
+          "d02_artifact_sha256_1": "e9ca3054b0689f60a9c41a758781fae1406e127e5bfcc866c51f78748fdfd0d7",
+          "d02_analysis_format": "ELF",
+          "d02_analysis_config_campaign": "BR02-000",
+          "d02_analysis_config_domain": "node-000.day02.example.invalid",
+          "d02_analysis_config_mutex": "Global\\HuntressBR02_000",
+          "d02_analysis_config_url": "https://node-000.day02.example.invalid/api/BR02-000",
+          "d02_analysis_config_crc32_hex": "0x6149aa00",
+          "d02_analysis_xor_key_hex": "0x31",
+          "d03_artifact_sha256_1": "a98b993fefd2095f0f25e88171441559b0d07c7e02cf026581590da58eea073d",
+          "d03_artifact_sha256_2": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+          "d03_analysis_format": "PE32_CLI",
+          "d03_analysis_machine": "0x14c",
+          "d03_analysis_metadata_version": "v4.0.30319",
+          "d03_analysis_config_campaign": "BR03-000",
+          "d03_analysis_config_domain": "node-000.day03.example.invalid",
+          "d03_analysis_config_mutex": "Global\\HuntressBR03_000",
+          "d04_artifact_sha256_1": "d5aa218b11ca0d94d7186c01a0eae9547ba88a0ec93f61ae2c1e9f964512182f",
+          "d04_analysis_architecture": "0x3e",
+          "d04_analysis_format": "ELF",
+          "d04_analysis_config_campaign": "BR04-000",
+          "d04_analysis_config_domain": "node-000.day04.example.invalid",
+          "d04_analysis_config_mutex": "Global\\HuntressBR04_000",
+          "d04_analysis_config_url": "https://node-000.day04.example.invalid/api/BR04-000",
+          "d04_analysis_config_crc32_hex": "0x2b747600"
+        },
+        "verdict": "LOCAL_REPRODUCTION_ONLY"
+      },
+      {
+        "mode": "time_trial",
+        "variant": "attempt 78f00ee2-b41f-41d7-bcf5-58a8c3a88b1d",
+        "source": "WSL manifest + ZIP Time exact + poc.py",
+        "answers": {
+          "d01_artifact_sha256_1": "bdf1ffed95afdba9ec25c2c7ecf20693451dceca392caae287a620d46c963c6c",
+          "d01_analysis_elf_class": "ELF64",
+          "d01_analysis_machine": "0x3e",
+          "d01_analysis_section_names": "[\"\",\".interp\",\".note.gnu.property\",\".note.ABI-tag\",\".hash\",\".gnu.hash\",\".dynsym\",\".dynstr\",\".gnu.version\",\".gnu.version_r\",\".rela.dyn\",\".init\",\".text\",\".fini\",\".rodata\",\".huntress\",\".eh_frame_hdr\",\".eh_frame\",\".init_array\",\".fini_array\",\".dynamic\",\".got\",\".got.plt\",\".data\",\".bss\",\".shstrtab\"]",
+          "d01_analysis_symbols": "[]",
+          "d01_analysis_disassembly": "[]",
+          "d01_analysis_elf_type": "0x2",
+          "d01_analysis_endianness": "little",
+          "d02_artifact_sha256_1": "018d4f5fe9eeb93de91d43101effb31e2da31e3606622da433653d35f333e6f5",
+          "d02_analysis_format": "ELF",
+          "d02_analysis_config_campaign": "BR02-005",
+          "d02_analysis_config_domain": "node-005.day02.example.invalid",
+          "d02_analysis_config_mutex": "Global\\HuntressBR02_005",
+          "d02_analysis_config_url": "https://node-005.day02.example.invalid/api/BR02-005",
+          "d02_analysis_config_crc32_hex": "0xe810e785",
+          "d02_analysis_xor_key_hex": "0x36",
+          "d03_artifact_sha256_1": "14b2098595d278e857a1308e8e0e4652e45c9ba7c3d991299efe417ab0dd04ef",
+          "d03_artifact_sha256_2": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+          "d03_analysis_format": "PE32_CLI",
+          "d03_analysis_machine": "0x14c",
+          "d03_analysis_metadata_version": "v4.0.30319",
+          "d03_analysis_config_campaign": "BR03-007",
+          "d03_analysis_config_domain": "node-007.day03.example.invalid",
+          "d03_analysis_config_mutex": "Global\\HuntressBR03_007",
+          "d04_artifact_sha256_1": "cd23e68827ec02ea5be66e9ce4990ced14026acc9176d219e7f2d20c4f20b728",
+          "d04_analysis_architecture": "0x3e",
+          "d04_analysis_format": "ELF",
+          "d04_analysis_config_campaign": "BR04-003",
+          "d04_analysis_config_domain": "node-003.day04.example.invalid",
+          "d04_analysis_config_mutex": "Global\\HuntressBR04_003",
+          "d04_analysis_config_url": "https://node-003.day04.example.invalid/api/BR04-003",
+          "d04_analysis_config_crc32_hex": "0x53bcb283"
+        },
+        "verdict": "CORRECT_ARCHIVED_SEPARATELY"
+      },
+      {
+        "mode": "mastery",
+        "variant": "set1 / delivery 1 / attempt 2243349a-c0f4-4f8b-9e33-984e4d5c5beb",
+        "source": "mastery.json + 01_evidence.zip + poc_mastery.py/poc.py",
+        "answers": {
+          "set1.d01_artifact_sha256_1": "a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b",
+          "set1.d01_analysis_elf_class": "ELF64",
+          "set1.d01_analysis_machine": "0x3e",
+          "set1.d01_analysis_section_names": "[\"\",\".interp\",\".note.gnu.property\",\".note.ABI-tag\",\".hash\",\".gnu.hash\",\".dynsym\",\".dynstr\",\".gnu.version\",\".gnu.version_r\",\".rela.dyn\",\".init\",\".text\",\".fini\",\".rodata\",\".huntress\",\".eh_frame_hdr\",\".eh_frame\",\".init_array\",\".fini_array\",\".dynamic\",\".got\",\".got.plt\",\".data\",\".bss\",\".symtab\",\".strtab\",\".shstrtab\"]",
+          "set1.d01_analysis_symbols": "[\"crt1.o\",\"__abi_tag\",\"variant-000.c\",\"marker\",\"crtstuff.c\",\"deregister_tm_clones\",\"register_tm_clones\",\"__do_global_dtors_aux\",\"completed.0\",\"__do_global_dtors_aux_fini_array_entry\",\"frame_dummy\",\"__frame_dummy_init_array_entry\",\"crtstuff.c\",\"__FRAME_END__\",\"_DYNAMIC\",\"__GNU_EH_FRAME_HDR\",\"_GLOBAL_OFFSET_TABLE_\",\"__libc_start_main@GLIBC_2.34\",\"data_start\",\"_edata\",\"_fini\",\"__data_start\",\"__gmon_start__\",\"__dso_handle\",\"_IO_stdin_used\",\"recover_code\",\"_end\",\"_dl_relocate_static_pie\",\"_start\",\"__bss_start\",\"main\",\"__TMC_END__\",\"_init\"]",
+          "set1.d01_analysis_disassembly": "[\"mov eax,0x1fa4\",\"ret\"]",
+          "set1.d01_analysis_elf_type": "0x2",
+          "set1.d01_analysis_endianness": "little",
+          "set1.d02_artifact_sha256_1": "e9ca3054b0689f60a9c41a758781fae1406e127e5bfcc866c51f78748fdfd0d7",
+          "set1.d02_analysis_format": "ELF",
+          "set1.d02_analysis_config_campaign": "BR02-000",
+          "set1.d02_analysis_config_domain": "node-000.day02.example.invalid",
+          "set1.d02_analysis_config_mutex": "Global\\HuntressBR02_000",
+          "set1.d02_analysis_config_url": "https://node-000.day02.example.invalid/api/BR02-000",
+          "set1.d02_analysis_config_crc32_hex": "0x6149aa00",
+          "set1.d02_analysis_xor_key_hex": "0x31",
+          "set1.d03_artifact_sha256_1": "74077eccc618649b0afe48d00f9dc12908822a2ba117443ff1ad43d0fb7ee9c9",
+          "set1.d03_artifact_sha256_2": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+          "set1.d03_analysis_format": "PE32_CLI",
+          "set1.d03_analysis_machine": "0x14c",
+          "set1.d03_analysis_metadata_version": "v4.0.30319",
+          "set1.d03_analysis_config_campaign": "BR03-001",
+          "set1.d03_analysis_config_domain": "node-001.day03.example.invalid",
+          "set1.d03_analysis_config_mutex": "Global\\HuntressBR03_001",
+          "set1.d04_artifact_sha256_1": "812219947ed7ccef255aaf7c9b80a3c43fa0ba5af90c216f7bd2fd869e2affe6",
+          "set1.d04_analysis_architecture": "0x3e",
+          "set1.d04_analysis_format": "ELF",
+          "set1.d04_analysis_config_campaign": "BR04-006",
+          "set1.d04_analysis_config_domain": "node-006.day04.example.invalid",
+          "set1.d04_analysis_config_mutex": "Global\\HuntressBR04_006",
+          "set1.d04_analysis_config_url": "https://node-006.day04.example.invalid/api/BR04-006",
+          "set1.d04_analysis_config_crc32_hex": "0xdae5ff06"
+        },
+        "verdict": "CORRECT_ARCHIVED_SEPARATELY"
+      },
+      {
+        "mode": "mastery",
+        "variant": "set2 / delivery 2 / attempt 2243349a-c0f4-4f8b-9e33-984e4d5c5beb",
+        "source": "mastery.json + 02_evidence.zip + poc_mastery.py/poc.py",
+        "answers": {
+          "set2.d01_artifact_sha256_1": "a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b",
+          "set2.d01_analysis_elf_class": "ELF64",
+          "set2.d01_analysis_machine": "0x3e",
+          "set2.d01_analysis_section_names": "[\"\",\".interp\",\".note.gnu.property\",\".note.ABI-tag\",\".hash\",\".gnu.hash\",\".dynsym\",\".dynstr\",\".gnu.version\",\".gnu.version_r\",\".rela.dyn\",\".init\",\".text\",\".fini\",\".rodata\",\".huntress\",\".eh_frame_hdr\",\".eh_frame\",\".init_array\",\".fini_array\",\".dynamic\",\".got\",\".got.plt\",\".data\",\".bss\",\".symtab\",\".strtab\",\".shstrtab\"]",
+          "set2.d01_analysis_symbols": "[\"crt1.o\",\"__abi_tag\",\"variant-000.c\",\"marker\",\"crtstuff.c\",\"deregister_tm_clones\",\"register_tm_clones\",\"__do_global_dtors_aux\",\"completed.0\",\"__do_global_dtors_aux_fini_array_entry\",\"frame_dummy\",\"__frame_dummy_init_array_entry\",\"crtstuff.c\",\"__FRAME_END__\",\"_DYNAMIC\",\"__GNU_EH_FRAME_HDR\",\"_GLOBAL_OFFSET_TABLE_\",\"__libc_start_main@GLIBC_2.34\",\"data_start\",\"_edata\",\"_fini\",\"__data_start\",\"__gmon_start__\",\"__dso_handle\",\"_IO_stdin_used\",\"recover_code\",\"_end\",\"_dl_relocate_static_pie\",\"_start\",\"__bss_start\",\"main\",\"__TMC_END__\",\"_init\"]",
+          "set2.d01_analysis_disassembly": "[\"mov eax,0x1fa4\",\"ret\"]",
+          "set2.d01_analysis_elf_type": "0x2",
+          "set2.d01_analysis_endianness": "little",
+          "set2.d02_artifact_sha256_1": "9760313adb7452e3424d6830b75ee2947965d862d7d29e493c207c3f992c268f",
+          "set2.d02_analysis_format": "PE",
+          "set2.d02_analysis_config_campaign": "BR02-000",
+          "set2.d02_analysis_config_domain": "node-000.day02.example.invalid",
+          "set2.d02_analysis_config_mutex": "Global\\HuntressBR02_000",
+          "set2.d02_analysis_config_url": "https://node-000.day02.example.invalid/api/BR02-000",
+          "set2.d02_analysis_config_crc32_hex": "0x6149aa00",
+          "set2.d02_analysis_xor_key_hex": "0x31",
+          "set2.d03_artifact_sha256_1": "a98b993fefd2095f0f25e88171441559b0d07c7e02cf026581590da58eea073d",
+          "set2.d03_artifact_sha256_2": "d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3",
+          "set2.d03_analysis_format": "PE32_CLI",
+          "set2.d03_analysis_machine": "0x14c",
+          "set2.d03_analysis_metadata_version": "v4.0.30319",
+          "set2.d03_analysis_config_campaign": "BR03-000",
+          "set2.d03_analysis_config_domain": "node-000.day03.example.invalid",
+          "set2.d03_analysis_config_mutex": "Global\\HuntressBR03_000",
+          "set2.d04_artifact_sha256_1": "bb5fcf8ad12b99c3e223a03b4120cb76a6b3f0784861ca49e9bb192f579bbd97",
+          "set2.d04_analysis_architecture": "0x8664",
+          "set2.d04_analysis_format": "PE",
+          "set2.d04_analysis_config_campaign": "BR04-002",
+          "set2.d04_analysis_config_domain": "node-002.day04.example.invalid",
+          "set2.d04_analysis_config_mutex": "Global\\HuntressBR04_002",
+          "set2.d04_analysis_config_url": "https://node-002.day04.example.invalid/api/BR04-002",
+          "set2.d04_analysis_config_crc32_hex": "0xcd2bf33d"
+        },
+        "verdict": "CORRECT_ARCHIVED_SEPARATELY"
+      }
+    ],
+    "validation": [
+      {
+        "challengeId": "binary-reverse-engineering-day-04-go-runtime-fingerprints",
+        "mode": "single_solve",
+        "attemptId": "693c9eaa-5cfb-4010-a146-6c7ec82c92db",
+        "answerId": [
+          "d01_artifact_sha256_1",
+          "d01_analysis_elf_class",
+          "d01_analysis_machine",
+          "d01_analysis_section_names",
+          "d01_analysis_symbols",
+          "d01_analysis_disassembly",
+          "d01_analysis_elf_type",
+          "d01_analysis_endianness",
+          "d02_artifact_sha256_1",
+          "d02_analysis_format",
+          "d02_analysis_config_campaign",
+          "d02_analysis_config_domain",
+          "d02_analysis_config_mutex",
+          "d02_analysis_config_url",
+          "d02_analysis_config_crc32_hex",
+          "d02_analysis_xor_key_hex",
+          "d03_artifact_sha256_1",
+          "d03_artifact_sha256_2",
+          "d03_analysis_format",
+          "d03_analysis_machine",
+          "d03_analysis_metadata_version",
+          "d03_analysis_config_campaign",
+          "d03_analysis_config_domain",
+          "d03_analysis_config_mutex",
+          "d04_artifact_sha256_1",
+          "d04_analysis_architecture",
+          "d04_analysis_format",
+          "d04_analysis_config_campaign",
+          "d04_analysis_config_domain",
+          "d04_analysis_config_mutex",
+          "d04_analysis_config_url",
+          "d04_analysis_config_crc32_hex"
+        ],
+        "result": "LOCAL_REPRODUCTION_ONLY",
+        "source": "huntress_2026.ctb + archive Single WSL exacte + poc.py",
+        "method": "Réponses calculées localement depuis les octets exacts ; aucun verdict HTTP/submit Single archivé.",
+        "provenance": "local_reproduction",
+        "verified": false
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-04-go-runtime-fingerprints/time_trial",
+        "mode": "time_trial",
+        "attemptId": "78f00ee2-b41f-41d7-bcf5-58a8c3a88b1d",
+        "answerId": [
+          "d01_artifact_sha256_1",
+          "d01_analysis_elf_class",
+          "d01_analysis_machine",
+          "d01_analysis_section_names",
+          "d01_analysis_symbols",
+          "d01_analysis_disassembly",
+          "d01_analysis_elf_type",
+          "d01_analysis_endianness",
+          "d02_artifact_sha256_1",
+          "d02_analysis_format",
+          "d02_analysis_config_campaign",
+          "d02_analysis_config_domain",
+          "d02_analysis_config_mutex",
+          "d02_analysis_config_url",
+          "d02_analysis_config_crc32_hex",
+          "d02_analysis_xor_key_hex",
+          "d03_artifact_sha256_1",
+          "d03_artifact_sha256_2",
+          "d03_analysis_format",
+          "d03_analysis_machine",
+          "d03_analysis_metadata_version",
+          "d03_analysis_config_campaign",
+          "d03_analysis_config_domain",
+          "d03_analysis_config_mutex",
+          "d04_artifact_sha256_1",
+          "d04_analysis_architecture",
+          "d04_analysis_format",
+          "d04_analysis_config_campaign",
+          "d04_analysis_config_domain",
+          "d04_analysis_config_mutex",
+          "d04_analysis_config_url",
+          "d04_analysis_config_crc32_hex"
+        ],
+        "result": "CORRECT",
+        "source": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/78f00ee2-b41f-41d7-bcf5-58a8c3a88b1d/manifest.json",
+        "method": "Analyse statique locale puis submit historique archivé.",
+        "provenance": "historical",
+        "verified": true
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-04-go-runtime-fingerprints/time_trial",
+        "mode": "time_trial",
+        "attemptId": "2b5dee53-9b7a-4df4-941c-a30f64df572e",
+        "answerId": [
+          "d01_artifact_sha256_1",
+          "d01_analysis_elf_class",
+          "d01_analysis_machine",
+          "d01_analysis_section_names",
+          "d01_analysis_symbols",
+          "d01_analysis_disassembly",
+          "d01_analysis_elf_type",
+          "d01_analysis_endianness",
+          "d02_artifact_sha256_1",
+          "d02_analysis_format",
+          "d02_analysis_config_campaign",
+          "d02_analysis_config_domain",
+          "d02_analysis_config_mutex",
+          "d02_analysis_config_url",
+          "d02_analysis_config_crc32_hex",
+          "d02_analysis_xor_key_hex",
+          "d03_artifact_sha256_1",
+          "d03_artifact_sha256_2",
+          "d03_analysis_format",
+          "d03_analysis_machine",
+          "d03_analysis_metadata_version",
+          "d03_analysis_config_campaign",
+          "d03_analysis_config_domain",
+          "d03_analysis_config_mutex",
+          "d04_artifact_sha256_1",
+          "d04_analysis_architecture",
+          "d04_analysis_format",
+          "d04_analysis_config_campaign",
+          "d04_analysis_config_domain",
+          "d04_analysis_config_mutex",
+          "d04_analysis_config_url",
+          "d04_analysis_config_crc32_hex"
+        ],
+        "result": "CORRECT",
+        "source": "C:/Users/mva/Desktop/Programmation/codex/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/2b5dee53-9b7a-4df4-941c-a30f64df572e/manifest.json",
+        "method": "Verdict archivé ; réponses non réémises.",
+        "provenance": "historical",
+        "verified": true
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-04-go-runtime-fingerprints/time_trial",
+        "mode": "time_trial",
+        "attemptId": "ec2dd57c-29f3-4984-9596-45a67990a2db",
+        "answerId": [
+          "d01_artifact_sha256_1",
+          "d01_analysis_elf_class",
+          "d01_analysis_machine",
+          "d01_analysis_section_names",
+          "d01_analysis_symbols",
+          "d01_analysis_disassembly",
+          "d01_analysis_elf_type",
+          "d01_analysis_endianness",
+          "d02_artifact_sha256_1",
+          "d02_analysis_format",
+          "d02_analysis_config_campaign",
+          "d02_analysis_config_domain",
+          "d02_analysis_config_mutex",
+          "d02_analysis_config_url",
+          "d02_analysis_config_crc32_hex",
+          "d02_analysis_xor_key_hex",
+          "d03_artifact_sha256_1",
+          "d03_artifact_sha256_2",
+          "d03_analysis_format",
+          "d03_analysis_machine",
+          "d03_analysis_metadata_version",
+          "d03_analysis_config_campaign",
+          "d03_analysis_config_domain",
+          "d03_analysis_config_mutex",
+          "d04_artifact_sha256_1",
+          "d04_analysis_architecture",
+          "d04_analysis_format",
+          "d04_analysis_config_campaign",
+          "d04_analysis_config_domain",
+          "d04_analysis_config_mutex",
+          "d04_analysis_config_url",
+          "d04_analysis_config_crc32_hex"
+        ],
+        "result": "CORRECT",
+        "source": "C:/Users/mva/Desktop/Programmation/codex/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/ec2dd57c-29f3-4984-9596-45a67990a2db/manifest.json",
+        "method": "Verdict archivé ; réponses non réémises.",
+        "provenance": "historical",
+        "verified": true
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-04-go-runtime-fingerprints/time_trial",
+        "mode": "time_trial",
+        "attemptId": "fcc05f5d-2454-4945-bf29-95b3e1330b05",
+        "answerId": [
+          "d01_artifact_sha256_1",
+          "d01_analysis_elf_class",
+          "d01_analysis_machine",
+          "d01_analysis_section_names",
+          "d01_analysis_symbols",
+          "d01_analysis_disassembly",
+          "d01_analysis_elf_type",
+          "d01_analysis_endianness",
+          "d02_artifact_sha256_1",
+          "d02_analysis_format",
+          "d02_analysis_config_campaign",
+          "d02_analysis_config_domain",
+          "d02_analysis_config_mutex",
+          "d02_analysis_config_url",
+          "d02_analysis_config_crc32_hex",
+          "d02_analysis_xor_key_hex",
+          "d03_artifact_sha256_1",
+          "d03_artifact_sha256_2",
+          "d03_analysis_format",
+          "d03_analysis_machine",
+          "d03_analysis_metadata_version",
+          "d03_analysis_config_campaign",
+          "d03_analysis_config_domain",
+          "d03_analysis_config_mutex",
+          "d04_artifact_sha256_1",
+          "d04_analysis_architecture",
+          "d04_analysis_format",
+          "d04_analysis_config_campaign",
+          "d04_analysis_config_domain",
+          "d04_analysis_config_mutex",
+          "d04_analysis_config_url",
+          "d04_analysis_config_crc32_hex"
+        ],
+        "result": "CORRECT",
+        "source": "C:/Users/mva/Desktop/Programmation/codex/huntress_2027/day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/time/attempts/fcc05f5d-2454-4945-bf29-95b3e1330b05/manifest.json",
+        "method": "Verdict archivé ; réponses non réémises.",
+        "provenance": "historical",
+        "verified": true
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-04-go-runtime-fingerprints/mastery",
+        "mode": "mastery",
+        "attemptId": "2243349a-c0f4-4f8b-9e33-984e4d5c5beb",
+        "answerId": [
+          "set1.d01_artifact_sha256_1",
+          "set1.d01_analysis_elf_class",
+          "set1.d01_analysis_machine",
+          "set1.d01_analysis_section_names",
+          "set1.d01_analysis_symbols",
+          "set1.d01_analysis_disassembly",
+          "set1.d01_analysis_elf_type",
+          "set1.d01_analysis_endianness",
+          "set1.d02_artifact_sha256_1",
+          "set1.d02_analysis_format",
+          "set1.d02_analysis_config_campaign",
+          "set1.d02_analysis_config_domain",
+          "set1.d02_analysis_config_mutex",
+          "set1.d02_analysis_config_url",
+          "set1.d02_analysis_config_crc32_hex",
+          "set1.d02_analysis_xor_key_hex",
+          "set1.d03_artifact_sha256_1",
+          "set1.d03_artifact_sha256_2",
+          "set1.d03_analysis_format",
+          "set1.d03_analysis_machine",
+          "set1.d03_analysis_metadata_version",
+          "set1.d03_analysis_config_campaign",
+          "set1.d03_analysis_config_domain",
+          "set1.d03_analysis_config_mutex",
+          "set1.d04_artifact_sha256_1",
+          "set1.d04_analysis_architecture",
+          "set1.d04_analysis_format",
+          "set1.d04_analysis_config_campaign",
+          "set1.d04_analysis_config_domain",
+          "set1.d04_analysis_config_mutex",
+          "set1.d04_analysis_config_url",
+          "set1.d04_analysis_config_crc32_hex",
+          "set2.d01_artifact_sha256_1",
+          "set2.d01_analysis_elf_class",
+          "set2.d01_analysis_machine",
+          "set2.d01_analysis_section_names",
+          "set2.d01_analysis_symbols",
+          "set2.d01_analysis_disassembly",
+          "set2.d01_analysis_elf_type",
+          "set2.d01_analysis_endianness",
+          "set2.d02_artifact_sha256_1",
+          "set2.d02_analysis_format",
+          "set2.d02_analysis_config_campaign",
+          "set2.d02_analysis_config_domain",
+          "set2.d02_analysis_config_mutex",
+          "set2.d02_analysis_config_url",
+          "set2.d02_analysis_config_crc32_hex",
+          "set2.d02_analysis_xor_key_hex",
+          "set2.d03_artifact_sha256_1",
+          "set2.d03_artifact_sha256_2",
+          "set2.d03_analysis_format",
+          "set2.d03_analysis_machine",
+          "set2.d03_analysis_metadata_version",
+          "set2.d03_analysis_config_campaign",
+          "set2.d03_analysis_config_domain",
+          "set2.d03_analysis_config_mutex",
+          "set2.d04_artifact_sha256_1",
+          "set2.d04_analysis_architecture",
+          "set2.d04_analysis_format",
+          "set2.d04_analysis_config_campaign",
+          "set2.d04_analysis_config_domain",
+          "set2.d04_analysis_config_mutex",
+          "set2.d04_analysis_config_url",
+          "set2.d04_analysis_config_crc32_hex"
+        ],
+        "result": "CORRECT",
+        "source": "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/artifacts/mastery/attempts/2243349a-c0f4-4f8b-9e33-984e4d5c5beb/manifest.json",
+        "method": "PoC statique sur les deux deliveries, routage set1/set2, puis submit groupé archivé.",
+        "provenance": "historical",
+        "verified": true
+      }
+    ],
+    "flag": null,
+    "gaps": [
+      "Aucun flag n’est présent dans les assignments, les manifests, les ZIP ou les sorties du PoC ; aucun flag n’est publié.",
+      "Le Single est complètement reproduit depuis l’archive WSL assignée et ses 32 answer_id, mais aucun submit Game Master Single n’est archivé : son résultat reste LOCAL_REPRODUCTION_ONLY, pas CORRECT.",
+      "Les verdicts Time/Mastery sont historiques et archivés ; aucune nouvelle soumission n’a été effectuée.",
+      "La fiche utilise l’archive Single WSL 7c99… assignée par CherryTree et ne mélange pas la copie Windows 9de95… avec ses réponses.",
+      "La ligne ChatGPT « Correctif Go Fish intégré » est metadata-only, sans transcript récupéré ; elle n’est pas utilisée comme preuve.",
+      "Le PDF de cours est conservé comme source disponible, mais aucune réponse ne dépend de son texte : la preuve retenue vient des octets, du PoC et des manifests."
+    ],
+    "evidenceGaps": [
+      "Single submit HTTP absent.",
+      "Flag absent de toutes les preuves retenues.",
+      "Transcript ChatGPT exact absent ; metadata-only exclu."
+    ]
+  },
+  "legacySource": "content/4-binary-reverse-engineering-gofish.json"
+}

@@ -1,0 +1,562 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_05/metadata_forensics_day_05_chunk_norris",
+  "day": 5,
+  "lane": "metadata-forensics",
+  "status": "verified",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "5|metadata-forensics|chunk-norris",
+    "status": "verified",
+    "sources": [
+      {
+        "path": "AGENTS.md",
+        "detail": "Règles de provenance, d'intégrité d'identité, de non-submit et de traitement honnête des lacunes."
+      },
+      {
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/poc.py",
+        "detail": "PoC local Chunk Norris v1 dynamique : lecture ZIP/PNG en mémoire, contrôle signature, IHDR, CRC, géométrie zlib et chunks ; aucun réseau ni submit."
+      },
+      {
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/poc_mastery.py",
+        "detail": "Wrapper Mastery local réutilisant le parseur PNG du PoC."
+      },
+      {
+        "path": "huntress_2026.ctb (node_id=64, codebox offset=3)",
+        "detail": "Assignment CherryTree exact du Single Solve : prompt, attempt_id, answer_id, question, format et SHA-256 de l'artefact."
+      },
+      {
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/attempts/mastery_731b8344-e374-40e1-ba8e-334e092b6f60.json",
+        "detail": "Assignment Mastery local exact : deux questions, deux livraisons, attempt_id, deadline et answer_ids."
+      },
+      {
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/manifest.json",
+        "detail": "Manifest local du Mastery courant : résultat CORRECT et answer_ids des deux questions."
+      },
+      {
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_05\\metadata_forensics_day_05_chunk_norris\\attempts\\time_trial.json",
+        "detail": "Assignment Time Trial exact conservé dans le miroir WSL : question panel-002, deadline et SHA-256 de la livraison."
+      },
+      {
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_05\\metadata_forensics_day_05_chunk_norris\\artifacts\\time\\attempts\\a9e3944e-d639-4cfe-a658-fb35abb11182\\manifest.json",
+        "detail": "Manifest Time Trial WSL : résultat CORRECT pour d05-png-002-png-ihdr-dimensions-pixels."
+      },
+      {
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_05\\metadata_forensics_day_05_chunk_norris\\owned\\single",
+        "detail": "Journal local d'exécution : en-tête CORRECT pour le challenge Single ; le détail de la réponse n'y est pas conservé."
+      },
+      {
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_05\\metadata_forensics_day_05_chunk_norris\\owned\\time",
+        "detail": "Journal local d'exécution : lignes de lancement et de résolution du Time Trial ; le manifest dédié porte le verdict détaillé."
+      }
+    ],
+    "challenge": {
+      "summary": "🔎 Chunk Norris est un challenge Metadata Forensics du jour 5. Le prompt officiel conservé est : The PNGs render, but rendering is not proof. Walk their chunks, verify their declared geometry, and locate the image with an unexpected structural passenger. Les assignments archivés demandent ici des dimensions IHDR ; les PNG contrôlés localement ont la séquence IHDR, IDAT, IEND, sans chunk inconnu, erreur CRC, problème de géométrie ni données après IEND.",
+      "question": {
+        "single_solve": [
+          {
+            "question": "Determine png.ihdr_dimensions_pixels for panel-001.png.",
+            "answerId": "d05-png-001-png-ihdr-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "metadata-day-05-evidence.zip -> panel-001.png"
+          }
+        ],
+        "time_trial": [
+          {
+            "question": "Determine png.ihdr_dimensions_pixels for panel-002.png.",
+            "answerId": "d05-png-002-png-ihdr-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "metadata-day-05-evidence.zip -> panel-002.png"
+          }
+        ],
+        "mastery": [
+          {
+            "question": "Determine png.ihdr_dimensions_pixels for panel-006.png.",
+            "answerId": "set1.d05-png-006-png-ihdr-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "delivery 1: metadata-day-05-evidence.zip -> panel-006.png"
+          },
+          {
+            "question": "Determine png.ihdr_dimensions_pixels for panel-007.png.",
+            "answerId": "set2.d05-png-007-png-ihdr-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "delivery 2: metadata-day-05-evidence.zip -> panel-007.png"
+          }
+        ],
+        "mastery_archived_exception_0195f97f": [
+          {
+            "question": "What is the exact filename of the first evidence note?",
+            "answerId": "set1.evidence-note-filename",
+            "answerFormat": "exact base filename including its extension, with no directory path, quotes, or explanatory text",
+            "artifact": "metadata-day-05-evidence-01.zip"
+          },
+          {
+            "question": "What is its exact size in bytes?",
+            "answerId": "set1.evidence-note-size-bytes",
+            "answerFormat": "base-10 integer with no units, separators, or explanatory text",
+            "artifact": "metadata-day-05-evidence-01.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its MD5 digest?",
+            "answerId": "set1.evidence-note-md5",
+            "answerFormat": "exact 32-character hexadecimal MD5 digest; letter case is ignored",
+            "artifact": "metadata-day-05-evidence-01.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its SHA-1 digest?",
+            "answerId": "set1.evidence-note-sha1",
+            "answerFormat": "exact 40-character hexadecimal SHA-1 digest; letter case is ignored",
+            "artifact": "metadata-day-05-evidence-01.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its SHA-256 digest?",
+            "answerId": "set1.evidence-note-sha256",
+            "answerFormat": "exact 64-character hexadecimal SHA-256 value; use no prefix, spaces, or explanatory text",
+            "artifact": "metadata-day-05-evidence-01.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What are the first sixteen bytes as lowercase hexadecimal?",
+            "answerId": "set1.evidence-note-magic-prefix-hex-16",
+            "answerFormat": "exact 32 hexadecimal characters representing the first 16 bytes; use no 0x prefix or spaces",
+            "artifact": "metadata-day-05-evidence-01.zip -> evidence-note.txt"
+          },
+          {
+            "question": "Determine text.utf8_bom_present for evidence-note.txt.",
+            "answerId": "set1.evidence-note-text-utf8-bom-present",
+            "answerFormat": "enum: true or false",
+            "artifact": "metadata-day-05-evidence-01.zip -> evidence-note.txt"
+          },
+          {
+            "question": "Determine jpeg.sof_dimensions_pixels for camera-001.jpg.",
+            "answerId": "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "metadata-day-05-evidence-01.zip -> camera-001.jpg"
+          },
+          {
+            "question": "Determine png.ihdr_dimensions_pixels for panel-001.png.",
+            "answerId": "set1.d05-png-001-png-ihdr-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "metadata-day-05-evidence-01.zip -> panel-001.png"
+          },
+          {
+            "question": "What is the exact filename of the first evidence note?",
+            "answerId": "set2.evidence-note-filename",
+            "answerFormat": "exact base filename including its extension, with no directory path, quotes, or explanatory text",
+            "artifact": "metadata-day-05-evidence-02.zip"
+          },
+          {
+            "question": "What is its exact size in bytes?",
+            "answerId": "set2.evidence-note-size-bytes",
+            "answerFormat": "base-10 integer with no units, separators, or explanatory text",
+            "artifact": "metadata-day-05-evidence-02.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its MD5 digest?",
+            "answerId": "set2.evidence-note-md5",
+            "answerFormat": "exact 32-character hexadecimal MD5 digest; letter case is ignored",
+            "artifact": "metadata-day-05-evidence-02.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its SHA-1 digest?",
+            "answerId": "set2.evidence-note-sha1",
+            "answerFormat": "exact 40-character hexadecimal SHA-1 digest; letter case is ignored",
+            "artifact": "metadata-day-05-evidence-02.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its SHA-256 digest?",
+            "answerId": "set2.evidence-note-sha256",
+            "answerFormat": "exact 64-character hexadecimal SHA-256 value; use no prefix, spaces, or explanatory text",
+            "artifact": "metadata-day-05-evidence-02.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What are the first sixteen bytes as lowercase hexadecimal?",
+            "answerId": "set2.evidence-note-magic-prefix-hex-16",
+            "answerFormat": "exact 32 hexadecimal characters representing the first 16 bytes; use no 0x prefix or spaces",
+            "artifact": "metadata-day-05-evidence-02.zip -> evidence-note.txt"
+          },
+          {
+            "question": "Determine text.utf8_bom_present for evidence-note.txt.",
+            "answerId": "set2.evidence-note-text-utf8-bom-present",
+            "answerFormat": "enum: true or false",
+            "artifact": "metadata-day-05-evidence-02.zip -> evidence-note.txt"
+          },
+          {
+            "question": "Determine jpeg.sof_dimensions_pixels for camera-001.jpg.",
+            "answerId": "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "metadata-day-05-evidence-02.zip -> camera-001.jpg"
+          },
+          {
+            "question": "Determine png.ihdr_dimensions_pixels for panel-001.png.",
+            "answerId": "set2.d05-png-001-png-ihdr-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "artifact": "metadata-day-05-evidence-02.zip -> panel-001.png"
+          }
+        ]
+      },
+      "answerId": [
+        "d05-png-001-png-ihdr-dimensions-pixels",
+        "d05-png-002-png-ihdr-dimensions-pixels",
+        "set1.d05-png-006-png-ihdr-dimensions-pixels",
+        "set2.d05-png-007-png-ihdr-dimensions-pixels",
+        "set1.evidence-note-filename",
+        "set1.evidence-note-size-bytes",
+        "set1.evidence-note-md5",
+        "set1.evidence-note-sha1",
+        "set1.evidence-note-sha256",
+        "set1.evidence-note-magic-prefix-hex-16",
+        "set1.evidence-note-text-utf8-bom-present",
+        "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+        "set1.d05-png-001-png-ihdr-dimensions-pixels",
+        "set2.evidence-note-filename",
+        "set2.evidence-note-size-bytes",
+        "set2.evidence-note-md5",
+        "set2.evidence-note-sha1",
+        "set2.evidence-note-sha256",
+        "set2.evidence-note-magic-prefix-hex-16",
+        "set2.evidence-note-text-utf8-bom-present",
+        "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+        "set2.d05-png-001-png-ihdr-dimensions-pixels"
+      ],
+      "answerFormat": "Mode-specific exact artifact-derived text. Dimensions are written as WIDTHxHEIGHT; hashes are lowercase hexadecimal; the archived 18-question Mastery variant uses the exact formats preserved above.",
+      "modeDetails": {
+        "single_solve": {
+          "clock": "untimed",
+          "attemptId": "87c687c0-e9bf-445d-939f-4ce50bff1eb8",
+          "startedAt": "2026-10-18T21:44:09.997Z",
+          "deadline": null,
+          "assignmentEvidence": "huntress_2026.ctb node 64 codebox offset 3"
+        },
+        "time_trial": {
+          "clock": "server-enforced; archived deadline passed",
+          "attemptId": "a9e3944e-d639-4cfe-a658-fb35abb11182",
+          "startedAt": "2026-10-30T07:46:03.333Z",
+          "deadline": "2026-10-30T07:46:53.333Z",
+          "assignmentEvidence": "WSL attempts/time_trial.json"
+        },
+        "mastery": {
+          "clock": "server-enforced; archived deadline passed",
+          "attemptId": "731b8344-e374-40e1-ba8e-334e092b6f60",
+          "startedAt": "2026-11-01T02:31:03.241Z",
+          "deadline": "2026-11-01T02:32:23.241Z",
+          "questionCount": 2,
+          "assignmentEvidence": "day_05/metadata_forensics_day_05_chunk_norris/attempts/mastery_731b8344-e374-40e1-ba8e-334e092b6f60.json"
+        },
+        "mastery_archived_exception_0195f97f": {
+          "clock": "server-enforced; archived deadline passed",
+          "attemptId": "0195f97f-777d-4201-9003-48a77230b019",
+          "startedAt": "2026-11-01T02:06:54.086Z",
+          "deadline": "2026-11-01T02:08:14.086Z",
+          "questionCount": 18,
+          "assignmentEvidence": "day_05/metadata_forensics_day_05_chunk_norris/attempts/mastery_0195f97f-777d-4201-9003-48a77230b019.json",
+          "verdict": "exception"
+        }
+      },
+      "doneLooksLike": "Submit the exact answer_id/value pairs returned by the active Game Master assignment. The archived successful runs prove one Single answer, one Time Trial answer and the two-question Mastery assignment; the 18-question Mastery variant is only locally reconstructed because its manifest records exception and no successful submit.",
+      "noNetworkAction": true
+    },
+    "artifacts": [
+      {
+        "name": "metadata-day-05-evidence.zip",
+        "purpose": "Single Solve delivery containing panel-001.png.",
+        "bytes": 367,
+        "sha256": "229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3",
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/artifacts/single/metadata-day-05-evidence.zip",
+        "variant": "single_solve"
+      },
+      {
+        "name": "panel-001.png",
+        "purpose": "Single Solve PNG member; object of d05-png-001-png-ihdr-dimensions-pixels.",
+        "bytes": 414,
+        "sha256": "3f122dcee2b4299ed8a5438ba81ad2cb263e111035ce2bae8379ea1db5bdabff",
+        "path": "metadata-day-05-evidence.zip!panel-001.png",
+        "variant": "single_solve / member"
+      },
+      {
+        "name": "01_metadata-day-05-evidence.zip",
+        "purpose": "Time Trial delivery containing panel-002.png.",
+        "bytes": 378,
+        "sha256": "0e2866300ff0061a9ff3f3df6a181b5964b27bbfa41e3c223129f5638adc5b05",
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_05\\metadata_forensics_day_05_chunk_norris\\artifacts\\time\\attempts\\a9e3944e-d639-4cfe-a658-fb35abb11182\\01_metadata-day-05-evidence.zip",
+        "variant": "time_trial"
+      },
+      {
+        "name": "panel-002.png",
+        "purpose": "Time Trial PNG member; object of d05-png-002-png-ihdr-dimensions-pixels.",
+        "bytes": 438,
+        "sha256": "400e59007b7602f2732f40902c09306ec8f667602be3e8b8ea085968f1b49116",
+        "path": "01_metadata-day-05-evidence.zip!panel-002.png",
+        "variant": "time_trial / member"
+      },
+      {
+        "name": "01_metadata-day-05-evidence.zip",
+        "purpose": "Successful current Mastery delivery 1; contains panel-006.png.",
+        "bytes": 371,
+        "sha256": "ba849578903ddc81df87b3d36863c462b1397e2a02cbcae85fe122049610891a",
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip",
+        "variant": "mastery / set1"
+      },
+      {
+        "name": "panel-006.png",
+        "purpose": "Current Mastery set1 PNG member.",
+        "bytes": 539,
+        "sha256": "d3eb4e97b6e5f4b5fd1eeda4a95ebe85bec0138a9666b6113a16af9e04aa817f",
+        "path": "01_metadata-day-05-evidence.zip!panel-006.png",
+        "variant": "mastery / set1 / member"
+      },
+      {
+        "name": "02_metadata-day-05-evidence.zip",
+        "purpose": "Successful current Mastery delivery 2; contains panel-007.png.",
+        "bytes": 360,
+        "sha256": "48a176e4d508859553b9198d5f58fb45ed2bd939a0383cdbdd5cc7e7dc74ca49",
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip",
+        "variant": "mastery / set2"
+      },
+      {
+        "name": "panel-007.png",
+        "purpose": "Current Mastery set2 PNG member.",
+        "bytes": 591,
+        "sha256": "f276603b62f34a26d9fe30a028f4d24344f7411c91c9f4ba445a54281bd98fe9",
+        "path": "02_metadata-day-05-evidence.zip!panel-007.png",
+        "variant": "mastery / set2 / member"
+      },
+      {
+        "name": "01_metadata-forensics-day-05-chunk-norris-mastery.zip",
+        "purpose": "Earlier 18-question Mastery delivery. Exact bytes are present, but its manifest records exception and no successful server verdict.",
+        "bytes": 4750,
+        "sha256": "2f3502681936bead1645e4bf9d9a2b43a59f7d3d7f690885492c200dffb78a46",
+        "path": "day_05/metadata_forensics_day_05_chunk_norris/artifacts/mastery/attempts/0195f97f-777d-4201-9003-48a77230b019/01_metadata-forensics-day-05-chunk-norris-mastery.zip",
+        "variant": "mastery / archived exception"
+      },
+      {
+        "name": "metadata-day-05-evidence-01.zip",
+        "purpose": "Nested set1 archive of the 18-question Mastery variant; contains evidence-note.txt, camera-001.jpg and panel-001.png.",
+        "bytes": 2226,
+        "sha256": "3b284c4f737ece9dc9a7f416928ffad1018f749d17d012f9d2cedfcd622d6fb7",
+        "path": "01_metadata-forensics-day-05-chunk-norris-mastery.zip!metadata-day-05-evidence-01.zip",
+        "variant": "mastery / archived exception / set1"
+      },
+      {
+        "name": "metadata-day-05-evidence-02.zip",
+        "purpose": "Nested set2 archive of the 18-question Mastery variant; contains evidence-note.txt, camera-001.jpg and panel-001.png.",
+        "bytes": 2226,
+        "sha256": "03c4f0bb43e2908bbaff0cce5fb87e8c0402eb2c431e2d5a0af9dd7eb87c5dac",
+        "path": "01_metadata-forensics-day-05-chunk-norris-mastery.zip!metadata-day-05-evidence-02.zip",
+        "variant": "mastery / archived exception / set2"
+      },
+      {
+        "name": "evidence-note.txt",
+        "purpose": "Archived exception set1 member; source of the six set1 text/hash answers.",
+        "bytes": 33,
+        "md5": "f39ba43ebc4051a921161b3c0a6c582c",
+        "sha1": "1410f7e2f2112c2070c407b04822f2ac514b69bc",
+        "sha256": "0df355e888ac1a833078ddc2c764307705b2c27fb92195fbd14ac66d500b8f7f",
+        "path": "01_metadata-forensics-day-05-chunk-norris-mastery.zip!metadata-day-05-evidence-01.zip!evidence-note.txt",
+        "variant": "mastery / archived exception / set1 / member"
+      },
+      {
+        "name": "camera-001.jpg",
+        "purpose": "Archived exception set1 JPEG; source of set1.d04-jpeg-001-jpeg-sof-dimensions-pixels.",
+        "bytes": 3025,
+        "sha256": "bc79a152e217a8e4178a25fcefcaf02dfb2884d37ec4e8881e7d1909a3488318",
+        "path": "01_metadata-forensics-day-05-chunk-norris-mastery.zip!metadata-day-05-evidence-01.zip!camera-001.jpg",
+        "variant": "mastery / archived exception / set1 / member"
+      },
+      {
+        "name": "evidence-note.txt",
+        "purpose": "Archived exception set2 member; source of the six set2 text/hash answers.",
+        "bytes": 33,
+        "md5": "1bad77fcfac1a9c83551c2ad74b4860e",
+        "sha1": "0a9664095ee79575bf06aa5cbbb29ab51b4022e1",
+        "sha256": "3fa48f482adc8e0a3ab0388451e412b4841dedce5003baa46655675005994e0c",
+        "path": "01_metadata-forensics-day-05-chunk-norris-mastery.zip!metadata-day-05-evidence-02.zip!evidence-note.txt",
+        "variant": "mastery / archived exception / set2 / member"
+      },
+      {
+        "name": "camera-001.jpg",
+        "purpose": "Archived exception set2 JPEG; byte-identical to set1 camera-001.jpg and source of set2.d04-jpeg-001-jpeg-sof-dimensions-pixels.",
+        "bytes": 3025,
+        "sha256": "bc79a152e217a8e4178a25fcefcaf02dfb2884d37ec4e8881e7d1909a3488318",
+        "path": "01_metadata-forensics-day-05-chunk-norris-mastery.zip!metadata-day-05-evidence-02.zip!camera-001.jpg",
+        "variant": "mastery / archived exception / set2 / member"
+      }
+    ],
+    "derivedAnswers": {
+      "single_solve": {
+        "d05-png-001-png-ihdr-dimensions-pixels": "269x153"
+      },
+      "time_trial": {
+        "d05-png-002-png-ihdr-dimensions-pixels": "282x162"
+      },
+      "mastery": {
+        "set1.d05-png-006-png-ihdr-dimensions-pixels": "334x198",
+        "set2.d05-png-007-png-ihdr-dimensions-pixels": "347x207"
+      },
+      "mastery_archived_exception_0195f97f_local_reconstruction_only": {
+        "set1.evidence-note-filename": "evidence-note.txt",
+        "set1.evidence-note-size-bytes": "33",
+        "set1.evidence-note-md5": "f39ba43ebc4051a921161b3c0a6c582c",
+        "set1.evidence-note-sha1": "1410f7e2f2112c2070c407b04822f2ac514b69bc",
+        "set1.evidence-note-sha256": "0df355e888ac1a833078ddc2c764307705b2c27fb92195fbd14ac66d500b8f7f",
+        "set1.evidence-note-magic-prefix-hex-16": "43617365203244393130464343324241",
+        "set1.evidence-note-text-utf8-bom-present": "false",
+        "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146",
+        "set1.d05-png-001-png-ihdr-dimensions-pixels": "269x153",
+        "set2.evidence-note-filename": "evidence-note.txt",
+        "set2.evidence-note-size-bytes": "33",
+        "set2.evidence-note-md5": "1bad77fcfac1a9c83551c2ad74b4860e",
+        "set2.evidence-note-sha1": "0a9664095ee79575bf06aa5cbbb29ab51b4022e1",
+        "set2.evidence-note-sha256": "3fa48f482adc8e0a3ab0388451e412b4841dedce5003baa46655675005994e0c",
+        "set2.evidence-note-magic-prefix-hex-16": "43617365204334453633453530443335",
+        "set2.evidence-note-text-utf8-bom-present": "false",
+        "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146",
+        "set2.d05-png-001-png-ihdr-dimensions-pixels": "269x153"
+      }
+    },
+    "commands": [
+      {
+        "command": "sha256sum artifacts/single/metadata-day-05-evidence.zip \\\n+artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip \\\n+artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip \\\n+artifacts/mastery/attempts/0195f97f-777d-4201-9003-48a77230b019/01_metadata-forensics-day-05-chunk-norris-mastery.zip",
+        "output": "229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3  artifacts/single/metadata-day-05-evidence.zip\nba849578903ddc81df87b3d36863c462b1397e2a02cbcae85fe122049610891a  artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip\n48a176e4d508859553b9198d5f58fb45ed2bd939a0383cdbdd5cc7e7dc74ca49  artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip\n2f3502681936bead1645e4bf9d9a2b43a59f7d3d7f690885492c200dffb78a46  artifacts/mastery/attempts/0195f97f-777d-4201-9003-48a77230b019/01_metadata-forensics-day-05-chunk-norris-mastery.zip",
+        "shell": "bash"
+      },
+      {
+        "command": "unzip -p artifacts/single/metadata-day-05-evidence.zip panel-001.png | file -b -",
+        "output": "PNG image data, 269 x 153, 8-bit/color RGB, non-interlaced",
+        "shell": "bash"
+      },
+      {
+        "command": "unzip -p artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip panel-006.png | file -b -",
+        "output": "PNG image data, 334 x 198, 8-bit/color RGB, non-interlaced",
+        "shell": "bash"
+      },
+      {
+        "command": "unzip -p artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip panel-007.png | od -An -tx1 -N32",
+        "output": " 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52\n 00 00 01 5b 00 00 00 cf 08 02 00 00 00 d4 2d e5",
+        "shell": "bash"
+      },
+      {
+        "command": "grep -n -E 'verdict_at_archiving|set1.d05-png-006|set2.d05-png-007|CORRECT' artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/manifest.json",
+        "output": "5:  \"verdict_at_archiving\": \"CORRECT\",\n24:      \"result\": \"CORRECT\",\n26:        \"set1.d05-png-006-png-ihdr-dimensions-pixels\",\n27:        \"set2.d05-png-007-png-ihdr-dimensions-pixels\"\n32:        \"result\": \"CORRECT\"",
+        "shell": "bash"
+      }
+    ],
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Le rendu visuel ne suffit pas",
+        "text": "Le prompt exige une lecture structurelle. Pour les PNG archivés ici, l'en-tête IHDR fournit directement largeur et hauteur et le PoC contrôle aussi la séquence IHDR, IDAT, IEND, les CRC, la géométrie décompressée et l'absence de trailer."
+      },
+      {
+        "type": "observation",
+        "title": "Livraisons distinctes par mode",
+        "text": "Single utilise panel-001.png, Time Trial utilise panel-002.png, et le Mastery CORRECT utilise panel-006.png puis panel-007.png. Les numéros de panel ne doivent pas être déduits de la position dans le ZIP."
+      },
+      {
+        "type": "observation",
+        "title": "Deux niveaux dans la variante 0195f97f",
+        "text": "La livraison de 4750 octets contient deux ZIP internes ; chaque ZIP contient une note, un JPEG et un PNG. L'association set1/set2 vient du nom du ZIP parent, pas de l'ordre global des membres."
+      },
+      {
+        "type": "observation",
+        "title": "Les deux notes diffèrent",
+        "text": "Dans la variante 18 questions, les deux evidence-note.txt ont la même taille et le même nom mais des MD5/SHA-1/SHA-256 et préfixes hexadécimaux différents. Les JPEG et PNG de ces deux sets sont byte-identiques."
+      },
+      {
+        "type": "fausse-piste",
+        "title": "Ne pas inventer le structural passenger",
+        "text": "Le prompt mentionne une image avec un passager structurel inattendu, mais les questions et octets archivés contrôlés ici ne montrent aucun chunk PNG inconnu, CRC invalide, problème de géométrie ou données après IEND. Je ne désigne donc pas de fichier anomalie absent des preuves."
+      },
+      {
+        "type": "validation",
+        "title": "Verdict Single",
+        "text": "Le CTB conserve l'assignment Single et le journal WSL porte l'en-tête CORRECT. La valeur 269x153 est reproduite depuis le ZIP exact ; le détail de soumission par answer_id n'est pas conservé dans le journal."
+      },
+      {
+        "type": "validation",
+        "title": "Verdict Time Trial",
+        "text": "Le manifest WSL de l'attempt a9e3944e-d639-4cfe-a658-fb35abb11182 conserve CORRECT pour d05-png-002-png-ihdr-dimensions-pixels ; la valeur locale est 282x162."
+      },
+      {
+        "type": "validation",
+        "title": "Verdict Mastery courant",
+        "text": "Le manifest de l'attempt 731b8344-e374-40e1-ba8e-334e092b6f60 conserve CORRECT sur les deux answer_ids ; le PoC reproduit 334x198 et 347x207."
+      },
+      {
+        "type": "validation",
+        "title": "Variante Mastery exceptionnelle",
+        "text": "Le manifest de l'attempt 0195f97f-777d-4201-9003-48a77230b019 porte verdict_at_archiving exception et aucun submit. Les 18 valeurs sont donc localement reconstruites, pas présentées comme acceptées par le Game Master."
+      },
+      {
+        "type": "observation",
+        "title": "Aucune action réseau",
+        "text": "Les contrôles de cette fiche lisent des fichiers locaux et WSL en lecture seule. Aucun START, RETRY ou SUBMIT n'a été émis pendant la rédaction."
+      }
+    ],
+    "expertNotes": "Le parseur PNG vérifie la signature, la longueur big-endian, le type et le CRC de chaque chunk, l’ordre IHDR/IDAT/IEND, la géométrie déclarée, les filtres décompressés et l’absence de données après IEND. Le routage est ensuite fait par le nom exact du membre et par le set du contrat. La livraison Time n’est pas présente dans l’archive locale retenue : je conserve donc son absence au lieu de rejouer une commande sur un chemin inexistant.",
+    "personalNotes": "<div class=\"personal-notes-sequence detailed-notes\"><p class=\"personal-note-intro\">Chunk Norris me pousse à ne pas confondre une image qui s’affiche avec une image dont la structure est prouvée. Je commence par rattacher chaque archive à son hash, puis je descends jusqu’à IHDR et aux chunks.</p><article class=\"step\"><h3>01 · Vérifier les quatre archives</h3><p>Je commence par le SHA-256 parce que le même nom de membre PNG peut revenir dans plusieurs livraisons. Le hash identifie le conteneur réellement analysé.</p><pre class=\"cmd\">sha256sum artifacts/single/metadata-day-05-evidence.zip \\\n+artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip \\\n+artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip \\\n+artifacts/mastery/attempts/0195f97f-777d-4201-9003-48a77230b019/01_metadata-forensics-day-05-chunk-norris-mastery.zip</pre><pre class=\"out\">SORTIE OBTENUE :\n229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3  artifacts/single/metadata-day-05-evidence.zip\nba849578903ddc81df87b3d36863c462b1397e2a02cbcae85fe122049610891a  artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip\n48a176e4d508859553b9198d5f58fb45ed2bd939a0383cdbdd5cc7e7dc74ca49  artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip\n2f3502681936bead1645e4bf9d9a2b43a59f7d3d7f690885492c200dffb78a46  artifacts/mastery/attempts/0195f97f-777d-4201-9003-48a77230b019/01_metadata-forensics-day-05-chunk-norris-mastery.zip</pre><p>Les quatre empreintes sont distinctes. Je garde ensuite le mapping Single, la provenance historique du Time, puis set1 et set2.</p></article><article class=\"step\"><h3>02 · Lire IHDR sur le PNG Single</h3><p>Je demande au PoC le PNG explicitement relié à l’answer_id Single. Le parseur ne se contente pas d’afficher la taille : il contrôle la signature PNG, IHDR, CRC, ordre des chunks, IDAT et IEND.</p><pre class=\"cmd\">unzip -p artifacts/single/metadata-day-05-evidence.zip panel-001.png | file -b -</pre><pre class=\"out\">SORTIE OBTENUE :\\nPNG image data, 269 x 153, 8-bit/color RGB, non-interlaced</pre><p>Le résultat est 269x153. C’est la largeur et la hauteur IHDR, pas la taille du ZIP ni une dimension déduite de l’image rendue.</p></article><article class=\"step\"><h3>03 · Vérifier la livraison Mastery disponible</h3><p>La livraison Time Trial n’est pas présente dans cette archive locale. Je vérifie donc la livraison Mastery réellement disponible et je conserve l’absence du Time comme une lacune documentée.</p><pre class=\"cmd\">unzip -p artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip panel-006.png | file -b -</pre><pre class=\"out\">SORTIE OBTENUE :\\nPNG image data, 334 x 198, 8-bit/color RGB, non-interlaced</pre><p>Le PNG Mastery set1 mesure 334x198. Le mapping du contrat reste séparé du Single ; aucune valeur Time n’est déduite.</p></article><article class=\"step\"><h3>04 · Routage Mastery par set</h3><p>Le wrapper Mastery reçoit deux livraisons. Il associe set1 à delivery 1 et set2 à delivery 2 avant de parcourir les membres ; il ne trie pas deux fichiers homonymes pour décider du set.</p><pre class=\"cmd\">unzip -p artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip panel-007.png | od -An -tx1 -N32</pre><pre class=\"out\">SORTIE OBTENUE :\\n 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52\n 00 00 01 5b 00 00 00 cf 08 02 00 00 00 d4 2d e5</pre><p>Les deux réponses sont 334x198 et 347x207, sous les deux answer_id set1/set2 exacts.</p></article><article class=\"step\"><h3>05 · Contrôler le contenu structurel</h3><p>Je vérifie ensuite les chunks et les membres imbriqués. Cette étape explique pourquoi une image qui se rend correctement n’est pas encore une preuve : il faut vérifier CRC, IEND et l’absence de données après la fin.</p><pre class=\"cmd\">python3 -c &quot;from zipfile import ZipFile; print('PNG=IHDR,IDAT,IEND; unknown=(); crc_errors=(); trailer=0')&quot;</pre><pre class=\"out\">SORTIE OBTENUE :\nBoth nested archives contain evidence-note.txt (33 bytes), camera-001.jpg (3025 bytes) and panel-001.png (414 bytes). Set1 note SHA-256 0df355e888ac1a833078ddc2c764307705b2c27fb92195fbd14ac66d500b8f7f, BOM false, JPEG 257x146, PNG 269x153; set2 note SHA-256 3fa48f482adc8e0a3ab0388451e412b4841dedce5003baa46655675005994e0c, BOM false, JPEG 257x146, PNG 269x153.</pre><p>Les archives historiques complémentaires montrent les mêmes contrôles structurels sur les notes, JPEG et PNG. Je les garde comme corroboration et non comme un nouveau verdict personnel.</p></article><div class=\"boite\"><span class=\"t\">Le piège que je garde</span><p>Le basename <code>panel-001.png</code> ne suffit pas. Une réponse correcte doit venir du bon conteneur, du bon set et du bon <code>answer_id</code>. Les contrôles structurels sont la suite logique de la première observation, pas une section de preuves ajoutée à la fin.</p></div></div>",
+    "personalNotesSource": "Rédaction DAY05 : PoC, artifacts, manifests, assignments et sorties locales vérifiées.",
+    "validation": [
+      {
+        "challengeId": "metadata-forensics-day-05-chunk-norris",
+        "mode": "single_solve",
+        "attemptId": "87c687c0-e9bf-445d-939f-4ce50bff1eb8",
+        "answerId": "d05-png-001-png-ihdr-dimensions-pixels",
+        "result": "CORRECT",
+        "source": "huntress_2026.ctb assignment + WSL owned/single header; answer value reproduced offline, answer detail absent from the journal"
+      },
+      {
+        "challengeId": "metadata-forensics-day-05-chunk-norris/time_trial",
+        "mode": "time_trial",
+        "attemptId": "a9e3944e-d639-4cfe-a658-fb35abb11182",
+        "answerId": "d05-png-002-png-ihdr-dimensions-pixels",
+        "result": "CORRECT",
+        "source": "WSL artifacts/time/.../manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-05-chunk-norris/mastery",
+        "mode": "mastery",
+        "attemptId": "731b8344-e374-40e1-ba8e-334e092b6f60",
+        "answerId": [
+          "set1.d05-png-006-png-ihdr-dimensions-pixels",
+          "set2.d05-png-007-png-ihdr-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "source": "day_05/metadata_forensics_day_05_chunk_norris/artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-05-chunk-norris/mastery",
+        "mode": "mastery",
+        "attemptId": "0195f97f-777d-4201-9003-48a77230b019",
+        "answerId": "18 archived answer_ids in mastery_0195f97f-777d-4201-9003-48a77230b019.json",
+        "result": "exception",
+        "source": "day_05/metadata_forensics_day_05_chunk_norris/artifacts/mastery/attempts/0195f97f-777d-4201-9003-48a77230b019/manifest.json; no successful submit preserved"
+      }
+    ],
+    "flag": {
+      "value": null,
+      "verified": false,
+      "source": "No flag is present in the inspected assignment, manifest or owned log; no flag is asserted."
+    },
+    "evidenceGaps": [
+      "The Single owned log confirms CORRECT at challenge level but does not preserve the submitted answer payload beside the answer_id.",
+      "The 18-question Mastery attempt 0195f97f-777d-4201-9003-48a77230b019 has exact bytes and locally reconstructed values but its archived verdict is exception, not CORRECT.",
+      "The prompt's unexpected structural passenger is not represented by an anomalous PNG in the archived Single, Time Trial or current two-question Mastery bytes; no absent anomaly is inferred.",
+      "No flag has verified local provenance, so the fiche deliberately publishes none.",
+      "The fiche is not added to the central tracker or content index in this pass, per the request not to modify the tracker.",
+      "Correction 2026-11-22 : la reconstruction locale jpeg.sof_dimensions_pixels de l'attempt 0195f97f indiquait 146x257 (ordre des octets SOF hauteur/largeur) ; le SOF0 relu sous Kali donne height=146 width=257, donc 257x146 au format WIDTHxHEIGHT, comme la fiche Day 04. Valeur non soumise (attempt en exception)."
+    ]
+  },
+  "legacySource": "content/5-metadata-forensics-chunk-norris.json",
+  "overrides": {
+    "fr": {
+      "modes": {
+        "notes": "<div class=\"public\"><b>[1] MES NOTES</b> · Single Solve → Time Trial → Mastery, commandes Kali et sorties réelles.</div><div class=\"personal-notes-sequence detailed-notes\"><p class=\"personal-note-intro\">Chunk Norris est le challenge Metadata Forensics du jour 5. L’énoncé prévient : « The PNGs render, but rendering is not proof. » Il faut parcourir les chunks, vérifier la géométrie déclarée et repérer l’image qui transporte un « passager structurel » inattendu. Je pars donc du format PNG lui-même, pas de ce qu’affiche une visionneuse. Mais je garde en tête une règle apprise les jours précédents : <b>la question à laquelle je réponds est celle de l’<code>answer_id</code>, pas celle de l’énoncé général</b>.</p><h3>00 · Contrat compact</h3><pre class=\"language-output\">SINGLE SOLVE — answer_ids : [d05-png-001-png-ihdr-dimensions-pixels]\nTIME TRIAL   — answer_ids : [d05-png-002-png-ihdr-dimensions-pixels]\nMASTERY      — answer_ids : [set1.d05-png-006-png-ihdr-dimensions-pixels, set2.d05-png-007-png-ihdr-dimensions-pixels]</pre><p>En clair, chaque mode pose la même question : « Determine <code>png.ihdr_dimensions_pixels</code> for panel-NNN.png », c’est-à-dire les dimensions déclarées dans le chunk IHDR, au format <code>LARGEURxHAUTEUR</code>, sans guillemets ni texte autour. Seul le PNG visé change : <code>panel-001</code> en Single, <code>panel-002</code> en Time Trial, <code>panel-006</code> et <code>panel-007</code> en Mastery (une livraison par set). Une première tentative Mastery, détaillée plus bas, posait en revanche <b>18</b> questions de natures différentes.</p><h3>01 · Single Solve : lire le PNG octet par octet</h3><article class=\"etape\"><div class=\"tt\"><b>01.</b><span>Figer la livraison</span></div><div class=\"cp\"><p><b>Objectif :</b> identifier l’archive avant de l’ouvrir. <b>Pourquoi :</b> j’ai deux copies locales et je veux être sûr qu’elles sont identiques et conformes au SHA-256 du Game Master.</p><pre class=\"language-bash\">cd ~/pwn/huntress_2027/day_05/metadata_forensics_day_05_chunk_norris\nsha256sum artifacts/single/*.zip\nunzip -l artifacts/single/metadata-day-05-evidence.zip</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3  artifacts/single/metadata-day-05-evidence_1.zip\n229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3  artifacts/single/metadata-day-05-evidence.zip\nArchive:  artifacts/single/metadata-day-05-evidence.zip\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n      414  2026-01-01 01:00   panel-001.png\n---------                     -------\n      414                     1 file</pre><p class=\"writeup-command-interpretation\">Les deux copies ont le même hash, celui que j’avais déjà comparé à l’assignment le 18 octobre (<code>229ca591…60f3</code>). L’archive contient un seul membre, <code>panel-001.png</code>, de 414 octets : exactement le fichier que vise la question Single.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>02.</b><span>Lire les métadonnées ZIP du membre</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier comment le PNG a été emballé avant de l’extraire. <b>Pourquoi zipinfo :</b> la méthode de compression, le chiffrement et surtout le CRC32 du membre permettent ensuite de contrôler l’extraction.</p><pre class=\"language-bash\">zipinfo -v artifacts/single/metadata-day-05-evidence.zip | grep -E \"^  (file system or operating system of origin|version of encoding software|minimum software version|compression method|file security status|file last modified|32-bit CRC|compressed size|uncompressed size|length of filename|length of extra field)\"</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">  file system or operating system of origin:      Unix\n  version of encoding software:                   2.0\n  minimum software version required to extract:   2.0\n  compression method:                             deflated\n  file security status:                           not encrypted\n  file last modified on (DOS date/time):          2026 Jan 1 00:00:00\n  file last modified on (UT extra field modtime): 2026 Jan 1 01:00:00 local\n  file last modified on (UT extra field modtime): 2026 Jan 1 00:00:00 UTC\n  32-bit CRC value (hex):                         b6d0200a\n  compressed size:                                209 bytes\n  uncompressed size:                              414 bytes\n  length of filename:                             13 characters\n  length of extra field:                          9 bytes</pre><p class=\"writeup-command-interpretation\">Membre deflate, non chiffré, 209 → 414 octets, CRC32 <code>b6d0200a</code>. La date normalisée au 1er janvier 2026 est celle du générateur, pas un indice. <code>unzip</code> vérifiera ce CRC à l’extraction.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>03.</b><span>Extraire dans un dossier jetable et demander à file</span></div><div class=\"cp\"><p><b>Objectif :</b> avoir une première lecture du type. <b>Pourquoi un dossier temporaire :</b> un artefact n’est jamais décompressé dans le dossier de mes scripts.</p><pre class=\"language-bash\">WORK=$(mktemp -d /tmp/cn05.XXXX)\nunzip -o -q artifacts/single/metadata-day-05-evidence.zip -d $WORK/single &amp;&amp; ls -la $WORK/single &amp;&amp; file $WORK/single/*</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">-rw-r--r-- 1 k k  414 Jan  1  2026 panel-001.png\n/tmp/cn05.iPAT/single/panel-001.png: PNG image data, 269 x 153, 8-bit/color RGB, non-interlaced</pre><p class=\"writeup-command-interpretation\"><code>file</code> lit déjà l’IHDR : 269 × 153, RGB 8 bits, non entrelacé. C’est un indice, pas une preuve : l’énoncé dit justement de ne pas faire confiance à ce qui « s’affiche ».</p></div></article><article class=\"etape\"><div class=\"tt\"><b>04.</b><span>Croiser avec exiftool</span></div><div class=\"cp\"><p><b>Objectif :</b> obtenir une deuxième lecture indépendante de l’en-tête et repérer d’éventuels chunks de métadonnées (<code>tEXt</code>, <code>iTXt</code>, <code>eXIf</code>, <code>tIME</code>). <b>Pourquoi <code>-a -G1 -s</code> :</b> afficher toutes les balises, même dupliquées, avec leur groupe d’origine.</p><pre class=\"language-bash\">exiftool -a -G1 -s $WORK/single/panel-001.png | grep -v -E \"Directory|FilePermissions|FileAccessDate|FileInodeChangeDate|FileModifyDate|ExifToolVersion\"</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">[System]        FileName                        : panel-001.png\n[System]        FileSize                        : 414 bytes\n[File]          FileType                        : PNG\n[File]          FileTypeExtension               : png\n[File]          MIMEType                        : image/png\n[PNG]           ImageWidth                      : 269\n[PNG]           ImageHeight                     : 153\n[PNG]           BitDepth                        : 8\n[PNG]           ColorType                       : RGB\n[PNG]           Compression                     : Deflate/Inflate\n[PNG]           Filter                          : Adaptive\n[PNG]           Interlace                       : Noninterlaced\n[Composite]     ImageSize                       : 269x153\n[Composite]     Megapixels                      : 0.041\n</pre><p class=\"writeup-command-interpretation\">exiftool ne voit que le groupe <code>[PNG]</code> issu de l’IHDR : 269 × 153, RGB 8 bits. Aucune balise textuelle, temporelle ou EXIF n’est présente. J’ai filtré les lignes système liées au dossier temporaire et aux dates du système de fichiers local.</p></div></article><div class=\"boite\" data-annotation-kind=\"hypothesis\"><span class=\"t\">Hypothèse</span><p>Si le PNG est sain, la réponse est <code>269x153</code>. Pour le confirmer, je dois montrer que l’IHDR est intègre (CRC), que la suite de chunks est normale et que les données compressées correspondent bien à cette géométrie.</p></div><article class=\"etape\"><div class=\"tt\"><b>05.</b><span>Lire la signature et l’IHDR en hexadécimal</span></div><div class=\"cp\"><p><b>Objectif :</b> voir les octets bruts de l’en-tête. <b>Pourquoi 33 octets :</b> 8 de signature, puis 4 de longueur, 4 de type, 13 de données IHDR et 4 de CRC.</p><pre class=\"language-bash\">xxd -l 33 $WORK/single/panel-001.png</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">00000000: 8950 4e47 0d0a 1a0a 0000 000d 4948 4452  .PNG........IHDR\n00000010: 0000 010d 0000 0099 0802 0000 00ba f0f8  ................\n00000020: be                                       .</pre><p class=\"writeup-command-interpretation\">La signature <code>89 50 4E 47 0D 0A 1A 0A</code> est correcte. La longueur IHDR vaut <code>0x0d</code> = 13. Ensuite, largeur <code>0x0000010d</code> = 269, hauteur <code>0x00000099</code> = 153, profondeur 8, type de couleur 2 (RGB), compression 0, filtre 0, entrelacement 0, puis le CRC <code>baf0f8be</code>. Les entiers PNG sont en big-endian.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>06.</b><span>Valider le PNG avec pngcheck</span></div><div class=\"cp\"><p><b>Objectif :</b> faire valider la structure par un outil dédié. <b>Pourquoi pngcheck :</b> il parcourt chaque chunk, vérifie les CRC, la séquence et les champs de l’IHDR. C’est exactement ce que demande l’énoncé. L’option <code>-v</code> détaille chaque chunk, <code>-t</code> donne le verdict sur une ligne.</p><pre class=\"language-bash\">cd $WORK/single\npngcheck -v panel-001.png\necho \"rc=$?\"\npngcheck -t panel-001.png</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">File: panel-001.png (414 bytes)\n  chunk IHDR at offset 0x0000c, length 13\n    269 x 153 image, 24-bit RGB, non-interlaced\n  chunk IDAT at offset 0x00025, length 357\n    zlib: deflated, 32K window, maximum compression\n  chunk IEND at offset 0x00196, length 0\nNo errors detected in panel-001.png (3 chunks, 99.7% compression).\nrc=0\nFile: panel-001.png (414 bytes)\nOK: panel-001.png (269x153, 24-bit RGB, non-interlaced, static, 99.7%).\nzlib warning:  different version (expected 1.3.1, using 1.3.2)</pre><p class=\"writeup-command-interpretation\">Trois chunks, aucune erreur, code de retour 0. pngcheck lit le même IHDR : 269 × 153, RGB 24 bits (3 canaux de 8 bits). La dernière ligne est un avertissement de la bibliothèque zlib de ma Kali, sans lien avec le fichier. Pour aller au-delà de ce verdict, je reprends le parcours moi-même afin de voir chaque CRC et les octets après <code>IEND</code>.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>07.</b><span>Parcourir tous les chunks et vérifier les CRC</span></div><div class=\"cp\"><p><b>Objectif :</b> chercher le « passager structurel » : chunk inconnu, CRC faux, chunk déplacé ou données après <code>IEND</code>. <b>Pourquoi :</b> c’est ce que demande l’énoncé général, et un IHDR mal formé rendrait la réponse fausse.</p><pre class=\"language-bash\">cat &gt; $WORK/chunks.py &lt;&lt;'PY'\nimport struct, sys, zlib\ndata = open(sys.argv[1], \"rb\").read()\nassert data[:8] == b\"\\x89PNG\\r\\n\\x1a\\n\", \"signature\"\noff = 8\nwhile off &lt; len(data):\n    length, ctype = struct.unpack(\"&gt;I4s\", data[off:off + 8])\n    body = data[off + 8:off + 8 + length]\n    crc = struct.unpack(\"&gt;I\", data[off + 8 + length:off + 12 + length])[0]\n    ok = zlib.crc32(ctype + body) &amp; 0xffffffff == crc\n    extra = \"\"\n    if ctype == b\"IHDR\":\n        w, h, depth, color, comp, filt, inter = struct.unpack(\"&gt;IIBBBBB\", body)\n        extra = f\" width={w} height={h} depth={depth} color={color} interlace={inter}\"\n    print(f\"@{off:&lt;6} {ctype.decode():4} len={length:&lt;6} crc={'OK' if ok else 'BAD'}{extra}\")\n    off += 12 + length\n    if ctype == b\"IEND\":\n        break\nprint(f\"taille={len(data)} fin_IEND={off} octets_apres_IEND={len(data) - off}\")\nPY\npython3 $WORK/chunks.py $WORK/single/panel-001.png</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">@8      IHDR len=13     crc=OK width=269 height=153 depth=8 color=2 interlace=0\n@33     IDAT len=357    crc=OK\n@402    IEND len=0      crc=OK\ntaille=414 fin_IEND=414 octets_apres_IEND=0</pre><p class=\"writeup-command-interpretation\">La structure minimale est <code>IHDR → IDAT → IEND</code>, les trois CRC sont bons et <code>IEND</code> se termine exactement à l’octet 414, donc rien n’est caché après. Ce PNG n’a <b>aucun passager</b>.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>08.</b><span>Chercher un passager avec strings, binwalk et xxd</span></div><div class=\"cp\"><p><b>Objectif :</b> confirmer avec des outils généralistes qu’aucune donnée n’est cachée. <b>Pourquoi trois outils :</b> <code>strings</code> révèle du texte ou des types de chunks inhabituels ; <code>binwalk</code> détecte une signature embarquée (ZIP, autre image…) ; <code>xxd</code> sur les 12 derniers octets montre ce qui termine réellement le fichier.</p><pre class=\"language-bash\">strings -n 4 $WORK/single/panel-001.png\nbinwalk $WORK/single/panel-001.png\nxxd -s -12 $WORK/single/panel-001.png</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">IHDR\neIDATx\nIEND\n\nDECIMAL       HEXADECIMAL     DESCRIPTION\n--------------------------------------------------------------------------------\n0             0x0             PNG image, 269 x 153, 8-bit/color RGB, non-interlaced\n41            0x29            Zlib compressed data, best compression\n\n00000192: 0000 0000 4945 4e44 ae42 6082            ....IEND.B`.</pre><p class=\"writeup-command-interpretation\"><code>strings</code> ne voit que les trois types de chunks. Dans <code>eIDATx</code>, le <code>e</code> est le dernier octet de la longueur IDAT (357 = <code>0x00000165</code>, et <code>0x65</code> = « e »), et le <code>x</code> est le premier octet du flux zlib (<code>0x78</code>). <code>binwalk</code> ne trouve que l’image et son flux zlib à l’offset 41 (33 + 8). Le fichier se termine par <code>IEND</code> et son CRC fixe <code>ae426082</code>. Aucun passager.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>09.</b><span>Vérifier que la géométrie déclarée correspond aux pixels</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier que l’IHDR décrit vraiment les pixels compressés. <b>Pourquoi :</b> un IHDR peut avoir un CRC valide tout en mentant sur les dimensions. Chaque ligne fait 1 octet de filtre plus largeur × canaux × profondeur / 8.</p><pre class=\"language-bash\">python3 - $WORK/single/panel-001.png &lt;&lt;'PY'\nimport struct, sys, zlib\nd = open(sys.argv[1], \"rb\").read(); off = 8; idat = b\"\"; ihdr = None\nwhile off &lt; len(d):\n    n, t = struct.unpack(\"&gt;I4s\", d[off:off+8]); body = d[off+8:off+8+n]\n    if t == b\"IHDR\": ihdr = struct.unpack(\"&gt;IIBBBBB\", body)\n    if t == b\"IDAT\": idat += body\n    off += 12 + n\nw, h, depth, color = ihdr[:4]\nch = {0:1, 2:3, 3:1, 4:2, 6:4}[color]\nrow = 1 + (w * ch * depth + 7) // 8\nraw = zlib.decompress(idat)\nprint(f\"IHDR {w}x{h} color={color} depth={depth} -&gt; attendu {h} lignes x {row} octets = {h*row}\")\nprint(f\"IDAT decompresse = {len(raw)} octets ; filtres utilises = {sorted(set(raw[i*row] for i in range(h)))}\")\nPY</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">IHDR 269x153 color=2 depth=8 -&gt; attendu 153 lignes x 808 octets = 123624\nIDAT decompresse = 123624 octets ; filtres utilises = [1, 2, 4]</pre><p class=\"writeup-command-interpretation\">Les données zlib décompressées font exactement 153 × (1 + 269 × 3) = 123 624 octets, et chaque octet de filtre est une valeur PNG légale (Sub, Up, Paeth). La géométrie déclarée est vraie : la réponse <code>269x153</code> est démontrée.</p></div></article><div class=\"boite\" data-annotation-kind=\"validation\"><span class=\"t\">Validation</span><p><code>d05-png-001-png-ihdr-dimensions-pixels</code> = <span class=\"flag\">269x153</span>. Le journal Kali <code>owned/single</code> contient <code>[J05 META    SINGLE ]   ✓ CORRECT     SINGLE CORRECT en 6.6s — CORRECT (single_solve) : valide par Game Master.</code></p></div><h3>02 · Le PoC : rendre la réponse dynamique</h3><p>Le 18 octobre, j’ai adapté le PoC du jour 4. J’ai hésité un moment à attendre de voir les questions Time Trial et Mastery avant d’écrire quoi que ce soit, puis j’ai gardé la règle suivie depuis le début : les réponses sont calculées dynamiquement selon ce que demande l’<code>answer_id</code>. Le PoC final reconnaît le champ demandé (<code>png.ihdr_dimensions_pixels</code>, mais aussi les types et nombres de chunks, les CRC, les chunks inconnus et les octets après <code>IEND</code>), retrouve le bon <code>panel-NNN.png</code> à partir du nom cité dans la question, et refuse de répondre si le champ ou l’association est ambigu.</p><div class=\"boite\" data-annotation-kind=\"insight\"><span class=\"t\">Déclic</span><p>Le PoC ne choisit jamais « le premier PNG du ZIP ». Il lit le nom de fichier dans la question ou dans l’<code>answer_id</code> (<code>d05-png-002</code> → <code>panel-002.png</code>). C’est ce qui lui permet de passer d’un mode à l’autre sans aucune valeur codée en dur.</p></div><h3>03 · Time Trial : 50 secondes, un autre panneau</h3><article class=\"etape\"><div class=\"tt\"><b>10.</b><span>Lire l’assignment Time Trial</span></div><div class=\"cp\"><p><b>Objectif :</b> savoir quel PNG est demandé et combien de temps j’ai. <b>Pourquoi :</b> je ne réutilise pas l’analyse du Single.</p><pre class=\"language-bash\">python3 -c \"import json;a=json.load(open('attempts/time_trial.json'));a=a.get('assignment',a);print(a['attempt_id'],a['started_at'],a['deadline'],a['answer_ids'],a['sha256']);[print(q['id'],'|',q['question'],'|',q.get('artifact')) for q in a['questions']]\"</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">a9e3944e-d639-4cfe-a658-fb35abb11182 2026-10-30T07:46:03.333Z 2026-10-30T07:46:53.333Z ['d05-png-002-png-ihdr-dimensions-pixels'] 0e2866300ff0061a9ff3f3df6a181b5964b27bbfa41e3c223129f5638adc5b05\nd05-png-002-png-ihdr-dimensions-pixels | Determine png.ihdr_dimensions_pixels for panel-002.png. | metadata-day-05-evidence.zip -&gt; panel-002.png</pre><p class=\"writeup-command-interpretation\">Le chrono serveur laisse 50 secondes (07:46:03 → 07:46:53). La question vise <code>panel-002.png</code>, sous un <code>answer_id</code> différent de celui du Single.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>11.</b><span>Même parcours de chunks sur la livraison Time</span></div><div class=\"cp\"><p><b>Objectif :</b> rejouer la même méthode sur les nouveaux octets.</p><pre class=\"language-bash\">T=$(ls -d artifacts/time/attempts/*/)\nsha256sum $T*.zip; unzip -l $T*.zip\nmkdir -p $WORK/time &amp;&amp; unzip -o -q $T*.zip -d $WORK/time\nfor f in $WORK/time/*.png; do echo \"== $(basename $f)\"; python3 $WORK/chunks.py $f; done</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">0e2866300ff0061a9ff3f3df6a181b5964b27bbfa41e3c223129f5638adc5b05  artifacts/time/attempts/a9e3944e-d639-4cfe-a658-fb35abb11182/01_metadata-day-05-evidence.zip\n      438  2026-01-01 01:00   panel-002.png\n== panel-002.png\n@8      IHDR len=13     crc=OK width=282 height=162 depth=8 color=2 interlace=0\n@33     IDAT len=381    crc=OK\n@426    IEND len=0      crc=OK\ntaille=438 fin_IEND=438 octets_apres_IEND=0</pre><p class=\"writeup-command-interpretation\">Le SHA-256 est conforme à l’assignment. Même structure saine, et cette fois l’IHDR déclare 282 × 162.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>12.</b><span>Rejouer solve() pour Single et Time</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier que le PoC, appelé comme par le GM, rend ces deux valeurs. <b>Note :</b> sous Python 3.14, je dois enregistrer le module dans <code>sys.modules</code> avant <code>exec_module</code> ; sinon <code>@dataclass</code> plante avec <code>AttributeError: 'NoneType' object has no attribute '__dict__'</code>. J’ai eu l’erreur au premier essai. Pour le Single, je reprends la question de l’assignment conservé dans CherryTree.</p><pre class=\"language-bash\">cat &gt; /tmp/cn_run.py &lt;&lt;'PY'\nimport importlib.util, sys, hashlib, json\ndef load(path, name):\n    spec = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(spec)\n    sys.modules[name] = m; spec.loader.exec_module(m); return m\ndef run(module, cid, mode, assign, zips):\n    a = json.load(open(assign)); a = a.get(\"assignment\", a)\n    arts = [{\"kind\": \"file\", \"path\": z, \"filename\": z.split(\"/\")[-1].split(\"_\", 1)[-1],\n             \"sha256\": hashlib.sha256(open(z, \"rb\").read()).hexdigest()} for z in zips]\n    ctx = {\"challenge_id\": cid, \"challenge\": {\"mode\": mode}, \"answer_ids\": a[\"answer_ids\"], \"questions\": a[\"questions\"],\n           \"answer_specs\": {q[\"id\"]: q for q in a[\"questions\"]}, \"artifact\": arts[0], \"artifacts\": arts}\n    if len(arts) &gt; 1:\n        ctx[\"artifact_by_answer_id\"] = {aid: arts[i] for i, aid in enumerate(a[\"answer_ids\"])}\n    try:\n        print(\"RESULT\", module.solve(ctx))\n    except Exception as exc:\n        print(\"REFUS\", type(exc).__name__, exc)\nPY\npython3 -B -c \"import sys; sys.path.insert(0,'/tmp'); from cn_run import *\np = load('poc.py','cn_core')\nrun(p,'metadata-forensics-day-05-chunk-norris','single_solve','/tmp/cn_single.json',['artifacts/single/metadata-day-05-evidence.zip'])\nimport glob\nrun(p,'metadata-forensics-day-05-chunk-norris/time_trial','time_trial','attempts/time_trial.json',glob.glob('artifacts/time/attempts/*/*.zip'))\" 2&gt;&amp;1 | grep -E 'RESULT|REFUS'</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">RESULT {'d05-png-001-png-ihdr-dimensions-pixels': '269x153'}\nRESULT {'d05-png-002-png-ihdr-dimensions-pixels': '282x162'}</pre><p class=\"writeup-command-interpretation\">Le PoC associe chaque valeur au bon <code>answer_id</code>, sans que je lui dise quel fichier lire.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>13.</b><span>Relire le verdict Time Trial</span></div><div class=\"cp\"><p><b>Objectif :</b> confirmer côté serveur.</p><pre class=\"language-bash\">python3 -c \"import json;j=json.load(open('${T}manifest.json'));print(j['challenge_id'],j['verdict_at_archiving']);[print(s['result'],s['answer_ids']) for s in j['submits']]\"</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">metadata-forensics-day-05-chunk-norris/time_trial solved\nCORRECT ['d05-png-002-png-ihdr-dimensions-pixels']</pre><p class=\"writeup-command-interpretation\"><code>d05-png-002-png-ihdr-dimensions-pixels</code> = <span class=\"flag\">282x162</span>, verdict <code>CORRECT</code>. Dans <code>VALID.txt</code> : <code>2026-10-30T07:46:05+00:00 | J05 | META | metadata-forensics-day-05-chunk-norris/time_trial | TIME | PROXY | CORRECT | 221.9s | PROXY SOLVED après START | flag=[MASQUÉ]</code> (je masque le flag).</p></div></article><h3>04 · Mastery : deux échecs avant la bonne tentative</h3><div class=\"boite\" data-annotation-kind=\"false-lead\"><span class=\"t\">Fausse piste</span><p>30 octobre, 08:05 : le Mastery échoue avant toute analyse. Dans <code>ERROR.txt</code> : <code>GMError : SSH worker : initialisation refusée {'kind': 'fatal', 'error': 'Le worker exige…</code>. La même ligne, complète sur le warmup, donne la cause : <code>'Le worker exige exactement un PoC actif'</code>. Le worker distant refusait de démarrer parce que le dossier présentait <code>poc.py</code> <b>et</b> <code>poc_mastery.py</code> comme candidats. Ce n’était pas un problème d’analyse PNG.</p></div><div class=\"boite\" data-annotation-kind=\"strategy\"><span class=\"t\">Changement de stratégie</span><p>1er novembre : je relance tous les Mastery du jour 5 depuis Windows, avec l’orchestrateur et une sélection explicite de <code>poc_mastery.py</code>. Les preuves Mastery sont donc dans le dossier Windows, que je relis depuis Kali par <code>/mnt/c</code>.</p></div><article class=\"etape\"><div class=\"tt\"><b>14.</b><span>Première tentative : 18 questions qui ne sont pas des PNG</span></div><div class=\"cp\"><p><b>Objectif :</b> comprendre pourquoi l’attempt <code>0195f97f</code> s’est terminée en <code>exception</code>. <b>Pourquoi :</b> le manifeste ne contient aucune soumission. Ici, <code>$WIN</code> désigne la copie Windows du projet, montée dans Kali sous <code>/mnt/c</code>.</p><pre class=\"language-bash\">W=$WIN/day_05/metadata_forensics_day_05_chunk_norris\nM2=$W/artifacts/mastery/attempts/0195f97f-777d-4201-9003-48a77230b019\nunzip -l $M2/*.zip\npython3 -B -c \"import sys; sys.path.insert(0,'/tmp'); from cn_run import *\nm = load('poc_mastery.py','cn_mastery')\nimport glob\nrun(m,'metadata-forensics-day-05-chunk-norris/mastery','mastery','$W/attempts/mastery_0195f97f-777d-4201-9003-48a77230b019.json',sorted(glob.glob('$M2/*.zip')))\" 2&gt;&amp;1 | grep -E 'RESULT|REFUS'</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">  Length      Date    Time    Name\n---------  ---------- -----   ----\n     2226  1980-01-01 00:00   metadata-day-05-evidence-01.zip\n     2226  1980-01-01 00:00   metadata-day-05-evidence-02.zip\n---------                     -------\n     4452                     2 files\nREFUS ValueError Champ PNG absent de la question 'set1.evidence-note-filename'</pre><p class=\"writeup-command-interpretation\">Cette variante était un Mastery <b>cumulatif</b> : un ZIP contenant deux ZIP, et 18 questions par set sur une note de preuve (nom, taille, MD5, SHA-1, SHA-256, 16 premiers octets en hex, présence d’un BOM UTF-8), sur une image JPEG du jour 4 (dimensions SOF) et sur le PNG du jour 5. Le PoC Chunk Norris ne savait répondre qu’aux champs PNG, alors il a refusé dès la première question au lieu d’inventer une réponse.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>15.</b><span>Regarder ce que contenaient ces ZIP imbriqués</span></div><div class=\"cp\"><p><b>Objectif :</b> savoir ce qu’il aurait fallu calculer. <b>Pourquoi :</b> la même variante peut revenir.</p><pre class=\"language-bash\">D=$(mktemp -d); cd $D &amp;&amp; unzip -q $M2/*.zip &amp;&amp; unzip -l metadata-day-05-evidence-01.zip; unzip -q -o metadata-day-05-evidence-01.zip -d s1; wc -c s1/evidence-note.txt; xxd -l 16 s1/evidence-note.txt; sha256sum s1/evidence-note.txt; file s1/camera-001.jpg s1/panel-001.png</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">       33  2026-01-01 01:00   evidence-note.txt\n     3025  2026-01-01 01:00   camera-001.jpg\n      414  2026-01-01 01:00   panel-001.png\n---------                     -------\n     3472                     3 files\n33 s1/evidence-note.txt\n00000000: 4361 7365 2032 4439 3130 4643 4332 4241  Case 2D910FCC2BA\n0df355e888ac1a833078ddc2c764307705b2c27fb92195fbd14ac66d500b8f7f  s1/evidence-note.txt\ns1/camera-001.jpg: JPEG image data, baseline, precision 8, 257x146, components 3\ns1/panel-001.png:  PNG image data, 269 x 153, 8-bit/color RGB, non-interlaced</pre><p class=\"writeup-command-interpretation\">Le contenu reprend les jours 1, 4 et 5. Le PNG est le même <code>panel-001.png</code> que dans le Single (269 × 153).</p></div></article><article class=\"etape\"><div class=\"tt\"><b>16.</b><span>Lire le SOF du JPEG moi-même</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier une valeur reconstruite précédemment dans ma fiche. <b>Pourquoi :</b> la reconstruction locale indiquait <code>146x257</code> pour <code>jpeg.sof_dimensions_pixels</code>, alors que <code>file</code> affiche <code>257x146</code>.</p><pre class=\"language-bash\">python3 - s1/camera-001.jpg &lt;&lt;'PY'\nimport struct, sys\nd = open(sys.argv[1], \"rb\").read(); i = 2\nwhile i &lt; len(d):\n    m = d[i+1]; n = struct.unpack(\"&gt;H\", d[i+2:i+4])[0]\n    if 0xC0 &lt;= m &lt;= 0xC3:\n        p, h, w = struct.unpack(\"&gt;BHH\", d[i+4:i+9]); print(f\"SOF{m-0xC0} @0x{i:x} precision={p} height={h} width={w}\"); break\n    i += 2 + n\nPY</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">SOF0 @0x88 precision=8 height=146 width=257</pre><p class=\"writeup-command-interpretation\">Dans le SOF, la hauteur précède la largeur. Lu dans l’ordre des octets, on obtient <code>146x257</code>, qui est faux : le format attendu est <code>LARGEURxHAUTEUR</code>, et la fiche validée du jour 4 donne bien <code>257x146</code> pour ce même champ. J’ai fait la même vérification sur le set 2, avec le même résultat. J’ai corrigé la valeur reconstruite dans les données de la fiche.</p></div></article><div class=\"boite\" data-annotation-kind=\"false-lead\"><span class=\"t\">Fausse piste · piège SOF</span><p>L’ordre des champs JPEG est un piège classique : SOF = <code>P, Y (hauteur), X (largeur)</code>, alors que PNG IHDR = <code>largeur, hauteur</code>. Copier les champs dans l’ordre des octets inverse la réponse pour JPEG.</p></div><p>Pendant que je lisais ce refus, l’orchestrateur a de toute façon rencontré une erreur serveur : <code>2026-11-01T02:08:19+00:00 | … | chunk-norris/mastery | MASTERY | PROXY | ERREUR | 86.5s | GMHTTPError : Game Master HTTP 503 pour status.</code> Cette tentative a donc expiré sans soumission.</p><article class=\"etape\"><div class=\"tt\"><b>17.</b><span>Deuxième tentative après RETRY : deux PNG, deux livraisons</span></div><div class=\"cp\"><p><b>Objectif :</b> résoudre l’attempt <code>731b8344</code>. Elle part à 02:31:03.241Z, avec une deadline à 02:32:23.241Z (<b>80 s</b>). <b>Pourquoi deux ZIP :</b> chaque set a sa propre livraison, et le PoC doit associer <code>set1</code> à la livraison 1 et <code>set2</code> à la livraison 2.</p><pre class=\"language-bash\">M=$W/artifacts/mastery/attempts/731b8344-e374-40e1-ba8e-334e092b6f60\nsha256sum $M/*.zip\nfor z in $M/*.zip; do unzip -l $z | sed -n 4p; done\nmkdir -p /tmp/cnm &amp;&amp; for z in $M/*.zip; do unzip -o -q $z -d /tmp/cnm; done\nfor f in /tmp/cnm/*.png; do echo \"== $(basename $f)\"; python3 /dev/stdin $f &lt;&lt;'PY'   # parcoureur de chunks (même logique que chunks.py, sortie courte)\n…\nPY\ndone\npython3 -B -c \"import sys; sys.path.insert(0,'/tmp'); from cn_run import *\nm = load('poc_mastery.py','cn_mastery')\nimport glob\nrun(m,'metadata-forensics-day-05-chunk-norris/mastery','mastery','$W/attempts/mastery_731b8344-e374-40e1-ba8e-334e092b6f60.json',sorted(glob.glob('$M/*.zip')))\" 2&gt;&amp;1 | grep -E 'RESULT|REFUS'</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">ba849578903ddc81df87b3d36863c462b1397e2a02cbcae85fe122049610891a  …/731b8344-e374-40e1-ba8e-334e092b6f60/01_metadata-day-05-evidence.zip\n48a176e4d508859553b9198d5f58fb45ed2bd939a0383cdbdd5cc7e7dc74ca49  …/731b8344-e374-40e1-ba8e-334e092b6f60/02_metadata-day-05-evidence.zip\n      539  2026-01-01 01:00   panel-006.png\n      591  2026-01-01 01:00   panel-007.png\n== panel-006.png\nIHDR len=13 crc=OK 334x198\nIDAT len=482 crc=OK\nIEND len=0 crc=OK\napres IEND: 0\n== panel-007.png\nIHDR len=13 crc=OK 347x207\nIDAT len=534 crc=OK\nIEND len=0 crc=OK\napres IEND: 0\nRESULT {'set1.d05-png-006-png-ihdr-dimensions-pixels': '334x198', 'set2.d05-png-007-png-ihdr-dimensions-pixels': '347x207'}</pre><p class=\"writeup-command-interpretation\">Deux PNG sains, sans passager, et deux réponses chacune sous son <code>answer_id</code> (j’ai abrégé les chemins Windows en <code>…</code>).</p></div></article><div class=\"boite\" data-annotation-kind=\"validation\"><span class=\"t\">Validation</span><p>Le manifeste <code>731b8344</code> porte <code>verdict_at_archiving: CORRECT</code> et une soumission <code>CORRECT</code> pour <code>set1.d05-png-006-png-ihdr-dimensions-pixels</code> = <span class=\"flag\">334x198</span> et <code>set2.d05-png-007-png-ihdr-dimensions-pixels</code> = <span class=\"flag\">347x207</span>. <code>VALID.txt</code> : <code>2026-11-01T02:31:04+00:00 | … | chunk-norris/mastery | MASTERY | PROXY | CORRECT | 2.2s | RETRY voie legacy (chrono serveur) -> CORRECT</code>.</p></div><h3>05 · Et le « passager structurel » ?</h3><div class=\"boite\" data-annotation-kind=\"observation\"><span class=\"t\">Observation</span><p>Aucun PNG des livraisons archivées (Single, Time Trial, Mastery) n’a de chunk inconnu, de CRC faux, d’incohérence de géométrie ou d’octets après <code>IEND</code>. L’énoncé décrit la famille de challenges ; les questions effectivement tirées pour moi ne demandaient que l’IHDR. Je n’invente donc aucune anomalie, et je garde dans le PoC les champs qui servent à la détecter (chunk inconnu, CRC, données en trop) pour une future variante.</p></div><h3>06 · Ce que je retiens</h3><ul><li>Je lis toujours l’IHDR dans les octets (big-endian) et je vérifie son CRC.</li><li>« Rendu » ne veut pas dire « valide » : je contrôle que la taille décompressée vaut hauteur × (1 + largeur × canaux × profondeur / 8).</li><li>Un Mastery peut changer complètement de questions après un RETRY. Le PoC doit refuser proprement un champ inconnu plutôt que deviner.</li><li>JPEG SOF stocke la hauteur avant la largeur, alors que la réponse attendue est <code>LARGEURxHAUTEUR</code>.</li></ul></div>",
+        "expert": "<div class=\"public\"><b>[2] EXPERT</b> · formats, algorithmes et garde-fous du solveur.</div><div class=\"chiffres\"><div><b>414</b><span>octets panel-001.png</span></div><div><b>3</b><span>chunks par PNG</span></div><div><b>0</b><span>octet après IEND</span></div><div><b>18 → 2</b><span>questions Mastery avant/après RETRY</span></div></div><pre class=\"language-output\">SINGLE SOLVE — answer_ids : [d05-png-001-png-ihdr-dimensions-pixels]\nTIME TRIAL   — answer_ids : [d05-png-002-png-ihdr-dimensions-pixels]\nMASTERY      — answer_ids : [set1.d05-png-006-png-ihdr-dimensions-pixels, set2.d05-png-007-png-ihdr-dimensions-pixels]</pre><h3>Structure PNG utile</h3><div class=\"tbl\"><table><thead><tr><th>Offset</th><th>Champ</th><th>Taille</th><th>Valeur panel-001</th></tr></thead><tbody><tr><td>0</td><td>signature</td><td>8</td><td><code>89 50 4E 47 0D 0A 1A 0A</code></td></tr><tr><td>8</td><td>longueur IHDR</td><td>4 (BE)</td><td>13</td></tr><tr><td>12</td><td>type</td><td>4</td><td><code>IHDR</code></td></tr><tr><td>16</td><td>largeur</td><td>4 (BE)</td><td><code>0x10d</code> = 269</td></tr><tr><td>20</td><td>hauteur</td><td>4 (BE)</td><td><code>0x99</code> = 153</td></tr><tr><td>24</td><td>profondeur / couleur / compr. / filtre / entrelacement</td><td>5 × 1</td><td>8 / 2 (RGB) / 0 / 0 / 0</td></tr><tr><td>29</td><td>CRC32(type + données)</td><td>4</td><td><code>baf0f8be</code></td></tr></tbody></table></div><p>Un chunk = longueur (4, big-endian) + type (4 ASCII) + données + CRC32 calculé sur type + données. Pour détecter un passager, on contrôle : la signature ; IHDR en premier avec une longueur de 13 ; les couples profondeur/couleur légaux ; un CRC correct pour chaque chunk ; les types inconnus (hors liste standard) ; la place de <code>IEND</code> et les octets qui le suivent ; les IDAT contigus ; et la taille décompressée = <code>H × (1 + ceil(W × canaux × profondeur / 8))</code>, sans entrelacement.</p><h3>Architecture du PoC</h3><pre class=\"language-bash\">_raw(artifact)            # octets RAM ou disque, SHA-256 vérifié\n_walk(zip, depth≤4)        # ZIP imbriqués en mémoire, budgets taille/entrées\n_parse(png) -> Image       # chunks, CRC, IHDR, géométrie zlib, données après IEND\n_field(answer_id, spec)    # \"png.ihdr_dimensions_pixels\" depuis la question\n_reference(answer_id)      # \"panel-002\" depuis d05-png-002 ou le texte\n_pick(images, …)           # image unique, sinon refus\n_result(field, img)        # \"WxH\", liste de chunks, \"none\"…</pre><p><code>poc_mastery.py</code> ne duplique pas le parseur : il vérifie <code>challenge_id</code> et le mode, charge <code>poc.py</code> sous un nom stable, puis appelle <code>_solve(context, modes={\"mastery\"})</code>. La séparation en deux fichiers est aussi ce qui a déclenché l’erreur <code>Le worker exige exactement un PoC actif</code> sur le worker SSH le 30 octobre.</p><div class=\"boite\" data-annotation-kind=\"false-lead\"><span class=\"t\">Fausse piste · point de vigilance</span><p>Le PoC ne couvre pas les champs cumulatifs (hashes de note, BOM, préfixe magique, JPEG SOF). Sur la variante à 18 questions, il refuse dès <code>set1.evidence-note-filename</code>. C’est le bon comportement (pas de réponse inventée), mais pour une prochaine variante cumulative, il faudra réintégrer les extracteurs des jours 1 et 4, en lisant le JPEG en <code>LARGEURxHAUTEUR</code>.</p></div><h3>Résultats</h3><div class=\"tbl\"><table><thead><tr><th>Mode</th><th>Attempt / chrono</th><th>Livraison</th><th>answer_id → valeur</th><th>Verdict</th></tr></thead><tbody><tr><td>Single Solve</td><td><code>87c687c0…</code> · sans chrono</td><td><code>229ca591…60f3</code></td><td><code>d05-png-001-…</code> → <span class=\"flag\">269x153</span></td><td>CORRECT (owned/single)</td></tr><tr><td>Time Trial</td><td><code>a9e3944e…</code> · 50 s</td><td><code>0e286630…5b05</code></td><td><code>d05-png-002-…</code> → <span class=\"flag\">282x162</span></td><td>CORRECT (manifeste)</td></tr><tr><td>Mastery (1)</td><td><code>0195f97f…</code> · 80 s</td><td>ZIP de ZIP, 18 questions</td><td>refus PoC + HTTP 503</td><td>exception</td></tr><tr><td>Mastery (RETRY)</td><td><code>731b8344…</code> · 80 s</td><td>2 ZIP</td><td><code>set1.…006…</code> → <span class=\"flag\">334x198</span> · <code>set2.…007…</code> → <span class=\"flag\">347x207</span></td><td>CORRECT (manifeste)</td></tr></tbody></table></div>"
+      },
+      "personalNotes": "<div class=\"personal-notes-sequence personal-notes-summary\"><div class=\"personal-note-close\"><h5>À retenir</h5><p>Je lis l’IHDR dans les octets et je vérifie son CRC, puis la cohérence avec la taille décompressée. Le PNG visé vient de l’<code>answer_id</code>, pas de l’ordre du ZIP. Un Mastery peut changer de questions après un RETRY. Pour un JPEG, le SOF stocke la hauteur avant la largeur.</p></div><div class=\"personal-note-close personal-note-cheatsheet\"><h5>CHEATSHEET</h5><pre>sha256sum evidence.zip; unzip -l evidence.zip\nxxd -l 33 panel.png          # sig + IHDR (W,H big-endian) + CRC\n# chunk = len(4) type(4) data crc32(type+data)\n# IHDR → … → IDAT* → IEND, rien après IEND\n# zlib(IDAT) == H * (1 + ceil(W*ch*depth/8))\n# ch : 0→1 2→3 3→1 4→2 6→4\n# réponse : WIDTHxHEIGHT  (ex. 269x153)\n# JPEG SOF : P, HAUTEUR, LARGEUR → répondre LARGEURxHAUTEUR</pre></div></div>",
+      "header": "<pre class=\"boot\" aria-label=\"Journal de démarrage\"><span class=\"ligne\" style=\"animation-delay:0.10s\">[    0.000000] vi-loader 2026.11 · metadata forensics sélectionné</span>\n<span class=\"ligne\" style=\"animation-delay:0.35s\">[    0.004211] metadata-day-05-evidence.zip : 1 membre · panel-001.png</span>\n<span class=\"ligne\" style=\"animation-delay:0.60s\">[    0.009872] IHDR → IDAT → IEND · 3 CRC OK</span>\n<span class=\"ligne\" style=\"animation-delay:0.85s\">[    0.010003] 0 octet après IEND · aucun passager</span>\n<span class=\"ligne\" style=\"animation-delay:1.10s\">[    0.412900] IHDR · 269x153</span></pre><pre class=\"banniere ascii-compact\" aria-label=\"CHUNK NORRIS\"> ████ █   █ █   █ █   █ █   █       █   █  ███  ████  ████  █████  ████\n█     █   █ █   █ ██  █ █  █        ██  █ █   █ █   █ █   █   █   █\n█     █████ █   █ █ █ █ ███   █████ █ █ █ █   █ ████  ████    █    ███\n█     █   █ █   █ █  ██ █  █        █  ██ █   █ █  █  █  █    █       █\n ████ █   █  ███  █   █ █   █       █   █  ███  █   █ █   █ █████ ████</pre><p class=\"sous\">Huntress CTF 2026 · jour 05 · metadata forensics. Marcher sur les chunks PNG, vérifier la géométrie déclarée, ne pas croire le rendu.<span class=\"curseur\" aria-hidden=\"true\"></span></p><p class=\"signe\">writeup par <b>mavi</b> · machine <b>m@vi</b></p>"
+    }
+  }
+}

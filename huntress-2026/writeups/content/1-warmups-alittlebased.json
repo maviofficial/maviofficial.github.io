@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "match": "1|warmups|alittlebased",
+  "status": "reconstructed",
+  "sources": [
+    {
+      "path": "day_01/day_01.json",
+      "detail": "Catalogue local : nom, prompt, jour, lane et trois modes du challenge."
+    },
+    {
+      "path": "day_01/warmups_day_01/a_little_based.txt",
+      "detail": "Artefact local de Single Solve, lu depuis les octets présents sur disque."
+    },
+    {
+      "path": "day_01/warmups_day_01/poc.py",
+      "detail": "PoC local : validation Base64/UTF-8, extraction du slug et answer_id message."
+    },
+    {
+      "path": "day_01/warmups_day_01/poc_mastery.py",
+      "detail": "PoC local Mastery : décodage des blobs, contrôle des limites et refus d'une association answer_id non démontrée."
+    },
+    {
+      "path": "day_01/warmups_day_01/attempts/mastery.json",
+      "detail": "Assignment Mastery archivé : questions, answer_id, formats, livraisons et échéance locale."
+    },
+    {
+      "path": "day_01/warmups_day_01/artifacts/mastery/attempts/840a0c52-c812-467e-b16c-9057e2092ae0/manifest.json",
+      "detail": "Manifeste de l'artefact Mastery : trois blobs, leurs SHA-256 et verdict final CORRECT."
+    },
+    {
+      "path": "huntress_2026.ctb",
+      "detail": "Note CherryTree A_Little_Based, utilisée uniquement comme source de style et de récit; les secrets présents dans la base ont été écartés."
+    }
+  ],
+  "challenge": {
+    "summary": "Warmup du jour 1 : le prompt officiel dit « Everyone has to start somewhere. I hear sixty-four is a good base. » Le travail consiste à décoder l'artefact attribué et à extraire le slug demandé par sa dernière ligne non vide.",
+    "question": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?"
+    },
+    "answerId": {
+      "single_solve": "message",
+      "time_trial": "message",
+      "mastery": [
+        "set1.message",
+        "set2.message",
+        "set3.message"
+      ]
+    },
+    "answerFormat": {
+      "single_solve": "Trois mots en minuscules séparés par des tirets, puis un tiret et un nombre à deux chiffres; soumettre uniquement le slug.",
+      "time_trial": "Trois mots en minuscules séparés par des tirets, puis un tiret et un nombre à deux chiffres; soumettre uniquement le slug.",
+      "mastery": "Trois mots en minuscules séparés par des tirets, puis un tiret et un nombre à deux chiffres; soumettre uniquement le slug.",
+      "source_note": "Le format exact de Mastery vient de l'assignment archivé; le même motif est contrôlé par le PoC pour Single Solve et Time Trial."
+    }
+  },
+  "artifacts": [
+    {
+      "name": "a_little_based.txt",
+      "purpose": "Artefact local du parcours Single Solve : une chaîne Base64 contenant l'instruction de soumission.",
+      "sha256": "18a470c3708678d69c1fb0a39e6b94b875b07e323f5f104c1662179c2f9632fa",
+      "path": "day_01/warmups_day_01/a_little_based.txt"
+    },
+    {
+      "name": "01_blob.txt",
+      "purpose": "Premier blob archivé de la livraison Mastery; le préfixe de fichier est local et ne prouve pas l'association à un answer_id.",
+      "sha256": "47cf66237db6c534c25c4948c52077eea8adc49832d59ebc69c2eb2998e635ec",
+      "path": "day_01/warmups_day_01/artifacts/mastery/attempts/840a0c52-c812-467e-b16c-9057e2092ae0/01_blob.txt"
+    },
+    {
+      "name": "02_blob.txt",
+      "purpose": "Deuxième blob archivé de la livraison Mastery; le préfixe de fichier est local et ne prouve pas l'association à un answer_id.",
+      "sha256": "71b45503e609e09291b0624e062f606621ac188a7735e0444f1978922655fdb4",
+      "path": "day_01/warmups_day_01/artifacts/mastery/attempts/840a0c52-c812-467e-b16c-9057e2092ae0/02_blob.txt"
+    },
+    {
+      "name": "03_blob.txt",
+      "purpose": "Troisième blob archivé de la livraison Mastery; le préfixe de fichier est local et ne prouve pas l'association à un answer_id.",
+      "sha256": "d138ebbdf540eb5c02cf77e84c88f2b85ff7b6f433066ec21e44aa6e7fa99fad",
+      "path": "day_01/warmups_day_01/artifacts/mastery/attempts/840a0c52-c812-467e-b16c-9057e2092ae0/03_blob.txt"
+    }
+  ],
+  "commands": [
+    {
+      "shell": "PowerShell",
+      "command": "py -3 day_01\\warmups_day_01\\poc.py",
+      "output": "Source : a_little_based.txt; 148 octets; SHA-256 18a470c3708678d69c1fb0a39e6b94b875b07e323f5f104c1662179c2f9632fa; Base64 nettoyé; texte décodé; slug extrait; résultat local confirmé.",
+      "source": "day_01/warmups_day_01/poc.py + day_01/warmups_day_01/a_little_based.txt"
+    },
+    {
+      "shell": "Python local",
+      "command": "Décodage local des trois fichiers *_blob.txt avec la logique de poc_mastery.py",
+      "output": "Les trois blobs sont reconnus comme Base64 préfixé, puis donnent respectivement les slugs nimble-anchor-bison-45, handy-clock-ridge-60 et dainty-sailor-ivy-93 dans l'ordre des fichiers locaux. Cet ordre n'est pas utilisé comme association answer_id.",
+      "source": "day_01/warmups_day_01/poc_mastery.py + day_01/warmups_day_01/artifacts/mastery/attempts/840a0c52-c812-467e-b16c-9057e2092ae0/"
+    }
+  ],
+  "annotations": [
+    {
+      "type": "observation",
+      "title": "Le prompt pointe vers Base64",
+      "text": "Le prompt officiel parle de « sixty-four »; le fichier attribué contient bien une charge Base64 et le PoC vérifie ses octets avant décodage."
+    },
+    {
+      "type": "hypothesis",
+      "title": "Reconnaître l'encodage avant d'extraire",
+      "text": "La première hypothèse est que le blob est du Base64. Elle est validée par le décodage UTF-8 et par la présence de l'instruction de soumission dans la dernière ligne non vide."
+    },
+    {
+      "type": "declic",
+      "title": "La réponse est dans la dernière ligne",
+      "text": "Le PoC ne cherche pas une constante : il nettoie le Base64, décode le texte, exige « submit » et « Game Master », puis extrait le motif trois-mots-00."
+    },
+    {
+      "type": "falseTrail",
+      "title": "Ne pas faire confiance au nom local",
+      "text": "Le PoC Mastery documente la fausse piste consistant à associer 01_blob, 02_blob ou 03_blob à un set par simple ordre ou suffixe. Sans liaison explicite du Game Master, l'association est refusée."
+    },
+    {
+      "type": "strategyChange",
+      "title": "Passer du blob unique au Mastery",
+      "text": "La note CherryTree décrit le passage d'un décodage de fichier unique à un traitement d'archive ZIP, puis le cas du RETRY qui peut livrer un seul fichier à la fois avec une réponse accepted. Le PoC Mastery est conçu pour relancer l'analyse sans supposer l'ordre des fichiers."
+    },
+    {
+      "type": "validation",
+      "title": "Verdict archivé",
+      "text": "Le manifeste local de la tentative Mastery indique verdict_at_archiving = CORRECT et conserve les trois answer_id set1.message, set2.message et set3.message."
+    }
+  ],
+  "expertNotes": "Le chemin technique est volontairement déterministe : lire les octets attribués, vérifier la taille et le SHA-256 quand ils sont disponibles, supprimer les espaces de l'encodage, décoder en UTF-8, vérifier que la dernière ligne non vide contient l'instruction Game Master, puis extraire le motif [a-z]+(-[a-z]+){2}-[0-9]{2}. En Mastery, le PoC accepte un ZIP ou un fichier brut, contrôle les entrées et refuse toute association answer_id -> fichier qui ne serait pas explicitement démontrée. Le verdict archivé est CORRECT. Les archives locales ne fournissent pas la question complète Single Solve/Time Trial, donc ces deux champs restent null.",
+  "personalNotes": "Reconstruction fidèle, nettoyée et explicitement non contemporaine de la note CherryTree : je télécharge le fichier, je vérifie son contenu puis je l'affiche pour reconnaître le Base64. Je prépare ensuite le décodage dans mon orchestrateur GM fait maison. Cette année, les trois modes m'amènent à automatiser le PoC pour le Time Trial et à traiter le Mastery comme un cas à part : au premier START, je reçois un ZIP avec trois fichiers; lors d'un RETRY, un seul fichier peut revenir et le Game Master peut répondre accepted avec d'autres fichiers à traiter. J'ai donc construit un framework personnel pour interagir avec le GM. Aucun souvenir ou résultat non présent dans la note source n'est ajouté ici.",
+  "validation": {
+    "challengeId": "warmups-day-01/mastery",
+    "mode": "mastery",
+    "answerId": [
+      "set1.message",
+      "set2.message",
+      "set3.message"
+    ],
+    "result": "CORRECT",
+    "source": "day_01/warmups_day_01/artifacts/mastery/attempts/840a0c52-c812-467e-b16c-9057e2092ae0/manifest.json"
+  },
+  "flag": null
+}

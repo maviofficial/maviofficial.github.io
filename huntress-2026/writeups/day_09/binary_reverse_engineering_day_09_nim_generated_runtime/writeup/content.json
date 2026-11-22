@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime",
+  "day": 9,
+  "lane": "binary-reverse-engineering",
+  "status": "verified",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "9|binary-reverse-engineering|nim-generated-runtime",
+    "status": "verified",
+    "evidenceStatus": "verified",
+    "sources": [
+      {
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/poc.py",
+        "detail": "PoC Mavi lu intégralement : parseur statique partagé Single/Time. Il vérifie le SHA-256, lit les ZIP WinZip AES en mémoire, reconnaît ELF/PE/JAR et décode HCFG sans exécuter de binaire ni faire de réseau."
+      },
+      {
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/poc_mastery.py",
+        "detail": "Wrapper Mastery Mavi lu intégralement : chargement du poc.py voisin et routage du moteur partagé vers /mastery."
+      },
+      {
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/attempts",
+        "detail": "Assignments Mavi Single, Time Trial et Mastery : prompts, questions, formats, answer_id, attempt_id, SHA-256 et états de timer."
+      },
+      {
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts",
+        "detail": "Octets Mavi utilisés pour le rejeu local, sélectionnés par attempt_id et contrôlés par SHA-256."
+      },
+      {
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/owned/single",
+        "detail": "Trace Mavi ciblée : l'en-tête est CORRECT et la ligne du challenge indique SINGLE CORRECT ; aucun marqueur privé n'est recopié."
+      },
+      {
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/owned/time",
+        "detail": "Trace Mavi ciblée : l'en-tête est CORRECT pour time_trial et le challenge est indiqué TIME CORRECT."
+      },
+      {
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/owned/mastery",
+        "detail": "Trace Mavi ciblée : l'en-tête est CORRECT pour mastery ; le manifeste fournit la preuve détaillée."
+      },
+      {
+        "path": "website/huntress-2026/writeups/content/5-binary-reverse-engineering-rust-runtime-shapes.json",
+        "detail": "Schéma JSON existant inspecté : schemaVersion, match, status, sources, challenge, artifacts, commands, annotations, expertNotes, personalNotes, validation, flag et evidenceGaps."
+      },
+      {
+        "path": "/home/k/pwn/huntress_2027_test_1/day_09/binary_reverse_engineering_day_09_nim_generated_runtime",
+        "detail": "Comparaison strictement séparée pour test_1 : mêmes PoC byte-identiques, assignments Time/Mastery, artefacts et manifestes propres. Aucun owned test_1 dans ce chemin."
+      }
+    ],
+    "challenge": {
+      "id": "binary-reverse-engineering-day-09-nim-generated-runtime",
+      "name": "⚙️ Nimble",
+      "title": "⚙️ Nimble",
+      "day": 9,
+      "lane": "binary-reverse-engineering",
+      "prompt": "Nim compiles down to C, but the generated names give it away. Learn to spot Nim's runtime fingerprints hiding inside C-shaped clothing.",
+      "summary": "Le contrat archivé demande une autopsie statique d'une archive evidence.zip contenant les livraisons d01 à d09. Les réponses couvrent headers ELF/PE, symboles, métadonnées .NET/JAR et HCFG ; d09 doit être reconnu par les empreintes du runtime Nim puis par un HCFG porté en Base64.",
+      "modes": [
+        "single_solve",
+        "time_trial",
+        "mastery"
+      ],
+      "timer": {
+        "single_solve": {
+          "attemptId": "63810e57-eaa9-4958-8f44-36061a41ba5c",
+          "deadline": null,
+          "running": false,
+          "note": "Assignment Mavi sans deadline ; owned/single porte CORRECT."
+        },
+        "time_trial": {
+          "attemptId": "8a1de708-6752-41b7-937e-fd6c3df8c4a8",
+          "deadline": null,
+          "running": false,
+          "note": "Assignment Mavi archivé avec run_for_time=false ; owned/time et le manifeste portent CORRECT."
+        },
+        "mastery": {
+          "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+          "deadline": null,
+          "running": false,
+          "note": "Assignment Mavi archivé avec run_for_time=false ; cinq livraisons et le manifeste portent CORRECT."
+        }
+      },
+      "questionSummary": {
+        "single_solve": {
+          "count": 90,
+          "answerIds": [
+            "d01_artifact_sha256_1",
+            "d01_analysis_elf_class",
+            "d01_analysis_machine",
+            "d01_analysis_section_names",
+            "d01_analysis_symbols",
+            "d01_analysis_disassembly",
+            "d01_analysis_elf_type",
+            "d01_analysis_endianness",
+            "d01_analysis_entry_point",
+            "d01_analysis_has_symtab",
+            "d02_artifact_sha256_1",
+            "d02_analysis_format",
+            "d02_analysis_config_campaign",
+            "d02_analysis_config_domain",
+            "d02_analysis_config_mutex",
+            "d02_analysis_config_url",
+            "d02_analysis_config_crc32_hex",
+            "d02_analysis_xor_key_hex",
+            "d02_analysis_has_cpp_typeinfo",
+            "d02_analysis_has_cpp_vtable",
+            "d03_artifact_sha256_1",
+            "d03_artifact_sha256_2",
+            "d03_analysis_format",
+            "d03_analysis_machine",
+            "d03_analysis_metadata_version",
+            "d03_analysis_config_campaign",
+            "d03_analysis_config_domain",
+            "d03_analysis_config_mutex",
+            "d03_analysis_config_url",
+            "d03_analysis_config_crc32_hex",
+            "d04_artifact_sha256_1",
+            "d04_analysis_architecture",
+            "d04_analysis_format",
+            "d04_analysis_config_campaign",
+            "d04_analysis_config_domain",
+            "d04_analysis_config_mutex",
+            "d04_analysis_config_url",
+            "d04_analysis_config_crc32_hex",
+            "d04_analysis_hcfg_version",
+            "d04_analysis_xor_key_hex",
+            "d05_artifact_sha256_1",
+            "d05_analysis_architecture",
+            "d05_analysis_format",
+            "d05_analysis_config_campaign",
+            "d05_analysis_config_domain",
+            "d05_analysis_config_mutex",
+            "d05_analysis_config_url",
+            "d05_analysis_config_crc32_hex",
+            "d05_analysis_hcfg_version",
+            "d05_analysis_xor_key_hex",
+            "d06_artifact_sha256_1",
+            "d06_analysis_format",
+            "d06_analysis_config_campaign",
+            "d06_analysis_config_domain",
+            "d06_analysis_config_mutex",
+            "d06_analysis_config_url",
+            "d06_analysis_config_crc32_hex",
+            "d06_analysis_hcfg_version",
+            "d06_analysis_xor_key_hex",
+            "d06_analysis_compression_methods",
+            "d07_artifact_sha256_1",
+            "d07_analysis_format",
+            "d07_analysis_config_campaign",
+            "d07_analysis_config_domain",
+            "d07_analysis_config_mutex",
+            "d07_analysis_config_url",
+            "d07_analysis_config_crc32_hex",
+            "d07_analysis_hcfg_version",
+            "d07_analysis_xor_key_hex",
+            "d07_analysis_compression_methods",
+            "d08_artifact_sha256_1",
+            "d08_analysis_architecture",
+            "d08_analysis_elf_class",
+            "d08_analysis_format",
+            "d08_analysis_machine",
+            "d08_analysis_config_campaign",
+            "d08_analysis_config_domain",
+            "d08_analysis_config_mutex",
+            "d08_analysis_config_url",
+            "d08_analysis_config_crc32_hex",
+            "d09_artifact_sha256_1",
+            "d09_analysis_architecture",
+            "d09_analysis_format",
+            "d09_analysis_machine",
+            "d09_analysis_config_campaign",
+            "d09_analysis_config_domain",
+            "d09_analysis_config_mutex",
+            "d09_analysis_config_url",
+            "d09_analysis_config_crc32_hex",
+            "d09_analysis_hcfg_offset"
+          ],
+          "answerFormat": "SHA-256 : 64 hex minuscules ; JSON : tableaux compacts ; booléens : true/false ; HCFG : formats exacts retournés par les questions."
+        },
+        "time_trial": {
+          "count": 90,
+          "answerIds": "Les mêmes 90 answer_id, confirmés par attempts/time_trial.json et le manifeste Mavi."
+        },
+        "mastery": {
+          "count": 450,
+          "deliveryCount": 5,
+          "answerIdRule": "Les 90 suffixes ci-dessus sont préfixés par set1., set2., set3., set4. et set5. ; premier set1.d01_artifact_sha256_1, dernier set5.d09_analysis_hcfg_offset.",
+          "answerFormat": "Même format par suffixe, chaque set étant routé vers sa delivery par le champ set."
+        },
+        "questionFamilies": [
+          {
+            "family": "d01",
+            "asks": "SHA-256 du membre, classe ELF, machine, sections, symboles SHT_SYMTAB, recover_code, e_type, endianness, entry point et .symtab.",
+            "format": "hex exact, ELF32/ELF64, code/label machine, JSON arrays, booléen et hex 0x."
+          },
+          {
+            "family": "d02",
+            "asks": "Format ELF/PE, HCFG campaign/domain/mutex/url/CRC32/XOR et prédicats typeinfo/vtable.",
+            "format": "texte exact, 0x avec padding requis, ou true/false."
+          },
+          {
+            "family": "d03",
+            "asks": "SHA-256 des deux membres, format managé, machine, metadata version et HCFG.",
+            "format": "hex, token de format, code machine, texte exact et champs HCFG."
+          },
+          {
+            "family": "d04-d08",
+            "asks": "Format/architecture, HCFG ; d06/d07 ajoutent les méthodes de compression JAR.",
+            "format": "texte exact, 0x, version numérique ou JSON array."
+          },
+          {
+            "family": "d09",
+            "asks": "SHA-256, architecture, format, machine, campaign/domain/mutex/url/CRC32 et offset du HCFG Base64.",
+            "format": "hex exact, ELF/PE, machine 0x, texte exact et entier décimal."
+          }
+        ]
+      },
+      "done": "Single et Time sont complets à 90/90 answer_id ; Mastery est complet à 450/450, soit 90 réponses pour chacun des cinq sets. Le calcul local ne soumet rien ; les verdicts serveur viennent uniquement des preuves Mavi archivées."
+    },
+    "artifacts": [
+      {
+        "name": "evidence.zip",
+        "purpose": "Archive Mavi officielle du Single Solve ; dix specimens d01 à d09, avec deux membres d03.",
+        "bytes": 31479856,
+        "sha256": "a2b66b969c7689123ec624cf620932f0de6c90dc6f494e428d660dfed2f3cc22",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/single/evidence.zip",
+        "variant": "single_solve",
+        "attemptId": "63810e57-eaa9-4958-8f44-36061a41ba5c",
+        "officialAssignment": true
+      },
+      {
+        "name": "evidence_1.zip",
+        "purpose": "Copie locale supplémentaire présente dans le dossier Mavi ; non sélectionnée par attempts/single_solve.json et non utilisée pour déclarer Mavi validé.",
+        "bytes": 31479735,
+        "sha256": "27042a0f28d31f93d7de4554f3a49456f1ba28f65fec3df44ec0e407c698d73a",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/single/evidence_1.zip",
+        "variant": "unselected_local_copy",
+        "officialAssignment": false
+      },
+      {
+        "name": "01_evidence.zip",
+        "purpose": "Livraison Mavi Time Trial sélectionnée par attempt_id.",
+        "bytes": 31479764,
+        "sha256": "c13da6470518526ea148dc8b5b547d2cca9d851fceb14e887ff8b073858931bd",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/time/attempts/8a1de708-6752-41b7-937e-fd6c3df8c4a8/01_evidence.zip",
+        "variant": "time_trial",
+        "attemptId": "8a1de708-6752-41b7-937e-fd6c3df8c4a8",
+        "officialAssignment": true
+      },
+      {
+        "name": "01_evidence.zip",
+        "purpose": "Mavi Mastery delivery 1, routée vers set1.*.",
+        "bytes": 31612875,
+        "sha256": "30deff885c494ab148a2e38271b747f9fa0360c5eec5555cfdea06a585deb0ea",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/mastery/attempts/eee8bfe6-d7d2-479b-ae19-6b8845bc85c9/01_evidence.zip",
+        "variant": "mastery",
+        "delivery": 1,
+        "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+        "officialAssignment": true
+      },
+      {
+        "name": "02_evidence.zip",
+        "purpose": "Mavi Mastery delivery 2, routée vers set2.*.",
+        "bytes": 31479767,
+        "sha256": "0016f800ef6ca7816d370476823525f3bc01347b114079e778ed6f9260722179",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/mastery/attempts/eee8bfe6-d7d2-479b-ae19-6b8845bc85c9/02_evidence.zip",
+        "variant": "mastery",
+        "delivery": 2,
+        "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+        "officialAssignment": true
+      },
+      {
+        "name": "03_evidence.zip",
+        "purpose": "Mavi Mastery delivery 3, routée vers set3.*.",
+        "bytes": 31612877,
+        "sha256": "304c17588eeb574fc7ede1d2652b43aa613b57fe97def76a4e9e28a0704b1145",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/mastery/attempts/eee8bfe6-d7d2-479b-ae19-6b8845bc85c9/03_evidence.zip",
+        "variant": "mastery",
+        "delivery": 3,
+        "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+        "officialAssignment": true
+      },
+      {
+        "name": "04_evidence.zip",
+        "purpose": "Mavi Mastery delivery 4, routée vers set4.*.",
+        "bytes": 31479759,
+        "sha256": "cb25adbc448ae1a1e227383be94c2fb8fea7f13c4e94365ec5516ffe67a3faf6",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/mastery/attempts/eee8bfe6-d7d2-479b-ae19-6b8845bc85c9/04_evidence.zip",
+        "variant": "mastery",
+        "delivery": 4,
+        "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+        "officialAssignment": true
+      },
+      {
+        "name": "05_evidence.zip",
+        "purpose": "Mavi Mastery delivery 5, routée vers set5.*.",
+        "bytes": 31612878,
+        "sha256": "8ef635487eb7d5da1fa20d383e23f84f14fb1a5c1731cdee101961dc37e3581f",
+        "path": "day_09/binary_reverse_engineering_day_09_nim_generated_runtime/artifacts/mastery/attempts/eee8bfe6-d7d2-479b-ae19-6b8845bc85c9/05_evidence.zip",
+        "variant": "mastery",
+        "delivery": 5,
+        "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+        "officialAssignment": true
+      }
+    ],
+    "derivedAnswers": {
+      "mavi": {
+        "single_solve": {
+          "attemptId": "63810e57-eaa9-4958-8f44-36061a41ba5c",
+          "artifactSha256": "a2b66b969c7689123ec624cf620932f0de6c90dc6f494e428d660dfed2f3cc22",
+          "answerCount": 90,
+          "answerSha256": "6635d0bbeb3be12ce31482a37b4371e080bfbad0b13db24888b8ee46ea3b7cb4",
+          "localPoC": "90/90 réponses démontrées ; 1 archive décodée ; classification d01=1,d02=1,d03pe=1,d03json=1,d04=1,d05=1,d06=1,d07=1,d08=1,d09=1.",
+          "representativeOutput": {
+            "d01": {
+              "memberSha256": "a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b",
+              "elfClass": "ELF64",
+              "machine": "0x3e",
+              "entryPoint": "0x401040",
+              "hasSymtab": "true",
+              "disassembly": "[\"mov eax,0x1fa4\",\"ret\"]"
+            },
+            "d05": {
+              "memberSha256": "4ac8f95bcaa5f6738e04ee5051fed2ea3d5a80e5a8a3d4e49295f2739bccc247",
+              "format": "ELF",
+              "architecture": "0x3e",
+              "campaign": "BR05-000",
+              "crc32": "0x8f37c323",
+              "xorKey": "0x61"
+            },
+            "d09": {
+              "memberSha256": "5c4536977a50717e92041d2a3304656c00e1c65dee2062200478010102b536ad",
+              "format": "ELF",
+              "architecture": "0x3e",
+              "machine": "0x3e",
+              "campaign": "BR09-000",
+              "domain": "node-000.day09.example.invalid",
+              "mutex": "Global\\HuntressBR09_000",
+              "url": "https://node-000.day09.example.invalid/api/BR09-000",
+              "crc32": "0x9614e1a8",
+              "hcfgOffset": "30696"
+            }
+          }
+        },
+        "time_trial": {
+          "attemptId": "8a1de708-6752-41b7-937e-fd6c3df8c4a8",
+          "artifactSha256": "c13da6470518526ea148dc8b5b547d2cca9d851fceb14e887ff8b073858931bd",
+          "answerCount": 90,
+          "answerSha256": "67306af5e39b298393af834ad6a108bb8aca9e6281ed12afdf4730591b223aec",
+          "localPoC": "90/90 réponses démontrées ; 1 archive décodée ; classification d01=1,d02=1,d03pe=1,d03json=1,d04=1,d05=1,d06=1,d07=1,d08=1,d09=1.",
+          "representativeOutput": {
+            "d05": {
+              "memberSha256": "327450a608b0fb9e40760b7bf22c2782e64f6cd250aac8141710c0816bb03624",
+              "format": "ELF",
+              "architecture": "0x3e",
+              "campaign": "BR05-007",
+              "crc32": "0x4525249b",
+              "xorKey": "0x68"
+            },
+            "d09": {
+              "memberSha256": "d808f50f64aa1f62ff1f373b650959e236d7e06d61b42da8a083ab512de4044d",
+              "format": "ELF",
+              "architecture": "0x3e",
+              "machine": "0x3e",
+              "campaign": "BR09-003",
+              "domain": "node-003.day09.example.invalid",
+              "mutex": "Global\\HuntressBR09_003",
+              "url": "https://node-003.day09.example.invalid/api/BR09-003",
+              "crc32": "0xa10eee2b",
+              "hcfgOffset": "30696"
+            }
+          }
+        },
+        "mastery": {
+          "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+          "archiveSha256": [
+            "30deff885c494ab148a2e38271b747f9fa0360c5eec5555cfdea06a585deb0ea",
+            "0016f800ef6ca7816d370476823525f3bc01347b114079e778ed6f9260722179",
+            "304c17588eeb574fc7ede1d2652b43aa613b57fe97def76a4e9e28a0704b1145",
+            "cb25adbc448ae1a1e227383be94c2fb8fea7f13c4e94365ec5516ffe67a3faf6",
+            "8ef635487eb7d5da1fa20d383e23f84f14fb1a5c1731cdee101961dc37e3581f"
+          ],
+          "answerCount": 450,
+          "answerSha256": "03f6f4c9ba687a959d3968707593896b28b4ae1c0f03a38d57070e42f4eeac30",
+          "localPoC": "450/450 réponses démontrées ; 5 archives distinctes décodées ; chaque archive classifie d01=1,d02=1,d03pe=1,d03json=1,d04=1,d05=1,d06=1,d07=1,d08=1,d09=1.",
+          "d09BySet": {
+            "set1": {
+              "memberSha256": "31ad7b00118cb2f62f98650aeb27e0dfddfbcb17b552c74bad7675bab6ac2b6c",
+              "campaign": "BR09-006",
+              "domain": "node-006.day09.example.invalid",
+              "mutex": "Global\\HuntressBR09_006",
+              "crc32": "0xf820feae",
+              "hcfgOffset": "30696"
+            },
+            "set2": {
+              "memberSha256": "adf8f185f6839d31d0d85b2be3441156ecfd13b4061d999cae642f82ca8fea69",
+              "campaign": "BR09-001",
+              "domain": "node-001.day09.example.invalid",
+              "mutex": "Global\\HuntressBR09_001",
+              "crc32": "0x32321916",
+              "hcfgOffset": "30696"
+            },
+            "set3": {
+              "memberSha256": "9c30b74048a654312b88f319878f4cbb52f5e633e3b1e7776248285876f8d4e2",
+              "campaign": "BR09-004",
+              "domain": "node-004.day09.example.invalid",
+              "mutex": "Global\\HuntressBR09_004",
+              "crc32": "0x6b1c0993",
+              "hcfgOffset": "30696"
+            },
+            "set4": {
+              "memberSha256": "fcb63ec6f82f6fe79057707734000c1e1edc847c79e9e3e9dca5287e76b6d5b3",
+              "campaign": "BR09-007",
+              "domain": "node-007.day09.example.invalid",
+              "mutex": "Global\\HuntressBR09_007",
+              "crc32": "0x5c060610",
+              "hcfgOffset": "30696"
+            },
+            "set5": {
+              "memberSha256": "6d742be643831355f824f040a5d40c462401266c9180196410044afd5a0ebf4f",
+              "campaign": "BR09-002",
+              "domain": "node-002.day09.example.invalid",
+              "mutex": "Global\\HuntressBR09_002",
+              "crc32": "0x05281695",
+              "hcfgOffset": "30696"
+            }
+          }
+        }
+      },
+      "serverVerdicts": {
+        "single_solve": "CORRECT from Mavi owned/single",
+        "time_trial": "CORRECT from Mavi time manifest and owned/time",
+        "mastery": "CORRECT from Mavi mastery manifest and owned/mastery"
+      }
+    },
+    "supplementaryReplays": [
+      {
+        "identity": "test_1",
+        "path": "/home/k/pwn/huntress_2027_test_1/day_09/binary_reverse_engineering_day_09_nim_generated_runtime",
+        "pocHashes": {
+          "poc.py": "7ce9e5081f5f160a917a4283bdcc54f5eb55db5d9860612b8b6a5d5dd317253d",
+          "poc_mastery.py": "9944cd30ae3df241c05ee237c95132e5c46f8843ea2f1992d418f8583489f788"
+        },
+        "single_solve": {
+          "artifactPresent": true,
+          "artifactBytes": 31479735,
+          "artifactSha256": "27042a0f28d31f93d7de4554f3a49456f1ba28f65fec3df44ec0e407c698d73a",
+          "assignmentPresent": false,
+          "note": "Aucun attempts/single_solve.json ni owned/single sous le chemin test_1 ; aucune validation Single test_1 déduite."
+        },
+        "time_trial": {
+          "attemptId": "1e9df086-88e5-47ac-89b6-a5c8d42a88fa",
+          "deadline": "2026-11-01T06:11:04.441Z",
+          "artifactBytes": 31479762,
+          "artifactSha256": "01b7cdc17ac851fdbeb9c511dc1f8a5fc9801de2c39cdee5146fb75e1cb2a46a",
+          "answerCount": 90,
+          "answerSha256": "5cdad9a93879a597b27feda79d3a22b65b107ea314cf210c2358d1a9736802ad",
+          "localPoC": "90/90 ; classification d01=1,d02=1,d03pe=1,d03json=1,d04=1,d05=1,d06=1,d07=1,d08=1,d09=1.",
+          "manifestVerdict": "CORRECT",
+          "d09": {
+            "memberSha256": "fa1f633cb2720336f57339a64896196e868a860d9db0a441667bea98162a85f2",
+            "campaign": "BR09-005",
+            "domain": "node-005.day09.example.invalid",
+            "crc32": "0xcf3af12d",
+            "hcfgOffset": "30696"
+          }
+        },
+        "mastery": {
+          "attemptId": "6de4f656-5319-4b3e-8548-40ded39d82fd",
+          "deadline": "2026-11-01T06:22:08.433Z",
+          "artifactSha256": [
+            "3a202f924773afd7e54de3ebc332d010b5c4e53162191a062763057c5181b36e",
+            "bb24178b32849d21581d0623d5a2b739e645574d7686481fe2e0bd75365c6cea",
+            "0b2aecc8fa572d9bae26558c47739e450f43f3ce0343519c44d4e5ae9e9ca757",
+            "7187d5eec309e7519d7dd98fc74178c8bb74a82d82383cc4fd57598e0d9f47dd",
+            "afa5c8e41ad96a51bb0398c5ddf52331385ae421f6b7426d58bc3778d0370974"
+          ],
+          "artifactBytes": [
+            31479758,
+            31612875,
+            31479761,
+            31612880,
+            31479759
+          ],
+          "answerCount": 450,
+          "answerSha256": "384514dad7bd243f300423558baf662bab891da73781ec6a25caf102bce1d6fa",
+          "localPoC": "450/450 ; five archives décodées, chaque archive classifiée avec un specimen d01-d09.",
+          "manifestVerdict": "CORRECT",
+          "d09BySet": {
+            "set1": {
+              "memberSha256": "adf8f185f6839d31d0d85b2be3441156ecfd13b4061d999cae642f82ca8fea69",
+              "campaign": "BR09-001"
+            },
+            "set2": {
+              "memberSha256": "9c30b74048a654312b88f319878f4cbb52f5e633e3b1e7776248285876f8d4e2",
+              "campaign": "BR09-004"
+            },
+            "set3": {
+              "memberSha256": "fcb63ec6f82f6fe79057707734000c1e1edc847c79e9e3e9dca5287e76b6d5b3",
+              "campaign": "BR09-007"
+            },
+            "set4": {
+              "memberSha256": "6d742be643831355f824f040a5d40c462401266c9180196410044afd5a0ebf4f",
+              "campaign": "BR09-002"
+            },
+            "set5": {
+              "memberSha256": "fa1f633cb2720336f57339a64896196e868a860d9db0a441667bea98162a85f2",
+              "campaign": "BR09-005"
+            }
+          }
+        },
+        "note": "Les résultats test_1 sont une comparaison de variantes et ne sont jamais fusionnés avec la preuve Mavi."
+      }
+    ],
+    "tooling": [
+      {
+        "path": "poc.py",
+        "purpose": "Lecture en mémoire des ZIP, contrôle SHA-256, détection de formats, runtime Nim et HCFG, association par answer_id.",
+        "network": "none",
+        "execution": "aucun binaire de l'archive n'est exécuté"
+      },
+      {
+        "path": "poc_mastery.py",
+        "purpose": "Chargement du moteur partagé et routage set1 à set5 par delivery.",
+        "network": "none"
+      }
+    ],
+    "commands": [
+      {
+        "shell": "PowerShell",
+        "command": "Get-FileHash des archives Mavi sélectionnées par attempts/*.json -Algorithm SHA256",
+        "output": "Single=a2b66b969c7689123ec624cf620932f0de6c90dc6f494e428d660dfed2f3cc22 ; Time=c13da6470518526ea148dc8b5b547d2cca9d851fceb14e887ff8b073858931bd ; Mastery=30deff885c494ab148a2e38271b747f9fa0360c5eec5555cfdea06a585deb0ea, 0016f800ef6ca7816d370476823525f3bc01347b114079e778ed6f9260722179, 304c17588eeb574fc7ede1d2652b43aa613b57fe97def76a4e9e28a0704b1145, cb25adbc448ae1a1e227383be94c2fb8fea7f13c4e94365ec5516ffe67a3faf6, 8ef635487eb7d5da1fa20d383e23f84f14fb1a5c1731cdee101961dc37e3581f.",
+        "source": "octets locaux Mavi ; lecture seule"
+      },
+      {
+        "shell": "Python 3 / Mavi poc.py",
+        "command": "Context local depuis attempts/single_solve.json, resolve(context, mastery=False), sans HTTP ni POST.",
+        "output": "DÉMARRAGE SINGLE_SOLVE | 90 answer_id officiels ; ARCHIVE GM | 31479856 octets ; FIN D'EXPLORATION | 10 spécimens ; BILAN SINGLE_SOLVE | 90/90 réponses démontrées | 1 archive décodée | answerSha256=6635d0bbeb3be12ce31482a37b4371e080bfbad0b13db24888b8ee46ea3b7cb4 | VERDICT À CONFIRMER PAR GM.",
+        "source": "poc.py Mavi + artifacts/single/evidence.zip"
+      },
+      {
+        "shell": "Python 3 / Mavi poc.py",
+        "command": "Context local depuis attempts/time_trial.json et l'archive portant le même attempt_id, resolve(context, mastery=False).",
+        "output": "DÉMARRAGE TIME_TRIAL | 90 answer_id officiels ; ARCHIVE GM | 31479764 octets ; CLASSIFICATION TERMINÉE | d01=1,d02=1,d03pe=1,d03json=1,d04=1,d05=1,d06=1,d07=1,d08=1,d09=1 ; BILAN TIME_TRIAL | 90/90 réponses démontrées | 1 archive décodée | answerSha256=67306af5e39b298393af834ad6a108bb8aca9e6281ed12afdf4730591b223aec | VERDICT À CONFIRMER PAR GM.",
+        "source": "poc.py Mavi + artifacts/time/attempts/8a1de708-6752-41b7-937e-fd6c3df8c4a8/01_evidence.zip"
+      },
+      {
+        "shell": "Python 3 / Mavi poc_mastery.py",
+        "command": "Context local avec les cinq deliveries de attempts/mastery.json, resolve(context, mastery=True).",
+        "output": "DÉMARRAGE MASTERY | 450 answer_id officiels ; cinq ARCHIVE GM contrôlées ; BILAN MASTERY | 450/450 réponses démontrées | 5 archives décodées | 31.087s | answerSha256=03f6f4c9ba687a959d3968707593896b28b4ae1c0f03a38d57070e42f4eeac30 | VERDICT À CONFIRMER PAR GM.",
+        "source": "poc_mastery.py/poc.py Mavi + artifacts/mastery/attempts/eee8bfe6-d7d2-479b-ae19-6b8845bc85c9"
+      },
+      {
+        "shell": "Python 3 / test_1 PoC",
+        "command": "Rejouer séparément les assignments et archives test_1 Time/Mastery ; aucun résultat n'est reporté comme Mavi.",
+        "output": "test_1 Time=90/90, answerSha256=5cdad9a93879a597b27feda79d3a22b65b107ea314cf210c2358d1a9736802ad ; test_1 Mastery=450/450, answerSha256=384514dad7bd243f300423558baf662bab891da73781ec6a25caf102bce1d6fa.",
+        "source": "huntress_2027_test_1 ciblé uniquement"
+      },
+      {
+        "shell": "PowerShell / JSON",
+        "command": "Lire les manifests Mavi et les lignes ciblées de owned, puis vérifier les manifests test_1.",
+        "output": "Mavi Single owned=CORRECT ; Mavi Time verdict_at_archiving=CORRECT et submit.result=CORRECT avec 90 answer_id ; Mavi Mastery verdict_at_archiving=CORRECT et submit.result=CORRECT avec 450 answer_id. test_1 Time/Mastery manifests=CORRECT, mais aucun owned test_1.",
+        "source": "manifests et owned autorisés, sans nouvelle action Game Master"
+      }
+    ],
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Le contrat prime sur le titre",
+        "text": "Le prompt parle d'empreintes Nim, mais les assignments demandent 90 champs d01 à d09. Le PoC couvre toute la famille et ne réduit pas le challenge au seul specimen d09."
+      },
+      {
+        "type": "observation",
+        "title": "La signature Nim est statique",
+        "text": "Le moteur cherche NimMain/NimMainInner/NimMainModule avec des marqueurs .nim.c ou de runtime, puis valide le HCFG Base64 par longueur, XOR, CRC32 et JSON. Aucun ELF n'est lancé."
+      },
+      {
+        "type": "observation",
+        "title": "La variante d09 change par livraison",
+        "text": "Mavi Single produit BR09-000, Mavi Time BR09-003 et Mastery produit BR09-006, BR09-001, BR09-004, BR09-007 et BR09-002 dans set1 à set5. L'offset HCFG reste 30696 dans ces sorties locales, mais les SHA-256 et configurations changent."
+      },
+      {
+        "type": "observation",
+        "title": "Le routage Mastery est explicite",
+        "text": "Les answer_id set1.* à set5.* sont associés aux cinq deliveries par le champ set et le numéro de delivery ; aucune réponse d'un set n'est copiée vers un autre."
+      },
+      {
+        "type": "validation",
+        "title": "Calcul local complet",
+        "text": "Les rejeux sur les octets Mavi contrôlés par SHA-256 renvoient 90/90, 90/90 et 450/450. Les answerSha256 couvrent les dictionnaires complets, y compris les grands champs JSON du d01."
+      },
+      {
+        "type": "validation",
+        "title": "Verdict Mavi indépendant",
+        "text": "Le statut verified vient des preuves Mavi : owned/single commence par CORRECT ; les manifestes Time et Mastery portent verdict_at_archiving=CORRECT et submit.result=CORRECT ; owned/time et owned/mastery commencent aussi par CORRECT."
+      },
+      {
+        "type": "comparison",
+        "title": "Comptes séparés",
+        "text": "Les PoC Mavi et test_1 sont byte-identiques, mais les artefacts, attempt_id, deadlines, réponses et manifestes sont séparés. test_1 sert uniquement de contrôle de variante."
+      },
+      {
+        "type": "limitation",
+        "title": "Single test_1 non qualifié",
+        "text": "Le chemin test_1 contient evidence.zip sous artifacts/single, mais aucun assignment single_solve ni owned/single ; il n'est pas présenté comme une validation Single."
+      },
+      {
+        "type": "safety",
+        "title": "Aucune action réseau",
+        "text": "Lecture locale et rejeu en mémoire seulement. Aucun START, RETRY, SUBMIT, téléchargement, cible, token, capability ou modification de style/tracker n'a été effectué ou publié."
+      }
+    ],
+    "expertNotes": "La méthode robuste est entièrement statique : partir des answer_id réels de l'assignment, sélectionner l'archive par attempt_id, vérifier son SHA-256, lire les membres en mémoire, puis classer les specimens par signatures et sections. Pour d09, la preuve conjointe est le runtime Nim, un ELF x86-64 (machine 0x3e), un HCFG dans le carrier Base64, une clé XOR, une longueur little-endian et un CRC32 valide avant le JSON. Les trois rejeux Mavi complets confirment la production des réponses sous les 90 ou 450 answer_id attendus ; ils ne sont pas traités comme des verdicts. Le statut verified repose uniquement sur les CORRECT Mavi archivés. Les résultats test_1 restent une comparaison séparée.",
+    "personalNotes": "J'ai gardé le périmètre sur le dossier Nimble du jour 09 et sur le seul chemin test_1 correspondant. J'ai relié chaque assignment à l'archive portant son attempt_id au lieu de choisir le premier dossier trouvé. Le rejeu local a produit les trois bilans Mavi complets et les deux bilans test_1 ; j'ai ensuite séparé ces calculs des verdicts CORRECT archivés. Je n'ai pas utilisé evidence_1.zip pour la preuve Single et je n'ai recopié aucune donnée d'accès ou capacité privée.",
+    "personalNotesSource": "Notes déduites des fichiers, hashes, sorties locales et manifestes ciblés ; aucune supposition de verdict n'est ajoutée.",
+    "validation": [
+      {
+        "challengeId": "binary-reverse-engineering-day-09-nim-generated-runtime",
+        "mode": "single_solve",
+        "attemptId": "63810e57-eaa9-4958-8f44-36061a41ba5c",
+        "answerId": "90 answer_id exacts dans challenge.questionSummary.single_solve.answerIds",
+        "localReplay": "90/90",
+        "result": "CORRECT",
+        "source": "Mavi owned/single + attempts/single_solve.json + rejeu local poc.py depuis a2b66b969c7689123ec624cf620932f0de6c90dc6f494e428d660dfed2f3cc22"
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-09-nim-generated-runtime/time_trial",
+        "mode": "time_trial",
+        "attemptId": "8a1de708-6752-41b7-937e-fd6c3df8c4a8",
+        "answerId": "90 answer_id exacts identiques au Single",
+        "localReplay": "90/90",
+        "result": "CORRECT",
+        "source": "Mavi artifacts/time/.../manifest.json + owned/time + rejeu local poc.py depuis c13da6470518526ea148dc8b5b547d2cca9d851fceb14e887ff8b073858931bd"
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-09-nim-generated-runtime/mastery",
+        "mode": "mastery",
+        "attemptId": "eee8bfe6-d7d2-479b-ae19-6b8845bc85c9",
+        "answerId": "450 answer_id exacts = set1..set5 préfixant les 90 suffixes de challenge.questionSummary.single_solve.answerIds",
+        "localReplay": "450/450",
+        "result": "CORRECT",
+        "source": "Mavi artifacts/mastery/.../manifest.json + owned/mastery + rejeu local poc_mastery.py depuis les cinq SHA listés"
+      }
+    ],
+    "flag": {
+      "value": null,
+      "verified": false,
+      "source": "Challenge à réponses answer_id ; aucun flag ou capability indépendant n'est requis par les preuves retenues et aucune donnée privée n'est publiée."
+    },
+    "evidenceGaps": [
+      "Le Single Mavi n'a pas de manifest.json dans le sous-dossier Single ; la preuve conservée est attempts/single_solve.json, owned/single et le rejeu local complet.",
+      "Le PoC local affiche explicitement VERDICT À CONFIRMER PAR GM ; le statut CORRECT n'est jamais déduit de ce texte, seulement des preuves Mavi archivées.",
+      "Le chemin de comparaison réel trouvé est /home/k/pwn/huntress_2027_test_1 ; la variante littérale test_1/test_account n'existe pas sous le Huntress tree inspecté.",
+      "Aucun owned test_1 n'est présent ; les manifests test_1 établissent uniquement les résultats de comparaison de cette identité.",
+      "Les answerSha256 prouvent les dictionnaires complets sans recopier les 90/450 valeurs détaillées ; les sorties représentatives et les answer_id exacts restent consignés."
+    ]
+  },
+  "legacySource": "content/9-binary-reverse-engineering-nim-generated-runtime.json"
+}

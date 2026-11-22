@@ -1,0 +1,943 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_04/metadata_forensics_day_04_picture_this",
+  "day": 4,
+  "lane": "metadata-forensics",
+  "status": "reconstructed",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "4|metadata-forensics|picture-this",
+    "status": "reconstructed",
+    "sources": [
+      {
+        "path": "day_04/gm_live_list.json",
+        "detail": "Catalogue local : metadata-forensics-day-04-picture-this, titre 🔎 Picture This, jour 4, lane metadata-forensics, variantes single_solve, time_trial et mastery."
+      },
+      {
+        "path": "huntress_2026.ctb",
+        "detail": "Assignment Single Solve exact : attempt 46eb317a-a7ac-4c5c-99ac-bf435d4bc67e, question d04-jpeg-001-jpeg-sof-dimensions-pixels, fichier metadata-day-04-evidence.zip, SHA-256 27bf2675d0c7e6cbd642180cfb8edd38157f75de3c09f5001d5623487c821ba6 et taille 1698 octets."
+      },
+      {
+        "path": "day_04/metadata_forensics_day_04_picture_this/poc.py",
+        "detail": "PoC local de référence : lecture des octets attribués en mémoire, parcours ZIP imbriqué, détection JPEG par SOI, lecture du marqueur SOF, lecture EXIF sans exécution de code et calcul des propriétés evidence-note. Aucun réseau ni submit."
+      },
+      {
+        "path": "day_04/metadata_forensics_day_04_picture_this/poc_mastery.py",
+        "detail": "Adaptateur Mastery local qui réutilise le décodeur byte-based de poc.py pour le challenge metadata-forensics-day-04-picture-this/mastery."
+      },
+      {
+        "path": "day_04/metadata_forensics_day_04_picture_this/attempts/time_trial_3aeb4c84-e74a-43b2-9daa-2dd1b8f32359.json",
+        "detail": "Assignment Time Trial archivé : huit answer_id, deadline 2026-11-01T03:26:06.286Z et artefact metadata-day-04-evidence.zip."
+      },
+      {
+        "path": "day_04/metadata_forensics_day_04_picture_this/attempts/mastery_a7ee5b05-18cf-4d11-bd7e-ea784b865a5f.json",
+        "detail": "Assignment Mastery archivé : seize questions, answer_id set1.* et set2.*, deadline 2026-11-01T03:43:47.932Z et livraison imbriquée metadata-forensics-day-04-picture-this-mastery.zip."
+      },
+      {
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts",
+        "detail": "ZIP Single, quatre ZIP Time Trial et livraisons Mastery locales utilisés pour les hash et les reproductions hors réseau."
+      },
+      {
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/*/manifest.json",
+        "detail": "Quatre manifests Time Trial archivés : chacun porte le verdict CORRECT et les huit answer_id du mode."
+      },
+      {
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/*/manifest.json",
+        "detail": "Manifests Mastery archivés : trois tentatives complètes ACCEPTED puis CORRECT, une tentative compacte CORRECT et une tentative exception sans submit exploitable."
+      },
+      {
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_04\\metadata_forensics_day_04_picture_this\\owned\\single",
+        "detail": "Journal WSL consulté en lecture seule : la ligne J04 META SINGLE indique CORRECT. Le bearer et les valeurs sensibles du journal ne sont pas recopiés."
+      },
+      {
+        "path": "website/huntress-2026/assets/mavi-stats.json",
+        "detail": "Timeline locale : trois validations Mavi associées à Picture This, investigation le 2026-10-18T19:59:11.575Z, sprint le 2026-10-18T20:07:03.866Z et mastery le 2026-10-18T20:08:35.145Z."
+      },
+      {
+        "path": "C:/Users/mva/Desktop/chatgpt/ctf-huntress-2026",
+        "detail": "Archive ChatGPT consultée : aucune conversation exacte Picture This retrouvée ; les lignes metadata-only ne sont pas traitées comme transcript."
+      }
+    ],
+    "challenge": {
+      "id": "metadata-forensics-day-04-picture-this",
+      "name": "🔎 Picture This",
+      "lane": "metadata-forensics",
+      "day": 4,
+      "prompt": "A dozen photographs have been resized, renamed, and shuffled. Reconstruct their true dimensions and find the image whose presentation does not match its structure.",
+      "summary": "Le challenge attribue des ZIP contenant des photographies JPEG et une evidence-note.txt. Les questions demandent d'abord des propriétés exactes de la note, puis les dimensions JPEG lues dans le marqueur SOF. Le piège est de distinguer la structure réelle de l'image des noms de fichier et des métadonnées de présentation. Les variantes Mastery emballent deux ZIP de livraison dans un ZIP externe.",
+      "modes": [
+        "single_solve",
+        "time_trial",
+        "mastery"
+      ],
+      "timer": {
+        "single_solve": {
+          "attemptId": "46eb317a-a7ac-4c5c-99ac-bf435d4bc67e",
+          "startedAt": "2026-10-18T19:15:55.822Z",
+          "deadline": null,
+          "running": false,
+          "note": "Mode untimed selon l'assignment Single Solve et AGENTS.md. Le journal WSL associe J04 META SINGLE à CORRECT."
+        },
+        "time_trial": {
+          "attemptId": "3aeb4c84-e74a-43b2-9daa-2dd1b8f32359",
+          "startedAt": "2026-11-01T03:25:16.286Z",
+          "deadline": "2026-11-01T03:26:06.286Z",
+          "running": false,
+          "note": "Quatre tentatives locales sont archivées et chacune porte CORRECT dans son manifest. Aucun chronomètre ne tourne pendant cette reconstruction."
+        },
+        "mastery": {
+          "attemptId": "a7ee5b05-18cf-4d11-bd7e-ea784b865a5f",
+          "startedAt": "2026-11-01T03:42:27.932Z",
+          "deadline": "2026-11-01T03:43:47.932Z",
+          "running": false,
+          "note": "Le manifest de cette tentative indique ACCEPTED pour le set1 puis CORRECT pour le set2. Deux autres tentatives complètes ont le même déroulé ; une tentative compacte est CORRECT et une tentative a été archivée exception."
+        }
+      },
+      "question": {
+        "single_solve": [
+          {
+            "question": "Determine jpeg.sof_dimensions_pixels for camera-001.jpg.",
+            "answerId": "d04-jpeg-001-jpeg-sof-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence.zip -> camera-001.jpg",
+            "derivedAnswer": "257x146",
+            "derivedAnswerSource": "octets exacts du ZIP Single + poc.py"
+          }
+        ],
+        "time_trial": [
+          {
+            "question": "What is the exact filename of the first evidence note?",
+            "answerId": "evidence-note-filename",
+            "answerFormat": "exact base filename including its extension, with no directory path, quotes, or explanatory text",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its exact size in bytes?",
+            "answerId": "evidence-note-size-bytes",
+            "answerFormat": "base-10 integer with no units, separators, or explanatory text",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its MD5 digest?",
+            "answerId": "evidence-note-md5",
+            "answerFormat": "exact 32-character hexadecimal MD5 digest; letter case is ignored",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its SHA-1 digest?",
+            "answerId": "evidence-note-sha1",
+            "answerFormat": "exact 40-character hexadecimal SHA-1 digest; letter case is ignored",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What is its SHA-256 digest?",
+            "answerId": "evidence-note-sha256",
+            "answerFormat": "exact 64-character hexadecimal SHA-256 value; use no prefix, spaces, or explanatory text",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence.zip -> evidence-note.txt"
+          },
+          {
+            "question": "What are the first sixteen bytes as lowercase hexadecimal?",
+            "answerId": "evidence-note-magic-prefix-hex-16",
+            "answerFormat": "exact 32 hexadecimal characters representing the first 16 bytes; use no 0x prefix or spaces",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence.zip -> evidence-note.txt"
+          },
+          {
+            "question": "Determine text.utf8_bom_present for evidence-note.txt.",
+            "answerId": "evidence-note-text-utf8-bom-present",
+            "answerFormat": "enum: true or false",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence.zip -> evidence-note.txt"
+          },
+          {
+            "question": "Determine jpeg.sof_dimensions_pixels for camera-001.jpg.",
+            "answerId": "d04-jpeg-001-jpeg-sof-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence.zip -> camera-001.jpg"
+          }
+        ],
+        "mastery": [
+          {
+            "question": "What is the exact filename of the first evidence note?",
+            "answerId": "set1.evidence-note-filename",
+            "answerFormat": "exact base filename including its extension, with no directory path, quotes, or explanatory text",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-01.zip -> evidence-note.txt",
+            "set": 1
+          },
+          {
+            "question": "What is its exact size in bytes?",
+            "answerId": "set1.evidence-note-size-bytes",
+            "answerFormat": "base-10 integer with no units, separators, or explanatory text",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-01.zip -> evidence-note.txt",
+            "set": 1
+          },
+          {
+            "question": "What is its MD5 digest?",
+            "answerId": "set1.evidence-note-md5",
+            "answerFormat": "exact 32-character hexadecimal MD5 digest; letter case is ignored",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence-01.zip -> evidence-note.txt",
+            "set": 1
+          },
+          {
+            "question": "What is its SHA-1 digest?",
+            "answerId": "set1.evidence-note-sha1",
+            "answerFormat": "exact 40-character hexadecimal SHA-1 digest; letter case is ignored",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence-01.zip -> evidence-note.txt",
+            "set": 1
+          },
+          {
+            "question": "What is its SHA-256 digest?",
+            "answerId": "set1.evidence-note-sha256",
+            "answerFormat": "exact 64-character hexadecimal SHA-256 value; use no prefix, spaces, or explanatory text",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence-01.zip -> evidence-note.txt",
+            "set": 1
+          },
+          {
+            "question": "What are the first sixteen bytes as lowercase hexadecimal?",
+            "answerId": "set1.evidence-note-magic-prefix-hex-16",
+            "answerFormat": "exact 32 hexadecimal characters representing the first 16 bytes; use no 0x prefix or spaces",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-01.zip -> evidence-note.txt",
+            "set": 1
+          },
+          {
+            "question": "Determine text.utf8_bom_present for evidence-note.txt.",
+            "answerId": "set1.evidence-note-text-utf8-bom-present",
+            "answerFormat": "enum: true or false",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-01.zip -> evidence-note.txt",
+            "set": 1
+          },
+          {
+            "question": "Determine jpeg.sof_dimensions_pixels for camera-001.jpg.",
+            "answerId": "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-01.zip -> camera-001.jpg",
+            "set": 1
+          },
+          {
+            "question": "What is the exact filename of the first evidence note?",
+            "answerId": "set2.evidence-note-filename",
+            "answerFormat": "exact base filename including its extension, with no directory path, quotes, or explanatory text",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-02.zip -> evidence-note.txt",
+            "set": 2
+          },
+          {
+            "question": "What is its exact size in bytes?",
+            "answerId": "set2.evidence-note-size-bytes",
+            "answerFormat": "base-10 integer with no units, separators, or explanatory text",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-02.zip -> evidence-note.txt",
+            "set": 2
+          },
+          {
+            "question": "What is its MD5 digest?",
+            "answerId": "set2.evidence-note-md5",
+            "answerFormat": "exact 32-character hexadecimal MD5 digest; letter case is ignored",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence-02.zip -> evidence-note.txt",
+            "set": 2
+          },
+          {
+            "question": "What is its SHA-1 digest?",
+            "answerId": "set2.evidence-note-sha1",
+            "answerFormat": "exact 40-character hexadecimal SHA-1 digest; letter case is ignored",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence-02.zip -> evidence-note.txt",
+            "set": 2
+          },
+          {
+            "question": "What is its SHA-256 digest?",
+            "answerId": "set2.evidence-note-sha256",
+            "answerFormat": "exact 64-character hexadecimal SHA-256 value; use no prefix, spaces, or explanatory text",
+            "normalization": "case_insensitive",
+            "artifact": "metadata-day-04-evidence-02.zip -> evidence-note.txt",
+            "set": 2
+          },
+          {
+            "question": "What are the first sixteen bytes as lowercase hexadecimal?",
+            "answerId": "set2.evidence-note-magic-prefix-hex-16",
+            "answerFormat": "exact 32 hexadecimal characters representing the first 16 bytes; use no 0x prefix or spaces",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-02.zip -> evidence-note.txt",
+            "set": 2
+          },
+          {
+            "question": "Determine text.utf8_bom_present for evidence-note.txt.",
+            "answerId": "set2.evidence-note-text-utf8-bom-present",
+            "answerFormat": "enum: true or false",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-02.zip -> evidence-note.txt",
+            "set": 2
+          },
+          {
+            "question": "Determine jpeg.sof_dimensions_pixels for camera-001.jpg.",
+            "answerId": "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+            "answerFormat": "exact artifact-derived value only, without quotes or explanatory text unless quotes are part of the value; use the literal none only when the requested field is absent",
+            "normalization": "trim",
+            "artifact": "metadata-day-04-evidence-02.zip -> camera-001.jpg",
+            "set": 2
+          }
+        ]
+      },
+      "answerId": {
+        "single_solve": [
+          "d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "time_trial": [
+          "evidence-note-filename",
+          "evidence-note-size-bytes",
+          "evidence-note-md5",
+          "evidence-note-sha1",
+          "evidence-note-sha256",
+          "evidence-note-magic-prefix-hex-16",
+          "evidence-note-text-utf8-bom-present",
+          "d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "mastery": [
+          "set1.evidence-note-filename",
+          "set1.evidence-note-size-bytes",
+          "set1.evidence-note-md5",
+          "set1.evidence-note-sha1",
+          "set1.evidence-note-sha256",
+          "set1.evidence-note-magic-prefix-hex-16",
+          "set1.evidence-note-text-utf8-bom-present",
+          "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+          "set2.evidence-note-filename",
+          "set2.evidence-note-size-bytes",
+          "set2.evidence-note-md5",
+          "set2.evidence-note-sha1",
+          "set2.evidence-note-sha256",
+          "set2.evidence-note-magic-prefix-hex-16",
+          "set2.evidence-note-text-utf8-bom-present",
+          "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ]
+      },
+      "answerFormat": {
+        "single_solve": "Exact artifact-derived dimensions in the form WIDTHxHEIGHT.",
+        "time_trial": "Basename, decimal byte count, MD5, SHA-1, SHA-256, 16-byte lowercase hexadecimal prefix, enum true/false, then WIDTHxHEIGHT.",
+        "mastery": "Each set repeats the seven evidence-note fields followed by the JPEG SOF dimensions field; submit the exact value under each returned answer_id.",
+        "source_note": "Question text, formats and answer_id come from the archived assignments and huntress_2026.ctb; values below come from offline parsing of the exact local bytes."
+      },
+      "doneLooksLike": "Single Solve is complete with one CORRECT answer. Time Trial is complete when all eight answer_id/value pairs are accepted. Mastery is complete after the set1 submit is ACCEPTED and the set2 submit is CORRECT. No new submit was made while producing this fiche.",
+      "noNetworkAction": true
+    },
+    "artifacts": [
+      {
+        "name": "metadata-day-04-evidence.zip",
+        "purpose": "Single Solve delivery containing camera-001.jpg, the exact object of the SOF dimensions question.",
+        "bytes": 1698,
+        "sha256": "27bf2675d0c7e6cbd642180cfb8edd38157f75de3c09f5001d5623487c821ba6",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/single/metadata-day-04-evidence.zip",
+        "variant": "single_solve",
+        "attemptId": "46eb317a-a7ac-4c5c-99ac-bf435d4bc67e",
+        "members": [
+          {
+            "name": "camera-001.jpg",
+            "bytes": 3025,
+            "sha256": "bc79a152e217a8e4178a25fcefcaf02dfb2884d37ec4e8881e7d1909a3488318"
+          }
+        ]
+      },
+      {
+        "name": "01_metadata-day-04-evidence.zip",
+        "purpose": "Time Trial delivery; contains evidence-note.txt and camera-001.jpg.",
+        "bytes": 1881,
+        "sha256": "297094a695c286b2e5cee83bccf5407cfa664f7b2412d2e1e1e057c53dde4287",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/3aeb4c84-e74a-43b2-9daa-2dd1b8f32359/01_metadata-day-04-evidence.zip",
+        "variant": "time_trial",
+        "attemptId": "3aeb4c84-e74a-43b2-9daa-2dd1b8f32359",
+        "members": [
+          {
+            "name": "evidence-note.txt",
+            "bytes": 33,
+            "sha256": "2b7f6969cefc9af6a32097cc6bcd0ba42dd0abd0de82551f191b7f1678f303d2"
+          },
+          {
+            "name": "camera-001.jpg",
+            "bytes": 3025,
+            "sha256": "bc79a152e217a8e4178a25fcefcaf02dfb2884d37ec4e8881e7d1909a3488318"
+          }
+        ]
+      },
+      {
+        "name": "01_metadata-day-04-evidence.zip",
+        "purpose": "Second archived Time Trial delivery; same member layout, different note bytes.",
+        "bytes": 1881,
+        "sha256": "b45b59ea58d42dcbbd36f245f834fd8528621bcba04bc9d29034d74cb47eb803",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/59909df1-7bc5-48f1-b495-c80e32c839e9/01_metadata-day-04-evidence.zip",
+        "variant": "time_trial",
+        "attemptId": "59909df1-7bc5-48f1-b495-c80e32c839e9"
+      },
+      {
+        "name": "01_metadata-day-04-evidence.zip",
+        "purpose": "Third archived Time Trial delivery; same member layout, different note bytes.",
+        "bytes": 1881,
+        "sha256": "8120f98771656e8961833f99771e68e108f01cfc681add97fe0c1b2a1b96d04d",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/9b70b5fe-6d22-4bdd-963b-7fa7954c035d/01_metadata-day-04-evidence.zip",
+        "variant": "time_trial",
+        "attemptId": "9b70b5fe-6d22-4bdd-963b-7fa7954c035d"
+      },
+      {
+        "name": "01_metadata-day-04-evidence.zip",
+        "purpose": "Fourth archived Time Trial delivery; same member layout, different note bytes.",
+        "bytes": 1881,
+        "sha256": "2d4c7a7ae62a0611a9283e75e6b7b3202f70cbad9da10be9e063214f13274c4a",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/fe476059-a4e8-40f6-857d-911afa52fd36/01_metadata-day-04-evidence.zip",
+        "variant": "time_trial",
+        "attemptId": "fe476059-a4e8-40f6-857d-911afa52fd36"
+      },
+      {
+        "name": "01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "purpose": "Mastery delivery with metadata-day-04-evidence-01.zip and metadata-day-04-evidence-02.zip; complete 16-question local reproduction.",
+        "bytes": 4060,
+        "sha256": "17d12cdf4760eea2d940b6739b67998e6eb785b1f1486e4921c2feec8fe47d07",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/a7ee5b05-18cf-4d11-bd7e-ea784b865a5f/01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "variant": "mastery",
+        "attemptId": "a7ee5b05-18cf-4d11-bd7e-ea784b865a5f",
+        "members": [
+          {
+            "name": "metadata-day-04-evidence-01.zip",
+            "bytes": 1881,
+            "sha256": "b2b6a8322b598f5db8e4042a7c94a74928072650c969a0463eb82a12d9417af6"
+          },
+          {
+            "name": "metadata-day-04-evidence-02.zip",
+            "bytes": 1881,
+            "sha256": "0163e70b8923822f4083cc1503c625dd85a64ae523a49410c99be516904525fb"
+          }
+        ]
+      },
+      {
+        "name": "02_metadata-forensics-day-04-picture-this-mastery.zip",
+        "purpose": "Byte-identical second delivery of the a7ee5b05 Mastery attempt.",
+        "bytes": 4060,
+        "sha256": "17d12cdf4760eea2d940b6739b67998e6eb785b1f1486e4921c2feec8fe47d07",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/a7ee5b05-18cf-4d11-bd7e-ea784b865a5f/02_metadata-forensics-day-04-picture-this-mastery.zip",
+        "variant": "mastery duplicate",
+        "attemptId": "a7ee5b05-18cf-4d11-bd7e-ea784b865a5f"
+      },
+      {
+        "name": "01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "purpose": "Mastery delivery for the bb854393 attempt; its manifest records ACCEPTED then CORRECT.",
+        "bytes": 4060,
+        "sha256": "8a205269bade2767eb1d2bbf86c9d70fb1dfa9a9415444da0cdd3aa409e1b20f",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/bb854393-8dba-482a-a0be-4710ddf8a270/01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "variant": "mastery",
+        "attemptId": "bb854393-8dba-482a-a0be-4710ddf8a270"
+      },
+      {
+        "name": "02_metadata-forensics-day-04-picture-this-mastery.zip",
+        "purpose": "Byte-identical second delivery of the bb854393 attempt.",
+        "bytes": 4060,
+        "sha256": "8a205269bade2767eb1d2bbf86c9d70fb1dfa9a9415444da0cdd3aa409e1b20f",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/bb854393-8dba-482a-a0be-4710ddf8a270/02_metadata-forensics-day-04-picture-this-mastery.zip",
+        "variant": "mastery duplicate",
+        "attemptId": "bb854393-8dba-482a-a0be-4710ddf8a270"
+      },
+      {
+        "name": "01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "purpose": "Mastery delivery for the d2fb9bc4 attempt; its manifest records ACCEPTED then CORRECT.",
+        "bytes": 4060,
+        "sha256": "c292f4398d8960abb63e84611bf63cda65772b1e4d81e98e8977a972da8fa620",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/d2fb9bc4-5737-400b-900e-a60e5335a4bb/01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "variant": "mastery",
+        "attemptId": "d2fb9bc4-5737-400b-900e-a60e5335a4bb"
+      },
+      {
+        "name": "02_metadata-forensics-day-04-picture-this-mastery.zip",
+        "purpose": "Byte-identical second delivery of the d2fb9bc4 attempt.",
+        "bytes": 4060,
+        "sha256": "c292f4398d8960abb63e84611bf63cda65772b1e4d81e98e8977a972da8fa620",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/d2fb9bc4-5737-400b-900e-a60e5335a4bb/02_metadata-forensics-day-04-picture-this-mastery.zip",
+        "variant": "mastery duplicate",
+        "attemptId": "d2fb9bc4-5737-400b-900e-a60e5335a4bb"
+      },
+      {
+        "name": "01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "purpose": "Mastery artifact for the 1b544741 attempt; local PoC is reproducible but the archived Game Master outcome is exception and no successful submit is claimed.",
+        "bytes": 4060,
+        "sha256": "baf1476bdd7a714b51b17989655e2e5cf043d79a4a184e87ccec7c97ed8005c2",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/1b544741-9c8f-4e99-8fa7-b1a803d746ff/01_metadata-forensics-day-04-picture-this-mastery.zip",
+        "variant": "mastery exception",
+        "attemptId": "1b544741-9c8f-4e99-8fa7-b1a803d746ff"
+      },
+      {
+        "name": "01_metadata-day-04-evidence.zip",
+        "purpose": "Compact Mastery delivery 1; contains camera-006.jpg and is tied to set1.d04-jpeg-006-jpeg-sof-dimensions-pixels.",
+        "bytes": 1581,
+        "sha256": "5f6918da7efb04709993c39e37651d007bfee68ec7cda5204209fca894409333",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/6bf3cec1-c286-4015-9ad0-d82a8ec49b7a/01_metadata-day-04-evidence.zip",
+        "variant": "mastery compact set1",
+        "attemptId": "6bf3cec1-c286-4015-9ad0-d82a8ec49b7a",
+        "members": [
+          {
+            "name": "camera-006.jpg",
+            "bytes": 3989,
+            "sha256": "e30ee2697cd2e802c24a02246a117b031193961c585daca870cb2c8a4229b396"
+          }
+        ]
+      },
+      {
+        "name": "02_metadata-day-04-evidence.zip",
+        "purpose": "Compact Mastery delivery 2; contains camera-007.jpg and is tied to set2.d04-jpeg-007-jpeg-sof-dimensions-pixels.",
+        "bytes": 1821,
+        "sha256": "0d6a98650e4f7f2622eb008f51a5ed3bc66b071f2a27bb982192002cf5871c06",
+        "path": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/6bf3cec1-c286-4015-9ad0-d82a8ec49b7a/02_metadata-day-04-evidence.zip",
+        "variant": "mastery compact set2",
+        "attemptId": "6bf3cec1-c286-4015-9ad0-d82a8ec49b7a",
+        "members": [
+          {
+            "name": "camera-007.jpg",
+            "bytes": 4287,
+            "sha256": "d9e00efa496409856f24412a29481b60edec594c84773a8dfe23e530208f4562"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "shell": "PowerShell",
+        "command": "Get-FileHash -LiteralPath 'day_04/metadata_forensics_day_04_picture_this/artifacts/single/metadata-day-04-evidence.zip' -Algorithm SHA256",
+        "output": "SHA256 27bf2675d0c7e6cbd642180cfb8edd38157f75de3c09f5001d5623487c821ba6",
+        "source": "exact local Single ZIP bytes"
+      },
+      {
+        "shell": "Python 3",
+        "command": "Open the assigned ZIP with zipfile, read camera-001.jpg as bytes, then parse the JPEG SOF marker with poc.py.",
+        "output": "camera-001.jpg: 3025 bytes; JPEG; SOF marker FF C0; sof_dimensions_pixels=257x146; EXIF dimensions=none; presentation=257x146.",
+        "source": "Single ZIP 27bf2675d0c7e6cbd642180cfb8edd38157f75de3c09f5001d5623487c821ba6"
+      },
+      {
+        "shell": "Python 3",
+        "command": "Import day_04/metadata_forensics_day_04_picture_this/poc.py and call _solve() with the archived Time Trial assignment and the exact local delivery bytes; set the artifact filename to the assigned GM name metadata-day-04-evidence.zip.",
+        "output": "8/8 values reproduced for attempt 3aeb4c84-e74a-43b2-9daa-2dd1b8f32359; evidence-note.txt=33 bytes, MD5=f1859cbdf94612fbe9540ba3e8b412ac, SHA-1=2a70a837dd7067089c124a62de98ea24f4581c4e, SHA-256=2b7f6969cefc9af6a32097cc6bcd0ba42dd0abd0de82551f191b7f1678f303d2, prefix=43617365203736364541343945463435, BOM=false, camera-001.jpg=257x146.",
+        "source": "local Time Trial artifact and poc.py; no POST"
+      },
+      {
+        "shell": "Python 3",
+        "command": "Import poc.py and call _solve() with the archived 16-question Mastery assignment and the exact a7ee5b05 delivery; enumerate the outer ZIP and both inner evidence ZIPs in memory.",
+        "output": "16/16 values reproduced; set1 note=33 bytes, MD5=18a3666d070ce110f86eac8561f39cc0, SHA-1=2accae78d5cda42a02de4db1f554d73e20bd09be, SHA-256=8cee641479882985eed198f0591a076169a4ad809e3a312381e46cd95812bfe6, prefix=43617365203441313131304231344144, BOM=false, camera=257x146; set2 note=33 bytes, MD5=4009608eafdf6935da7a08da55d89e1e, SHA-1=e621080c4d428335d9145b7860712c623d16f6ec, SHA-256=ee6c73d57bc6f2c1dc82b71d1e4507df55c37585d88468d20f34d3338fe14530, prefix=43617365203646393145433745433741, BOM=false, camera=257x146.",
+        "source": "local Mastery ZIP 17d12cdf4760eea2d940b6739b67998e6eb785b1f1486e4921c2feec8fe47d07 and poc.py; no POST"
+      },
+      {
+        "shell": "Python 3",
+        "command": "Read camera-006.jpg and camera-007.jpg from the two compact Mastery ZIPs and parse each JPEG SOF directly.",
+        "output": "camera-006.jpg: 3989 bytes, JPEG SOF=342x201; camera-007.jpg: 4287 bytes, JPEG SOF=359x212.",
+        "source": "compact Mastery artifacts 6bf3cec1-c286-4015-9ad0-d82a8ec49b7a"
+      },
+      {
+        "shell": "PowerShell",
+        "command": "Get-ChildItem '\\\\wsl.localhost\\kali-linux\\home\\k\\pwn' -Recurse -File | filter the Picture This path; read only the owned/single journal and the mirrored attempt files.",
+        "output": "WSL path accessible. The current-account journal contains J04 META SINGLE CORRECT; the test-account mirror contains the archived Day 04 ZIPs and manifests. No WSL-only flag or transcript was copied.",
+        "source": "read-only WSL inspection"
+      },
+      {
+        "shell": "Python 3",
+        "command": "Load C:/Users/mva/Desktop/chatgpt/ctf-huntress-2026/index/conversations.json and challenges/writeups-crosswalk.json; compare exact challenge id/title.",
+        "output": "198 indexed project rows; no exact Picture This transcript. Metadata-only rows were excluded from evidence.",
+        "source": "private ChatGPT archive index"
+      }
+    ],
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Le SOF est la source des dimensions structurelles",
+        "text": "camera-001.jpg est reconnu comme JPEG par ses octets et porte le marqueur SOF FF C0. Le PoC lit la largeur et la hauteur big-endian dans le segment SOF et obtient 257x146. Aucun EXIF dimensionnel n'est nécessaire pour répondre à la question."
+      },
+      {
+        "type": "observation",
+        "title": "Le nom du ZIP n'est pas l'objet de la question",
+        "text": "Les questions evidence-note portent sur le membre décompressé evidence-note.txt. Les hash et le préfixe sont calculés sur les 33 octets du membre, pas sur les 1881 octets du ZIP Time ni sur les 4060 octets du conteneur Mastery."
+      },
+      {
+        "type": "observation",
+        "title": "Les livraisons chronométrées sont dynamiques",
+        "text": "Les quatre ZIP Time Trial ont la même taille et le même camera-001.jpg, mais des evidence-note.txt différents et donc des digest différents. Il faut toujours recalculer depuis la livraison attribuée par l'assignment."
+      },
+      {
+        "type": "observation",
+        "title": "Le Mastery ajoute un niveau de ZIP",
+        "text": "La livraison complète contient metadata-day-04-evidence-01.zip et metadata-day-04-evidence-02.zip. Le PoC associe set1 et set2 par le nom du ZIP interne, puis calcule chaque réponse sur le membre demandé."
+      },
+      {
+        "type": "validation",
+        "title": "Reproduction hors réseau",
+        "text": "Le décodeur local a reproduit 1/1 réponse Single, 8/8 réponses Time Trial représentatives et 16/16 réponses Mastery complètes sans téléchargement, exécution native, requête Game Master ou POST."
+      },
+      {
+        "type": "validation",
+        "title": "Verdicts archivés",
+        "text": "Les manifests locaux portent CORRECT pour les quatre tentatives Time Trial, ACCEPTED puis CORRECT pour trois tentatives Mastery complètes et CORRECT pour la variante Mastery compacte. La tentative 1b544741 est explicitement conservée comme exception."
+      },
+      {
+        "type": "evidence-gap",
+        "title": "Flags absents des preuves locales",
+        "text": "Aucun manifest Picture This ne contient de flag. Je ne publie donc aucune valeur de flag et je ne transforme pas les valeurs answer en flag."
+      },
+      {
+        "type": "evidence-gap",
+        "title": "Transcript ChatGPT absent",
+        "text": "L'archive privée contient l'index du projet mais pas de transcript exact Picture This. Les entrées metadata-only ne sont pas utilisées pour compléter la fiche."
+      },
+      {
+        "type": "safety",
+        "title": "Données privées non recopiées",
+        "text": "Le journal WSL contenait un accès masqué et des traces d'orchestration. Seuls le chemin de preuve, le statut et les observations nécessaires sont référencés ; aucun bearer, cookie, token ou chemin de capacité n'est publié."
+      }
+    ],
+    "derivedAnswers": {
+      "single_solve": {
+        "d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "time_trial_3aeb4c84-e74a-43b2-9daa-2dd1b8f32359": {
+        "evidence-note-filename": "evidence-note.txt",
+        "evidence-note-size-bytes": "33",
+        "evidence-note-md5": "f1859cbdf94612fbe9540ba3e8b412ac",
+        "evidence-note-sha1": "2a70a837dd7067089c124a62de98ea24f4581c4e",
+        "evidence-note-sha256": "2b7f6969cefc9af6a32097cc6bcd0ba42dd0abd0de82551f191b7f1678f303d2",
+        "evidence-note-magic-prefix-hex-16": "43617365203736364541343945463435",
+        "evidence-note-text-utf8-bom-present": "false",
+        "d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "time_trial_59909df1-7bc5-48f1-b495-c80e32c839e9": {
+        "evidence-note-filename": "evidence-note.txt",
+        "evidence-note-size-bytes": "33",
+        "evidence-note-md5": "d24b106e08fff6129e90620e18929d00",
+        "evidence-note-sha1": "d922f588ac15db67fd283147184791f1939d9c80",
+        "evidence-note-sha256": "5a272eaabb824c3e5ce16eb0e7e3a7b0b57b65b0a4a3bbf18fdbf2cfd6462178",
+        "evidence-note-magic-prefix-hex-16": "43617365203733343842313136313837",
+        "evidence-note-text-utf8-bom-present": "false",
+        "d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "time_trial_9b70b5fe-6d22-4bdd-963b-7fa7954c035d": {
+        "evidence-note-filename": "evidence-note.txt",
+        "evidence-note-size-bytes": "33",
+        "evidence-note-md5": "39c56558af1c14d04066e6928c332a08",
+        "evidence-note-sha1": "a91d499765e4c895ffa5047914b7692e6474259a",
+        "evidence-note-sha256": "f1b57ad5392e0136b7d072aee251eb37f3d1588f55e4bb5cbea1fd2e70e5963a",
+        "evidence-note-magic-prefix-hex-16": "43617365204630343141453735374535",
+        "evidence-note-text-utf8-bom-present": "false",
+        "d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "time_trial_fe476059-a4e8-40f6-857d-911afa52fd36": {
+        "evidence-note-filename": "evidence-note.txt",
+        "evidence-note-size-bytes": "33",
+        "evidence-note-md5": "1b0d74e7bd691d5469e371431b2916b5",
+        "evidence-note-sha1": "35dcbb65f81cec3e03f6fc8e5ac258d00557aa55",
+        "evidence-note-sha256": "7135d6901f6e017322be80f15389b7554f108953f2c8eabe249c48bc920b5104",
+        "evidence-note-magic-prefix-hex-16": "43617365203137303035324539344137",
+        "evidence-note-text-utf8-bom-present": "false",
+        "d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "mastery_a7ee5b05-18cf-4d11-bd7e-ea784b865a5f": {
+        "set1.evidence-note-filename": "evidence-note.txt",
+        "set1.evidence-note-size-bytes": "33",
+        "set1.evidence-note-md5": "18a3666d070ce110f86eac8561f39cc0",
+        "set1.evidence-note-sha1": "2accae78d5cda42a02de4db1f554d73e20bd09be",
+        "set1.evidence-note-sha256": "8cee641479882985eed198f0591a076169a4ad809e3a312381e46cd95812bfe6",
+        "set1.evidence-note-magic-prefix-hex-16": "43617365203441313131304231344144",
+        "set1.evidence-note-text-utf8-bom-present": "false",
+        "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146",
+        "set2.evidence-note-filename": "evidence-note.txt",
+        "set2.evidence-note-size-bytes": "33",
+        "set2.evidence-note-md5": "4009608eafdf6935da7a08da55d89e1e",
+        "set2.evidence-note-sha1": "e621080c4d428335d9145b7860712c623d16f6ec",
+        "set2.evidence-note-sha256": "ee6c73d57bc6f2c1dc82b71d1e4507df55c37585d88468d20f34d3338fe14530",
+        "set2.evidence-note-magic-prefix-hex-16": "43617365203646393145433745433741",
+        "set2.evidence-note-text-utf8-bom-present": "false",
+        "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "mastery_1b544741-9c8f-4e99-8fa7-b1a803d746ff": {
+        "set1.evidence-note-filename": "evidence-note.txt",
+        "set1.evidence-note-size-bytes": "33",
+        "set1.evidence-note-md5": "96a278b19cd074861fc49e973b62abda",
+        "set1.evidence-note-sha1": "118e118a9d853cba2927f7c5567c4c696a2d00ff",
+        "set1.evidence-note-sha256": "e09e2d70632deac4cdfd17b360879084c449315a0a5361aadfd816ae6d424262",
+        "set1.evidence-note-magic-prefix-hex-16": "43617365204536423434414437454537",
+        "set1.evidence-note-text-utf8-bom-present": "false",
+        "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146",
+        "set2.evidence-note-filename": "evidence-note.txt",
+        "set2.evidence-note-size-bytes": "33",
+        "set2.evidence-note-md5": "4c687884e2bd00c64febf47e704bab91",
+        "set2.evidence-note-sha1": "4f9b1b35d3711fcd72f9b2a52355cc3ae73d9a33",
+        "set2.evidence-note-sha256": "88d7975ffc37a5191142243668caee444e51e77c6436abc451821a3ee8d58053",
+        "set2.evidence-note-magic-prefix-hex-16": "43617365203341313338303935453932",
+        "set2.evidence-note-text-utf8-bom-present": "false",
+        "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "mastery_bb854393-8dba-482a-a0be-4710ddf8a270": {
+        "set1.evidence-note-filename": "evidence-note.txt",
+        "set1.evidence-note-size-bytes": "33",
+        "set1.evidence-note-md5": "6cc9323d2ba8a759f8fd0c61abea3880",
+        "set1.evidence-note-sha1": "2066c3cf1a851facc6d1184c42a3256424600b88",
+        "set1.evidence-note-sha256": "aed6652134baf744545b86c0462202c07cdb454744eae21cdd5cabc9b7b042d3",
+        "set1.evidence-note-magic-prefix-hex-16": "43617365204638323033444239303631",
+        "set1.evidence-note-text-utf8-bom-present": "false",
+        "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146",
+        "set2.evidence-note-filename": "evidence-note.txt",
+        "set2.evidence-note-size-bytes": "33",
+        "set2.evidence-note-md5": "170325d79981d93401375bdf08feef09",
+        "set2.evidence-note-sha1": "99d618ab49b6628358c22ccc5edeb0d76a27d41b",
+        "set2.evidence-note-sha256": "4a001af665138a5bd49b9759409c8007f2a7ce362e020d64881d800bd11eb378",
+        "set2.evidence-note-magic-prefix-hex-16": "43617365203938303446433241333734",
+        "set2.evidence-note-text-utf8-bom-present": "false",
+        "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "mastery_d2fb9bc4-5737-400b-900e-a60e5335a4bb": {
+        "set1.evidence-note-filename": "evidence-note.txt",
+        "set1.evidence-note-size-bytes": "33",
+        "set1.evidence-note-md5": "35be80f42c7ab0b3cc9e6b9d1d8dfcdc",
+        "set1.evidence-note-sha1": "9dc070c1b74cc539bd6044ca6f57e5673565fec5",
+        "set1.evidence-note-sha256": "cadf47744f51c616458042f317e76aaba67a4d25d76a851ae4b523facbc71727",
+        "set1.evidence-note-magic-prefix-hex-16": "43617365203146463034313138384337",
+        "set1.evidence-note-text-utf8-bom-present": "false",
+        "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146",
+        "set2.evidence-note-filename": "evidence-note.txt",
+        "set2.evidence-note-size-bytes": "33",
+        "set2.evidence-note-md5": "bed054ecec23e3e9847e9bb5932a38cb",
+        "set2.evidence-note-sha1": "c18f6d0ed6bc793c803177a9bab6a90cb964825c",
+        "set2.evidence-note-sha256": "a7b51b11e8259d03ed2457d9d37e3a9145d10e3c4cad5e48a94aafd0257a2a69",
+        "set2.evidence-note-magic-prefix-hex-16": "43617365203235374432383031383735",
+        "set2.evidence-note-text-utf8-bom-present": "false",
+        "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels": "257x146"
+      },
+      "mastery_6bf3cec1-c286-4015-9ad0-d82a8ec49b7a": {
+        "set1.d04-jpeg-006-jpeg-sof-dimensions-pixels": "342x201",
+        "set2.d04-jpeg-007-jpeg-sof-dimensions-pixels": "359x212"
+      }
+    },
+    "expertNotes": "La méthode reproductible est strictement byte-based. J'ouvre le ZIP attribué en mémoire, je vérifie sa taille et son SHA-256, puis je parcours les ZIP internes quand le mode Mastery les fournit. Pour les JPEG, je reconnais SOI FF D8, parcours les segments et lis le premier SOF cohérent ; les dimensions retournées sont WIDTHxHEIGHT. Pour evidence-note.txt, je hash les 33 octets du membre et je teste le BOM UTF-8 sur le préfixe EF BB BF. Les noms de fichier ne sont utilisés que pour relier une question à son membre attribué. Les quatre Time Trial et les trois Mastery complets montrent pourquoi il ne faut jamais réutiliser une note d'une autre livraison : la caméra reste identique mais la note change. Les manifests archivés sont la source des verdicts CORRECT ; le PoC local démontre les valeurs sans effectuer la soumission.",
+    "personalNotes": "Je pars toujours des octets réellement attribués. Je vérifie le conteneur, puis le membre demandé, et je sépare la structure JPEG lue dans le SOF des métadonnées optionnelles. Je ne transforme pas une réponse dérivée en flag quand aucun flag n'est conservé avec une provenance complète.",
+    "personalNotesSource": "day_04/metadata_forensics_day_04_picture_this/poc.py + sorties locales contrôlées ; aucune conversation ChatGPT exacte disponible",
+    "validation": [
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this",
+        "mode": "single_solve",
+        "attemptId": "46eb317a-a7ac-4c5c-99ac-bf435d4bc67e",
+        "answerId": "d04-jpeg-001-jpeg-sof-dimensions-pixels",
+        "result": "CORRECT",
+        "source": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_04\\metadata_forensics_day_04_picture_this\\owned\\single, ligne J04 META SINGLE CORRECT ; assignment et hash exacts dans huntress_2026.ctb ; reproduction poc.py"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/time_trial",
+        "mode": "time_trial",
+        "attemptId": "3aeb4c84-e74a-43b2-9daa-2dd1b8f32359",
+        "answerId": [
+          "evidence-note-filename",
+          "evidence-note-size-bytes",
+          "evidence-note-md5",
+          "evidence-note-sha1",
+          "evidence-note-sha256",
+          "evidence-note-magic-prefix-hex-16",
+          "evidence-note-text-utf8-bom-present",
+          "d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/3aeb4c84-e74a-43b2-9daa-2dd1b8f32359/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/time_trial",
+        "mode": "time_trial",
+        "attemptId": "59909df1-7bc5-48f1-b495-c80e32c839e9",
+        "answerId": [
+          "evidence-note-filename",
+          "evidence-note-size-bytes",
+          "evidence-note-md5",
+          "evidence-note-sha1",
+          "evidence-note-sha256",
+          "evidence-note-magic-prefix-hex-16",
+          "evidence-note-text-utf8-bom-present",
+          "d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/59909df1-7bc5-48f1-b495-c80e32c839e9/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/time_trial",
+        "mode": "time_trial",
+        "attemptId": "9b70b5fe-6d22-4bdd-963b-7fa7954c035d",
+        "answerId": [
+          "evidence-note-filename",
+          "evidence-note-size-bytes",
+          "evidence-note-md5",
+          "evidence-note-sha1",
+          "evidence-note-sha256",
+          "evidence-note-magic-prefix-hex-16",
+          "evidence-note-text-utf8-bom-present",
+          "d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/9b70b5fe-6d22-4bdd-963b-7fa7954c035d/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/time_trial",
+        "mode": "time_trial",
+        "attemptId": "fe476059-a4e8-40f6-857d-911afa52fd36",
+        "answerId": [
+          "evidence-note-filename",
+          "evidence-note-size-bytes",
+          "evidence-note-md5",
+          "evidence-note-sha1",
+          "evidence-note-sha256",
+          "evidence-note-magic-prefix-hex-16",
+          "evidence-note-text-utf8-bom-present",
+          "d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/time/attempts/fe476059-a4e8-40f6-857d-911afa52fd36/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/mastery",
+        "mode": "mastery",
+        "attemptId": "a7ee5b05-18cf-4d11-bd7e-ea784b865a5f",
+        "answerId": [
+          "set1.evidence-note-filename",
+          "set1.evidence-note-size-bytes",
+          "set1.evidence-note-md5",
+          "set1.evidence-note-sha1",
+          "set1.evidence-note-sha256",
+          "set1.evidence-note-magic-prefix-hex-16",
+          "set1.evidence-note-text-utf8-bom-present",
+          "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+          "set2.evidence-note-filename",
+          "set2.evidence-note-size-bytes",
+          "set2.evidence-note-md5",
+          "set2.evidence-note-sha1",
+          "set2.evidence-note-sha256",
+          "set2.evidence-note-magic-prefix-hex-16",
+          "set2.evidence-note-text-utf8-bom-present",
+          "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "progression": [
+          "ACCEPTED",
+          "CORRECT"
+        ],
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/a7ee5b05-18cf-4d11-bd7e-ea784b865a5f/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/mastery",
+        "mode": "mastery",
+        "attemptId": "bb854393-8dba-482a-a0be-4710ddf8a270",
+        "answerId": [
+          "set1.evidence-note-filename",
+          "set1.evidence-note-size-bytes",
+          "set1.evidence-note-md5",
+          "set1.evidence-note-sha1",
+          "set1.evidence-note-sha256",
+          "set1.evidence-note-magic-prefix-hex-16",
+          "set1.evidence-note-text-utf8-bom-present",
+          "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+          "set2.evidence-note-filename",
+          "set2.evidence-note-size-bytes",
+          "set2.evidence-note-md5",
+          "set2.evidence-note-sha1",
+          "set2.evidence-note-sha256",
+          "set2.evidence-note-magic-prefix-hex-16",
+          "set2.evidence-note-text-utf8-bom-present",
+          "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "progression": [
+          "ACCEPTED",
+          "CORRECT"
+        ],
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/bb854393-8dba-482a-a0be-4710ddf8a270/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/mastery",
+        "mode": "mastery",
+        "attemptId": "d2fb9bc4-5737-400b-900e-a60e5335a4bb",
+        "answerId": [
+          "set1.evidence-note-filename",
+          "set1.evidence-note-size-bytes",
+          "set1.evidence-note-md5",
+          "set1.evidence-note-sha1",
+          "set1.evidence-note-sha256",
+          "set1.evidence-note-magic-prefix-hex-16",
+          "set1.evidence-note-text-utf8-bom-present",
+          "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+          "set2.evidence-note-filename",
+          "set2.evidence-note-size-bytes",
+          "set2.evidence-note-md5",
+          "set2.evidence-note-sha1",
+          "set2.evidence-note-sha256",
+          "set2.evidence-note-magic-prefix-hex-16",
+          "set2.evidence-note-text-utf8-bom-present",
+          "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "progression": [
+          "ACCEPTED",
+          "CORRECT"
+        ],
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/d2fb9bc4-5737-400b-900e-a60e5335a4bb/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/mastery",
+        "mode": "mastery",
+        "attemptId": "6bf3cec1-c286-4015-9ad0-d82a8ec49b7a",
+        "answerId": [
+          "set1.d04-jpeg-006-jpeg-sof-dimensions-pixels",
+          "set2.d04-jpeg-007-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "CORRECT",
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/6bf3cec1-c286-4015-9ad0-d82a8ec49b7a/manifest.json"
+      },
+      {
+        "challengeId": "metadata-forensics-day-04-picture-this/mastery",
+        "mode": "mastery",
+        "attemptId": "1b544741-9c8f-4e99-8fa7-b1a803d746ff",
+        "answerId": [
+          "set1.evidence-note-filename",
+          "set1.evidence-note-size-bytes",
+          "set1.evidence-note-md5",
+          "set1.evidence-note-sha1",
+          "set1.evidence-note-sha256",
+          "set1.evidence-note-magic-prefix-hex-16",
+          "set1.evidence-note-text-utf8-bom-present",
+          "set1.d04-jpeg-001-jpeg-sof-dimensions-pixels",
+          "set2.evidence-note-filename",
+          "set2.evidence-note-size-bytes",
+          "set2.evidence-note-md5",
+          "set2.evidence-note-sha1",
+          "set2.evidence-note-sha256",
+          "set2.evidence-note-magic-prefix-hex-16",
+          "set2.evidence-note-text-utf8-bom-present",
+          "set2.d04-jpeg-001-jpeg-sof-dimensions-pixels"
+        ],
+        "result": "exception",
+        "source": "day_04/metadata_forensics_day_04_picture_this/artifacts/mastery/attempts/1b544741-9c8f-4e99-8fa7-b1a803d746ff/manifest.json; local PoC reproduction is separate evidence and no successful Game Master submit is claimed"
+      }
+    ],
+    "flag": {
+      "value": null,
+      "verified": false,
+      "source": "No Picture This manifest contains a flag; no flag is asserted."
+    },
+    "evidenceGaps": [
+      "No exact ChatGPT transcript is present in the local archive; metadata-only project rows were excluded.",
+      "The local manifests preserve verdicts and answer_id lists but not a challenge flag, so no flag is published.",
+      "Attempt 1b544741-9c8f-4e99-8fa7-b1a803d746ff is archived as exception without a successful submit; it is not used to claim completion.",
+      "No new Game Master request, artifact download, retry or submit was performed while producing this fiche."
+    ]
+  },
+  "legacySource": "content/4-metadata-forensics-picture-this.json"
+}

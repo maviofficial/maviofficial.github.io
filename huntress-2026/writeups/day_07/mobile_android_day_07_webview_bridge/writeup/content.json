@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_07/mobile_android_day_07_webview_bridge",
+  "day": 7,
+  "lane": "mobile-android",
+  "status": "verified",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "7|mobile-android|webviewbridge",
+    "status": "verified",
+    "evidenceStatus": "Les trois modes officiels sont couverts par des preuves locales : assignment Single exact dans huntress_2026.ctb, assignments Time Trial et Mastery dans WSL, APK attribuées, manifests d'audit et verdicts historiques CORRECT. Le rejeu du PoC sur les octets exacts confirme chaque code sans réseau.",
+    "sources": [
+      {
+        "path": "day_07/gm_live_list.json",
+        "detail": "Catalogue local Game Master : mobile-android-day-07-webview-bridge, titre officiel 📱 WebView Bridge, jour 7, lane mobile-android et trois modes disponibles."
+      },
+      {
+        "path": "huntress_2026.ctb",
+        "detail": "Node 103 mobile_android_day_07_webview_bridge : assignment Single exact, question, answer_id answer, case MOB-07-9F5C796C19, package, format et métadonnées de l'APK ; le codebox suivant conserve la commande de lecture de assets/huntress_puzzle.json."
+      },
+      {
+        "path": "day_07/mobile_android_day_07_webview_bridge/poc.py",
+        "detail": "PoC partagé Single/Time Trial, SHA-256 522380c93733de8b87143f19eec81d6fd9675e1ecf3af503eae48030c8f864c : lecture en RAM d'APK/ZIP, détection du JSON Day 07, application du codec déclaré et contrôle ANS-[0-9A-F]{16}."
+      },
+      {
+        "path": "day_07/mobile_android_day_07_webview_bridge/poc_mastery.py",
+        "detail": "Wrapper Mastery, SHA-256 736e82dd1b06735d92cf21feb4b64027d275c0360f685b7d4a1f1bc4db12ec56 : réutilise poc.py et conserve la liaison answer_id vers les livraisons sans soumission."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/attempts/time_trial.json",
+        "detail": "Assignment Time Trial complet : attempt 7b371d22-8c98-4a9e-bcda-fcfff5ca707c, question answer, case MOB-07-22CA672318, package, deadline et SHA-256 de l'APK."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/attempts/mastery.json",
+        "detail": "Assignment Mastery complet : attempt b2e292ab-12e4-4533-a3e9-42445eae3b35, trois questions, cases, packages, answer_id set1.answer/set2.answer/set3.answer, livraisons et SHA-256."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/time/attempts/7b371d22-8c98-4a9e-bcda-fcfff5ca707c/manifest.json",
+        "detail": "Manifest Time Trial : APK, audit poc.py, code dérivé et submit answer -> CORRECT."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/manifest.json",
+        "detail": "Manifest Mastery : trois APK, audits poc_mastery.py, association delivery/set/answer_id et submit groupé -> CORRECT."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/owned/single",
+        "detail": "Journal de travail POWN : le parcours Single est marqué CORRECT ; il sert de corroboration historique et aucun secret de transport n'est repris."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/owned/time",
+        "detail": "Journal de travail POWN : le parcours Time Trial est marqué CORRECT ; il ne remplace pas le manifest ni le rejeu local."
+      },
+      {
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/owned/mastery",
+        "detail": "Journal de travail POWN : le parcours Mastery est marqué CORRECT ; il ne remplace pas le manifest ni le rejeu local."
+      },
+      {
+        "path": "VALID.txt",
+        "detail": "Journal Game Master local : lignes 656 Single, 865 Time Trial, 1023 Mastery, puis lignes 1156/1160 et 1652/1653/1987/1988 pour les reprises de statut ; les modes sont CORRECT et les flags sont repris uniquement dans flagRecords avec leur provenance."
+      },
+      {
+        "path": "C:/Users/mva/Desktop/chatgpt/ctf-huntress-2026/index/conversations.json",
+        "detail": "L'entrée Audit ZIP Day 07 est metadata-only, sans transcript local exact ; elle n'est pas utilisée comme preuve de challenge."
+      }
+    ],
+    "challenge": {
+      "id": "mobile-android-day-07-webview-bridge",
+      "title": "📱 WebView Bridge",
+      "day": 7,
+      "lane": "mobile-android",
+      "summary": "Cross a challenge-owned WebView bridge through an untrusted origin.",
+      "description": "Cross a challenge-owned WebView bridge through an untrusted origin.",
+      "modes": {
+        "single_solve": {
+          "id": "mobile-android-day-07-webview-bridge",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": 1,
+          "answer_ids": [
+            "answer"
+          ],
+          "answer_format": "ANS- suivi de exactement 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif.",
+          "attempt_id": "34c681b5-6bb9-458f-927a-6e86cb62bd67",
+          "deadline": null,
+          "evidence_status": "assignment CherryTree + APK WSL + verdict historique CORRECT"
+        },
+        "time_trial": {
+          "id": "mobile-android-day-07-webview-bridge/time_trial",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": 1,
+          "answer_ids": [
+            "answer"
+          ],
+          "answer_format": "ANS- suivi de exactement 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif.",
+          "attempt_id": "7b371d22-8c98-4a9e-bcda-fcfff5ca707c",
+          "deadline": "2026-10-30T07:43:39.591Z",
+          "evidence_status": "assignment WSL + manifest local + rejeu local + CORRECT historique"
+        },
+        "mastery": {
+          "id": "mobile-android-day-07-webview-bridge/mastery",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": 3,
+          "answer_ids": [
+            "set1.answer",
+            "set2.answer",
+            "set3.answer"
+          ],
+          "answer_format": "Sous chaque answer_id, soumettre uniquement ANS- suivi de 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif.",
+          "attempt_id": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+          "deadline": null,
+          "evidence_status": "assignment WSL + manifest local + rejeu local + CORRECT historique"
+        }
+      },
+      "question": {
+        "single_solve": {
+          "id": "answer",
+          "case_id": "MOB-07-9F5C796C19",
+          "package": "com.huntress.mobile.d07.v9f5c796c198b",
+          "artifact": "webview_bridge.apk",
+          "text": "For case MOB-07-9F5C796C19 in package com.huntress.mobile.d07.v9f5c796c198b: Cross a challenge-owned WebView bridge through an untrusted origin. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact"
+        },
+        "time_trial": {
+          "id": "answer",
+          "case_id": "MOB-07-22CA672318",
+          "package": "com.huntress.mobile.d07.v22ca67231826",
+          "artifact": "webview_bridge_time_trial.apk",
+          "text": "For case MOB-07-22CA672318 in package com.huntress.mobile.d07.v22ca67231826: Cross a challenge-owned WebView bridge through an untrusted origin. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact"
+        },
+        "mastery": [
+          {
+            "id": "set1.answer",
+            "set": 1,
+            "case_id": "MOB-07-5124840C7F",
+            "package": "com.huntress.mobile.d07.v5124840c7f1c",
+            "artifact": "delivery 1: webview_bridge_mastery_01.apk",
+            "text": "For case MOB-07-5124840C7F in package com.huntress.mobile.d07.v5124840c7f1c: Cross a challenge-owned WebView bridge through an untrusted origin. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "id": "set2.answer",
+            "set": 2,
+            "case_id": "MOB-07-4E822DB84C",
+            "package": "com.huntress.mobile.d07.v4e822db84c17",
+            "artifact": "delivery 2: webview_bridge_mastery_02.apk",
+            "text": "For case MOB-07-4E822DB84C in package com.huntress.mobile.d07.v4e822db84c17: Cross a challenge-owned WebView bridge through an untrusted origin. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          },
+          {
+            "id": "set3.answer",
+            "set": 3,
+            "case_id": "MOB-07-769770586A",
+            "package": "com.huntress.mobile.d07.v769770586a6e",
+            "artifact": "delivery 3: webview_bridge_mastery_03.apk",
+            "text": "For case MOB-07-769770586A in package com.huntress.mobile.d07.v769770586a6e: Cross a challenge-owned WebView bridge through an untrusted origin. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact"
+          }
+        ]
+      },
+      "answerId": {
+        "single_solve": "answer",
+        "time_trial": "answer",
+        "mastery": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer"
+        ]
+      },
+      "answerFormat": {
+        "single_solve": "ANS- suivi de exactement 16 caractères hexadécimaux majuscules, exact, sans espace ni texte.",
+        "time_trial": "ANS- suivi de exactement 16 caractères hexadécimaux majuscules, exact, sans espace ni texte.",
+        "mastery": "Une valeur au même format sous chacun des trois answer_id exacts."
+      },
+      "done": "Le challenge est terminé lorsque le code Single, le code Time Trial ou les trois codes Mastery sont soumis sous les answer_id exacts et que le Game Master renvoie CORRECT. Les trois modes sont historiquement CORRECT dans les preuves locales ; aucune nouvelle soumission n'a été effectuée pendant cette rédaction."
+    },
+    "artifacts": [
+      {
+        "name": "webview_bridge.apk",
+        "purpose": "APK Single attribuée ; contient le JSON de puzzle Day 07 utilisé par le PoC.",
+        "sha256": "160ca9fa498ffbd877275ba226dde6f919d1a20511c3c1ed6b00811ca44df55a",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/single/webview_bridge.apk",
+        "answer_id": "answer",
+        "mode": "single_solve",
+        "available_local": true,
+        "provenance": "WSL canonical Single assignment"
+      },
+      {
+        "name": "webview_bridge_1.apk",
+        "purpose": "Copie miroir de l'APK Single ; même taille et même SHA-256 que webview_bridge.apk.",
+        "sha256": "160ca9fa498ffbd877275ba226dde6f919d1a20511c3c1ed6b00811ca44df55a",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/single/webview_bridge_1.apk",
+        "answer_id": "answer",
+        "mode": "single_solve",
+        "available_local": true,
+        "duplicate_of": "webview_bridge.apk"
+      },
+      {
+        "name": "01_webview_bridge_time_trial.apk",
+        "purpose": "APK Time Trial liée à answer dans l'assignment WSL.",
+        "sha256": "db13db76bd24866262387f7e12f61e1da5b6df59ff5eb902791959bc0bd831be",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/time/attempts/7b371d22-8c98-4a9e-bcda-fcfff5ca707c/01_webview_bridge_time_trial.apk",
+        "answer_id": "answer",
+        "mode": "time_trial",
+        "available_local": true,
+        "attempt_id": "7b371d22-8c98-4a9e-bcda-fcfff5ca707c"
+      },
+      {
+        "name": "01_webview_bridge_mastery_01.apk",
+        "purpose": "APK Mastery delivery 1 liée à set1.answer.",
+        "sha256": "97ddeecbcc1d0a68d3cb8a478e94e931af473f01fbf6ea478c1e26bdc260e2a5",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/01_webview_bridge_mastery_01.apk",
+        "answer_id": "set1.answer",
+        "mode": "mastery",
+        "delivery": 0,
+        "set": 1,
+        "attempt_id": "b2e292ab-12e4-4533-a3e9-42445eae3b35"
+      },
+      {
+        "name": "02_webview_bridge_mastery_02.apk",
+        "purpose": "APK Mastery delivery 2 liée à set2.answer.",
+        "sha256": "a6c23965ffc1ae3dd3a0d2b7f2a94befd1cf5abfa232b4cad5b78d76dd0adc42",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/02_webview_bridge_mastery_02.apk",
+        "answer_id": "set2.answer",
+        "mode": "mastery",
+        "delivery": 1,
+        "set": 2,
+        "attempt_id": "b2e292ab-12e4-4533-a3e9-42445eae3b35"
+      },
+      {
+        "name": "03_webview_bridge_mastery_03.apk",
+        "purpose": "APK Mastery delivery 3 liée à set3.answer.",
+        "sha256": "c271aa7e2e35151a3b2f181f7d1f36f737fbdb9b7ad75414b446e4cd574152d2",
+        "bytes": 12704,
+        "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/03_webview_bridge_mastery_03.apk",
+        "answer_id": "set3.answer",
+        "mode": "mastery",
+        "delivery": 2,
+        "set": 3,
+        "attempt_id": "b2e292ab-12e4-4533-a3e9-42445eae3b35"
+      }
+    ],
+    "commands": [
+      {
+        "shell": "PowerShell",
+        "command": "Get-FileHash -Algorithm SHA256 \\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_07\\mobile_android_day_07_webview_bridge\\artifacts\\single\\webview_bridge.apk, \\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_07\\mobile_android_day_07_webview_bridge\\artifacts\\time\\attempts\\7b371d22-8c98-4a9e-bcda-fcfff5ca707c\\01_webview_bridge_time_trial.apk, \\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027\\day_07\\mobile_android_day_07_webview_bridge\\artifacts\\mastery\\attempts\\b2e292ab-12e4-4533-a3e9-42445eae3b35\\*.apk",
+        "output": "Single 160ca9fa498ffbd877275ba226dde6f919d1a20511c3c1ed6b00811ca44df55a ; Time Trial db13db76bd24866262387f7e12f61e1da5b6df59ff5eb902791959bc0bd831be ; Mastery 97ddeecbcc1d0a68d3cb8a478e94e931af473f01fbf6ea478c1e26bdc260e2a5, a6c23965ffc1ae3dd3a0d2b7f2a94befd1cf5abfa232b4cad5b78d76dd0adc42, c271aa7e2e35151a3b2f181f7d1f36f737fbdb9b7ad75414b446e4cd574152d2 ; chaque APK fait 12704 octets.",
+        "provenance": "recalcul local sur les octets WSL",
+        "source": "APK WSL exactes"
+      },
+      {
+        "shell": "Python",
+        "command": "zipfile.ZipFile(apk).read('assets/huntress_puzzle.json'); json.loads(...)",
+        "output": "Toutes les APK sont des ZIP de 6 membres : AndroidManifest.xml, assets/huntress_puzzle.json, classes.dex et trois entrées META-INF. Les assets annoncent schema=huntress.mobile.puzzle.v1, day=7 et codec=caesar.",
+        "provenance": "lecture statique des octets exacts, sans installation Android",
+        "source": "APK WSL exactes"
+      },
+      {
+        "shell": "Python",
+        "command": "poc._scan_artifact({'kind':'file','path': apk}) sur les six APK, puis contrôle de chaque Finding",
+        "output": "Single : codec=caesar, ANS-8AFEA54099F3106E ; copie Single identique. Time Trial : codec=caesar, ANS-3EAAC9BF2A76B272. Mastery : set1.answer=ANS-16253A1B7808CAEB, set2.answer=ANS-6BBBC3AE4F0C841E, set3.answer=ANS-8A0B92D866C90B33. Chaque scan retourne un seul finding valide et aucun réseau.",
+        "provenance": "reproduction locale hors réseau avec poc.py",
+        "source": "day_07/mobile_android_day_07_webview_bridge/poc.py"
+      },
+      {
+        "shell": "PowerShell / SQLite CherryTree",
+        "command": "lecture read-only du node 103 de huntress_2026.ctb puis extraction JSON du codebox d'assignment",
+        "output": "Single : attempt 34c681b5-6bb9-458f-927a-6e86cb62bd67, answer_id answer, case MOB-07-9F5C796C19, package com.huntress.mobile.d07.v9f5c796c198b, artifact webview_bridge.apk, format ANS- + 16 hexadécimaux majuscules, deadline null.",
+        "provenance": "preuve CherryTree locale",
+        "source": "huntress_2026.ctb, node 103"
+      },
+      {
+        "shell": "PowerShell",
+        "command": "Select-String -Path VALID.txt -Pattern 'mobile-android-day-07-webview-bridge'",
+        "output": "Single CORRECT avec flag historique à la ligne 656 ; Time Trial CORRECT avec flag et attempt 7b371d22-8c98-4a9e-bcda-fcfff5ca707c ; Mastery CORRECT avec flag et attempt b2e292ab-12e4-4533-a3e9-42445eae3b35. Aucun nouveau submit.",
+        "provenance": "journal Game Master local",
+        "source": "VALID.txt"
+      },
+      {
+        "shell": "Python / Node.js",
+        "command": "py -3 -m py_compile day_07/mobile_android_day_07_webview_bridge/poc.py day_07/mobile_android_day_07_webview_bridge/poc_mastery.py ; node --check website/huntress-2026/writeups/writeups.js",
+        "output": "Aucune erreur de syntaxe ; la fiche est ensuite validée par json.loads et Node JSON.parse.",
+        "provenance": "contrôle local",
+        "source": "PoC et fichier de fiche"
+      }
+    ],
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Le contrat player-facing est un code backend exact",
+        "text": "Les trois modes demandent le code retourné pour le cas indiqué, sous answer ou sous les trois answer_id Mastery. Le format est strict : ANS- puis exactement 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif."
+      },
+      {
+        "type": "observation",
+        "title": "Le codec Caesar est porté par chaque asset",
+        "text": "Chaque assets/huntress_puzzle.json contrôlé annonce schema=huntress.mobile.puzzle.v1, day=7, codec=caesar et une key numérique. Le PoC applique un décalage de la table ASCII imprimable 32..126 ; il ne s'agit pas d'un ROT alphabétique supposé."
+      },
+      {
+        "type": "observation",
+        "title": "Les APK sont des preuves statiques suffisantes ici",
+        "text": "Les six APK examinées sont des ZIP de six membres. La réponse se trouve dans l'asset JSON et le PoC n'a besoin ni d'ADB, ni d'apktool, ni de lancement d'Activity, ni de réseau."
+      },
+      {
+        "type": "validation",
+        "title": "Calcul local et verdict Game Master restent séparés",
+        "text": "Le rejeu sur les octets démontre les cinq codes uniques publiés. Les manifests, VALID.txt et les journaux d'attempt démontrent séparément les verdicts CORRECT ; aucun POST n'a été réalisé pendant la rédaction."
+      },
+      {
+        "type": "observation",
+        "title": "La liaison Mastery ne dépend pas de l'ordre d'énumération",
+        "text": "set1.answer, set2.answer et set3.answer sont reliés respectivement aux deliveries 1, 2 et 3 par l'assignment, les noms de fichiers, le champ set du JSON et les SHA-256 des manifests."
+      },
+      {
+        "type": "corroboration",
+        "title": "Le Single possède une copie miroir",
+        "text": "webview_bridge.apk et webview_bridge_1.apk font chacun 12704 octets et ont le même SHA-256. La seconde entrée est donc documentée comme copie, pas comme une variante supplémentaire."
+      },
+      {
+        "type": "limitation",
+        "title": "Pas de transcript ChatGPT exact",
+        "text": "L'archive locale contient seulement l'entrée metadata-only Audit ZIP Day 07. Elle n'est pas utilisée pour compléter une question, une réponse ou un verdict."
+      },
+      {
+        "type": "limitation",
+        "title": "Le scénario Android dynamique n'est pas revendiqué",
+        "text": "Le titre et le prompt parlent d'un bridge WebView et d'une origine non fiable, mais les preuves conservées pour ce challenge sont les APK, les assignments, les manifests et le décodeur statique. Cette fiche ne prétend pas avoir observé un WebView réel ou un échange réseau Android."
+      }
+    ],
+    "expertNotes": "Le PoC ouvre les octets attribués comme ZIP en mémoire, vérifie l'empreinte lorsque le contexte la fournit, traverse les membres autorisés et ne retient qu'un JSON huntress.mobile.puzzle.v1 dont day vaut 7. Le champ codec=caesar et la key de chaque JSON déterminent le décodage ; le décalage est appliqué sur la table ASCII imprimable, puis la réponse est contrôlée par ANS-[0-9A-F]{16}. Le Single produit ANS-8AFEA54099F3106E, le Time Trial produit ANS-3EAAC9BF2A76B272 et les trois livraisons Mastery produisent respectivement ANS-16253A1B7808CAEB, ANS-6BBBC3AE4F0C841E et ANS-8A0B92D866C90B33. L'association Mastery est fondée sur les bindings de l'assignment, delivery, nom de fichier, set et SHA-256, pas sur l'ordre d'une liste. Les manifests locaux archivent les soumissions CORRECT pour Time Trial et Mastery ; VALID.txt archive également les trois modes. La note CherryTree donne l'assignment Single exact, tandis que l'archive ChatGPT ne fournit aucun transcript exact. Le challenge est donc documenté à partir des octets et des verdicts réellement conservés, sans exécution Android dynamique et sans nouvelle soumission.",
+    "personalNotes": "Je pars des APK attribuées et je garde séparés le décodage local, la liaison aux answer_id et le verdict du Game Master. Je vérifie les SHA-256 avant de lire l'asset JSON, je traite la seconde APK Single comme une copie identique et je ne transforme pas le prompt WebView en observation dynamique absente des preuves. Je ne fais aucun submit pendant cette rédaction.",
+    "verifiedAnswers": [
+      {
+        "mode": "single_solve",
+        "challengeId": "mobile-android-day-07-webview-bridge",
+        "attemptId": "34c681b5-6bb9-458f-927a-6e86cb62bd67",
+        "answerId": "answer",
+        "value": "ANS-8AFEA54099F3106E",
+        "artifact": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/single/webview_bridge.apk",
+        "artifactSha256": "160ca9fa498ffbd877275ba226dde6f919d1a20511c3c1ed6b00811ca44df55a",
+        "method": "poc.py local reproduction ; assets/huntress_puzzle.json codec=caesar key=10",
+        "verdict": "CORRECT",
+        "source": "huntress_2026.ctb node 103 + APK WSL + VALID.txt ligne 656",
+        "provenance": "assignment exact et octets locaux ; VALID.txt ne donne pas d'attempt_id sur cette ligne",
+        "verified": true
+      },
+      {
+        "mode": "time_trial",
+        "challengeId": "mobile-android-day-07-webview-bridge/time_trial",
+        "attemptId": "7b371d22-8c98-4a9e-bcda-fcfff5ca707c",
+        "answerId": "answer",
+        "value": "ANS-3EAAC9BF2A76B272",
+        "artifact": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/time/attempts/7b371d22-8c98-4a9e-bcda-fcfff5ca707c/01_webview_bridge_time_trial.apk",
+        "artifactSha256": "db13db76bd24866262387f7e12f61e1da5b6df59ff5eb902791959bc0bd831be",
+        "method": "poc.py local reproduction ; binding-GM+fichier-GM",
+        "verdict": "CORRECT",
+        "source": "manifest.json Time Trial + attempts/time_trial.json + VALID.txt lignes 1156 et 1652/1987",
+        "provenance": "assignment, SHA-256, audit PoC et attempt concordants",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-07-webview-bridge/mastery",
+        "attemptId": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+        "answerId": "set1.answer",
+        "value": "ANS-16253A1B7808CAEB",
+        "artifact": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/01_webview_bridge_mastery_01.apk",
+        "artifactSha256": "97ddeecbcc1d0a68d3cb8a478e94e931af473f01fbf6ea478c1e26bdc260e2a5",
+        "method": "poc_mastery.py local reproduction ; delivery=0 + set=1",
+        "verdict": "CORRECT",
+        "source": "manifest.json Mastery + attempts/mastery.json + VALID.txt lignes 1160 et 1653/1988",
+        "provenance": "assignment, SHA-256, audit PoC et attempt concordants",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-07-webview-bridge/mastery",
+        "attemptId": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+        "answerId": "set2.answer",
+        "value": "ANS-6BBBC3AE4F0C841E",
+        "artifact": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/02_webview_bridge_mastery_02.apk",
+        "artifactSha256": "a6c23965ffc1ae3dd3a0d2b7f2a94befd1cf5abfa232b4cad5b78d76dd0adc42",
+        "method": "poc_mastery.py local reproduction ; delivery=1 + set=2",
+        "verdict": "CORRECT",
+        "source": "manifest.json Mastery + attempts/mastery.json + VALID.txt lignes 1160 et 1653/1988",
+        "provenance": "assignment, SHA-256, audit PoC et attempt concordants",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-07-webview-bridge/mastery",
+        "attemptId": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+        "answerId": "set3.answer",
+        "value": "ANS-8A0B92D866C90B33",
+        "artifact": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_07/mobile_android_day_07_webview_bridge/artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/03_webview_bridge_mastery_03.apk",
+        "artifactSha256": "c271aa7e2e35151a3b2f181f7d1f36f737fbdb9b7ad75414b446e4cd574152d2",
+        "method": "poc_mastery.py local reproduction ; delivery=2 + set=3",
+        "verdict": "CORRECT",
+        "source": "manifest.json Mastery + attempts/mastery.json + VALID.txt lignes 1160 et 1653/1988",
+        "provenance": "assignment, SHA-256, audit PoC et attempt concordants",
+        "verified": true
+      }
+    ],
+    "validationRecords": [
+      {
+        "challengeId": "mobile-android-day-07-webview-bridge",
+        "mode": "single_solve",
+        "attemptId": "34c681b5-6bb9-458f-927a-6e86cb62bd67",
+        "answerId": "answer",
+        "result": "CORRECT",
+        "source": "VALID.txt ligne 656 + huntress_2026.ctb node 103 + APK Single WSL",
+        "method": "Code dérivé localement des octets exacts ; assignment Single exact conservé dans CherryTree.",
+        "provenance": "historical_GM_status_and_local_reproduction",
+        "verified": true
+      },
+      {
+        "challengeId": "mobile-android-day-07-webview-bridge/time_trial",
+        "mode": "time_trial",
+        "attemptId": "7b371d22-8c98-4a9e-bcda-fcfff5ca707c",
+        "answerId": "answer",
+        "result": "CORRECT",
+        "source": "artifacts/time/attempts/7b371d22-8c98-4a9e-bcda-fcfff5ca707c/manifest.json + VALID.txt lignes 1156 et 1652/1987",
+        "method": "Manifest local : answer -> CORRECT ; PoC rejoué sur l'APK attribuée.",
+        "provenance": "historical_GM_status_with_matching_local_manifest",
+        "verified": true
+      },
+      {
+        "challengeId": "mobile-android-day-07-webview-bridge/mastery",
+        "mode": "mastery",
+        "attemptId": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+        "answerId": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer"
+        ],
+        "result": "CORRECT",
+        "source": "artifacts/mastery/attempts/b2e292ab-12e4-4533-a3e9-42445eae3b35/manifest.json + VALID.txt lignes 1160 et 1653/1988",
+        "method": "Manifest local : soumission groupée des trois sets -> CORRECT ; PoC rejoué sur les trois APK attribuées.",
+        "provenance": "historical_GM_status_with_matching_local_manifest",
+        "verified": true
+      }
+    ],
+    "validation": {
+      "challengeId": "mobile-android-day-07-webview-bridge/mastery",
+      "mode": "mastery",
+      "attemptId": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+      "answerId": [
+        "set1.answer",
+        "set2.answer",
+        "set3.answer"
+      ],
+      "result": "CORRECT",
+      "source": "manifest.json Mastery + VALID.txt lignes 1160 et 1653/1988"
+    },
+    "flag": {
+      "value": "e9a26f887452a1aa5a46af035807b0d6",
+      "verified": true,
+      "source": "VALID.txt lignes 1023, 1160, 1653 et 1988 + manifest local de l'attempt b2e292ab-12e4-4533-a3e9-42445eae3b35",
+      "challengeId": "mobile-android-day-07-webview-bridge/mastery",
+      "attemptId": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+      "answerId": [
+        "set1.answer",
+        "set2.answer",
+        "set3.answer"
+      ],
+      "verdict": "CORRECT"
+    },
+    "flagRecords": [
+      {
+        "mode": "single_solve",
+        "value": "81dd012a3d80e434cddce1833e451f0b",
+        "answerId": "answer",
+        "attemptId": null,
+        "verdict": "CORRECT",
+        "source": "VALID.txt ligne 656",
+        "provenance": "historical_GM_status; line does not expose attempt_id, while the exact Single assignment and APK are independently archived",
+        "verified": false
+      },
+      {
+        "mode": "time_trial",
+        "value": "725d3c3232bc88f0fbfcfb03f41b5342",
+        "answerId": "answer",
+        "attemptId": "7b371d22-8c98-4a9e-bcda-fcfff5ca707c",
+        "verdict": "CORRECT",
+        "source": "VALID.txt lignes 1156, 1652 et 1987",
+        "provenance": "historical_GM_status_with_matching_WSL_manifest",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "value": "e9a26f887452a1aa5a46af035807b0d6",
+        "answerId": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer"
+        ],
+        "attemptId": "b2e292ab-12e4-4533-a3e9-42445eae3b35",
+        "verdict": "CORRECT",
+        "source": "VALID.txt lignes 1023, 1160, 1653 et 1988 + manifest local",
+        "provenance": "historical_GM_status_with_matching_local_manifest",
+        "verified": true
+      }
+    ],
+    "evidenceGaps": [
+      "Aucun transcript ChatGPT exact n'est récupéré ; l'entrée Audit ZIP Day 07 est metadata-only et reste exclue.",
+      "Les preuves conservées sont statiques : APK/ZIP, JSON embarqué, PoC, assignments et journaux. Aucun WebView Android dynamique ni échange réseau de l'APK n'est revendiqué.",
+      "Le flag Single est bien présent dans VALID.txt avec CORRECT, mais cette ligne historique ne fournit pas d'attempt_id ; cette limite est conservée dans flagRecords."
+    ],
+    "flagStatus": "Flags historiques publiés seulement avec leur mode, leur verdict et leur source ; le flag Single conserve explicitement l'absence d'attempt_id. Aucun bearer, cookie, mot de passe, clé privée ou chemin de téléchargement privé n'est inclus."
+  },
+  "legacySource": "content/7-mobile-android-webviewbridge.json",
+  "overrides": {
+    "fr": {
+      "header": "<style>\n  .writeup-embedded .d7-head{border:1px solid #2b5e3a;background:#040c06;padding:14px 16px;margin:0 0 24px}\n  .writeup-embedded .d7-head h2{margin:0 0 8px;color:#4dff7c}\n  .writeup-embedded .d7-head p{margin:6px 0;max-width:100ch}\n  .writeup-embedded .d7-step{border:1px solid #2b5e3a;border-left:3px solid #4dff7c;background:#040c06;margin:24px 0;padding:0 16px 14px}\n  .writeup-embedded .d7-step h3{margin:0 -16px 12px;padding:9px 14px;border-bottom:1px solid #2b5e3a;background:#07150b;color:#fff}\n  .writeup-embedded .d7-step h3:before{content:\"\"}\n  .writeup-embedded .d7-step p{max-width:100ch}\n  .writeup-embedded .d7-out{color:#c7ffd2;border-left:3px solid #7fdcff}\n  .writeup-embedded .d7-warn{border-left:3px solid #ffc857;background:#171308;padding:10px 14px;margin:16px 0}\n  .writeup-embedded .d7-ok{border-left:3px solid #4dff7c;background:#07150b;padding:10px 14px;margin:16px 0}\n  .writeup-embedded .d7-table{overflow:auto;margin:14px 0}\n  .writeup-embedded .d7-table table{border-collapse:collapse;width:100%;font-size:13px}\n  .writeup-embedded .d7-table th,.writeup-embedded .d7-table td{border:1px solid #2b5e3a;padding:7px 8px;text-align:left;vertical-align:top}\n  .writeup-embedded .d7-table th{color:#baffc8;background:#07150b}\n  .writeup-embedded .d7-answer{color:#4dff7c;font-weight:600}\n  .writeup-embedded .d7-list{columns:2;column-gap:30px}\n  .writeup-embedded .d7-list li{break-inside:avoid}\n  @media(max-width:720px){.writeup-embedded .d7-list{columns:1}}\n  </style><div class=\"d7-head\"><h2>📱 WebView Bridge</h2><p><strong>DAY07 · Mobile Android</strong> · <code>mobile-android-day-07-webview-bridge</code></p><p>Le PoC décrit un APK/ZIP contenant des assets JSON de puzzle. L’APK attribué et le manifeste d’essai ne sont pas conservés localement dans cette archive, donc aucune valeur ANS ne peut être inventée.</p></div>",
+      "modes": {
+        "notes": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>",
+        "expert": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>"
+      },
+      "personalNotes": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>"
+    },
+    "en": {
+      "header": "<style>\n  .writeup-embedded .d7-head{border:1px solid #2b5e3a;background:#040c06;padding:14px 16px;margin:0 0 24px}\n  .writeup-embedded .d7-head h2{margin:0 0 8px;color:#4dff7c}\n  .writeup-embedded .d7-head p{margin:6px 0;max-width:100ch}\n  .writeup-embedded .d7-step{border:1px solid #2b5e3a;border-left:3px solid #4dff7c;background:#040c06;margin:24px 0;padding:0 16px 14px}\n  .writeup-embedded .d7-step h3{margin:0 -16px 12px;padding:9px 14px;border-bottom:1px solid #2b5e3a;background:#07150b;color:#fff}\n  .writeup-embedded .d7-step h3:before{content:\"\"}\n  .writeup-embedded .d7-step p{max-width:100ch}\n  .writeup-embedded .d7-out{color:#c7ffd2;border-left:3px solid #7fdcff}\n  .writeup-embedded .d7-warn{border-left:3px solid #ffc857;background:#171308;padding:10px 14px;margin:16px 0}\n  .writeup-embedded .d7-ok{border-left:3px solid #4dff7c;background:#07150b;padding:10px 14px;margin:16px 0}\n  .writeup-embedded .d7-table{overflow:auto;margin:14px 0}\n  .writeup-embedded .d7-table table{border-collapse:collapse;width:100%;font-size:13px}\n  .writeup-embedded .d7-table th,.writeup-embedded .d7-table td{border:1px solid #2b5e3a;padding:7px 8px;text-align:left;vertical-align:top}\n  .writeup-embedded .d7-table th{color:#baffc8;background:#07150b}\n  .writeup-embedded .d7-answer{color:#4dff7c;font-weight:600}\n  .writeup-embedded .d7-list{columns:2;column-gap:30px}\n  .writeup-embedded .d7-list li{break-inside:avoid}\n  @media(max-width:720px){.writeup-embedded .d7-list{columns:1}}\n  </style><div class=\"d7-head\"><h2>📱 WebView Bridge</h2><p><strong>DAY07 · Mobile Android</strong> · <code>mobile-android-day-07-webview-bridge</code></p><p>Le PoC décrit un APK/ZIP contenant des assets JSON de puzzle. L’APK attribué et le manifeste d’essai ne sont pas conservés localement dans cette archive, donc aucune valeur ANS ne peut être inventée.</p></div>",
+      "modes": {
+        "notes": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>",
+        "expert": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>"
+      },
+      "personalNotes": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>"
+    },
+    "pt": {
+      "header": "<style>\n  .writeup-embedded .d7-head{border:1px solid #2b5e3a;background:#040c06;padding:14px 16px;margin:0 0 24px}\n  .writeup-embedded .d7-head h2{margin:0 0 8px;color:#4dff7c}\n  .writeup-embedded .d7-head p{margin:6px 0;max-width:100ch}\n  .writeup-embedded .d7-step{border:1px solid #2b5e3a;border-left:3px solid #4dff7c;background:#040c06;margin:24px 0;padding:0 16px 14px}\n  .writeup-embedded .d7-step h3{margin:0 -16px 12px;padding:9px 14px;border-bottom:1px solid #2b5e3a;background:#07150b;color:#fff}\n  .writeup-embedded .d7-step h3:before{content:\"\"}\n  .writeup-embedded .d7-step p{max-width:100ch}\n  .writeup-embedded .d7-out{color:#c7ffd2;border-left:3px solid #7fdcff}\n  .writeup-embedded .d7-warn{border-left:3px solid #ffc857;background:#171308;padding:10px 14px;margin:16px 0}\n  .writeup-embedded .d7-ok{border-left:3px solid #4dff7c;background:#07150b;padding:10px 14px;margin:16px 0}\n  .writeup-embedded .d7-table{overflow:auto;margin:14px 0}\n  .writeup-embedded .d7-table table{border-collapse:collapse;width:100%;font-size:13px}\n  .writeup-embedded .d7-table th,.writeup-embedded .d7-table td{border:1px solid #2b5e3a;padding:7px 8px;text-align:left;vertical-align:top}\n  .writeup-embedded .d7-table th{color:#baffc8;background:#07150b}\n  .writeup-embedded .d7-answer{color:#4dff7c;font-weight:600}\n  .writeup-embedded .d7-list{columns:2;column-gap:30px}\n  .writeup-embedded .d7-list li{break-inside:avoid}\n  @media(max-width:720px){.writeup-embedded .d7-list{columns:1}}\n  </style><div class=\"d7-head\"><h2>📱 WebView Bridge</h2><p><strong>DAY07 · Mobile Android</strong> · <code>mobile-android-day-07-webview-bridge</code></p><p>Le PoC décrit un APK/ZIP contenant des assets JSON de puzzle. L’APK attribué et le manifeste d’essai ne sont pas conservés localement dans cette archive, donc aucune valeur ANS ne peut être inventée.</p></div>",
+      "modes": {
+        "notes": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>",
+        "expert": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>"
+      },
+      "personalNotes": "<div class=\"public\"><b>État des données</b> · Aucun APK, ZIP d’assets ou manifest d’essai n’est disponible localement pour WebView Bridge. Je documente donc la lecture statique réelle du PoC et les commandes d’analyse de son code, mais pas une sortie de décodage inexistante.</div>\n<div class=\"d7-step\"><h3>01 · Contrat du PoC et limites de sécurité</h3>\n<p>Le PoC annonce le challenge <code>mobile-android-day-07-webview-bridge</code>, accepte <code>single_solve</code> et <code>time_trial</code>, et exige un artefact. Ses commentaires précisent qu’il n’utilise ni réseau, ni ADB, ni apktool, ni extraction sur disque : l’APK est traité comme une archive ZIP et les assets JSON sont lus en mémoire.</p>\n<pre class=\"language-bash\">grep -nE \"^(CHALLENGE_ID|SUPPORTED_MODES|NEEDS_ARTIFACT|POC_VERSION|def |class )\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 30</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n24:CHALLENGE_ID = \"mobile-android-day-07-webview-bridge\"\n25:SUPPORTED_MODES = {\"single_solve\", \"time_trial\"}\n26:NEEDS_ARTIFACT = True\n27:POC_VERSION = \"webview-bridge-day07-v1-caesar-20261019\"\n50:def _log(message: str) -> None:\n55:class Finding:\n63:def _read_artifact(artifact: dict[str, Any]) -> bytes\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n149:def _parse_puzzle(raw: bytes, origin: str) -> Finding | None\n192:def _scan(raw: bytes, origin: str, level: int, budget: list[int],\n239:def _scan_artifact(artifact: dict[str, Any]) -> tuple[str, list[Finding]]\n250:def _answer_ids(context: dict[str, Any]) -> list[str]\n259:def _check_identity(context: dict[str, Any], mastery: bool) -> tuple[list[str], str]\n270:def _unique(findings: list[Finding], label: str) -> str\n277:def _artifact_key(artifact: dict) -> tuple\n289:def _set_of_answer_id(aid: str, spec: dict) -> int | None\n303:def _delivery_from_spec(spec: dict) -> int | None\n320:def _explicit_labels(aid: str, spec: dict) -> set[str]\n333:def _explicit_filenames(spec: dict) -> set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -> dict\n364:def _checked_scans(context: dict, ids: list[str]) -> dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,</pre>\n<p>Cette sortie montre que le script d’analyse est séparé du contenu Android. Je ne lance donc pas d’APK et je ne présente pas l’exécution d’une application comme une étape nécessaire.</p></div>\n\n<div class=\"d7-step\"><h3>02 · Lire les codecs prévus par l’asset</h3>\n<p>Quand l’APK sera disponible, le parseur cherchera un objet JSON dont le schéma est exactement <code>huntress.mobile.puzzle.v1</code> et dont le jour vaut 7. Il parcourra les ZIP imbriqués avec des limites de profondeur, de taille et de nombre de fichiers.</p>\n<pre class=\"language-bash\">grep -nE \"APK|huntress\\.mobile|base64|Caesar|XOR|split|ANS-|network|ADB|apktool|exec|answer_id\" day_07/mobile_android_day_07_webview_bridge/poc.py | head -n 36</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n3:API GM.py : solve(context) -&gt; {answer_id exact: ANS-XXXXXXXXXXXXXXXX}.\n7:Aucun reseau, aucun ADB/apktool, aucune extraction sur disque, aucune\n8:reponse fixe. L'APK est une archive ZIP et les assets JSON sont lus en RAM.\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(codec: str, payload: str, origin: str, *, key: Any = None,\n96:    if codec == \"base64\":\n105:        raise ValueError(f\"Cle Caesar invalide : {origin}\")\n110:        # Les variantes XOR donnent une cle numerique et des donnees Base64.\n128:    elif codec == \"split\":\n149:def _parse_puzzle(raw: bytes, origin: str) -&gt; Finding | None\n156:    if not isinstance(obj, dict) or obj.get(\"schema\") != \"huntress.mobile.puzzle.v1\":\n167:    for key in (\"answer_id\", \"question_id\", \"task_id\", \"case_id\", \"case_ref\",\n194:    \"\"\"Traverse APK / ZIP imbriques en RAM, avec limites anti-archive malveillante.\"\"\"\n228:            # Detection sur les OCTETS : ne depend pas du nom des assets ou de l'APK.</pre>\n<p>Les codecs pris en charge sont Base64, Caesar sur les caractères ASCII imprimables avec une clé, XOR sur une donnée Base64 avec une clé numérique, hexadécimal, reverse, texte brut et <code>split</code> avec une table d’ordre. La valeur finale doit respecter strictement <code>ANS-[0-9A-F]{16}</code>.</p>\n<p>Pour un tableau <code>split</code>, <code>order[i]</code> indique le rang final du fragment <code>parts[i]</code>. Le script contrôle la longueur, les indices uniques, le décodage ASCII et le motif final ; une collision ou une réponse absente est une erreur, pas une invitation à choisir au hasard.</p></div>\n\n<div class=\"d7-step\"><h3>03 · Liaison avec les answer_id</h3>\n<p>Le scanner collecte les labels, le numéro de set, la livraison et les références explicites présentes dans la question. <code>_choose_for_id</code> ne prend une valeur que si les labels, le nom de fichier et la livraison rendent la provenance unique. Les résultats sont mémorisés par empreinte d’artefact afin de ne pas rescanner deux fois le même APK.</p>\n<pre class=\"language-bash\">grep -nE \"_answer_ids|_set_of_answer_id|_delivery_from_spec|_explicit_labels|_explicit_filenames|_choose_for_id|audit_last_answers|def solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n250:def _answer_ids(context: dict[str, Any]) -&gt; list[str]\n289:def _set_of_answer_id(aid: str, spec: dict) -&gt; int | None\n303:def _delivery_from_spec(spec: dict) -&gt; int | None\n320:def _explicit_labels(aid: str, spec: dict) -&gt; set[str]\n333:def _explicit_filenames(spec: dict) -&gt; set[str]\n353:def audit_last_answers(context: dict, answers: dict[str, str]) -&gt; dict\n384:def _choose_for_id(aid: str, spec: dict, context: dict, scans: dict,\n496:def _solve(context: dict[str, Any], *, mastery: bool) -&gt; dict[str, str]\n539:def solve(context: dict[str, Any]) -&gt; dict[str, str]</pre>\n<p>Cette étape est importante pour un WebView : un même APK peut contenir plusieurs assets et un même label peut être répété. Le nom seul ne suffit pas ; le contrat du Game Master reste la source du bon <code>answer_id</code>.</p>\n<div class=\"d7-warn\"><strong>Valeur non disponible :</strong> sans APK ni réponse START conservée, je ne peux pas afficher un <code>ANS-...</code>, une liste d’answer_ids ou un verdict. En afficher un serait une invention.</div></div>\n\n<div class=\"d7-step\"><h3>04 · Résolution qui sera appliquée dès que l’APK sera présent</h3>\n<ol><li>Hash du fichier attribué et contrôle de taille.</li><li>Lecture ZIP/APK en mémoire et découverte des assets JSON.</li><li>Validation du schéma Day07 et des références de tâche.</li><li>Décodage du codec déclaré, sans essayer un codec qui n’est pas indiqué.</li><li>Contrôle du motif <code>ANS-[0-9A-F]{16}</code> et de l’unicité.</li><li>Association aux answer_ids exacts du contrat, puis lecture de la validation déjà disponible si un manifeste est fourni.</li></ol>\n<pre class=\"language-bash\">grep -nE \"_ANS|_decode_payload|_parse_puzzle|_scan_artifact|_checked_scans|_solve\" day_07/mobile_android_day_07_webview_bridge/poc.py</pre><pre class=\"language-output d7-out\">SORTIE OBTENUE :\n29:_ANS = re.compile(r\"ANS-[0-9A-F]{16}\\Z\")\n93:def _decode_payload(...)\n149:def _parse_puzzle(...)\n239:def _scan_artifact(...)\n364:def _checked_scans(...)\n496:def _solve(...)</pre>\n<p>La sortie confirme la chaîne, mais pas son résultat final : l’analyse s’arrête correctement au niveau des fonctions et attend les octets attribués.</p></div>\n<div class=\"d7-warn\"><strong>Conclusion honnête :</strong> cette page est volontairement une méthode reproductible, pas un faux solve. Dès que l’artefact et le manifeste seront disponibles, les commandes de hash, de liste et de PoC devront être ajoutées avec leurs sorties réelles immédiatement sous chaque commande.</div>"
+    }
+  }
+}

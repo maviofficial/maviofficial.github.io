@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expansion Pack · Huntress CTF Day 03</title><meta name="description" content="Write-up Expansion Pack par mavi, Huntress CTF 2026 jour 03."><meta name="author" content="mavi"><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style></head><body><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="boot log"><span class="ligne" style="animation-delay:0.10s">[    0.000000] vi-loader 2026.11 · DAY03 · script-analysis-day-03-batch-expansion</span>
+<span class="ligne" style="animation-delay:0.35s">[    0.004211] 📜 Expansion Pack · analyse statique depuis les octets attribués</span>
+<span class="ligne" style="animation-delay:0.60s">[    0.009872] Single · Time Trial · Mastery · validations archivées</span></pre><pre class="banniere ascii-compact" aria-label="EXPANSION PACK">█████ █   █ ████   ███  █   █  ████ █████  ███  █   █       ████   ███   ████ █   █
+█      █ █  █   █ █   █ ██  █ █       █   █   █ ██  █       █   █ █   █ █     █  █
+████    █   ████  █████ █ █ █  ███    █   █   █ █ █ █ █████ ████  █████ █     ███
+█      █ █  █     █   █ █  ██     █   █   █   █ █  ██       █     █   █ █     █  █
+█████ █   █ █     █   █ █   █ ████  █████  ███  █   █       █     █   █  ████ █   █</pre><p class="sous">Huntress CTF 2026 · Day 03 · 📜 Expansion Pack<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up by mavi · machine m@vi</p></div></header><nav class="menu" aria-label="Public"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">script-analysis-day-03-batch-expansion</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> EXPERT</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MY NOTES</button></div></nav><main><section class="mode on" data-mode="expert" id="expert">
+<div class="boite "><span class="t">[1] EXPERT · EXPANSION PACK</span><p>Ici, la difficulté n'est pas l'obfuscation d'un seul script. C'est la simulation de <code>cmd.exe</code> : expansion %, delayed expansion, double passage de <code>CALL</code>, indirection <code>FOR</code>, gardes de contrôle, puis lecture de graphes de stages. Je n'exécute aucun PS1, JS ou BAT.</p></div><div class="chiffres"><div><b>21</b><span>scripts dans evidence.zip</span></div><div><b>159</b><span>réponses Single</span></div><div><b>318</b><span>réponses Mastery</span></div><div><b>4</b><span>modes d’expansion</span></div></div><div class="boite "><span class="t">ARTEFACT</span><ul><li><strong>Evidence pack</strong> — <code>vm\day_03\script_analysis_day_03_batch_expansion\artifacts\single\evidence.zip</code>, 21255 octets, SHA-256 <code>ce1a3fb0a5425cfa0794fc7b7f09ec93b86b74544ad93283a55ebe0ee3fcc23e</code>.</li></ul></div><h3>Réponses structurantes</h3><div class="tbl"><table><thead><tr><th>famille</th><th>rôle/scénario</th><th>ATT&amp;CK</th><th>indice</th></tr></thead><tbody><tr><td>PowerShell resource</td><td>resource_hijacking</td><td>T1496</td><td>https://c750210837.example.invalid/3e8776988b69.dat</td></tr><tr><td>PowerShell collection</td><td>synthetic_collection</td><td>T1555.003</td><td>https://cdn-934fbbe664.example.invalid/92aa7ecf9ec4.bin</td></tr><tr><td>PowerShell impact</td><td>synthetic_impact</td><td>T1486</td><td>.locked-36e0c</td></tr><tr><td>JScript benign</td><td>benign_utility</td><td>none</td><td>Scripting.FileSystemObject</td></tr><tr><td>JScript stager</td><td>stager</td><td>T1105</td><td>WinHttp.WinHttpRequest.5.1</td></tr><tr><td>JScript dropper</td><td>dropper</td><td>T1140</td><td>Scripting.FileSystemObject</td></tr><tr><td>JScript downloader</td><td>downloader</td><td>T1105</td><td>Microsoft.XMLHTTP</td></tr><tr><td>JScript launcher</td><td>launcher</td><td>T1059.007</td><td>regsvr32.exe</td></tr><tr><td>JScript chain</td><td>staged_chain</td><td>T1059.007</td><td>Microsoft.XMLHTTP</td></tr><tr><td>JScript uploader</td><td>uploader</td><td>T1041</td><td>MSXML2.ServerXMLHTTP.6.0</td></tr><tr><td>JScript impact</td><td>impact</td><td>T1486</td><td>Scripting.FileSystemObject</td></tr><tr><td>JScript relay</td><td>staged_chain</td><td>T1059.007</td><td>MSXML2.XMLHTTP.6.0</td></tr><tr><td>Batch benign</td><td>benign_utility</td><td>none</td><td>for_indirect</td></tr><tr><td>Batch stager</td><td>stager</td><td>T1105</td><td>percent</td></tr><tr><td>Batch dropper</td><td>dropper</td><td>T1140</td><td>call_double</td></tr><tr><td>Batch downloader</td><td>downloader</td><td>T1105</td><td>percent</td></tr><tr><td>Batch uploader</td><td>uploader</td><td>T1041</td><td>delayed</td></tr><tr><td>Batch launcher</td><td>launcher</td><td>T1059.003</td><td>for_indirect</td></tr><tr><td>Batch impact</td><td>impact</td><td>T1486</td><td>percent</td></tr><tr><td>Batch chain</td><td>staged_chain</td><td>T1059.003</td><td>call_double</td></tr><tr><td>Batch relay</td><td>staged_chain</td><td>T1059.003</td><td>delayed</td></tr></tbody></table></div><h3>Ordre de résolution</h3><p>Je commence par le JSON ou le texte décodé dans chaque fichier, pas par le nom du fichier. Je reconstruis les valeurs dans l'ordre d'expansion de l'interpréteur, puis je lis <code>steps</code> comme un graphe orienté. La technique MITRE n'est pas choisie au premier verbe rencontré : un terminal <code>handoff_script</code> ou <code>dispatch_next_stage</code> donne priorité à la sous-technique Command &amp; Scripting Interpreter. Une chaîne qui commence par <code>acquire_remote</code> n'est donc pas automatiquement T1105.</p><p>Le bloc de commande historique a été retiré ici : seules les commandes accompagnées de leur sortie réelle sont conservées dans la vérification locale.</p><h3>Pièges et mauvais tests</h3><div class="tbl"><table><thead><tr><th>Piège</th><th>Mauvais raisonnement</th><th>Règle qui corrige</th></tr></thead><tbody><tr><td>Expansion</td><td>Lire &lt;code&gt;%VAR%&lt;/code&gt; comme si le texte était interprété une seule fois.</td><td>Séparer percent, delayed, call_double et for_indirect.</td></tr><tr><td>CALL</td><td>Prendre la valeur avant le second passage.</td><td>Rejouer mentalement le second parse, sans exécuter la commande.</td></tr><tr><td>FOR</td><td>Supposer que l&#x27;indirection ne change que l&#x27;affichage.</td><td>Suivre la variable produite par la boucle et le scope exact.</td></tr><tr><td>ATT&amp;CK</td><td>Choisir T1105 dès qu&#x27;un téléchargement apparaît.</td><td>Priorité au terminal du graphe ; ingress parent accepté seulement quand le contrat le permet.</td></tr><tr><td>Familles</td><td>Mélanger les champs JScript et Batch.</td><td>Garder le namespace &lt;code&gt;jscript-*&lt;/code&gt; ou &lt;code&gt;batch-*&lt;/code&gt; par answer_id.</td></tr></tbody></table></div><h3>Résultats de la variante Single</h3><details class="script"><summary>Afficher les 159 champs exacts</summary><p>Le bloc de commande historique a été retiré ici : seules les commandes accompagnées de leur sortie réelle sont conservées dans la vérification locale.</p></details><p>Le fichier machine-readable contient également tous les champs et leur valeur exacte. Les URLs et domaines du challenge sont des indicateurs synthétiques : je les traite comme des données et je ne les contacte pas.</p><div class="boite "><span class="t">VERDICT GAME MASTER</span><p>Les journaux de soumission archivés donnent le verdict réel suivant pour chaque mode.</p><div class="tbl"><table><thead><tr><th>Mode</th><th>Questions</th><th>Verdict</th></tr></thead><tbody><tr><td>Single Solve</td><td>159</td><td><span class="flag">CORRECT</span></td></tr><tr><td>Time Trial</td><td>159</td><td><span class="flag">CORRECT</span></td></tr><tr><td>Mastery</td><td>318</td><td><span class="flag">CORRECT</span></td></tr></tbody></table></div></div>
+<div class="boite i"><span class="t">VÉRIFICATION LOCALE · MASTERY CORRECT</span><p>La tentative <code>99f6b762-7d00-466a-bd60-ebf0379deb55</code> contient deux ZIP réellement attribués : <code>01_evidence.zip</code>, 20429 octets, SHA-256 <code>417839ba358b8abd86008ce6dbe32397ab689bfa728132a3006f615965525acb</code> et <code>02_evidence.zip</code>, 20954 octets, SHA-256 <code>340ba756888eede6d738de02f6a8a2a7a89ebd313a6d3c877f2956475cd96534</code>.</p><pre>unzip -Z1 01_evidence.zip | head -n 12&#10;SORTIE OBTENUE :&#10;resource-sample.ps1&#10;collection-sample.ps1&#10;impact-sample.ps1&#10;host-context.js&#10;memory-stage.js&#10;embedded-write.js&#10;remote-write.js&#10;local-dispatch.js&#10;staged-handoff.js&#10;outbound-transfer.js&#10;impact-plan.js&#10;relay-handoff.js</pre><p>Le ZIP regroupe trois scripts PowerShell, plusieurs JavaScript et les équivalents batch. Je ne lance aucun de ces fichiers : le POC les lit comme des données, décompresse uniquement avec le mot de passe de distribution prévu, récupère les champs encodés et reconstruit un graphe de comportement.</p><pre>sha256sum 01_evidence.zip 02_evidence.zip&#10;SORTIE OBTENUE :&#10;417839ba358b8abd86008ce6dbe32397ab689bfa728132a3006f615965525acb  01_evidence.zip&#10;340ba756888eede6d738de02f6a8a2a7a89ebd313a6d3c877f2956475cd96534  02_evidence.zip</pre><p>La logique du POC sépare ensuite quatre opérations : lecture bornée de l’archive, décodage statique des chaînes Base64/JSON ou des tableaux inversés, classification par étape terminale du graphe, puis association de chaque valeur au nom exact de l’<code>answer_id</code>. Les champs de scénario et d’attaque ne sont pas devinés à partir du nom du fichier : ils sont dérivés du graphe complet et de la règle de précédence indiquée par le challenge. L’archive résolue est archivée avec un verdict <code>CORRECT</code>.</p></div></section><section class="mode" data-mode="notes" id="notes">
+<div class="personal-notes-sequence detailed-notes"><div class="boite "><span class="t">À retenir</span><p>Je ne lance jamais les scripts. Je simule les expansions une passe à la fois, distingue <code>%VAR%</code>, <code>!VAR!</code>, <code>CALL</code> et <code>FOR</code>, puis je classifie le graphe terminal. Les champs de réponse sont namespacés par famille et doivent rester liés à leur fichier.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>La liste des fichiers de l’archive est vérifiée dans la commande Linux affichée plus haut.
+grep -n &quot;steps\|adapter\|campaign\|expansion\|control\|graph&quot; evidence
+SORTIE OBTENUE :
+resource-sample.ps1:1:synthetic resource sample
+host-context.js:1:decode_configuration
+sed -n &#x27;1,8p&#x27; evidence/staged-handoff.bat
+SORTIE OBTENUE :
+@echo off
+setlocal EnableDelayedExpansion
+
+Expansion : percent · delayed · call_double · for_indirect
+Control : direct · goto_dispatch · call_subroutine · for_once · if_guard · errorlevel_guard
+Graph : single · linear · same_language · cross_language · diamond · fallback_retry
+
+Priorité ATT&amp;CK : terminal handoff_script/dispatch_next_stage
+→ sous-technique Command &amp; Scripting Interpreter. Ne pas exécuter.</pre></div></div>
+</section></main><footer>Huntress CTF 2026 · Day 03 · Expansion Pack · source locale mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===id)));modes.forEach(m=>m.classList.toggle('on',m.dataset.mode===id));history.replaceState(null,'','#'+id)}buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){var x=document.querySelector('.writeup-command-mode');if(x)x.textContent=b.getAttribute('data-go')})});</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script></body></html>

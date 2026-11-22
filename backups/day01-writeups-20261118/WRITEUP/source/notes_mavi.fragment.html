@@ -1,0 +1,442 @@
+<section class="mode" data-mode="notes" id="notes">
+  <div class="public"><b>[2] MES NOTES</b> · mes notes à moi, mavi, comme dans mon CherryTree : tout ce que j'ai fait, dans l'ordre, avec les commandes, les vraies sorties, ce que je me suis dit et ce qui n'a pas marché. Chaque sortie de terminal est régénérée par les scripts de <code>scripts/</code>.</div>
+
+  <style>
+    .nt .pense,.nt .essai,.nt .rabbit{border:1px dashed var(--trait2);background:var(--bg2);padding:8px 14px;margin:16px 0}
+    .nt .pense > b,.nt .essai > b,.nt .rabbit > b{display:block;font-size:12px;letter-spacing:.08em;font-weight:400;margin-bottom:4px}
+    .nt .pense > b{color:var(--info)} .nt .essai > b{color:var(--fg2)} .nt .rabbit > b{color:var(--warn)}
+    .nt .rabbit{border-color:var(--warn)}
+    .nt .pense ul,.nt .essai ul{list-style:none;padding-left:0;margin:.2em 0}
+    .nt .pense li::marker,.nt .essai li::marker{content:""}
+    .nt .pense li::before{content:"? ";color:var(--info)}
+    .nt .essai li::before{content:"$ ";color:var(--fg3)}
+    .nt .x{color:var(--bad)} .nt .v{color:var(--ok)}
+    .nt .essai pre{margin:6px 0}
+  </style>
+  <div class="nt">
+  <p>On a donc un fichier <code>.zip</code> ici avec un <code>.exe</code> dedans, chiffré en AES-256 et le mot de passe c'est <code>infected</code>, comme d'habitude vu qu'il s'agit d'un malware à analyser. Jour 30, le dernier challenge qui me manquait, et le nom dit déjà beaucoup : <strong>SHA1-Hulud</strong>, Shai-Hulud c'est le ver géant de Dune (et aussi le nom d'un vrai ver qui a contaminé npm), donc on va forcément avoir du SHA-1 trafiqué quelque part.</p>
+  <p>Ici le challenge nous demande de faire ceci :</p>
+<pre class="vert">      "challenge_id": "binary-reverse-engineering-day-30-sha1-hulud",
+      "answer_ids":   [ "flag" ]          → une seule réponse, au format flag{...}</pre>
+  <p>Avant tout, règle que je ne lâche jamais sur ce genre de fichier : <strong>le binaire ne tourne pas sur ma machine</strong>. Il se comporte comme un malware (il se cache, il vérifie qu'on ne l'observe pas), donc VM isolée d'abord, émulateur ensuite. Et je travaille toujours sur les octets téléchargés, jamais sur des valeurs recopiées à la main.</p>
+
+  <h3 class="h1">0. Mes premiers essais (oui, au pif)</h3>
+  <p>Toujours tester les évidences en CTF, ça coûte rien. J'ai noté ce que j'ai tenté :</p>
+<pre class="vert">flag{wonderwall}      flag{Wonderwall}     flag{wonder_wall}    flag{WonderWall}
+flag{sha1-hulud}      flag{sha1_hulud}     flag{Sha1Hulud}
+flag{shai-hulud}      flag{shai_hulud}     flag{TeamPCP}</pre>
+  <p>Évidemment rien. Donc on fait ça proprement.</p>
+  <div class="essai"><b>COMMENT JE BOSSE</b>
+    <p>Dans un writeup je vais à l'essentiel, mais au moment de tester c'est pas du tout linéaire : je lance plein de petits tests, la plupart ne renvoient rien, puis je m'arrête, je relis ce que j'ai et je me dis « attends, ici… et là… ». Parfois je pars dans un rabbit hole, et je finis par me dire « ah ok, c'était pas ça, c'est autre chose ». Dans ces notes je garde tout : les <span class="info">PENSÉES</span> (si c'est ça… ou ça ?), les <span class="mut">ESSAIS</span> qui ne donnent rien, et les <span class="warn">RABBIT HOLES</span>.</p>
+  </div>
+
+  <!-- 1 -->
+  <h3 class="h1">1. sha1-hulud.exe — identifier le fichier</h3>
+  <h4>Étape A — L'identité du fichier</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s01_identite.py A.exe</div>
+<pre>{{RUN:s01_identite.py $A}}</pre>
+    <details class="script"><summary>scripts/s01_identite.py et commun.py</summary><pre>{{CODE:s01_identite.py}}
+
+# ---------------------------------------------------------------- commun.py
+{{CODE:commun.py}}</pre></details></div>
+  <p>Ce que chaque ligne veut dire :</p>
+  <ul class="pts">
+    <li><code>858f053c…</code> : le SHA-256, l'empreinte du fichier. C'est ce qui me permettra plus tard de voir si j'ai une autre variante.</li>
+    <li><code>ImageBase 0x140000000</code> : l'adresse où Windows met normalement le programme en mémoire.</li>
+    <li><code>entrée RVA 0x7a5c4</code> : là où le programme commence. <strong>RVA</strong> = adresse relative ; l'adresse réelle (VA) = ImageBase + RVA, donc <code>0x14007a5c4</code>.</li>
+    <li><code>.text</code> = le code, <code>.rdata</code> = les données en lecture seule, <code>.tls</code> = du code lancé <em>avant</em> le point d'entrée (ça servira).</li>
+  </ul>
+  <div class="pense"><b>PENSÉES</b>
+    <ul>
+      <li>si c'est packé (UPX) ? → je cherche <code>UPX</code> dans le fichier → <span class="x">rien</span>, et les noms de sections sont normaux.</li>
+      <li>si c'est du .NET (et là dnSpy et c'est plié) ? → je cherche la signature <code>BSJB</code> des métadonnées .NET → <span class="x">rien</span>.</li>
+      <li>si c'est du C++ ou du Rust ? → dans les chaînes je vois <code>src\slice.rs</code>, <code>src\io\stdio.rs</code>… → <span class="v">Rust</span>.</li>
+    </ul>
+  </div>
+  <p>632 Ko pour un crackme c'est gros : c'est du Rust, qui embarque toute sa bibliothèque. Il va falloir trouver le peu de code intéressant au milieu.</p>
+
+  <h4>Étape B — Lire l'en-tête à la main</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s02_hexdump.py A.exe 0 0x40</div>
+<pre>{{RUN:s02_hexdump.py $A 0 0x40}}</pre>
+    <details class="script"><summary>scripts/s02_hexdump.py</summary><pre>{{CODE:s02_hexdump.py}}</pre></details></div>
+  <ul class="pts">
+    <li><code>4d 5a</code> → « MZ » : la signature de tout exécutable Windows.</li>
+    <li>À l'offset <code>0x3c</code> : <code>78 00 00 00</code> → l'en-tête PE commence à <code>0x78</code>.</li>
+    <li>D'habitude il y a un petit programme DOS entre les deux (« This program cannot be run in DOS mode »). Ici rien, l'en-tête a été compacté : d'où le <code>x</code> juste après <code>MZ</code>.</li>
+  </ul>
+  <p class="retenir">À retenir : un en-tête retouché à la main, c'est un auteur qui a soigné son binaire. Je m'attends à d'autres surprises.</p>
+
+  <!-- 2 -->
+  <h3 class="h1">2. Les messages cachés — XOR</h3>
+  <h4>Étape A — strings ne trouve rien</h4>
+  <p>Le programme affiche <code>What is the flag?</code>, donc normalement un <code>strings</code> le sort direct. Pas de <code>strings</code> sous Windows, donc équivalent avec <code>grep -a</code> :</p>
+  <div class="essai"><b>ESSAIS</b>
+<pre>{{PROMPT_M}} grep -a -o -E '[[:print:]]{6,}' A.exe | wc -l
+1985
+{{PROMPT_M}} grep -a -o -E '[[:print:]]{6,}' A.exe | grep -i flag
+<span class="x">(rien, code de retour 1)</span>
+{{PROMPT_M}} grep -a -o -E '[[:print:]]{6,}' A.exe | grep -i "what is"
+<span class="x">(rien)</span>
+{{PROMPT_M}} grep -a -o -E '[[:print:]]{6,}' A.exe | grep -i correct
+<span class="x">(rien)</span>
+{{PROMPT_M}} grep -a -o -E '[[:print:]]{6,}' A.exe | grep -i -E "hulud|sha1|sha-1"
+<span class="x">(rien)</span></pre>
+  </div>
+  <div class="pense"><b>PENSÉES</b>
+    <ul>
+      <li>1985 chaînes et pas une seule avec « flag » ni « correct »… si c'est en UTF-16 (les chaînes Windows le sont souvent) ? → je cherche <code>"What is".encode("utf-16-le")</code> → <span class="x">-1, rien</span>.</li>
+      <li>si c'est compressé ? → non, pas de packer (voir plus haut).</li>
+      <li>donc c'est <strong>caché exprès</strong>. Le plus simple pour cacher un texte : le XOR. On stocke deux tableaux qui ressemblent à du bruit et on les recombine au dernier moment.</li>
+    </ul>
+  </div>
+  <h4>Étape B — Comprendre le XOR sur les vrais octets</h4>
+  <p>Les quatre premiers octets réels des deux tableaux (<code>.rdata</code> rva <code>0x883a0</code> et <code>0x883b1</code>) :</p>
+<pre>  0x71 ^ 0x26 = 0x57  →  'W'
+  0x0d ^ 0x65 = 0x68  →  'h'
+  0x92 ^ 0xf3 = 0x61  →  'a'
+  0x76 ^ 0x02 = 0x74  →  't'</pre>
+<pre class="code">  0x71 ⊕ 0x26  =  0111 0001
+               ⊕  0010 0110
+               =  0101 0111  =  0x57  =  'W'</pre>
+  <p>Chaque bit vaut 1 si les deux bits sont différents. Et le XOR s'annule lui-même : <code>(a ^ b) ^ b = a</code>, c'est pour ça qu'on peut cacher et retrouver avec la même opération.</p>
+  <h4>Étape C — Scripter la recherche dans tout .rdata</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s03_chaines_xor.py A.exe</div>
+<pre>{{RUN:s03_chaines_xor.py $A}}</pre>
+    <details class="script"><summary>scripts/s03_chaines_xor.py</summary><pre>{{CODE:s03_chaines_xor.py}}</pre></details></div>
+  <p>Équivalent Python en une ligne, une fois qu'on connaît les deux adresses :</p>
+<pre class="code">texte = bytes(a ^ b <span class="ok">for</span> a, b <span class="ok">in</span> zip(pe.lire(0x883A0, 17), pe.lire(0x883B1, 17)))   <span class="mut"># b'What is the flag?'</span></pre>
+  <div class="rabbit"><b>RABBIT HOLE</b>
+    <p>Ma première version du script sortait une <strong>centaine</strong> de lignes : <code>fatal runtime error</code>, <code>called Result::unwrap() on an Err value</code>… J'ai cru deux minutes que tout le texte était caché comme ça. Ah ok, non : c'étaient des chaînes Rust tout à fait normales, lisibles en clair, et le XOR de deux bouts de texte voisins redonne… du texte. C'était pas ça.</p>
+  </div>
+  <p class="retenir">À retenir : je l'ai durcie en exigeant que les deux tableaux soient illisibles <em>seuls</em>. Il reste 5 lignes de bruit (de l'UTF-16 de la bibliothèque standard), mais les deux vraies sont là : <code>What is the flag?</code> et <code>correct, the flag is</code>.</p>
+
+  <!-- 3 -->
+  <h3 class="h1">3. La carte du code — entropie et signatures</h3>
+  <h4>Étape A — Comprendre l'entropie</h4>
+  <p>L'entropie mesure le « désordre » d'une suite d'octets : 0 si tout est pareil, 8 bits par octet si c'est totalement aléatoire. Du code normal tourne autour de 5–6, du chiffré ou du compressé approche 8. Je la calcule par fenêtres de 512 octets :</p>
+<pre class="code"><span class="ok">def</span> H(x):
+    c = [0] * 256
+    <span class="ok">for</span> v <span class="ok">in</span> x:
+        c[v] += 1
+    <span class="ok">return</span> -sum(k / len(x) * math.log2(k / len(x)) <span class="ok">for</span> k <span class="ok">in</span> c <span class="ok">if</span> k)</pre>
+  <div class="win"><div class="barre"><span><b>fig_02</b> carte de .text</span><span>{{PROMPT_M_COURT}} python scripts/s08_figures.py A.exe B.exe</span></div>
+    <img src="{{IMG:02_carte_text.png}}" alt="Carte de .text">
+    <details class="script"><summary>scripts/s08_figures.py</summary><pre>{{CODE:s08_figures.py}}</pre></details></div>
+  <p>Le premier quart est bizarre, très régulier, comme un même motif répété des centaines de fois.</p>
+  <div class="pense"><b>PENSÉES</b>
+    <ul>
+      <li>si c'est des données (une grosse table) rangées dans <code>.text</code> ? → possible, ça arrive en Rust…</li>
+      <li>si c'est du code chiffré ? → non, l'entropie serait vers 8, là elle tourne autour de 5.</li>
+      <li>si c'est du code <em>déroulé</em> (la même ronde copiée 80 fois, comme un SHA-1 sans boucle) ? → ça collerait avec la régularité et avec le nom du challenge.</li>
+      <li>bon, au lieu de deviner : je désassemble le tout début et je regarde.</li>
+    </ul>
+  </div>
+  <h4>Étape B — Désassembler le début de la zone</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s04_desasm.py A.exe 0x1080 0x24</div>
+<pre>{{RUN:s04_desasm.py $A 0x1080 0x24}}</pre>
+    <details class="script"><summary>scripts/s04_desasm.py</summary><pre>{{CODE:s04_desasm.py}}</pre></details></div>
+  <ul class="pts">
+    <li><code>push rbx … push r15</code> : la fonction sauvegarde <em>tous</em> les registres. Elle va tout utiliser.</li>
+    <li><code>movabs rbp, 0x5f2ac71d93b8e604</code> : charge une grosse constante de 64 bits. Ce n'est pas une adresse, c'est une clé.</li>
+    <li><code>lea r10, [rip - 0xa0]</code> : pointe sur des données placées juste <em>avant</em> la fonction.</li>
+    <li><code>mov rax, [r10+0x10]</code> puis <code>xor rbp, rax</code> : mélange la clé avec ces données.</li>
+  </ul>
+  <p>Donc c'est une fonction qui <strong>se déchiffre elle-même</strong> au moment où on l'appelle. Les 10 octets <code>48 bd 04 e6 b8 93 1d c7 2a 5f</code> deviennent ma signature pour toutes les retrouver :</p>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s05_reperes.py A.exe</div>
+<pre>{{RUN:s05_reperes.py $A}}</pre>
+    <details class="script"><summary>scripts/s05_reperes.py</summary><pre>{{CODE:s05_reperes.py}}</pre></details></div>
+<pre class="ascii">  4 routines SHA-1 qui se déchiffrent        0x140001080 · 0x140010840 · 0x14001dfc0 · 0x14002b840
+        ↓
+  2 boucles de 45 000 000 tours              « preuves de travail », faites pour ralentir
+        ↓
+  le vérificateur                            début de passe 0x140057bba → décision 0x14005a020</pre>
+  <p class="retenir">À retenir : le nom SHA1-Hulud prend son sens, ces quatre routines sont des SHA-1… mais je ne sais pas encore lesquelles.</p>
+
+  <!-- 4 -->
+  <h3 class="h1">4. Le vérificateur — la comparaison</h3>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s04_desasm.py A.exe 0x59CD2 0x21</div>
+<pre>{{RUN:s04_desasm.py $A 0x59CD2 0x21}}</pre></div>
+  <ul class="pts">
+    <li><code>xor bl, sil</code> puis <code>xor bl, dl</code> : <code>bl = A ^ B ^ C</code>, trois octets combinés. Si mon entrée est bonne, ça fait 0.</li>
+    <li><code>or byte ptr [rbp + 0xca8], bl</code> : un « accumulateur ». Il reste à 0 tant que tout est bon et devient non nul au premier octet faux, pour toujours.</li>
+    <li><code>jmp 0x140058a14</code> : on repart pour l'octet suivant.</li>
+    <li><code>cmp byte ptr [rbp + 0xca8], 0</code> puis <code>sete al</code> : <code>al = 1</code> si l'accumulateur est resté à 0, donc si tout correspondait.</li>
+  </ul>
+  <p>Petit exemple jouet pour bien voir l'accumulateur :</p>
+<pre class="code">acc = 0
+<span class="ok">for</span> a, b, c <span class="ok">in</span> [(1, 1, 0), (7, 3, 4), (9, 9, 1)]:   <span class="mut"># 1^1^0=0 · 7^3^4=0 · 9^9^1=1</span>
+    acc |= a ^ b ^ c
+print(acc == 0)                                       <span class="mut"># False : le dernier octet était faux</span></pre>
+  <p>Et là, la mauvaise nouvelle. Mon entrée n'est pas comparée en clair : elle est d'abord <strong>transformée</strong>, puis comparée à une valeur elle aussi transformée. En relisant autour, je vois que les clés de cette transformation sont <strong>calculées pendant l'exécution</strong>, avec les octets du code en mémoire et des mesures sur la machine. Elles n'existent pas dans le fichier.</p>
+  <div class="pense"><b>PENSÉES</b>
+    <ul>
+      <li>si je force juste le <code>sete al</code> à 1 pour qu'il dise « correct » ? → il dirait <code>correct, the flag is</code> suivi de… <strong>ce que j'ai tapé</strong>. Le message réaffiche mon entrée, il ne donne pas le flag. <span class="x">Inutile.</span></li>
+      <li>si la valeur attendue est stockée quelque part en clair et que je la lis ? → elle est transformée elle aussi, et la transformation dépend de clés calculées à l'exécution.</li>
+    </ul>
+  </div>
+  <div class="duo">
+    <div class="boite w"><span class="t">CE QUE JE CROYAIS</span><p>« Je trouve la clé dans le fichier, je déchiffre, fini. »</p></div>
+    <div class="boite"><span class="t">CE QUI EST VRAI</span><p>La clé dépend du code en mémoire et de l'ordinateur. Il faut voir le programme tourner.</p></div>
+  </div>
+
+  <!-- 5 -->
+  <h3 class="h1">5. La VM — premier flag, et le piège du 0xCC</h3>
+  <p>Dans la VM isolée, au débogueur, j'ai vu le vérificateur au travail. Il n'y a pas <em>un</em> texte attendu mais <strong>plusieurs</strong>, un par « passe », et le programme dit « correct » si <em>au moins une</em> passe correspond :</p>
+<pre class="ascii">  mon entrée
+      ↓   mise en minuscules + longueur sur 8 octets + zéros
+  passe 1 : chiffrement bloc par bloc en avançant (CBC →)
+      ↓   entre deux blocs, l'état SHA-1 H est mis à jour avec un morceau du CODE du programme
+  passe 2 : chiffrement en reculant (CBC ←)
+      ↓
+  acc |= A ^ B ^ C     →     verdict |= (acc == 0)     →  OU sur toutes les passes</pre>
+  <p>J'ai capturé chaque passe, écrit le calcul en Python, vérifié qu'il redonnait exactement les octets du vrai programme, puis je l'ai fait tourner à l'envers. Passe 15 : <span class="flag">flag{fac16750454114f846b91c72fa34dc98}</span>, validé par le Game Master.</p>
+  <p>Mais j'ai découvert un gros piège au passage : le programme <strong>hache ses propres octets</strong>. Chaque point d'arrêt posé au débogueur (il écrit un <code>0xCC</code> dans le code) change les clés. J'ai dû noter l'adresse de chacun (<code>cc_rvas.txt</code>) pour les remettre dans mon calcul. Le binaire punit l'observateur sans jamais le lui dire.</p>
+  <p>Et là on m'a posé la question qui fâche : <em>« tu es sûr que ça marcherait sur un autre binaire, avec un autre flag ? »</em>. Réponse honnête : non. Mon script relisait des données capturées une fois, pour <em>ce</em> binaire.</p>
+
+  <!-- 6 -->
+  <h3 class="h1">6. L'émulateur — une machine propre, en logiciel</h3>
+  <h4>Étape A — Pourquoi émuler</h4>
+  <p>Un émulateur (ici <strong>Unicorn</strong>) joue les instructions une par une, dans de la mémoire Python. Le vrai processeur n'exécute jamais rien du binaire. En échange, tout ce que Windows fait d'habitude (charger le programme, gérer les exceptions, donner l'heure…) je dois le réécrire.</p>
+  <h4>Étape B — Mesurer les SHA-1 au lieu de les lire</h4>
+  <p>Au premier appel de chaque routine, j'exécute la vraie sur 3 entrées au hasard et je compare à des variantes de SHA-1 en Python. Celle qui donne les 3 mêmes résultats au bit près est la bonne :</p>
+  <div class="win"><div class="barre"><span><b>fig_04</b> les 4 SHA-1 sur la même entrée</span><span>{{PROMPT_M_COURT}} python scripts/s08_figures.py A.exe B.exe</span></div>
+    <img src="{{IMG:04_sha1_variantes.png}}" alt="Sorties des quatre SHA-1"></div>
+  <ul class="pts">
+    <li><code>0x140001080</code> : SHA-1 standard.</li>
+    <li><code>0x140010840</code> : l'expansion prend <code>W[t-9]</code> au lieu de <code>W[t-8]</code>.</li>
+    <li><code>0x14001DFC0</code> : <code>Ch(b, d, c)</code> au lieu de <code>Ch(b, c, d)</code> sur les rondes 0 à 19.</li>
+    <li><code>0x14002B840</code> : rotation de <code>b</code> par 2 au lieu de 30, et <code>Ch</code> jusqu'à la ronde 20. Ma « boîte noire ».</li>
+  </ul>
+  <h4>Étape C — Prouver avant d'accélérer</h4>
+  <p>Les 45 millions de tours : 2 000 tours avec le vrai code, 2 000 avec mon Python, 2 000 avec une version rapide. Si les trois sont d'accord, je prends le raccourci. Sinon, on ne triche pas.</p>
+  <h4>Étape D — Tout tourne, rien n'est juste</h4>
+  <p>L'émulation allait au bout, mon modèle collait… et l'inversion ne donnait que du bruit. Seule arme : comparer, bloc par bloc, mon émulation avec la vraie VM jusqu'à la première différence.</p>
+  <div class="tbl"><table>
+    <tr><th>Ce que je voyais</th><th>Ce que c'était</th><th>Ce que j'ai fait</th></tr>
+    <tr><td class="bad">49 passes au lieu de 16</td><td><code>.text</code> chargé trop court : il manquait le bourrage <code>0xCC</code> de fin, haché lui aussi</td><td>charger toute la section</td></tr>
+    <tr><td class="bad">inversions illisibles</td><td>empreinte machine ≠ <code>0x37C15EDEEFC098F6</code> (celle de la vraie VM)</td><td>rendre cohérentes les infos processeur annoncées</td></tr>
+    <tr><td class="bad">toujours faux</td><td>le programme teste la protection des pages mémoire qu'il alloue</td><td>vraies protections, vraies erreurs</td></tr>
+    <tr><td class="warn">résultats instables</td><td>j'avais tenté de relayer des réponses de ma vraie machine pour « faire réaliste » : c'était débile, mais j'ai tenté car c'est intéressant</td><td>abandonné : tout simulé, mais cohérent</td></tr>
+    <tr><td class="ok">ça marche</td><td>empreinte = <code>0x37C15EDEEFC098F6</code></td><td>toutes les inversions deviennent lisibles</td></tr>
+  </table></div>
+  <p class="retenir">À retenir : quand la cible ne renvoie aucune erreur, il faut un point de comparaison. Une seule capture de référence m'a permis de trouver chaque écart, puis de ne plus en avoir besoin.</p>
+
+  <!-- 7 -->
+  <h3 class="h1">7. Le chiffrement — le faire tourner à l'envers</h3>
+  <h4>Étape A — La fonction T</h4>
+  <p>Chaque ronde utilise <code>T(x) = x + (x² | 5)</code> sur 64 bits. Exemple à la main avec <code>x = 5</code> :</p>
+<pre class="code">  T(5) = 5 + (5² | 5)
+       = 5 + (25 | 5)          25 = 11001 en binaire,  5 = 00101
+       = 5 + 11101b            le OU met à 1 chaque bit présent dans l'un OU l'autre
+       = 5 + 29
+       = 34</pre>
+  <h4>Étape B — L'inverser bit par bit</h4>
+  <p>Le bit <code>i</code> du résultat ne dépend que des bits <code>0</code> à <code>i</code> de <code>x</code>. Donc je retrouve <code>x</code> du plus petit bit au plus grand :</p>
+<pre class="code"><span class="ok">def</span> tfun(t):
+    <span class="ok">return</span> (t + ((t * t) | 5)) &amp; (2**64 - 1)
+
+<span class="ok">def</span> tfun_inv(y):
+    t = 0
+    <span class="ok">for</span> i <span class="ok">in</span> range(64):
+        <span class="ok">if</span> (tfun(t) ^ y) &gt;&gt; i &amp; 1:   <span class="mut"># le bit i est encore faux…</span>
+            t |= 1 &lt;&lt; i               <span class="mut"># …on le corrige, il ne bougera plus</span>
+    <span class="ok">return</span> t
+
+<span class="ok">assert</span> tfun(5) == 34 <span class="ok">and</span> tfun_inv(34) == 5</pre>
+  <h4>Étape C — Les constantes, relues dans le code</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s07_constantes.py A.exe</div>
+<pre>{{RUN:s07_constantes.py $A}}</pre>
+    <details class="script"><summary>scripts/s07_constantes.py</summary><pre>{{CODE:s07_constantes.py}}</pre></details></div>
+  <ul class="pts">
+    <li><code>t1</code>, <code>t2</code> : les tables qui servent à dériver les clés des passes 1 et 2.</li>
+    <li><code>r1</code>, <code>r2</code> : les 32 rotations de chaque passe (2 par ronde, 16 rondes).</li>
+    <li><code>mix_mul</code>, <code>mix_dec</code> : les multiplicateurs et décalages de la fonction de mélange <code>mix</code>.</li>
+    <li><code>dec1</code>, <code>dec2</code> : les décalages des xorshift de fin de ronde.</li>
+    <li><code>sha_etapes</code> : les deux SHA-1 appelées pour mettre à jour l'état H (<code>0x10840</code> puis <code>0x1dfc0</code>).</li>
+  </ul>
+  <h4>Étape D — La recette d'inversion</h4>
+<pre class="ascii">  j'ai observé IT (mon entrée transformée) et l'écart A ^ B ^ C
+        ↓
+  la valeur qui aurait donné acc = 0  :  cible = IT ^ (A ^ B ^ C)
+        ↓
+  je défais la passe 2, de la fin vers le début
+        ↓
+  je défais la passe 1 bloc par bloc : pour le bloc i, j'ai DÉJÀ le bloc i-1 en clair,
+  donc je peux recalculer l'état H et la clé
+        ↓
+  8 premiers octets = la longueur · la suite = le texte</pre>
+  <p class="retenir">À retenir : avant d'inverser, je vérifie toujours que mon Python redonne <strong>exactement</strong> les octets observés (80/80). Si ce n'est pas 100 %, inverser ne sert à rien.</p>
+
+  <!-- 8 -->
+  <h3 class="h1">8. Le résultat — et les leurres</h3>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python poc.py</div>
+<pre>{{LOG:sorties/poc_A.log}}</pre></div>
+  <ul class="pts">
+    <li>passe 9 : <span class="warn">flag{n0t_md5_h45h}</span>, un faux flag (« pas un hash MD5 »). Et le programme dit quand même « correct » !</li>
+    <li>passe 14 : <span class="info">your flag is in another castle, sorry!</span>, le clin d'œil à Mario.</li>
+    <li>passe 15 : le seul au format <code>flag{</code> + 32 caractères hexadécimaux + <code>}</code>.</li>
+  </ul>
+  <div class="win"><div class="barre"><span><b>fig_03</b> les passes de A et B</span><span>{{PROMPT_M_COURT}} python scripts/s08_figures.py A.exe B.exe</span></div>
+    <img src="{{IMG:03_passes.png}}" alt="Passes des deux variantes"></div>
+  <p>Donc ça confirme bien que le format départage les leurres : le verdict est un OU sur toutes les passes, les auteurs ont pu y glisser des pièges que le programme accepte vraiment. Le meilleur moment reste la dernière ligne : le programme <em>émulé</em>, à qui j'ai tapé le flag, répond lui-même <code>correct, the flag is …</code>.</p>
+
+  <!-- 9 -->
+  <h3 class="h1">9. Une autre variante — tout vérifier</h3>
+  <h4>Étape A — Trouver une autre variante</h4>
+  <p>J'ai fouillé mes dossiers : cinq copies de <code>sha1-hulud.exe</code>.</p>
+  <div class="rabbit"><b>RABBIT HOLE</b>
+    <p>Au premier passage j'avais <strong>trois</strong> empreintes différentes, dont <code>e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855</code>. Je me suis dit « super, deux variantes de plus ! ». Ah ok, non : <code>e3b0c442…</code> c'est le SHA-256 d'un fichier <strong>vide</strong> (0 octet), une copie ratée. Une fois remplacée, elle était identique à la mienne. Au final : quatre identiques, une seule vraiment différente, à la racine du compte de test.</p>
+  </div>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s01_identite.py A.exe B.exe</div>
+<pre>{{RUN:s01_identite.py $A $B}}</pre></div>
+  <h4>Étape B — Ce qui change entre A et B</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s06_diff_variantes.py A.exe B.exe</div>
+<pre>{{RUN:s06_diff_variantes.py $A $B}}</pre>
+    <details class="script"><summary>scripts/s06_diff_variantes.py</summary><pre>{{CODE:s06_diff_variantes.py}}</pre></details></div>
+  <div class="win"><div class="barre"><span><b>fig_01</b> A contre B</span><span>{{PROMPT_M_COURT}} python scripts/s08_figures.py A.exe B.exe</span></div>
+    <img src="{{IMG:01_diff_variantes.png}}" alt="Différences entre A et B"></div>
+  <div class="duo">
+    <div class="boite w"><span class="t">MON INTUITION</span><p>« Il faut recalculer les paramètres de SHA-1, c'est le nom du challenge. »</p></div>
+    <div class="boite"><span class="t">CE QUE LA MESURE A DIT</span><p>Les SHA-1 sont <strong>les mêmes</strong>. Mais les tables ont glissé de <code>-0xa8</code> dans <code>.rdata</code> : mon ancien script, qui lisait à adresse fixe, se serait planté. Bonne méfiance, mauvaise cible.</p></div>
+  </div>
+  <h4>Étape C — Relire les constantes dans le code, plus jamais à adresse fixe</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python scripts/s07_constantes.py A.exe B.exe</div>
+<pre>{{RUN:s07_constantes.py $A $B}}</pre></div>
+  <h4>Étape D — Le flag de B</h4>
+  <div class="win"><div class="ligne-cmd">{{PROMPT_M}} python poc.py --archive B/sha1_hulud.zip</div>
+<pre>{{LOG:sorties/poc_B.log}}</pre></div>
+  <p>Même méthode, aucune retouche : <span class="flag">flag{30d4f3c6d822037d8a22a3627764b0ca}</span>. B l'accepte, A le refuse. Ce flag appartient au compte de test, donc je ne le soumets pas depuis le mien.</p>
+
+  <!-- 9 bis -->
+  <h3 class="h1">9 bis. Les blocages qui m'ont réellement ralenti</h3>
+  <p>Je les mets ici parce que c'est exactement ce qui disparaît quand on résume le writeup en trois lignes. À chaque fois, le programme avait l'air de “fonctionner”, mais la conclusion était fausse ou incomplète.</p>
+  <div class="tbl"><table>
+    <tr><th>Ce que je voyais</th><th>Pourquoi c'était un problème</th><th>Ce que j'ai finalement fait</th></tr>
+    <tr><td><span class="x">Le nom du fichier semblait suffire</span></td><td>J'avais plusieurs <code>sha1-hulud.exe</code> et deux SHA-256 différents. Une capture d'un autre compte pouvait produire un résultat parfaitement crédible… mais inutilisable.</td><td>J'ai verrouillé chaque étape sur le SHA-256, la taille PE et le compte qui avait produit l'artefact. Le nom seul ne compte plus.</td></tr>
+    <tr><td><span class="x">Le débogueur devait forcément aider</span></td><td>Le breakpoint logiciel écrit <code>0xCC</code> dans <code>.text</code>. Comme le binaire hache ses propres octets, je changeais la clé en essayant de la lire.</td><td>J'ai gardé le débogueur pour comprendre les chemins, puis j'ai retiré ses modifications et repris avec une VM de référence et une émulation propre.</td></tr>
+    <tr><td><span class="x">Je pouvais lire toutes les routines SHA</span></td><td>La routine de <code>0x2b840</code> se déchiffre, se modifie et passe par des exceptions. Mon émulation autonome a fini sur une lecture non mappée : ce n'était pas une preuve que la routine était fausse.</td><td>Je l'ai traitée comme une boîte noire : entrées contrôlées, sorties mesurées, puis variante SHA choisie seulement quand les qwords correspondaient.</td></tr>
+    <tr><td><span class="x">Les 45 millions de tours étaient juste un détail</span></td><td>Un essai “rapide” qui saute la preuve de travail donne un résultat propre visuellement, mais pas le même état interne.</td><td>J'ai comparé des fragments de 1, 8, 25, 100 puis 2 000 tours avant d'autoriser la version accélérée.</td></tr>
+    <tr><td><span class="x">Toutes les traces étaient des variantes</span></td><td>Le SHA-256 de fichier vide (<code>e3b0c442…</code>) était une copie ratée, pas un troisième PE. Et les anciennes captures ne correspondaient pas toujours au binaire attribué.</td><td>Je vérifie maintenant taille, hash, horodatage, manifeste et provenance avant d'ajouter une ligne au tableau.</td></tr>
+    <tr><td><span class="v">Le modèle collait enfin</span></td><td>“Ça ressemble” ne suffit pas : une seule divergence peut rendre toutes les inversions lisibles par hasard.</td><td>Je bloque l'inversion tant que <code>transformer(entrée-test)</code> ne reproduit pas <strong>100&nbsp;%</strong> des qwords observés, puis je fais une contre-preuve avec le programme émulé.</td></tr>
+  </table></div>
+  <div class="pense"><b>PROVENANCE — IMPORTANT</b>
+    <ul>
+      <li>Les résultats A/B affichés plus haut sont les deux variantes documentées dans les captures historiques du writeup.</li>
+      <li>L'essai GM courant doit toujours être contrôlé séparément : le PE attribué peut avoir un autre SHA-256 et un flag différent.</li>
+      <li>Si le hash, le compte ou la capture ne correspondent pas, je préfère écrire <strong>“pas encore établi”</strong> plutôt que de recycler un ancien flag.</li>
+    </ul>
+  </div>
+
+  <!-- 9 ter -->
+  <h3 class="h1">9 ter. Je reprends toutes les protections, une par une</h3>
+  <p>Cette partie est volontairement longue. Je l'écris comme si je devais expliquer le challenge à quelqu'un qui n'a jamais ouvert un binaire. Le but n'est pas de dire “il y avait de l'anti-debug” : le but est de montrer <strong>comment je l'ai su</strong>, ce que ça changeait pour la suite et comment je pourrais refaire la même vérification sur un autre fichier.</p>
+
+  <h4>Avant de commencer : le fichier n'est pas “juste un exe”</h4>
+  <p>Le zip contient un exécutable Windows chiffré en WinZip AES. Je commence par l'archive, pas par le binaire : mot de passe <code>infected</code>, contrôle HMAC, taille décompressée et SHA-256. Si je rate cette étape, tout ce que je vais analyser ensuite peut être une copie incomplète.</p>
+  <div class="essai"><b>LA RÈGLE QUI M'A ÉVITÉ UN GROS PIÈGE</b>
+    <p>Le nom <code>sha1-hulud.exe</code> ne suffit pas. J'ai eu plusieurs fichiers de 632&nbsp;320 octets avec des SHA-256 différents. Le PE <code>858f053c…</code> et le PE <code>4493141e…</code> sont deux variantes. Une capture faite sur le mauvais compte donne des sorties très convaincantes, mais elle ne répond pas au bon essai GM.</p>
+  </div>
+  <p>Sur un autre binaire, je recommence toujours par ce mini-fichier d'identité : SHA-256, taille, timestamp PE, architecture, ImageBase, EntryPoint et liste des sections. Je mets ces valeurs dans chaque nom de capture. Ça paraît administratif, mais c'est ce qui empêche de résoudre le voisin au lieu de la cible.</p>
+
+  <h4>Protection 1 — les messages ne sont pas dans <code>strings</code></h4>
+  <p>Le programme affiche <code>What is the flag?</code> et <code>correct, the flag is</code>. Je m'attends donc à les trouver directement :</p>
+<pre class="vert">grep -a -o -E '[[:print:]]{6,}' sha1-hulud.exe | grep -i flag
+grep -a -o -E '[[:print:]]{6,}' sha1-hulud.exe | grep -i correct</pre>
+  <p>J'obtiens environ 1&nbsp;985 fragments imprimables, mais aucune des deux phrases. J'essaie l'UTF-16, parce que Windows aime stocker ses chaînes comme ça : encore rien. J'essaie l'idée d'un packer : pas de signature UPX, pas de section qui ressemble à un gros bloc compressé. Donc le texte n'est probablement pas absent : il est fabriqué au dernier moment.</p>
+  <p>Je prends alors deux zones voisines de <code>.rdata</code> qui ressemblent à du bruit et je teste le XOR octet par octet. Les quatre premiers octets donnent :</p>
+<pre class="code">0x71 ^ 0x26 = 0x57 = 'W'
+0x0d ^ 0x65 = 0x68 = 'h'
+0x92 ^ 0xf3 = 0x61 = 'a'
+0x76 ^ 0x02 = 0x74 = 't'</pre>
+  <p>Ce n'est pas une intuition magique : je cherche toutes les paires de tableaux dont les deux côtés sont illisibles seuls et dont le XOR forme une phrase imprimable. Les deux lignes utiles sortent à <code>0x883a0</code> et <code>0x883c6</code>.</p>
+  <div class="rabbit"><b>CE QUI M'A FAIT PERDRE DU TEMPS</b>
+    <p>Ma première recherche XOR sortait une centaine de résultats. Je pensais avoir trouvé le mécanisme général. En réalité, je XORais aussi des chaînes Rust normales placées côte à côte. Le résultat pouvait ressembler à du texte par hasard. J'ai ajouté deux filtres : les tableaux doivent être illisibles seuls, et le résultat doit avoir la forme d'une phrase. Là il ne reste que les deux messages du vérificateur et quelques faux positifs UTF-16.</p>
+  </div>
+  <p><strong>À réutiliser :</strong> quand une chaîne attendue n'est pas dans le fichier, je teste dans cet ordre : ASCII, UTF-16, compression/packer, puis petits encodages locaux (XOR, addition, rotation). Et je valide toujours le résultat dans le code qui le consomme, pas juste avec un script qui imprime une phrase.</p>
+
+  <h4>Protection 2 — le PE commence avant le point d'entrée : TLS</h4>
+  <p>Je lis l'en-tête PE. C'est un <strong>PE32+ x64</strong>, ImageBase <code>0x140000000</code>, entrée RVA <code>0x7a5c4</code>, neuf sections. Mais il y a aussi un répertoire TLS et un callback à <code>0x1400637df</code>.</p>
+  <p>Pour un débutant : le point d'entrée n'est pas forcément la première instruction exécutée. Un callback TLS peut tourner avant <code>main</code>. Si je pose un breakpoint uniquement sur l'entrée, je rate une partie de l'initialisation, parfois justement celle qui prépare les clés ou les indicateurs anti-debug.</p>
+  <p>Je vérifie le callback de trois façons : le répertoire TLS dans l'Optional Header, la cible appelée dans la table TLS et les premières écritures observées dans <code>.data</code>. Ici il calcule des valeurs à partir de l'image et de <code>.text</code>. C'est le premier indice que l'environnement et les octets du programme vont entrer dans le calcul.</p>
+  <div class="pense"><b>COMMENT JE LE RETROUVERAI SUR UN AUTRE PE</b>
+    <ul><li>Lire le Data Directory TLS au lieu de supposer qu'il n'existe pas.</li><li>Convertir RVA → offset fichier avec la table des sections.</li><li>Suivre les écritures du callback avant de regarder le vrai point d'entrée.</li><li>Comparer le comportement avec et sans callback dans l'émulateur, jamais en patchant le binaire original.</li></ul>
+  </div>
+
+  <h4>Protection 3 — les API sont présentes, mais leurs noms sont cachés</h4>
+  <p>Dans les imports je vois quand même <code>LoadLibrary</code>, <code>GetProcAddress</code>, <code>IsDebuggerPresent</code>, <code>GetThreadContext</code>, <code>VirtualProtect</code>, <code>AddVectoredExceptionHandler</code> et <code>NtReadFile</code>. Donc le programme ne cache pas tout. Par contre, une partie des fonctions est retrouvée par hash au lieu d'avoir son nom dans la table d'import.</p>
+  <p>Je découvre ça en repérant la boucle qui parcourt le PEB et les exports PE. Elle prend un nom, applique XOR, multiplication, rotation et nouveau XOR, puis compare une constante. Je recode exactement cette petite fonction et je vérifie des valeurs connues : <code>kernel32.dll → 0x410BEC4C</code>, <code>ntdll.dll → 0xD1009250</code>, <code>AddVectoredExceptionHandler → 0x418DBFB3</code>.</p>
+  <p>Une fois les hashes résolus, je ne dis pas “il y a sûrement de l'anti-debug” : je peux nommer les contrôles et aller voir leur résultat. C'est important parce qu'une fonction hashée peut être une API anodine, ou la fonction qui change toute la suite.</p>
+  <p><strong>À réutiliser :</strong> je cherche d'abord les boucles qui parcourent les exports, ensuite je teste le hash sur les DLL/API du système. Je garde la table <em>hash → nom réel → adresse d'appel → valeur observée</em>. Sans cette table, on se perd très vite dans les constantes hexadécimales.</p>
+
+  <h4>Protection 4 — le VEH et les exceptions remplacent une partie du contrôle de flux</h4>
+  <p><code>AddVectoredExceptionHandler</code> m'amène au gestionnaire autour de <code>0x140065baa</code>. Je vois plusieurs cas : <code>INT3</code>, accès mémoire invalide, single-step et instruction illégale. Le gestionnaire ne fait pas seulement “afficher une erreur” : il modifie le contexte CPU, notamment <code>RIP</code>, les flags et parfois <code>R11</code>, puis renvoie l'exécution ailleurs.</p>
+  <p>Pour quelqu'un qui débute, ça veut dire que le graphe de fonctions dans Ghidra peut mentir. Une instruction qui semble planter peut être volontairement récupérée par le VEH. Une zone qui ressemble à une suite d'instructions peut être du code déchiffré uniquement pendant l'exception.</p>
+  <p>Je le confirme avec une trace Unicorn : je note l'adresse de l'exception, le code d'exception, le <code>RIP</code> avant/après et la valeur de <code>R11</code>. Je ne me contente pas d'un compteur d'INT3 trouvé par balayage linéaire, parce que des octets de données désassemblés par hasard gonflent ce compteur.</p>
+  <div class="duo">
+    <div class="boite w"><span class="t">CE QUE JE CROYAIS</span><p>“Je mets un breakpoint sur la comparaison et je lis le flag.”</p></div>
+    <div class="boite"><span class="t">CE QUE LE BINAIRE M'A FORCÉ À FAIRE</span><p>Capturer les événements, comprendre le contexte modifié, puis reproduire les exceptions dans l'émulateur sans ajouter mes propres <code>0xCC</code>.</p></div>
+  </div>
+
+  <h4>Protection 5 — anti-debug : plusieurs contrôles, pas un seul</h4>
+  <p>Je relève les contrôles les uns après les autres. Le programme regarde <code>PEB.BeingDebugged</code>, <code>PEB.NtGlobalFlag</code>, <code>IsDebuggerPresent</code>, <code>NtQueryInformationProcess</code> (DebugPort, DebugObjectHandle, DebugFlags), <code>NtQuerySystemInformation</code> pour le kernel debugger et <code>GetThreadContext</code> pour les registres <code>DR0–DR7</code>.</p>
+  <p>Je les analyse en séparant trois choses : <strong>la présence du contrôle</strong>, <strong>la valeur qu'il reçoit</strong>, puis <strong>l'effet de cette valeur</strong>. Une API importée ne prouve pas encore que le résultat est utilisé. Ici les valeurs “machine propre” mettent les octets de détection à zéro et permettent de continuer.</p>
+  <p>Le piège du breakpoint logiciel est encore pire : le débogueur écrit <code>0xCC</code> dans <code>.text</code>. Or le binaire relit et hache son propre code. Même si le breakpoint m'aide à voir une instruction, il change la clé que je voulais mesurer. Je garde donc les adresses de breakpoints dans <code>cc_rvas.txt</code>, je les retire du calcul et je refuse toute capture dont l'identité ne permet pas de savoir quels octets ont été modifiés.</p>
+  <p><strong>À réutiliser :</strong> sur un autre binaire, je teste d'abord les contrôles sans les neutraliser, je note le résultat et je fais une seconde passe avec un environnement contrôlé. Je ne confonds jamais “le programme a une fonction anti-debug” avec “cette fonction a déclenché le chemin qui m'intéresse”.</p>
+
+  <h4>Protection 6 — anti-VM et empreinte de la machine</h4>
+  <p>Ensuite je cherche tout ce qui peut distinguer une vraie machine d'une VM : <code>CPUID 0x40000000</code> et le nom de l'hyperviseur, <code>XGETBV</code>, nombre de cœurs, mémoire, résolution d'écran, firmware, registre Windows, processus connus (<code>x64dbg.exe</code>, <code>ollydbg.exe</code>, <code>rehex.exe</code>…), fichiers présents et mesures de temps.</p>
+  <p>Les 28 chaînes de <code>.xsobf</code> que je déchiffre confirment cette piste : elles parlent de <code>SOFTWARE</code>, <code>SYSTEM\\CurrentControlSet\\Services</code>, de drivers et d'outils d'analyse. Je note bien que ces chaînes ne sont pas le flag. Elles me donnent la liste des choses que le binaire cherche.</p>
+  <p>Le point bloquant est que la machine doit être cohérente. Si je mens seulement sur le CPU mais que la mémoire, le temps et les protections de pages racontent autre chose, le programme peut produire une clé différente sans afficher la moindre erreur. C'est pour ça que l'émulateur ne renvoie pas une valeur “au hasard” : il prépare TEB/PEB, TLS, <code>KUSER_SHARED_DATA</code>, CPUID, XGETBV, API Windows et protections mémoire comme un même ordinateur logique.</p>
+
+  <h4>Protection 7 — les routines SHA se déchiffrent elles-mêmes</h4>
+  <p>La carte d'entropie de <code>.text</code> montre une zone très régulière. Je désassemble son début et je retrouve plusieurs fois la signature <code>movabs rbp, 0x5f2ac71d93b8e604</code>, précédée par la sauvegarde de nombreux registres. Les quatre adresses sont <code>0x140001080</code>, <code>0x140010840</code>, <code>0x14001dfc0</code> et <code>0x14002b840</code>.</p>
+  <p>Au départ je pensais “quatre SHA-1 identiques”. En réalité il y en a une standard et trois variantes. Le corps de chaque routine est chiffré par morceaux de <code>0x50</code> octets. Une clé dépend d'une constante, de données de l'image, du TID et de l'adresse d'un <code>INT3</code>. Une fois le morceau déchiffré, la routine le fait tourner, puis passe au morceau suivant.</p>
+  <p>Je ne lis pas la variante en regardant une seule instruction. Je l'exécute sur trois entrées contrôlées dans Unicorn, je compare les sorties à une famille de modèles Python, puis je garde la variante qui correspond bit pour bit. On obtient notamment : expansion <code>W[t-9]</code>, échange de <code>c</code>/<code>d</code> dans <code>Ch</code>, rotation de <code>b</code> par 2 et fin de <code>Ch</code> décalée.</p>
+  <div class="rabbit"><b>LE GROS BLOCAGE <code>0x2b840</code></b>
+    <p>La routine de <code>0x2b840</code> ne se laissait pas lire proprement : auto-modification, exceptions et lecture non mappée dans une première émulation. J'aurais pu écrire “c'est le SHA-1 variante X” parce qu'un résultat ressemblait au modèle. Je ne l'ai pas fait. J'ai gardé le modèle comme hypothèse et j'ai attendu une vraie comparaison de sorties avec le contexte complet.</p>
+  </div>
+  <p><strong>À réutiliser :</strong> pour une fonction de hash obfusquée, je sépare toujours “identifier l'algorithme” et “comprendre pourquoi il est appelé”. Le premier se mesure avec des entrées/sorties. Le second se retrouve dans les appels, les fenêtres de mémoire et les états sauvegardés.</p>
+
+  <h4>Protection 8 — les preuves de travail empêchent le brute-force</h4>
+  <p>Deux boucles autour de <code>0x14004194d</code> et <code>0x1400481db</code> ont une borne proche de 45 millions de tours. Ce n'est pas du chiffrement supplémentaire : c'est un ralentisseur. Si je teste mille candidats à cinq secondes chacun, le challenge devient impraticable.</p>
+  <p>Je ne remplace pas la boucle par une formule parce que “ça a l'air simple”. Je prends 1, 8, 25, 100 puis 2&nbsp;000 tours, je compare les états de la boucle native et ceux du modèle Python. Seulement après cette égalité, j'utilise la version rapide. Le log du PoC doit toujours montrer cette preuve, sinon l'accélération n'est qu'une optimisation non vérifiée.</p>
+
+  <h4>Protection 9 — le vérificateur accepte des leurres</h4>
+  <p>Quand j'arrive au vérificateur, l'entrée est normalisée (minuscules, longueur sur 8 octets, padding nul), passée dans des blocs de 16 octets et transformée par deux passes CBC. Entre les blocs, l'état SHA-1 est recalculé à partir d'une fenêtre du code. La comparaison fait <code>acc |= A ^ B ^ C</code>, puis le verdict fait un OU sur les passes.</p>
+  <p>Ce détail explique les trois résultats qui m'ont fait douter : <code>flag{n0t_md5_h45h}</code> a le bon emballage mais est un leurre, “another castle” est un message moqueur, et les autres inversions donnent des longueurs absurdes ou des octets binaires. Je ne sélectionne donc pas “le premier texte qui ressemble à un flag”. Je garde tous les résultats, je les classe, puis je vérifie le seul candidat au format attendu par une contre-preuve.</p>
+
+  <h4>Protection 10 — deux versions d'analyse, deux niveaux de vérité</h4>
+  <p>Il faut enfin séparer les résultats historiques A/B du PE attribué pendant l'essai courant. Les captures A/B utilisées pour le writeup ont permis de valider le modèle et l'inversion. Le dossier de reprise indique que le PE courant <code>4493141e…</code> n'avait pas encore de capture native propre et qu'une ancienne réponse avait été rejetée. Ce n'est pas contradictoire : ce sont des identités et des contextes différents.</p>
+  <p>Ma règle est donc simple : un flag n'est “résolu” que si le SHA-256 du PE, la capture, le modèle, la contre-preuve et le verdict du même binaire sont alignés. Sinon j'écris “hypothèse”, “résultat historique” ou “pas encore établi”. C'est moins spectaculaire, mais c'est la seule façon de ne pas apprendre une fausse solution.</p>
+
+  <h4>Comment je débloque une analyse qui tourne en rond</h4>
+  <ol>
+    <li><strong>Je reviens à l'identité.</strong> Même nom, autre hash, autre problème.</li>
+    <li><strong>Je sépare observation et interprétation.</strong> “J'ai vu une API” n'est pas “l'API a déclenché l'anti-debug”.</li>
+    <li><strong>Je choisis un témoin minimal.</strong> Une chaîne XOR, un registre avant/après, un qword, une sortie de routine.</li>
+    <li><strong>Je compare deux environnements.</strong> Référence isolée contre émulation, pas intuition contre intuition.</li>
+    <li><strong>Je n'accélère qu'après égalité.</strong> Sinon je gagne du temps sur un calcul faux.</li>
+    <li><strong>Je garde les échecs.</strong> Un crash sur <code>0x2b840</code> m'a appris que le contexte manquait ; il ne m'a pas donné l'algorithme.</li>
+    <li><strong>Je refais la preuve sur une autre variante.</strong> Un script qui marche sur un seul fichier peut simplement être une photo de ce fichier.</li>
+  </ol>
+  <div class="retenir"><strong>La méthode complète à retenir :</strong> identifier → observer → mesurer → reproduire → comparer à 100&nbsp;% → inverser → contre-prouver. Si une étape manque, je n'appelle pas ça une résolution.</div>
+  <!-- 10 -->
+  <h3 class="h1">10. Le poc SINGLE</h3>
+  <p>Pour ce challenge il n'y a que le mode <span class="vert-t">single_solve</span> : pas de Time Trial, pas de Mastery. Un seul artefact, pas de chrono.</p>
+  <ul class="pts">
+    <li><code>poc.py</code> : archive → flag, aucune donnée propre à une variante, ~31 s d'émulation + ~31 s de contre-preuve.</li>
+    <li>Soumission uniquement via <code>GM.py</code> (<code>--soumettre</code>), jamais à la main.</li>
+  </ul>
+
+  <h3 class="h1">À retenir</h3>
+  <ol>
+    <li>Si l'environnement entre dans la clé, on ne contourne pas : <strong>on reproduit</strong>.</li>
+    <li>Une fonction illisible, <strong>ça se mesure</strong> (entrées au hasard + modèles).</li>
+    <li><strong>Pas de raccourci sans preuve.</strong></li>
+    <li><strong>Valider à 100 % avant d'inverser.</strong></li>
+    <li>Un script qui n'a vu qu'un binaire est <strong>une photo</strong> : tester sur une deuxième variante.</li>
+    <li>Tout ce que je montre sort d'un script : <code>python scripts/s09_construire.py A.exe B.exe</code> régénère cette page.</li>
+  </ol>
+  <details class="script"><summary>scripts/s09_construire.py (le script qui fabrique cette page)</summary><pre>{{CODE:s09_construire.py}}</pre></details>
+  </div>
+</section>

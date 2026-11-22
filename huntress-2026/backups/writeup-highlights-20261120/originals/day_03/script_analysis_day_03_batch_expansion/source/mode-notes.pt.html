@@ -1,0 +1,10 @@
+<div class="personal-notes-sequence detailed-notes"><div class="boite "><span class="t">A reter</span><p>Nunca executar scripts. Modelar cada passagem: <code>%VAR%</code>, <code>!VAR!</code>, <code>CALL</code>, depois <code>FOR</code>. Classificar o nó terminal do grafo. Manter cada answer_id ligado à família do arquivo.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>Get-ChildItem evidence
+rg -n &quot;steps|adapter|campaign|expansion|control|graph&quot; evidence
+Get-Content -Raw evidence\file.cmd
+
+Expansion: percent · delayed · call_double · for_indirect
+Control: direct · goto_dispatch · call_subroutine · for_once · if_guard · errorlevel_guard
+Graph: single · linear · same_language · cross_language · diamond · fallback_retry
+
+Prioridade ATT&amp;CK: terminal handoff_script/dispatch_next_stage
+→ Command &amp; Scripting Interpreter da linguagem. Nunca executar.</pre></div></div>

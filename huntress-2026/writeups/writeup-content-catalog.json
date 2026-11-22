@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "source": "per-challenge-writeups",
+  "entries": {
+    "day_01/binary_reverse_engineering_day_01_c_elf_orientation": {
+      "file": "./day_01/binary_reverse_engineering_day_01_c_elf_orientation/writeup/content.json",
+      "day": 1,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "kind": "entry",
+      "challengeKey": "binary_reverse_engineering_day_01_c_elf_orientation"
+    },
+    "day_01/metadata_forensics_day_01_hash_to_ride": {
+      "file": "./day_01/metadata_forensics_day_01_hash_to_ride/writeup/content.json",
+      "day": 1,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "metadata_forensics_day_01_hash_to_ride"
+    },
+    "day_01/mobile_android_day_01_exported_trust": {
+      "file": "./day_01/mobile_android_day_01_exported_trust/writeup/content.json",
+      "day": 1,
+      "lane": "mobile-android",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "mobile_android_day_01_exported_trust"
+    },
+    "day_01/script_analysis_day_01_native_signals": {
+      "file": "./day_01/script_analysis_day_01_native_signals/writeup/content.json",
+      "day": 1,
+      "lane": "script-analysis",
+      "status": "verified",
+      "kind": "entry",
+      "challengeKey": "script_analysis_day_01_native_signals"
+    },
+    "day_01/warmups_day_01": {
+      "file": "./day_01/warmups_day_01/writeup/content.json",
+      "day": 1,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "warmups_day_01"
+    },
+    "day_01/read_the_rules": {
+      "file": "./day_01/read_the_rules/writeup/content.json",
+      "day": 1,
+      "lane": "welcome",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "read_the_rules"
+    },
+    "day_01/welcome_robots": {
+      "file": "./day_01/welcome_robots/writeup/content.json",
+      "day": 1,
+      "lane": "welcome",
+      "status": "verified",
+      "kind": "entry",
+      "challengeKey": "welcome_robots"
+    },
+    "day_02/binary_reverse_engineering_day_02_cpp_and_pe_orientation": {
+      "file": "./day_02/binary_reverse_engineering_day_02_cpp_and_pe_orientation/writeup/content.json",
+      "day": 2,
+      "lane": "binary-reverse-engineering",
+      "status": "blocked",
+      "kind": "structured",
+      "challengeKey": "binary_reverse_engineering_day_02_cpp_and_pe_orientation"
+    },
+    "day_02/metadata_forensics_day_02_looks_can_be_deceiving": {
+      "file": "./day_02/metadata_forensics_day_02_looks_can_be_deceiving/writeup/content.json",
+      "day": 2,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "metadata_forensics_day_02_looks_can_be_deceiving"
+    },
+    "day_02/mobile_android_day_02_deep_link_drift": {
+      "file": "./day_02/mobile_android_day_02_deep_link_drift/writeup/content.json",
+      "day": 2,
+      "lane": "mobile-android",
+      "status": "blocked",
+      "kind": "structured",
+      "challengeKey": "mobile_android_day_02_deep_link_drift"
+    },
+    "day_02/script_analysis_day_02_encoded_intent": {
+      "file": "./day_02/script_analysis_day_02_encoded_intent/writeup/content.json",
+      "day": 2,
+      "lane": "script-analysis",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "script_analysis_day_02_encoded_intent"
+    },
+    "day_02/warmups_day_02": {
+      "file": "./day_02/warmups_day_02/writeup/content.json",
+      "day": 2,
+      "lane": "warmups",
+      "status": "blocked",
+      "kind": "structured",
+      "challengeKey": "warmups_day_02"
+    },
+    "day_03/binary_reverse_engineering_day_03_managed_configuration": {
+      "file": "./day_03/binary_reverse_engineering_day_03_managed_configuration/writeup/content.json",
+      "day": 3,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "binary_reverse_engineering_day_03_managed_configuration"
+    },
+    "day_03/metadata_forensics_day_03_bom_voyage": {
+      "file": "./day_03/metadata_forensics_day_03_bom_voyage/writeup/content.json",
+      "day": 3,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "kind": "entry",
+      "challengeKey": "metadata_forensics_day_03_bom_voyage"
+    },
+    "day_03/mobile_android_day_03_intent_injection": {
+      "file": "./day_03/mobile_android_day_03_intent_injection/writeup/content.json",
+      "day": 3,
+      "lane": "mobile-android",
+      "status": "blocked",
+      "kind": "entry",
+      "challengeKey": "mobile_android_day_03_intent_injection"
+    },
+    "day_03/script_analysis_day_03_batch_expansion": {
+      "file": "./day_03/script_analysis_day_03_batch_expansion/writeup/content.json",
+      "day": 3,
+      "lane": "script-analysis",
+      "status": "verified",
+      "kind": "entry",
+      "challengeKey": "script_analysis_day_03_batch_expansion"
+    },
+    "day_03/warmups_day_03": {
+      "file": "./day_03/warmups_day_03/writeup/content.json",
+      "day": 3,
+      "lane": "warmups",
+      "status": "verified",
+      "kind": "entry",
+      "challengeKey": "warmups_day_03"
+    },
+    "day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints": {
+      "file": "./day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints/writeup/content.json",
+      "day": 4,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "binary_reverse_engineering_day_04_go_runtime_fingerprints"
+    },
+    "day_04/metadata_forensics_day_04_picture_this": {
+      "file": "./day_04/metadata_forensics_day_04_picture_this/writeup/content.json",
+      "day": 4,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "metadata_forensics_day_04_picture_this"
+    },
+    "day_04/mobile_android_day_04_pending_intent_relay": {
+      "file": "./day_04/mobile_android_day_04_pending_intent_relay/writeup/content.json",
+      "day": 4,
+      "lane": "mobile-android",
+      "status": "blocked",
+      "kind": "structured",
+      "challengeKey": "mobile_android_day_04_pending_intent_relay"
+    },
+    "day_04/script_analysis_day_04_shell_contrast": {
+      "file": "./day_04/script_analysis_day_04_shell_contrast/writeup/content.json",
+      "day": 4,
+      "lane": "script-analysis",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "script_analysis_day_04_shell_contrast"
+    },
+    "day_04/warmups_day_04": {
+      "file": "./day_04/warmups_day_04/writeup/content.json",
+      "day": 4,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "warmups_day_04"
+    },
+    "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes": {
+      "file": "./day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/writeup/content.json",
+      "day": 5,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "binary_reverse_engineering_day_05_rust_runtime_shapes"
+    },
+    "day_05/metadata_forensics_day_05_chunk_norris": {
+      "file": "./day_05/metadata_forensics_day_05_chunk_norris/writeup/content.json",
+      "day": 5,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "metadata_forensics_day_05_chunk_norris"
+    },
+    "day_05/mobile_android_day_05_backup_spill": {
+      "file": "./day_05/mobile_android_day_05_backup_spill/writeup/content.json",
+      "day": 5,
+      "lane": "mobile-android",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "mobile_android_day_05_backup_spill"
+    },
+    "day_05/script_analysis_day_05_python_carrier_lab": {
+      "file": "./day_05/script_analysis_day_05_python_carrier_lab/writeup/content.json",
+      "day": 5,
+      "lane": "script-analysis",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "script_analysis_day_05_python_carrier_lab"
+    },
+    "day_05/warmups_day_05": {
+      "file": "./day_05/warmups_day_05/writeup/content.json",
+      "day": 5,
+      "lane": "warmups",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "warmups_day_05"
+    },
+    "day_06/binary_reverse_engineering_day_06_java_bytecode_loader": {
+      "file": "./day_06/binary_reverse_engineering_day_06_java_bytecode_loader/writeup/content.json",
+      "day": 6,
+      "lane": "binary-reverse-engineering",
+      "status": "blocked",
+      "kind": "entry",
+      "challengeKey": "binary_reverse_engineering_day_06_java_bytecode_loader"
+    },
+    "day_06/metadata_forensics_day_06_portable_deception": {
+      "file": "./day_06/metadata_forensics_day_06_portable_deception/writeup/content.json",
+      "day": 6,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "metadata_forensics_day_06_portable_deception"
+    },
+    "day_06/mobile_android_day_06_provider_paths": {
+      "file": "./day_06/mobile_android_day_06_provider_paths/writeup/content.json",
+      "day": 6,
+      "lane": "mobile-android",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "mobile_android_day_06_provider_paths"
+    },
+    "day_06/script_analysis_day_06_bash_behavior_graphs": {
+      "file": "./day_06/script_analysis_day_06_bash_behavior_graphs/writeup/content.json",
+      "day": 6,
+      "lane": "script-analysis",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "script_analysis_day_06_bash_behavior_graphs"
+    },
+    "day_06/warmups_day_06": {
+      "file": "./day_06/warmups_day_06/writeup/content.json",
+      "day": 6,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "kind": "entry",
+      "challengeKey": "warmups_day_06"
+    },
+    "day_07/binary_reverse_engineering_day_07_kotlin_staging_logic": {
+      "file": "./day_07/binary_reverse_engineering_day_07_kotlin_staging_logic/writeup/content.json",
+      "day": 7,
+      "lane": "binary-reverse-engineering",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "binary_reverse_engineering_day_07_kotlin_staging_logic"
+    },
+    "day_07/metadata_forensics_day_07_seven_zip_no_relation": {
+      "file": "./day_07/metadata_forensics_day_07_seven_zip_no_relation/writeup/content.json",
+      "day": 7,
+      "lane": "metadata-forensics",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "metadata_forensics_day_07_seven_zip_no_relation"
+    },
+    "day_07/mobile_android_day_07_webview_bridge": {
+      "file": "./day_07/mobile_android_day_07_webview_bridge/writeup/content.json",
+      "day": 7,
+      "lane": "mobile-android",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "mobile_android_day_07_webview_bridge"
+    },
+    "day_07/script_analysis_day_07_node_operation_graphs": {
+      "file": "./day_07/script_analysis_day_07_node_operation_graphs/writeup/content.json",
+      "day": 7,
+      "lane": "script-analysis",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "script_analysis_day_07_node_operation_graphs"
+    },
+    "day_07/warmups_day_07": {
+      "file": "./day_07/warmups_day_07/writeup/content.json",
+      "day": 7,
+      "lane": "warmups",
+      "status": "reconstructed",
+      "kind": "structured",
+      "challengeKey": "warmups_day_07"
+    },
+    "day_08/binary_reverse_engineering_day_08_swift_network_configuration": {
+      "file": "./day_08/binary_reverse_engineering_day_08_swift_network_configuration/writeup/content.json",
+      "day": 8,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "binary_reverse_engineering_day_08_swift_network_configuration"
+    },
+    "day_08/metadata_forensics_day_08_whats_in_the_box": {
+      "file": "./day_08/metadata_forensics_day_08_whats_in_the_box/writeup/content.json",
+      "day": 8,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "metadata_forensics_day_08_whats_in_the_box"
+    },
+    "day_08/mobile_android_day_08_cleartext_session": {
+      "file": "./day_08/mobile_android_day_08_cleartext_session/writeup/content.json",
+      "day": 8,
+      "lane": "mobile-android",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "mobile_android_day_08_cleartext_session"
+    },
+    "day_08/script_analysis_day_08_cross_language_iocs": {
+      "file": "./day_08/script_analysis_day_08_cross_language_iocs/writeup/content.json",
+      "day": 8,
+      "lane": "script-analysis",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "script_analysis_day_08_cross_language_iocs"
+    },
+    "day_08/warmups_day_08": {
+      "file": "./day_08/warmups_day_08/writeup/content.json",
+      "day": 8,
+      "lane": "warmups",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "warmups_day_08"
+    },
+    "day_09/binary_reverse_engineering_day_09_nim_generated_runtime": {
+      "file": "./day_09/binary_reverse_engineering_day_09_nim_generated_runtime/writeup/content.json",
+      "day": 9,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "binary_reverse_engineering_day_09_nim_generated_runtime"
+    },
+    "day_09/metadata_forensics_day_09_built_different": {
+      "file": "./day_09/metadata_forensics_day_09_built_different/writeup/content.json",
+      "day": 9,
+      "lane": "metadata-forensics",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "metadata_forensics_day_09_built_different"
+    },
+    "day_09/mobile_android_day_09_trust_everyone": {
+      "file": "./day_09/mobile_android_day_09_trust_everyone/writeup/content.json",
+      "day": 9,
+      "lane": "mobile-android",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "mobile_android_day_09_trust_everyone"
+    },
+    "day_09/script_analysis_day_09_stager_relationships": {
+      "file": "./day_09/script_analysis_day_09_stager_relationships/writeup/content.json",
+      "day": 9,
+      "lane": "script-analysis",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "script_analysis_day_09_stager_relationships"
+    },
+    "day_09/warmups_day_09": {
+      "file": "./day_09/warmups_day_09/writeup/content.json",
+      "day": 9,
+      "lane": "warmups",
+      "status": "verified",
+      "kind": "structured",
+      "challengeKey": "warmups_day_09"
+    },
+    "day_26/web_exploitation_day_19_trust_the_webhook": {
+      "file": "./day_26/web_exploitation_day_19_trust_the_webhook/writeup/content.json",
+      "day": 26,
+      "lane": "web-exploitation",
+      "status": "blocked",
+      "kind": "structured",
+      "challengeKey": "web_exploitation_day_19_trust_the_webhook"
+    },
+    "day_26/web_exploitation_day_20_serialized_offender": {
+      "file": "./day_26/web_exploitation_day_20_serialized_offender/writeup/content.json",
+      "day": 26,
+      "lane": "web-exploitation",
+      "status": "blocked",
+      "kind": "structured",
+      "challengeKey": "web_exploitation_day_20_serialized_offender"
+    },
+    "day_30/binary_reverse_engineering_day_30_sha1_hulud": {
+      "file": "./day_30/binary_reverse_engineering_day_30_sha1_hulud/writeup/content.json",
+      "day": 30,
+      "lane": "binary-reverse-engineering",
+      "status": "verified",
+      "kind": "entry",
+      "challengeKey": "binary_reverse_engineering_day_30_sha1_hulud"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+<div lang="pt"><h2>A reter</h2><p>“Half a Turn” aponta para ROT13. Decodificar o blob inteiro, escolher a última linha não vazia e manter a entrega ligada ao <code>answer_id</code> correto. Uma linha legível no meio não é necessariamente a resposta.</p><h2>CHEATSHEET</h2><p>Verificar o hash primeiro. O formato exigido é: três palavras minúsculas, hífens e dois algarismos.</p><pre>Get-FileHash .\blob.txt -Algorithm SHA256
+answer = [x.strip() for x in decoded.splitlines() if x.strip()][-1]
+assert re.fullmatch(r'[a-z]+-[a-z]+-[a-z]+-\d{2}', answer)</pre></div>

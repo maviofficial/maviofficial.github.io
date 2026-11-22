@@ -1,0 +1,863 @@
+.writeups-standalone-shell{position:relative;z-index:1;max-width:1800px}.writeups-standalone-main{min-width:0;min-height:68vh}.writeups-standalone-main .page-nav{margin-bottom:22px}.writeups-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:clamp(28px,4vw,58px) clamp(0px,1vw,12px) 30px;border-bottom:1px solid #1c301d}.writeups-hero-copy{max-width:900px}.writeups-hero h1{margin:14px 0 12px;font-size:clamp(42px,5.2vw,76px);line-height:.98;letter-spacing:-.065em}.writeups-hero h1>span,.writeups-hero h1 em{color:#a8f078}.writeups-hero h1 em{font-style:normal}.writeups-hero-copy>p:last-child{max-width:740px;margin:17px 0 0;color:#c0d0c1;font-size:17px;line-height:1.65}.writeups-score-link{display:grid;gap:10px;min-width:260px;padding:17px 19px;border-left:2px solid #91e35a;background:#0a120a;color:#eef4ea;text-decoration:none;transition:background .18s,border-color .18s}.writeups-score-link:hover{background:#101c10;border-color:#b5ff84}.writeups-score-link strong{font-size:16px}.writeups-score-link strong i{margin-left:8px;color:#a8ef79;font-style:normal}.writeups-score-link small{color:#aec1b0;font-size:13px;line-height:1.45}.writeup-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 28px;border-top:1px solid #28402d;border-bottom:1px solid #28402d;background:#080e08}.writeup-summary article{display:flex;min-height:118px;flex-direction:column;justify-content:center;gap:7px;padding:18px 22px;border-right:1px solid #203425}.writeup-summary article:last-child{border-right:0}.writeup-summary .eyebrow{font-size:11px;color:#afc3b1}.writeup-summary strong{color:#edf5e8;font:600 clamp(20px,2vw,28px)/1.15 'Fira Code',monospace;letter-spacing:-.04em}.writeup-summary small{color:#b2c2b3;font-size:13px}.writeups-browser{margin:0 0 36px;border:1px solid #2b4430;background:#070c07;box-shadow:inset 2px 0 #244625}.browser-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:25px 28px 20px;border-bottom:1px solid #203425}.browser-heading h2{margin:8px 0 7px;color:#f0f5ed;font-size:clamp(24px,2.5vw,34px);letter-spacing:-.045em}.browser-heading>div>p:last-child{margin:0;color:#b9c9bb;font-size:15px;line-height:1.55}.browser-count{flex:0 0 auto;padding:8px 11px;border:1px solid #35543b;color:#ceedb9;font:12px/1.4 'Fira Code',monospace}.writeup-tools{display:flex;align-items:end;gap:14px;padding:17px 22px 16px;border-bottom:1px solid #1d3021}.writeup-tools label{display:grid;gap:7px;min-width:205px;color:#a9c0ac;font:11px 'Fira Code',monospace;letter-spacing:.07em}.writeup-tools label.writeup-search{flex:1;min-width:240px}.writeup-tools input,.writeup-tools select{width:100%;height:44px;padding:0 13px;border:1px solid #2a4330;border-radius:0;background:#0b120d;color:#f0f5ec;font:14px 'Barlow',sans-serif}.writeup-tools input::placeholder{color:#94a997}.writeup-tools input:focus,.writeup-tools select:focus,.writeup-day-strip button:focus-visible,.writeup-row:focus-visible{outline:2px solid #a8f078;outline-offset:2px}.writeup-clear{min-height:44px;padding:0 13px;border:1px solid #314b36;background:transparent;color:#d5e2d6;font-size:13px;cursor:pointer}.writeup-clear:hover{background:#122012;color:#bdf796}.writeup-day-strip{display:flex;gap:7px;overflow-x:auto;padding:13px 22px 14px;border-bottom:1px solid #26392a;scrollbar-color:#36523a #0a100b;scrollbar-width:thin}.writeup-day-strip button{flex:0 0 auto;min-width:48px;height:42px;padding:0 12px;border:1px solid #314637;background:#0a110a;color:#c3d3c5;font:12px 'Fira Code',monospace;cursor:pointer;transition:background .16s,border-color .16s,color .16s}.writeup-day-strip button:hover{border-color:#8dc866;color:#c6ffa0}.writeup-day-strip button.is-selected{border-color:#a3ed71;background:#163317;color:#c4ff9d;box-shadow:inset 0 -2px #a8f078}.writeup-day-strip button.has-entries:not(.is-selected)::after{content:"";display:block;width:4px;height:4px;margin:4px auto 0;border-radius:50%;background:#a3ed71}.writeup-workspace{display:grid;grid-template-columns:minmax(260px,320px) minmax(0,1fr) minmax(170px,205px);min-height:620px}.writeup-index{min-width:0;border-right:1px solid #223728;background:#080f08}.writeup-index-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 16px;border-bottom:1px solid #263b2a;background:#0c150c;color:#e8efe4}.writeup-index-head strong{font-size:14px}.writeup-index-head span{color:#adc1af;font:11px 'Fira Code',monospace}.writeup-list{max-height:720px;overflow:auto;overscroll-behavior:contain}.writeup-day-heading{position:sticky;top:48px;z-index:1;display:flex;justify-content:space-between;padding:9px 14px;background:#0c140c;border-bottom:1px solid #1d3021;color:#b6c7b8;font:11px 'Fira Code',monospace}.writeup-row{display:grid;width:100%;grid-template-columns:45px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:62px;padding:9px 13px;border:0;border-bottom:1px solid #1c2c1f;background:#080f08;color:inherit;text-align:left;cursor:pointer;transition:background .16s}.writeup-row:nth-child(odd){background:#0a120a}.writeup-row:hover{background:#102011}.writeup-row[aria-current="true"]{background:#132714;box-shadow:inset 3px 0 #a5ef73}.writeup-day{color:#b0f185;font:600 12px 'Fira Code',monospace}.writeup-copy{min-width:0}.writeup-copy strong{display:block;overflow:hidden;color:#ecf2e8;font-size:14px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}.writeup-copy small{display:block;overflow:hidden;margin-top:4px;color:#aec1b0;font:11px/1.35 'Fira Code',monospace;text-overflow:ellipsis;white-space:nowrap}.writeup-record-mark{color:#b0f184;font:11px 'Fira Code',monospace}.writeup-detail{min-width:0;padding:clamp(20px,3vw,38px);background:#070c07}.writeup-detail-empty{display:grid;min-height:480px;align-content:center;justify-items:center;text-align:center}.writeup-detail-empty h3{margin:13px 0 7px;color:#f0f5ed;font-size:24px}.writeup-detail-empty p{max-width:500px;color:#b5c6b7;font-size:15px;line-height:1.6}.detail-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #233729}.detail-kicker{color:#b3c6b5;font:12px 'Fira Code',monospace;letter-spacing:.06em}.detail-actions{display:flex;gap:8px}.detail-actions button,.detail-actions a{display:grid;place-items:center;min-width:40px;min-height:40px;padding:0 10px;border:1px solid #36523a;background:#0b130b;color:#dee8d8;text-decoration:none;font-size:13px;cursor:pointer}.detail-actions button:hover,.detail-actions a:hover{border-color:#a8f078;color:#beff93}.detail-heading{margin:24px 0 23px}.detail-heading h3{margin:6px 0 9px;color:#f2f6f0;font-size:clamp(25px,3vw,40px);line-height:1.13;letter-spacing:-.045em}.detail-heading p{margin:0;color:#b7c8b9;font-size:15px}.detail-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.detail-tag{padding:6px 9px;border:1px solid #2d4632;background:#0c150c;color:#c6d9c8;font:11px 'Fira Code',monospace}.detail-tag.is-green{border-color:#53753c;color:#c0f99a}.detail-section{margin-top:25px;scroll-margin-top:20px}.detail-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid #223729}.detail-section-heading h4{margin:0;color:#e7f0e8;font-size:17px}.detail-section-heading span{color:#b4c6b5;font:11px 'Fira Code',monospace}.detail-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #223729;border-left:1px solid #223729}.detail-overview div{min-height:80px;padding:14px;border-right:1px solid #223729;border-bottom:1px solid #223729}.detail-overview span{display:block;color:#a9beac;font:10px 'Fira Code',monospace;letter-spacing:.06em;text-transform:uppercase}.detail-overview strong{display:block;margin-top:8px;color:#f0f5ec;font:600 16px 'Fira Code',monospace}.detail-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.detail-mode{padding:14px;border:1px solid #2a4130;background:#0a120a}.detail-mode>span{color:#a9beac;font:11px 'Fira Code',monospace;letter-spacing:.05em;text-transform:uppercase}.detail-mode strong{display:block;margin:8px 0 5px;color:#c0f99a;font:600 21px 'Fira Code',monospace}.detail-mode small{color:#b7c8b9;font-size:12px;line-height:1.5}.detail-mode-empty{padding:15px;border-left:2px solid #3a5540;background:#0a110a;color:#bbcbbd;font-size:14px;line-height:1.55}.detail-solves{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1px solid #223729}.detail-solves li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:15px;padding:13px 8px;border-bottom:1px solid #1d3021;color:#bdcdbf;font:12px 'Fira Code',monospace}.detail-solves strong{color:#bff69a;font-size:13px}.detail-solves small{color:#b4c6b6;font-size:11px}.detail-notes{padding:17px;border:1px dashed #3c5540;background:#091109;color:#bfcebf;font-size:14px;line-height:1.6}.detail-notes strong{color:#ebf2e7}.detail-pager{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:15px;border-top:1px solid #223729}.detail-pager button{max-width:48%;min-height:42px;padding:9px 12px;border:1px solid #355039;background:#0b130b;color:#d8e7da;text-align:left;cursor:pointer}.detail-pager button:hover{border-color:#a3e975;color:#c2ff99}.detail-pager button:disabled{opacity:.45;cursor:not-allowed}.writeup-toc{position:sticky;top:12px;align-self:start;display:grid;gap:0;padding:22px 14px;border-left:1px solid #223729;background:#080e08}.writeup-toc .eyebrow{margin:0 0 11px}.writeup-toc>a{padding:10px 7px;border-bottom:1px solid #1b2c1f;color:#bacbbd;font-size:13px;text-decoration:none}.writeup-toc>a:hover{color:#b4f18b}.writeup-toc-footer{display:flex;align-items:center;gap:8px;margin-top:18px;color:#adc0af;font:10px 'Fira Code',monospace}.status-dot{width:7px;height:7px;border-radius:50%;background:#a5ed75;box-shadow:0 0 9px #a5ed7580}.writeup-empty{padding:20px;color:#b8c9ba;font-size:14px;line-height:1.5}.writeup-disclaimer{margin:14px 22px 20px;color:#afc1b1;font-size:13px;line-height:1.55}.writeups-standalone-shell footer{position:relative;z-index:1;align-items:center;gap:16px}.writeups-standalone-shell footer .footer-signature{font-size:12px}
+@media(max-width:1150px){.writeup-workspace{grid-template-columns:minmax(240px,290px) minmax(0,1fr)}.writeup-toc{display:none}.writeup-list{max-height:640px}}
+@media(max-width:760px){.writeups-hero{display:grid;align-items:start}.writeups-score-link{width:100%}.writeup-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.writeup-summary article:nth-child(2){border-right:0}.writeup-summary article:nth-child(-n+2){border-bottom:1px solid #203425}.browser-heading{display:grid;padding:20px}.writeup-tools{display:grid;grid-template-columns:1fr 1fr;padding:14px}.writeup-tools label.writeup-search{grid-column:1/-1;min-width:0}.writeup-tools label{min-width:0}.writeup-clear{grid-column:1/-1}.writeup-day-strip{padding-inline:14px}.writeup-workspace{grid-template-columns:1fr}.writeup-index{border-right:0;border-bottom:1px solid #223728}.writeup-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:360px;overflow:auto}.writeup-day-heading{grid-column:1/-1}.writeup-row{grid-template-columns:40px minmax(0,1fr) auto;padding-inline:10px}.writeup-detail{padding:22px 17px}.detail-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-solves li{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.detail-solves small{grid-column:1/-1}.writeups-standalone-shell footer{display:grid;grid-template-columns:1fr 1fr}.writeups-standalone-shell footer .footer-signature{grid-row:2;grid-column:1/-1}.writeups-standalone-shell footer .footer-meta{text-align:right}}
+@media(max-width:440px){.writeup-summary article{padding:14px}.writeup-summary strong{font-size:20px}.writeup-list{grid-template-columns:1fr;max-height:340px}.writeup-row{min-height:58px}.detail-mode-grid{grid-template-columns:1fr}.detail-overview{grid-template-columns:1fr 1fr}.detail-overview div{min-height:70px;padding:11px}.detail-overview strong{font-size:14px}.detail-heading h3{font-size:26px}.detail-topline{align-items:flex-start}.detail-kicker{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.writeups-score-link,.writeup-day-strip button,.writeup-row{transition:none!important;scroll-behavior:auto!important}}
+.event-replay-open{display:inline-flex;align-items:center;gap:11px;min-height:48px;margin-top:21px;padding:0 15px;border:1px solid #81b95b;background:#102011;color:#eef5e9;font:600 14px 'Barlow',sans-serif;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}.event-replay-open:hover{background:#19331a;border-color:#b3f18a;transform:translateY(-1px)}.event-replay-open>span:first-child{color:#b0f184;font-size:12px}.event-replay-open small{margin-left:6px;color:#b5c9b7;font:11px 'Fira Code',monospace}.event-replay{width:min(1000px,calc(100vw - 32px));max-width:none;max-height:min(860px,calc(100dvh - 32px));padding:0;overflow:hidden;border:1px solid #3b673c;background:#070c07;color:#f0f5ed;box-shadow:0 24px 100px #000b}.event-replay::backdrop{background:#020602dd;backdrop-filter:blur(5px)}.event-replay-shell{display:flex;max-height:min(860px,calc(100dvh - 32px));flex-direction:column}.event-replay-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding:26px 30px 20px;border-bottom:1px solid #263a2a;background:#0a120a}.event-replay-head h2{margin:8px 0 6px;font-size:clamp(24px,3vw,36px);letter-spacing:-.045em}.event-replay-head>div>p:last-child{margin:0;color:#b6c7b8;font-size:14px}.event-replay-close{width:42px;height:42px;border:1px solid #355039;background:#0b140b;color:#ecf3e8;font-size:26px;line-height:1;cursor:pointer}.event-replay-content{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);min-height:350px;flex:1;overflow:hidden}.event-replay-days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:8px;padding:20px;overflow:auto;border-right:1px solid #263a2a;background:#090f09}.event-replay-day{display:grid;min-height:58px;place-content:center;gap:3px;border:1px solid #2c4431;background:#0b140b;color:#dce9dd;cursor:pointer}.event-replay-day:hover,.event-replay-day[aria-current="true"]{border-color:#9ee46f;background:#122313;color:#c3ff9b}.event-replay-day span{font:600 14px 'Fira Code',monospace}.event-replay-day small{color:#afc2b1;font:10px 'Fira Code',monospace}.event-replay-current{display:flex;min-width:0;flex-direction:column;justify-content:center;padding:clamp(24px,5vw,58px)}.event-replay-current>.eyebrow{color:#abef7d}.event-replay-current h3{margin:13px 0 9px;font-size:clamp(26px,4vw,44px);line-height:1.1;letter-spacing:-.045em}.event-replay-current>p:not(.eyebrow){margin:0;color:#b5c6b7;font:13px 'Fira Code',monospace}.event-replay-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;border-top:1px solid #26392a;border-left:1px solid #26392a}.event-replay-metrics>div{display:grid;gap:10px;min-height:92px;align-content:center;padding:14px;border-right:1px solid #26392a;border-bottom:1px solid #26392a}.event-replay-metrics span{color:#b1c4b3;font:10px 'Fira Code',monospace;letter-spacing:.05em}.event-replay-metrics strong{color:#bef897;font:600 18px 'Fira Code',monospace}.event-replay-transport{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:24px;padding:18px 24px;border-top:1px solid #263a2a;background:#0a120a}.event-replay-controls{display:flex;gap:8px}.event-replay-controls button{min-width:42px;min-height:42px;padding:0 13px;border:1px solid #38543d;background:#0d170d;color:#eef4ea;font-size:16px;cursor:pointer}.event-replay-controls button:hover:not(:disabled){border-color:#a7ee78;color:#c4ff9c}.event-replay-controls button:disabled{opacity:.4;cursor:not-allowed}.event-replay-controls #eventReplayToggle{min-width:175px;color:#bff69a;font-size:13px}.event-replay-scrubber{display:grid;gap:7px;color:#b9cbb9;font:11px 'Fira Code',monospace}.event-replay-scrubber input{width:100%;accent-color:#a3eb73;cursor:pointer}.event-replay-open:focus-visible,.event-replay button:focus-visible,.event-replay input:focus-visible{outline:2px solid #bcff8f;outline-offset:3px}
+@media(max-width:650px){.event-replay-content{grid-template-columns:1fr;grid-template-rows:auto minmax(280px,1fr)}.event-replay-days{grid-template-columns:repeat(7,minmax(0,1fr));max-height:150px;padding:12px;border-right:0;border-bottom:1px solid #263a2a}.event-replay-day{min-height:43px}.event-replay-current{padding:25px 20px}.event-replay-metrics{grid-template-columns:1fr}.event-replay-metrics>div{min-height:64px;grid-template-columns:1fr auto}.event-replay-transport{grid-template-columns:1fr;gap:12px;padding:14px}.event-replay-controls #eventReplayToggle{flex:1}.event-replay-open{flex-wrap:wrap}.event-replay-open small{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.event-replay-open{transition:none}}
+
+/* Shared Huntress Matrix design tokens: keep Writeups visually continuous with the dashboard. */
+.writeups-standalone-shell{--writeup-accent:#a5f272;--writeup-bright:#b9ff8a;--writeup-line:#263a2a;--writeup-panel:#080e08}
+.writeups-standalone-shell .writeups-hero{border-bottom-color:var(--writeup-line)}
+.writeups-standalone-shell .writeups-hero h1>span,.writeups-standalone-shell .writeups-hero h1 em,.writeups-standalone-shell .writeups-score-link strong i,.writeups-standalone-shell .writeup-day,.writeups-standalone-shell .writeup-record-mark,.writeups-standalone-shell .detail-tag.is-green,.writeups-standalone-shell .detail-mode strong,.writeups-standalone-shell .detail-solves strong,.writeups-standalone-shell .writeup-toc>a:hover{color:var(--writeup-bright)}
+.writeups-standalone-shell .writeups-score-link{border-left-color:var(--writeup-accent);background:#091109}
+.writeups-standalone-shell .writeups-score-link:hover{border-left-color:var(--writeup-bright);background:#0c170c}
+.writeups-standalone-shell .writeups-browser{border-color:var(--writeup-line);background:#070b08;box-shadow:inset 2px 0 #315632}
+.writeups-standalone-shell .browser-count,.writeups-standalone-shell .writeup-day-strip button.is-selected,.writeups-standalone-shell .event-replay-open{border-color:var(--writeup-accent)}
+.writeups-standalone-shell .writeup-tools :is(input,select):focus-visible,.writeups-standalone-shell .writeup-day-strip button:focus-visible,.writeups-standalone-shell .writeup-row:focus-visible,.writeups-standalone-shell .event-replay button:focus-visible,.writeups-standalone-shell .event-replay input:focus-visible{outline-color:var(--writeup-bright)}
+.writeups-standalone-shell .writeup-day-strip button.is-selected,.writeups-standalone-shell .writeup-row[aria-current="true"],.writeups-standalone-shell .event-replay-day[aria-current="true"]{background:#112712;color:var(--writeup-bright)}
+.writeups-standalone-shell .writeup-day-strip button.has-entries:not(.is-selected)::after,.writeups-standalone-shell .status-dot{background:var(--writeup-accent);box-shadow:0 0 9px #a5f27280}
+.writeups-standalone-shell .detail-mode,.writeups-standalone-shell .writeup-toc,.writeups-standalone-shell .writeup-detail{background:#070b08}
+.writeups-standalone-shell .detail-notes,.writeups-standalone-shell .event-replay{border-color:var(--writeup-line);background:#070b08}
+.writeups-standalone-shell .event-replay-head,.writeups-standalone-shell .event-replay-transport{border-color:var(--writeup-line);background:#090f09}
+.writeups-standalone-shell .event-replay-current>.eyebrow,.writeups-standalone-shell .event-replay-metrics strong,.writeups-standalone-shell .event-replay-day:hover{color:var(--writeup-bright)}
+.writeups-standalone-shell .event-replay-day:hover,.writeups-standalone-shell .event-replay-day[aria-current="true"]{border-color:var(--writeup-accent);background:#112712}
+.writeups-standalone-shell .event-replay-scrubber input{accent-color:var(--writeup-accent)}
+
+/* Field Report layout modeled on the reference's three-pane challenge reader. */
+html:has(.writeups-standalone-shell .field-report),body:has(.writeups-standalone-shell .field-report){height:100%;overflow:hidden}
+.writeups-standalone-shell:has(.field-report){position:relative;z-index:2;width:100%;max-width:none;height:100dvh;min-height:0;margin:0;padding:0;display:grid;grid-template-rows:58px minmax(0,1fr);overflow:hidden;background:transparent}
+.field-report-bar{height:58px;min-width:0;display:grid;grid-template-columns:minmax(190px,1fr) minmax(220px,1fr) minmax(300px,1fr);align-items:center;gap:16px;padding:0 16px;border-bottom:1px solid #263a2a;background:#080d09}
+.field-report-bar .brand{gap:9px}.field-report-bar .brand-mark{width:34px;height:34px;border-radius:2px}.field-report-bar .brand-copy .eyebrow{font-size:9px}.field-report-bar .brand-copy strong{font-size:12px}
+.field-current-title{min-width:0;overflow:hidden;text-align:center;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:650;color:#eef3ea}
+.field-report-bar .top-actions{justify-content:flex-end;gap:12px}.field-report-bar .live-state{font-size:10px}.field-report-bar .mavi-return{display:none}
+.field-close{display:grid;place-items:center;width:34px;height:34px;border:1px solid #2d4632;background:#0a120a;color:#d8e7da;text-decoration:none;font-size:22px;line-height:1}.field-close:hover{border-color:#a5f272;color:#b9ff8a}
+.field-doc-link{display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 9px;border:1px solid #355b53;background:#0b1e1d;color:#8efff2;text-decoration:none;font:600 10px 'Fira Code',monospace;letter-spacing:.06em}.field-doc-link:hover{border-color:#77eee2;background:#0d2825;color:#b5fff7}.field-doc-teaser{display:grid;gap:7px;padding:14px 12px;border-bottom:1px solid #263a2a;background:linear-gradient(135deg,#0b180e,#0a1210)}.field-doc-teaser .eyebrow{margin:0;color:#8efff2;font-size:9px;letter-spacing:.08em}.field-doc-teaser strong{color:#edf6ea;font-size:14px;line-height:1.25}.field-doc-teaser>p:not(.eyebrow){margin:0;color:#aebfae;font-size:11px;line-height:1.45}.field-doc-teaser button{justify-self:start;min-height:32px;padding:0 10px;border:1px solid #4b7660;background:#0e2118;color:#baff9b;font:600 10px 'Fira Code',monospace;cursor:pointer}.field-doc-teaser button:hover{border-color:#a5f272;background:#142b18;color:#d0ffae}
+.field-documentation{width:min(920px,calc(100vw - 32px));max-width:none;max-height:min(88dvh,900px);padding:0;border:1px solid #355b53;background:#071008;color:#dce9dd;box-shadow:0 24px 90px #000b}.field-documentation::backdrop{background:#000b;backdrop-filter:blur(3px)}.field-documentation-shell{display:grid;max-height:min(88dvh,900px);grid-template-rows:auto minmax(0,1fr) auto}.field-documentation-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:24px 26px 18px;border-bottom:1px solid #263a2a;background:#0a140b}.field-documentation-head .eyebrow{margin:0 0 8px;color:#8efff2;font-size:10px}.field-documentation-head h2{margin:0;color:#eff7ee;font-size:clamp(25px,4vw,38px);letter-spacing:-.045em}.field-documentation-head p:last-child{max-width:620px;margin:8px 0 0;color:#b7c9ba;font-size:14px;line-height:1.5}.field-documentation-close{display:grid;place-items:center;flex:0 0 auto;width:36px;height:36px;border:1px solid #355039;background:#0b130b;color:#d9e9da;font-size:22px;cursor:pointer}.field-documentation-close:hover{border-color:#a5f272;color:#b9ff8a}.field-documentation-body{overflow:auto;padding:24px 26px}.field-documentation-body section{margin:0 0 26px;padding:0 0 20px;border-bottom:1px solid #1f3424}.field-documentation-body section:last-child{margin-bottom:0;border-bottom:0}.field-documentation-body h3{margin:0 0 10px;color:#dff0de;font-size:18px}.field-documentation-body p,.field-documentation-body li{color:#c3d3c4;font-size:14px;line-height:1.6}.field-documentation-body p{margin:8px 0}.field-documentation-body strong{color:#c8ff9f}.field-documentation-body ol,.field-documentation-body ul{margin:8px 0;padding-left:22px}.field-documentation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.field-documentation-grid article{display:grid;gap:6px;padding:13px;border:1px solid #2b4931;background:#0b160c}.field-documentation-grid strong{color:#b9ff8a;font-size:14px}.field-documentation-grid span{color:#b7c9ba;font-size:12px;line-height:1.45}.field-documentation-code{display:block;max-width:100%;padding:10px 12px;overflow:auto;border:1px solid #2d4d35;background:#030803;color:#aaff72;font:12px/1.5 'Fira Code',monospace;white-space:pre-wrap;overflow-wrap:anywhere}.field-documentation-table{display:grid;margin-top:12px;border:1px solid #2b4430}.field-documentation-table div{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(0,1.3fr);gap:12px;padding:9px 12px;border-bottom:1px solid #1f3424}.field-documentation-table div:last-child{border-bottom:0}.field-documentation-table b{color:#dcebdd;font-size:12px}.field-documentation-table span{color:#b9cdbb;font:12px 'Fira Code',monospace;overflow-wrap:anywhere}.field-documentation-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 26px;border-top:1px solid #263a2a;background:#0a140b;color:#9fb49f;font:10px 'Fira Code',monospace}.field-documentation-foot button{min-height:34px;padding:0 11px;border:1px solid #3b5e43;background:#0d1a0e;color:#d9ead9;font:11px 'Fira Code',monospace;cursor:pointer}.field-documentation-foot button:hover{border-color:#a5f272;color:#c8ffa8}
+.writeups-standalone-main:has(.field-report){min-height:0;height:100%;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr)}
+.writeups-standalone-main:has(.field-report)>.page-nav,.writeups-standalone-main:has(.field-report)>.writeups-hero,.writeups-standalone-main:has(.field-report)>.writeup-summary{display:none}
+.field-report{min-height:0;height:100%;margin:0;border:0;border-top:0;background:transparent;box-shadow:none;display:grid;grid-template-rows:minmax(0,1fr)}
+.field-report>.browser-heading,.field-report>#writeupDayStrip,.field-report>.writeup-disclaimer{display:none}
+.field-report>.writeup-workspace{min-height:0;height:100%;grid-template-columns:minmax(245px,17.2vw) minmax(0,1fr) minmax(175px,13.5vw);overflow:hidden}
+.field-report .writeup-index{min-height:0;height:100%;display:flex;flex-direction:column;border-right:1px solid #263a2a;background:#080e08}
+.field-report .writeup-tools{order:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px;border-bottom:1px solid #263a2a;background:#0a100b}
+.field-report .writeup-tools label,.field-report .writeup-tools label.writeup-search{min-width:0;gap:4px;font-size:9px}
+.field-report .writeup-tools input,.field-report .writeup-tools select{height:36px;padding:0 9px;font-size:12px}
+.field-report .writeup-clear{min-height:32px;padding:0 8px;font-size:11px}
+.field-report .writeup-index-head{order:1;position:static;min-height:40px;padding:0 12px;background:#0b120d}
+.field-report .writeup-index-head strong{font-size:12px}.field-report .writeup-index-head span{font-size:10px}
+.field-report .writeup-list{order:2;flex:1;min-height:0;max-height:none;overflow:auto;scrollbar-color:#34533a #080e08;scrollbar-width:thin}
+.field-report .writeup-day-group{border-bottom:1px solid #1e3022}
+.field-report .writeup-day-heading{position:static;min-height:36px;align-items:center;padding:0 12px;background:#0b120d;color:#cad8cb;font-size:12px;cursor:pointer;list-style:none}
+.field-report .writeup-day-heading::-webkit-details-marker{display:none}.field-report .writeup-day-heading::before{content:'›';width:12px;color:#9eb2a0}.field-report .writeup-day-group[open]>.writeup-day-heading::before{content:'⌄'}
+.field-report .writeup-day-heading span:nth-last-child(2){color:#829586;font-size:10px}.field-report .writeup-day-heading .writeup-day-check{color:#a5f272;font-size:14px;font-weight:700;text-shadow:0 0 8px #a5f27255}
+.field-report .writeup-row{grid-template-columns:minmax(0,1fr) auto;gap:8px;min-height:38px;padding:7px 12px 7px 24px;background:#080e08;border-bottom:1px solid #17251a}
+.field-report .writeup-row:nth-child(odd){background:#091109}.field-report .writeup-row:hover{background:#101b10}.field-report .writeup-row[aria-current="true"]{background:#102211;box-shadow:inset 2px 0 #a5f272}
+.field-report .writeup-copy strong{font-size:12px}.field-report .writeup-copy small{margin-top:2px;font-size:9px;color:#9cac9e}.field-report .writeup-record-mark{font-size:13px;color:#a5f272;text-shadow:0 0 8px #a5f27255}
+.field-report .writeup-detail{height:100%;min-height:0;overflow:auto;padding:clamp(20px,3vw,42px) clamp(22px,5vw,78px);background:#070b08;scrollbar-color:#34533a #070b08;scrollbar-width:thin}
+.field-report .detail-topline{display:none}.field-report .detail-heading{margin:0 0 24px;padding:0 0 20px;border-bottom:1px solid #25382a}
+.field-report .detail-heading h3{margin:0;color:#f0f5ed;font-size:clamp(26px,3vw,42px);line-height:1.2;letter-spacing:-.035em}
+.field-report .detail-heading .eyebrow{margin:0 0 9px}.field-report .detail-heading>p:last-of-type{margin-top:8px;font-size:13px}
+.field-report .detail-section{margin-top:26px;scroll-margin-top:18px}.field-report .detail-section-heading{margin-bottom:10px;padding-bottom:8px}
+.field-report .detail-section-heading h4{font-size:18px}.field-report .detail-section-heading span{font-size:10px}
+.field-report .detail-overview{grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #263a2a}
+.field-report .detail-overview div{min-height:56px;padding:11px 13px;border:0;border-right:1px solid #263a2a}.field-report .detail-overview div:last-of-type{border-right:0}
+.field-report .detail-overview span{font-size:9px}.field-report .detail-overview strong{margin-top:5px;font-size:13px}
+.detail-prompt{grid-column:1/-1;margin:0;padding:16px;border-top:1px solid #263a2a;border-left:3px solid #a5f272;background:#0a120a;color:#d0ddd1;font-size:14px;line-height:1.6}
+.field-report .detail-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.field-report .detail-mode{border-color:#315039;background:#091109}
+.field-mode-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 14px;align-items:center;padding:13px 15px;border:1px solid #304833;background:#091109}.field-mode-card>strong{grid-column:1/-1;color:#dce8dd;font-size:13px}.field-mode-card>span{color:#b9ff8a;font:600 19px 'Fira Code',monospace}.field-mode-card>small{grid-column:1/-1;color:#aabbaa;font-size:11px}
+.field-data-table{width:100%;border-collapse:collapse;border:1px solid #263a2a;font-size:13px}.field-data-table th,.field-data-table td{padding:10px 13px;border:1px solid #263a2a;text-align:left}.field-data-table th{background:#0b120d;color:#dce8dd;font-weight:600}.field-data-table td{color:#c2d2c4}.field-data-table tbody tr:nth-child(odd){background:#091109}.field-data-table tbody td:nth-child(2){color:#b9ff8a;font-weight:650}
+.field-report .detail-solves li{min-height:42px;padding:10px 8px}.field-report .detail-notes{border-style:solid;border-left:3px solid #a5f272}
+.field-report .writeup-toc{height:100%;min-height:0;position:static;align-self:stretch;align-content:start;overflow:auto;padding:16px 11px;border-left:1px solid #263a2a;background:#080e08}
+.field-report .writeup-toc .eyebrow{margin:5px 7px 8px}.field-report .writeup-toc>a{padding:9px 8px;border:0;color:#b8c8ba;font-size:12px}
+.field-report .writeup-toc>a:hover{background:#102211;color:#b9ff8a}.field-report .writeup-toc-footer{padding:9px 7px;border-top:1px solid #1c2c20;font-size:9px}
+.writeups-standalone-shell:has(.field-report) footer{display:none}
+.field-report .field-progress{order:3;display:grid;gap:5px;padding:10px 12px;border-top:1px solid #263a2a;background:#080e08}
+.field-progress>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#c5d5c7;font:600 11px 'Fira Code',monospace}.field-progress>div:first-child strong{color:#edf3e9}.field-progress>div:first-child span{color:#aebdad}
+.field-progress>small{color:#a9baab;font-size:10px}.field-progress-track{height:6px;overflow:hidden;background:#1a2a1d}.field-progress-track span{display:block;width:0;height:100%;background:#a5f272;box-shadow:0 0 8px #a5f27280;transition:width .35s ease}
+@media(max-width:900px){.writeups-standalone-shell:has(.field-report){grid-template-rows:auto minmax(0,1fr);height:100dvh}.field-report-bar{grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:0 10px}.field-current-title{text-align:left;font-size:12px}.field-report-bar .top-actions{gap:8px}.field-report-bar .live-state{display:none}.field-report>.writeup-workspace{grid-template-columns:minmax(210px,34vw) minmax(0,1fr)}.field-report .writeup-toc{display:none}.field-report .writeup-detail{padding:22px}.field-report .detail-mode-grid{grid-template-columns:1fr}}
+@media(max-width:620px){html:has(.writeups-standalone-shell .field-report),body:has(.writeups-standalone-shell .field-report){height:auto;min-height:100%;overflow:auto}.writeups-standalone-shell:has(.field-report){height:auto;min-height:100dvh;overflow:visible;grid-template-rows:auto auto}.field-report-bar{height:auto;min-height:56px;grid-template-columns:auto minmax(0,1fr) auto}.field-report-bar .brand-copy{display:none}.field-report-bar .brand-mark{width:30px;height:30px}.field-current-title{font-size:11px}.field-report-bar .language-switch button{min-width:36px;min-height:40px;padding-inline:7px}.field-report{height:auto;min-height:calc(100dvh - 56px);grid-template-rows:auto}.field-report>.writeup-workspace{height:auto;overflow:visible;grid-template-columns:1fr}.field-report .writeup-index{height:auto;max-height:48dvh;border-right:0;border-bottom:1px solid #263a2a}.field-report .writeup-list{flex:none;max-height:34dvh}.field-report .writeup-detail{height:auto;max-height:none;overflow:visible;padding:24px 16px}.field-report .detail-overview{grid-template-columns:1fr}.field-report .detail-overview div{border-right:0;border-bottom:1px solid #263a2a}.field-report .detail-overview div:last-of-type{border-bottom:0}.field-report .detail-solves li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.field-report .detail-solves small{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.field-report *{scroll-behavior:auto!important;transition:none!important}}
+
+/* Lightweight Matrix atmosphere and restrained arrival cues. */
+#matrix{z-index:0;opacity:.58}
+#matrixFront{z-index:2;opacity:.46;mix-blend-mode:screen}
+.writeups-standalone-shell .writeups-browser{box-shadow:none}
+.field-report-bar,.writeups-standalone-main>.page-nav,.writeups-hero,.writeup-summary,.field-report>.browser-heading,.field-report>.writeup-tools,.field-report>.writeup-day-strip,.field-report>.writeup-workspace{animation:writeups-enter .42s cubic-bezier(.2,.7,.25,1) both}
+.field-report-bar{animation-delay:20ms}.writeups-standalone-main>.page-nav{animation-delay:55ms}.writeups-hero{animation-delay:85ms}.writeup-summary{animation-delay:120ms}.field-report>.browser-heading{animation-delay:80ms}.field-report>.writeup-tools{animation-delay:110ms}.field-report>.writeup-day-strip{animation-delay:140ms}.field-report>.writeup-workspace{animation-delay:170ms}
+.field-report .writeup-day-group[open] .writeup-row{animation:writeup-row-in .2s ease both}
+.field-report .writeup-day-group[open] .writeup-row:nth-of-type(2){animation-delay:16ms}.field-report .writeup-day-group[open] .writeup-row:nth-of-type(3){animation-delay:32ms}.field-report .writeup-day-group[open] .writeup-row:nth-of-type(4){animation-delay:48ms}.field-report .writeup-day-group[open] .writeup-row:nth-of-type(n+5){animation-delay:60ms}
+.field-report .writeup-day-heading{transition:background-color .18s,color .18s,padding-left .18s}.field-report .writeup-day-heading:hover{padding-left:15px;background:#101b10;color:#ebf4e5}
+.field-report .writeup-row{transition:background-color .16s,color .16s,box-shadow .16s,padding-left .16s}.field-report .writeup-row:hover{padding-left:28px}
+.field-report .writeup-detail>*{animation:detail-arrive .28s ease both}.field-report .writeup-detail>.detail-section:nth-of-type(2){animation-delay:35ms}.field-report .writeup-detail>.detail-section:nth-of-type(3){animation-delay:70ms}.field-report .writeup-detail>.detail-section:nth-of-type(4){animation-delay:105ms}.field-report .writeup-detail>.detail-section:nth-of-type(n+5){animation-delay:125ms}
+.field-report .field-progress-track span{transition:width .85s cubic-bezier(.2,.8,.2,1)}
+@keyframes writeups-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes writeup-row-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes detail-arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#matrix,#matrixFront{display:none!important}.field-report-bar,.writeups-standalone-main>.page-nav,.writeups-hero,.writeup-summary,.field-report>.browser-heading,.field-report>.writeup-tools,.field-report>.writeup-day-strip,.field-report>.writeup-workspace,.field-report .writeup-day-group[open] .writeup-row,.field-report .writeup-detail>*{animation:none!important}.field-report .writeup-day-heading,.field-report .writeup-row,.field-report .field-progress-track span{transition:none!important}}
+
+/* Matrix remains in the page background; opaque controls and result cards preserve reading contrast. */
+.field-report .writeup-detail{background:transparent}
+.field-report .writeup-detail :is(p,small,.detail-overview span,.detail-section-heading span,.detail-kicker,.detail-mode-empty,.detail-notes,.field-data-table td,.detail-solves li){color:#c7d5c9}
+.writeups-standalone-shell .writeups-browser{box-shadow:none}
+.writeups-standalone-shell .field-report{background:transparent}
+
+/* Local WRITEUP tree: day -> lane -> challenge folder. */
+.writeup-lane-group{border-bottom:1px solid #1a2a1d}
+.writeup-lane-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px 7px 24px;background:#091109;color:#9fb29f;font:10px 'Fira Code',monospace;cursor:pointer;list-style:none}
+.writeup-lane-heading::-webkit-details-marker{display:none}
+.writeup-lane-heading::before{content:'├';width:11px;margin-left:-14px;color:#49634b}
+.writeup-lane-group[open]>.writeup-lane-heading::before{content:'└'}
+.writeup-lane-heading span:last-child{color:#748a76}
+.writeup-row[data-tree-status="ready"]{box-shadow:inset 2px 0 #b7ff83}
+.writeup-row[data-tree-status="ready"] .writeup-copy small,.writeup-row[data-tree-status="ready"] .writeup-record-mark{color:#b7ff83}
+.writeup-row-placeholder{cursor:default;opacity:.72}
+.writeup-row-placeholder:hover{background:inherit!important;padding-left:13px}
+.detail-writeup-link{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:9px 12px;border:1px solid #6ba64c;background:#102211;color:#c5ff9c;font:600 12px 'Fira Code',monospace;text-decoration:none}
+.detail-writeup-link:hover{border-color:#c1ff9b;background:#163417;color:#fff}
+.detail-writeup-section{scroll-margin-top:20px}.writeup-embedded-host{display:block;overflow:visible;background:#000}
+.field-report .writeup-lane-heading{min-height:27px;padding:6px 12px 6px 24px;background:#0a140b;color:#9eaf9f;font-size:9px}
+.field-report .writeup-row[data-tree-status="ready"]{background:#0c180d}
+
+/* Treat the complete write-up as the long-form article inside its challenge record. */
+.field-report .detail-writeup-link{min-height:36px;margin-top:12px;padding:8px 11px;border-color:#537b42;background:#0e1a0e;color:#c6ff9f;font:600 11px 'Fira Code',monospace}
+.field-report .detail-writeup-link:hover{border-color:#a5f272;background:#142614;color:#e0ffca}
+.field-report .detail-writeup-section{margin-top:28px;padding:0;border:0;border-top:1px solid #263a2a;background:transparent;box-shadow:none;scroll-margin-top:18px}
+.field-report .detail-writeup-section>.detail-section-heading{margin:0 0 14px;padding:18px 0 10px;border-color:#263a2a}
+.field-report .detail-writeup-section>.detail-section-heading h4{color:#f0f5ed;font-size:21px;letter-spacing:-.025em}
+.field-report .detail-writeup-section>.detail-section-heading span{color:#aebead}
+.field-report .writeup-toc>a.writeup-toc-writeup{margin:0 0 8px;padding:11px 9px;border:1px solid #355b53;background:#0b1e1d;color:#7feadf;font-weight:700}
+.field-report .writeup-toc>a.writeup-toc-writeup:hover{border-color:#77eee2;background:#0d2825;color:#b5fff7}
+.field-report .writeup-toc>a.writeup-toc-writeup[hidden],.field-report .writeup-toc-sections[hidden]{display:none}
+.field-report .writeup-toc-sections{display:grid;gap:8px;margin:2px 0 10px;padding:8px 0 11px 9px;border-left:1px solid #27423d}
+.field-report .writeup-toc-mode>span{display:block;margin:7px 0 3px;color:#8caeaa;font:600 9px 'Fira Code',monospace;letter-spacing:.08em;text-transform:uppercase}
+.field-report .writeup-toc-subsections{display:grid;gap:1px}
+.field-report .writeup-toc-subsections a{display:block;overflow:hidden;padding:5px 6px;color:#aabdbb;font-size:10px;line-height:1.35;text-decoration:none;text-overflow:ellipsis}
+.field-report .writeup-toc-subsections a:hover{background:#0e211f;color:#9ff4eb}
+.field-report .writeup-toc-target{scroll-margin-top:22px}
+
+.detail-rank-legend{margin:0;padding:12px 14px;border-left:2px solid #a5f272;background:#0b150b;color:#bdcbbf;font-size:12px;line-height:1.55}.field-report #detail-hof .field-data-table{width:100%;table-layout:fixed}.field-report #detail-hof .field-data-table th,.field-report #detail-hof .field-data-table td{padding:12px 14px}.field-report #detail-hof .field-data-table td:nth-child(2){color:#b6f28e;font-weight:700;font-variant-numeric:tabular-nums}.field-report #detail-hof .field-data-table td:last-child{font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+
+.detail-notes-rich{padding:20px 22px}.detail-notes-rich .personal-notes-sequence{display:grid;gap:17px;min-width:0}.detail-notes-rich .personal-note-intro{margin:0;color:#d2dfd3}.detail-notes-rich .personal-note-steps{display:grid;gap:13px;margin:0;padding-left:1.55rem}.detail-notes-rich .personal-note-steps li{margin:0;padding:13px 15px 13px 17px;border-left:2px solid #3a5a3d;background:#0a130b}.detail-notes-rich .personal-note-steps li::marker{color:#b9ff8a;font-weight:600}.detail-notes-rich h5{margin:0 0 6px;color:#eaf3e9;font-size:14px;line-height:1.4}.detail-notes-rich p{margin:0;color:#c7d5c9}.detail-notes-rich .etape{min-width:0;margin:0;padding:0;border:1px solid #496b48;background:#0a130b;box-sizing:border-box}.detail-notes-rich .etape>.tt{display:flex;gap:10px;align-items:baseline;padding:9px 14px;border-bottom:1px solid #355039;background:#0c180d}.detail-notes-rich .etape>.tt b{flex:0 0 auto;color:#b9ff8a;font:400 25px/1 'VT323','IBM Plex Mono',monospace}.detail-notes-rich .etape>.tt span{color:#eaf3e9;font-size:14px;line-height:1.4}.detail-notes-rich .etape>.cp{min-width:0;padding:10px 16px 14px}.detail-notes-rich .etape>.cp p{margin:10px 0;color:#c7d5c9;line-height:1.65}.detail-notes-rich .etape>.cp p:first-child{margin-top:0}.detail-notes-rich .etape pre{max-width:100%;margin:12px 0;padding:13px;box-sizing:border-box;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#050b06;border:1px solid #29432c;color:#d4e2d4;font:12px/1.55 'IBM Plex Mono',ui-monospace,Consolas,monospace}.detail-notes-rich .personal-note-close{padding:14px 16px;border:1px solid #496b48;border-left:3px solid #a5f272;background:#0c180d}.detail-notes-rich .personal-note-close h5{color:#b9ff8a}.detail-notes-rich .personal-note-close p{color:#d4e2d4}.detail-notes-rich .boite{min-width:0;margin:0;padding:16px 18px;border:1px solid #496b48;border-left:3px solid #a5f272;background:#0c180d;box-sizing:border-box}.detail-notes-rich .boite .t{display:block;margin:0 0 8px;color:#b9ff8a;font:600 10px/1.3 'Fira Code',monospace;letter-spacing:.08em;text-transform:uppercase}.detail-notes-rich .boite p{margin:10px 0 0;color:#d4e2d4;line-height:1.65}.detail-notes-rich .boite p:first-of-type{margin-top:0}.detail-notes-rich .nt{min-width:0;margin:0;padding:16px 18px;border:1px solid #355039;background:#081108;box-sizing:border-box}.detail-notes-rich .nt h3.h1{margin:0 0 12px;padding:0 0 9px;border-bottom:1px solid #2d4a33;color:#eaf3e9;font-size:15px;line-height:1.35}.detail-notes-rich .nt pre{max-width:100%;margin:0;padding:13px;box-sizing:border-box;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#050b06;border:1px solid #29432c;color:#d4e2d4;font:12px/1.55 'IBM Plex Mono',ui-monospace,Consolas,monospace}.detail-notes-rich .nt .retenir{margin:12px 0 0;padding:10px 12px;border-left:2px solid #a5f272;background:#0c180d;color:#d4e2d4;line-height:1.55}
+.detail-notes-rich .personal-notes-summary{min-width:0;max-width:100%;overflow:visible}.detail-notes-rich .personal-notes-summary .personal-note-close{min-width:0;max-width:100%;overflow:visible;overflow-wrap:anywhere}.detail-notes-rich .personal-notes-summary pre{max-width:100%;margin:10px 0 0;padding:12px;box-sizing:border-box;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#050b06;border:1px solid #29432c;color:#d4e2d4;font:12px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace}
+
+/* Shared writeup code treatment: the badge separates source code from captured output. */
+.writeup-embedded .writeup-evidence-append{display:grid;gap:12px;margin:28px 0 0;padding:18px 0 0;border-top:1px solid #355039}
+.writeup-embedded .writeup-evidence-append h3{margin:0;color:#eaf3e9;font-size:17px;line-height:1.35}
+.writeup-embedded .writeup-evidence-append>p{margin:0;color:#b8c9ba}
+.writeup-embedded .writeup-evidence-pair{display:grid;gap:7px;min-width:0;margin:0;padding:12px;border:1px solid #29432c;background:#071007}
+.writeup-embedded .writeup-evidence-label{margin:0;color:#b9ff8a;font:600 10px/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.writeup-embedded .writeup-evidence-label.output-label{color:#8efff2}
+.writeup-embedded .writeup-evidence-pair pre{margin:0}
+.writeup-embedded .code-split{display:grid;gap:10px;margin:1rem 0;min-width:0}
+.writeup-embedded .code-split pre{margin:0}
+.writeup-embedded .code-split::before{content:'Execution split · command → script → output';display:block;color:#9fb4a3;font:600 10px/1.3 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+.writeup-embedded pre.code-highlighted{position:relative;max-width:100%;box-sizing:border-box;overflow:auto;padding-top:34px;tab-size:4}
+.writeup-embedded pre.code-highlighted .code-lang-badge{position:absolute;top:0;left:0;right:0;display:block;padding:5px 10px;border-bottom:1px solid #29432c;background:#071208;color:#8efff2;font:600 10px/1.2 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.09em}
+.writeup-embedded pre.code-highlighted .code-content{display:block;margin:0;padding:0;color:inherit;font:inherit;white-space:inherit}
+.writeup-embedded .code-token.comment{color:#71917b}.writeup-embedded .code-token.string{color:#ffd58a}.writeup-embedded .code-token.key{color:#8efff2}.writeup-embedded .code-token.number{color:#c8ff73}.writeup-embedded .code-token.keyword{color:#b995ff}.writeup-embedded .code-token.command{color:#a5f272}.writeup-embedded .code-token.literal{color:#ff9ec4}
+.writeup-embedded pre.code-language-mixed .code-lang-badge{color:#ffc857;background:#211a08;border-bottom-color:#6c5220}
+.writeup-embedded pre.code-language-output .code-lang-badge{color:#a9beac;background:#0c130d}
+
+/* Mobile field-report hardening: keep the index in flow and let long writeup material scroll instead of overlap. */
+@media(max-width:620px){
+  html:has(.writeups-standalone-shell .field-report),body:has(.writeups-standalone-shell .field-report){overflow-x:hidden}
+  .field-report,.field-report>.writeup-workspace,.field-report .writeup-index,.field-report .writeup-list,.field-report .writeup-detail,.field-report .writeup-embedded-host,.field-report .writeup-embedded{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+  .field-report>.writeup-workspace{height:auto!important;min-height:0;align-items:start}
+  .field-report .writeup-index{height:auto;max-height:none;overflow:visible}
+  .field-report .writeup-list{display:block;flex:0 0 auto;max-height:34dvh;overflow-x:hidden;overflow-y:auto}
+  .field-report .writeup-day-group{display:block;min-width:0}
+  .field-report .writeup-day-heading,.field-report .writeup-row{min-width:0;max-width:100%;box-sizing:border-box}
+  .field-report .writeup-row{grid-template-columns:minmax(0,1fr) auto}
+  .field-report .writeup-copy,.field-report .writeup-copy strong,.field-report .writeup-copy small{min-width:0;max-width:100%}
+  .field-report .writeup-copy strong,.field-report .writeup-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .field-report .writeup-detail{height:auto;max-height:none;overflow-x:hidden;overflow-y:visible;padding:20px 14px}
+  .field-report .writeup-embedded .mode,
+  .field-report .writeup-embedded .personal-notes-sequence,
+  .field-report .writeup-embedded .personal-note-steps,
+  .field-report .writeup-embedded .personal-note-steps li{box-sizing:border-box;max-width:100%;min-width:0}
+  .field-report .detail-topline,.field-report .detail-heading,.field-report .detail-section,.field-report .detail-section-heading,.field-report .detail-mode-card,.field-report .detail-notes-rich{min-width:0;max-width:100%}
+  .field-report .detail-heading h3,.field-report .detail-section-heading h4,.field-report .detail-section-heading span{max-width:100%;overflow-wrap:anywhere}
+  .field-report .detail-section-heading{align-items:flex-start;flex-wrap:wrap}
+  .field-report .detail-section-heading span{line-height:1.4}
+  .field-report .detail-overview{grid-template-columns:1fr;min-width:0}
+  .field-report .detail-overview div{min-width:0;border-right:0;border-bottom:1px solid #263a2a}
+  .field-report .detail-overview div:last-of-type{border-bottom:0}
+  .field-report .detail-solves li{min-width:0;grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere}
+  .field-report .detail-solves li small{min-width:0;overflow-wrap:anywhere}
+  .field-report .field-data-table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}
+  .field-report .field-data-table thead,.field-report .field-data-table tbody{min-width:520px}
+  .field-report .writeup-embedded-host{overflow-x:hidden}
+  .field-report .writeup-embedded{overflow:visible!important;overflow-wrap:anywhere}
+  .field-report .writeup-embedded .writeup-source-header,.field-report .writeup-embedded main,.field-report .writeup-embedded .menu,.field-report .writeup-embedded .menu-in,.field-report .writeup-embedded .mode{min-width:0;max-width:100%}
+  .field-report .writeup-embedded .menu-in{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px}
+  .field-report .writeup-embedded .menu button{flex:1 1 calc(50% - 8px);min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .field-report .writeup-embedded .menu .invite{max-width:100%;white-space:nowrap;overflow-wrap:normal;overflow-x:auto}
+  .field-report .writeup-embedded .duo,.field-report .writeup-embedded .cle{grid-template-columns:1fr}
+  .field-report .writeup-embedded .chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field-report .writeup-embedded .tbl,.field-report .writeup-embedded .defile,.field-report .writeup-embedded pre,.field-report .writeup-embedded .ligne-cmd{max-width:100%;overflow-x:auto}
+  .field-report .writeup-embedded .defile svg{max-width:none}
+  .field-report .writeup-embedded img{max-width:100%;height:auto}
+  .field-report .writeup-embedded p,.field-report .writeup-embedded li,.field-report .writeup-embedded td,.field-report .writeup-embedded th{overflow-wrap:anywhere}
+  .field-report .writeup-embedded table{min-width:520px}
+  .field-report .writeup-embedded main .ligne{min-width:0;max-width:100%;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word}
+  .field-report .writeup-embedded main .ligne b,.field-report .writeup-embedded main .ligne code{max-width:100%;white-space:normal!important;overflow-wrap:anywhere;word-break:break-word}
+  .field-report .writeup-embedded .writeup-source-header .boot .ligne{max-width:100%;white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}
+  .field-report .writeup-embedded .writeup-source-header .boot .ligne b{max-width:100%;white-space:pre-wrap!important;overflow-wrap:anywhere;word-break:break-word}
+  .field-report .writeup-detail>*,.field-report .writeup-day-group[open] .writeup-row{animation:none!important;transform:none}
+}
+/* The three-column workspace can give the embedded article less than 620px
+   even when the viewport is wider (tablets and split windows).  Wrap the
+   terminal prompt at the component width instead of allowing its command
+   tokens to escape the write-up column. */
+@media(max-width:980px){
+  .field-report .writeup-embedded .menu-in{flex-wrap:wrap;min-width:0;overflow:hidden}
+  .field-report .writeup-embedded .menu .invite{flex:1 1 100%;width:100%;max-width:100%;min-width:0;white-space:normal;overflow:hidden;overflow-wrap:anywhere;line-height:1.35}
+  .field-report .writeup-embedded .menu button{flex:0 1 auto;min-width:92px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:620px){.field-doc-link{min-height:30px;padding-inline:7px;font-size:9px}.field-doc-teaser{padding:11px 12px}.field-doc-teaser strong{font-size:13px}.field-doc-teaser button{min-height:30px}}
+@media(max-width:620px){.field-documentation{width:calc(100vw - 20px);max-height:92dvh}.field-documentation-shell{max-height:92dvh}.field-documentation-head{padding:18px 16px 14px}.field-documentation-head h2{font-size:27px}.field-documentation-head p:last-child{font-size:13px}.field-documentation-body{padding:18px 16px}.field-documentation-grid{grid-template-columns:1fr}.field-documentation-table div{grid-template-columns:1fr;gap:4px}.field-documentation-foot{padding:11px 16px}}
+
+/* Documentation read mode: full page reading surface instead of a floating dialog. */
+.writeups-standalone-shell.documentation-view{display:block;height:auto;min-height:100dvh;overflow:visible;filter:none!important;transform:none!important;animation:none!important}
+html:has(body.documentation-view),body.documentation-view{height:auto;min-height:100%;overflow:auto}html.documentation-view,body.documentation-view{height:auto!important;min-height:100%!important;overflow:auto!important}
+.writeups-standalone-main[hidden]{display:none!important}
+.writeups-standalone-shell.documentation-view .field-report-bar{position:sticky;top:0;z-index:30}
+.writeups-standalone-shell.documentation-view footer{display:none}
+.field-documentation[hidden]{display:none!important}
+.field-documentation.is-open{display:block;width:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#dce9dd;box-shadow:none}
+.field-documentation-shell{display:grid;max-width:1500px;height:auto;max-height:none;min-height:calc(100dvh - 58px);margin:0 auto;grid-template-rows:auto auto auto}
+.field-documentation-head{padding:clamp(28px,4vw,58px) clamp(24px,5vw,78px) 28px;padding-left:calc(242px + max(0px, (100% - 1242px) / 2) + clamp(24px,5vw,78px));background:linear-gradient(135deg,#0a160b 0%,#071008 58%,#0a1813 100%);border-bottom:1px solid #294532}
+.field-documentation-head>div{max-width:850px}.field-documentation-head h2{font-size:clamp(32px,5vw,58px)}.field-documentation-head p:last-child{max-width:760px;font-size:16px;line-height:1.65}.field-documentation-close{width:auto;min-height:38px;padding:0 13px;margin-top:20px;font:600 11px 'Fira Code',monospace;letter-spacing:.02em}
+.field-documentation-layout{display:grid;grid-template-columns:242px minmax(0,1fr);align-items:start;min-height:calc(100dvh - 58px);height:auto;background:#070c07}
+.field-documentation-nav{position:fixed;top:58px;bottom:0;left:max(0px,calc((100vw - 1500px) / 2));z-index:20;display:grid;width:242px;box-sizing:border-box;gap:0;align-self:start;max-height:none;padding:28px 16px;border-right:1px solid #253c2b;background:#09120a;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.field-documentation-nav .eyebrow{margin:0 8px 11px;color:#8efff2;font-size:10px}.field-documentation-nav a{display:block;padding:10px 8px;border-left:2px solid transparent;color:#b8cabb;font-size:13px;line-height:1.35;text-decoration:none}.field-documentation-nav a:hover,.field-documentation-nav a:focus-visible,.field-documentation-nav a[aria-current="location"]{border-left-color:#a5f272;background:#101e11;color:#d8f7c5;outline:none}.field-documentation-nav-note{display:flex;align-items:center;gap:8px;margin:22px 8px 0;padding-top:14px;border-top:1px solid #1e3322;color:#92a995;font:10px/1.4 'Fira Code',monospace}
+.field-documentation-body{grid-column:2;max-width:1000px;width:100%;margin:0 auto;overflow:visible;padding:clamp(30px,5vw,70px) clamp(22px,5vw,80px)}.field-documentation-body section{scroll-margin-top:82px;margin-bottom:42px;padding-bottom:30px;border-bottom-color:#284331}.field-documentation-body section:last-child{margin-bottom:0}.field-documentation-body h3{margin-bottom:14px;font-size:clamp(20px,2.4vw,28px);letter-spacing:-.025em}.field-documentation-body p,.field-documentation-body li{font-size:15px;line-height:1.75}.field-documentation-body p{max-width:860px}.field-documentation-body .field-documentation-table{margin-top:17px}.field-documentation-foot{padding:16px clamp(22px,5vw,78px);background:#0a140b}
+@media(max-width:760px){.writeups-standalone-shell.documentation-view .field-report-bar{position:sticky}.field-documentation-head{display:block;padding:28px 16px 22px}.field-documentation-head>div{max-width:none}.field-documentation-head p:last-child{font-size:14px}.field-documentation-close{display:inline-flex;width:auto;max-width:100%;margin-top:16px}.field-documentation-layout{display:block}.field-documentation-nav{position:sticky;top:56px;z-index:10;display:flex;align-items:center;gap:8px;min-height:0;padding:9px 12px;overflow-x:auto;border-right:0;border-bottom:1px solid #253c2b;scrollbar-width:none}.field-documentation-nav::-webkit-scrollbar{display:none}.field-documentation-nav .eyebrow{flex:0 0 auto;margin:0 8px 0 0}.field-documentation-nav a{flex:0 0 auto;padding:8px 9px;border:1px solid #294331;font-size:11px;white-space:nowrap}.field-documentation-nav a:hover,.field-documentation-nav a:focus-visible{border-left-color:#a5f272}.field-documentation-nav-note{display:none}.field-documentation-body{padding:30px 16px}.field-documentation-body p,.field-documentation-body li{font-size:14px;line-height:1.65}.field-documentation-foot{padding:13px 16px}.writeups-standalone-shell.documentation-view .language-switch button{min-width:36px;min-height:40px;padding-inline:7px}}
+.field-doc-teaser-link{justify-self:start;min-height:32px;padding:0 10px;border:1px solid #4b7660;background:#0e2118;color:#baff9b;font:600 10px 'Fira Code',monospace;text-decoration:none;display:inline-flex;align-items:center}.field-doc-teaser-link:hover{border-color:#a5f272;background:#142b18;color:#d0ffae}
+
+/* MAVI reasoning highlights. Wrappers are additive: source wording and commands stay untouched. */
+.mavi-highlight{display:inline;padding:.08em .26em;border-radius:.28em;box-decoration-break:clone;-webkit-box-decoration-break:clone;transition:background-color .18s ease,box-shadow .18s ease;color:inherit}
+.mavi-highlight--observation{background:rgba(61,157,255,.16);box-shadow:inset 0 -1px rgba(103,186,255,.78)}
+.mavi-highlight--hypothesis{background:rgba(255,201,72,.16);box-shadow:inset 0 -1px rgba(255,214,100,.82)}
+.mavi-highlight--insight{background:rgba(177,112,255,.17);box-shadow:inset 0 -1px rgba(203,157,255,.82)}
+.mavi-highlight--false-lead{background:rgba(255,87,87,.16);box-shadow:inset 0 -1px rgba(255,128,128,.84)}
+.mavi-highlight--strategy{background:rgba(255,157,61,.17);box-shadow:inset 0 -1px rgba(255,181,96,.84)}
+.mavi-highlight--validation{background:rgba(89,221,135,.16);box-shadow:inset 0 -1px rgba(126,239,158,.82)}
+.mavi-auto-highlight{display:block;margin-block:8px;padding:7px 10px;border-left:2px solid currentColor;border-radius:0 4px 4px 0}
+.mavi-auto-highlight--observation{border-left-color:#4ca9ff;background:rgba(61,157,255,.08)}
+.mavi-auto-highlight--hypothesis{border-left-color:#ffd15a;background:rgba(255,201,72,.08)}
+.mavi-auto-highlight--insight{border-left-color:#bd80ff;background:rgba(177,112,255,.08)}
+.mavi-auto-highlight--false-lead{border-left-color:#ff7474;background:rgba(255,87,87,.08)}
+.mavi-auto-highlight--strategy{border-left-color:#ffab60;background:rgba(255,157,61,.08)}
+.mavi-auto-highlight--validation{border-left-color:#70e994;background:rgba(89,221,135,.08)}
+.mavi-highlight-legend{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0 0 14px;padding:10px 12px;border:1px solid #253d2a;background:#091209;color:#b9c9ba;font:10px/1.4 'Fira Code',monospace;letter-spacing:.02em}
+.writeup-highlight-legend-slot{margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid #1c3020}
+.writeup-highlight-legend-slot .mavi-highlight-legend{align-items:center;margin:0;padding:8px 11px;border-color:#203a27;background:rgba(9,18,9,.72);opacity:.92}
+.mavi-highlight-legend__title{margin-right:4px;color:#8fa994;font:600 9px/1.4 'Fira Code',monospace;letter-spacing:.1em;white-space:nowrap}
+.mavi-highlight-legend__item{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.mavi-highlight-legend__swatch{width:8px;height:8px;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+.mavi-highlight-legend__swatch--observation{background:#4ca9ff}.mavi-highlight-legend__swatch--hypothesis{background:#ffd15a}.mavi-highlight-legend__swatch--insight{background:#bd80ff}.mavi-highlight-legend__swatch--false-lead{background:#ff7474}.mavi-highlight-legend__swatch--strategy{background:#ffab60}.mavi-highlight-legend__swatch--validation{background:#70e994}
+.writeup-embedded .mavi-highlight-legend{margin:0 0 16px;background:#081008;border-color:#294b31}
+@media(prefers-color-scheme:light){.mavi-highlight--observation{background:rgba(29,122,212,.13);box-shadow:inset 0 -1px #1d7ad4}.mavi-highlight--hypothesis{background:rgba(214,150,0,.15);box-shadow:inset 0 -1px #c58a00}.mavi-highlight--insight{background:rgba(116,57,198,.13);box-shadow:inset 0 -1px #7439c6}.mavi-highlight--false-lead{background:rgba(205,36,36,.12);box-shadow:inset 0 -1px #cd2424}.mavi-highlight--strategy{background:rgba(212,105,0,.13);box-shadow:inset 0 -1px #d46900}.mavi-highlight--validation{background:rgba(20,145,64,.13);box-shadow:inset 0 -1px #149140}.mavi-highlight-legend{background:#f4f8f2;border-color:#c9d8c8;color:#304033}}
+@media(max-width:620px){.mavi-highlight-legend{gap:6px;padding:9px 10px;font-size:9px}.mavi-highlight{padding-inline:.18em}}
+@media(max-width:620px){.writeup-highlight-legend-slot{margin-bottom:14px;padding-bottom:10px}.writeup-highlight-legend-slot .mavi-highlight-legend{gap:5px 7px}.mavi-highlight-legend__title{flex-basis:100%;margin-right:0}}
+
+/* Responsive field-report polish: keep the rails compact and give the central
+   writeup the space and reading markers it needs on wide displays. */
+.field-report>.writeup-workspace{grid-template-columns:minmax(245px,340px) minmax(0,1fr) minmax(205px,300px)}
+.field-report .writeup-highlight-legend-slot{width:100%;margin:0 0 22px;padding:0 0 14px;border-bottom:1px solid #263a2a}
+.field-report .writeup-highlight-legend-slot .mavi-highlight-legend{gap:10px 16px;padding:12px 15px;font:13px/1.5 'Fira Code',monospace;letter-spacing:.015em;opacity:1}
+.field-report .writeup-highlight-legend-slot .mavi-highlight-legend__title{font-size:11px;color:#b5d0b8}
+.field-report .writeup-highlight-legend-slot .mavi-highlight-legend__item{gap:7px}
+.field-report .writeup-highlight-legend-slot .mavi-highlight-legend__swatch{width:11px;height:11px}
+@media(min-width:2200px){.field-report>.writeup-workspace{grid-template-columns:minmax(260px,360px) minmax(0,1fr) minmax(220px,320px)}.field-report .writeup-detail{padding-inline:clamp(34px,3.2vw,76px)}.field-report .writeup-toc{padding-inline:18px}.field-report .writeup-toc>a{font-size:13px}.field-report .writeup-toc-subsections a{font-size:11px}}
+@media(max-width:1150px){.field-report .writeup-highlight-legend-slot .mavi-highlight-legend{font-size:12px;gap:8px 12px}}
+@media(max-width:1200px){.field-report>.writeup-workspace{grid-template-columns:minmax(245px,340px) minmax(0,1fr)}.field-report .writeup-toc{display:none}}
+@media(max-width:1150px){.field-report>.writeup-workspace{grid-template-columns:minmax(245px,340px) minmax(0,1fr)}}
+@media(max-width:900px){.field-report>.writeup-workspace{grid-template-columns:minmax(210px,34vw) minmax(0,1fr)}}
+@media(max-width:620px){.field-report>.writeup-workspace{grid-template-columns:1fr}.field-report .writeup-highlight-legend-slot{margin-bottom:16px;padding-bottom:10px}.field-report .writeup-highlight-legend-slot .mavi-highlight-legend{gap:7px 10px;padding:11px 12px;font-size:12px}.field-report .writeup-highlight-legend-slot .mavi-highlight-legend__title{flex-basis:100%;font-size:10px}.field-report .writeup-highlight-legend-slot .mavi-highlight-legend__swatch{width:10px;height:10px}}
+
+/* Highlight contrast pass: keep the six category colours readable against
+   the dark field-report surface without turning the article into a rainbow. */
+.field-report .mavi-highlight{color:#f1fff3;font-weight:600;text-shadow:0 0 8px rgba(177,255,194,.14)}
+.field-report .mavi-highlight--observation{background:rgba(61,157,255,.29);box-shadow:inset 0 -2px #76c2ff,0 0 0 1px rgba(118,194,255,.22)}
+.field-report .mavi-highlight--hypothesis{background:rgba(255,201,72,.28);box-shadow:inset 0 -2px #ffe08a,0 0 0 1px rgba(255,224,138,.2)}
+.field-report .mavi-highlight--insight{background:rgba(177,112,255,.29);box-shadow:inset 0 -2px #d4a9ff,0 0 0 1px rgba(212,169,255,.2)}
+.field-report .mavi-highlight--false-lead{background:rgba(255,87,87,.28);box-shadow:inset 0 -2px #ff9b9b,0 0 0 1px rgba(255,155,155,.2)}
+.field-report .mavi-highlight--strategy{background:rgba(255,157,61,.29);box-shadow:inset 0 -2px #ffc080,0 0 0 1px rgba(255,192,128,.2)}
+.field-report .mavi-highlight--validation{background:rgba(89,221,135,.28);box-shadow:inset 0 -2px #9affb6,0 0 0 1px rgba(154,255,182,.2)}
+.field-report .mavi-auto-highlight{color:#eaf8ed!important;font-weight:500;border-left-width:3px;box-shadow:0 0 0 1px rgba(183,255,196,.1)}
+.field-report .mavi-auto-highlight--observation{background:rgba(61,157,255,.16)}
+.field-report .mavi-auto-highlight--hypothesis{background:rgba(255,201,72,.16)}
+.field-report .mavi-auto-highlight--insight{background:rgba(177,112,255,.16)}
+.field-report .mavi-auto-highlight--false-lead{background:rgba(255,87,87,.16)}
+.field-report .mavi-auto-highlight--strategy{background:rgba(255,157,61,.16)}
+.field-report .mavi-auto-highlight--validation{background:rgba(89,221,135,.16)}
+
+/* Unified write-up template.  These rules intentionally target the shared
+   embedded surface, not individual challenge files, so new write-ups inherit
+   the same hierarchy, rhythm and block language automatically. */
+.field-report .detail-writeup-section .writeup-embedded{
+  --wt-bg:#070d08;--wt-surface:#0a150c;--wt-surface-2:#0e1d11;--wt-surface-3:#122518;
+  --wt-line:#294733;--wt-line-strong:#456e4b;--wt-text:#edf6ee;--wt-muted:#c1d0c3;--wt-soft:#9fb2a2;
+  --wt-accent:var(--challenge-accent,#a8f078);display:block;box-sizing:border-box;width:100%;
+  background:var(--wt-bg)!important;color:var(--wt-text)!important;font:15px/1.72 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  color-scheme:dark;overflow:visible
+}
+.field-report .detail-writeup-section .writeup-embedded main{width:100%;max-width:none;margin:0;padding:30px clamp(16px,4vw,56px) 64px;box-sizing:border-box}
+.field-report .detail-writeup-section .writeup-embedded .mode.on{display:block;max-width:100%;animation:writeup-mode-in .2s ease-out both}
+.field-report .detail-writeup-section .writeup-embedded .mode.on>*{max-width:100%;box-sizing:border-box}
+.field-report .detail-writeup-section .writeup-embedded .mode h1,
+.field-report .detail-writeup-section .writeup-embedded .mode h2,
+.field-report .detail-writeup-section .writeup-embedded .mode h3,
+.field-report .detail-writeup-section .writeup-embedded .mode h4,
+.field-report .detail-writeup-section .writeup-embedded .mode h5{color:var(--wt-accent)!important;font-family:inherit;line-height:1.2;letter-spacing:-.018em;text-wrap:balance}
+.field-report .detail-writeup-section .writeup-embedded .mode h1{margin:0 0 26px;font-size:clamp(28px,4vw,46px);font-weight:800}
+.field-report .detail-writeup-section .writeup-embedded .mode h2{margin:42px 0 18px;padding:0 0 11px;border-bottom:1px solid var(--wt-accent);font-size:clamp(22px,3vw,32px);font-weight:800}
+.field-report .detail-writeup-section .writeup-embedded .mode h3{margin:32px 0 13px;padding-left:12px;border-left:3px solid var(--wt-accent);font-size:clamp(18px,2.2vw,24px);font-weight:700}
+.field-report .detail-writeup-section .writeup-embedded .mode h4{margin:26px 0 10px;font-size:16px;font-weight:700}
+.field-report .detail-writeup-section .writeup-embedded .mode h5{margin:20px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.field-report .detail-writeup-section .writeup-embedded .mode p{max-width:78ch;margin:0 0 18px;color:var(--wt-muted)!important;line-height:1.78}
+.field-report .detail-writeup-section .writeup-embedded .mode ul,
+.field-report .detail-writeup-section .writeup-embedded .mode ol{max-width:78ch;margin:0 0 22px;padding-left:1.55rem;color:var(--wt-muted);line-height:1.72}
+.field-report .detail-writeup-section .writeup-embedded .mode li{margin:0 0 9px;padding-left:5px}
+.field-report .detail-writeup-section .writeup-embedded .mode li::marker{color:var(--wt-accent);font-weight:700}
+.field-report .detail-writeup-section .writeup-embedded .mode a{color:#8fe9df;text-underline-offset:3px}
+.field-report .detail-writeup-section .writeup-embedded .mode strong{color:#edf8ee;font-weight:700}
+.field-report .detail-writeup-section .writeup-embedded .mode em{color:#d8f3b9}
+
+/* One card language for observations, results, warnings and step-by-step work. */
+.field-report .detail-writeup-section .writeup-embedded .mode .etape,
+.field-report .detail-writeup-section .writeup-embedded .mode .boite,
+.field-report .detail-writeup-section .writeup-embedded .mode .nt,
+.field-report .detail-writeup-section .writeup-embedded .mode .win,
+.field-report .detail-writeup-section .writeup-embedded .mode .encadre,
+.field-report .detail-writeup-section .writeup-embedded .mode .public{box-sizing:border-box;max-width:100%;margin:22px 0;padding:0;border:1px solid var(--wt-line-strong);border-radius:6px;background:var(--wt-surface);color:var(--wt-muted);box-shadow:0 10px 26px rgba(0,0,0,.15)}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape>.tt{display:flex;align-items:baseline;gap:12px;min-height:42px;margin:0;padding:10px 15px;border-bottom:1px solid var(--wt-line);background:var(--wt-surface-2);color:var(--wt-text)}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape>.tt b{flex:0 0 auto;color:var(--wt-accent)!important;font-size:24px;line-height:1}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape>.tt span{color:var(--wt-text)!important;font-weight:700}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape>.cp{min-width:0;padding:16px 17px 18px}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape>.cp p{margin:0 0 14px}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape>.cp p:last-child{margin-bottom:0}
+.field-report .detail-writeup-section .writeup-embedded .mode .boite,
+.field-report .detail-writeup-section .writeup-embedded .mode .nt,
+.field-report .detail-writeup-section .writeup-embedded .mode .win,
+.field-report .detail-writeup-section .writeup-embedded .mode .encadre,
+.field-report .detail-writeup-section .writeup-embedded .mode .public{padding:16px 18px}
+.field-report .detail-writeup-section .writeup-embedded .mode .boite .t,
+.field-report .detail-writeup-section .writeup-embedded .mode .nt h3,
+.field-report .detail-writeup-section .writeup-embedded .mode .public b{display:block;margin:0 0 9px;color:#c8ff9b!important;font:700 10px/1.35 "Fira Code",monospace;letter-spacing:.1em;text-transform:uppercase}
+
+/* Commands, outputs and tables share a single technical surface. */
+.field-report .detail-writeup-section .writeup-embedded .mode pre,
+.field-report .detail-writeup-section .writeup-embedded .mode .ligne-cmd,
+.field-report .detail-writeup-section .writeup-embedded .mode .cmd,
+.field-report .detail-writeup-section .writeup-embedded .mode .script{max-width:100%;margin:16px 0;padding:14px 16px;box-sizing:border-box;overflow:auto;border:1px solid #294a32;border-radius:4px;background:#050a06!important;color:#dff4e2!important;font:12.5px/1.6 "IBM Plex Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.field-report .detail-writeup-section .writeup-embedded .mode code:not(pre code){padding:.12em .35em;border:1px solid #294a32;border-radius:3px;background:#0b1b10;color:#d6ffad;font:inherit;font-size:.92em}
+.field-report .detail-writeup-section .writeup-embedded .mode .tbl{max-width:100%;margin:22px 0;overflow-x:auto;border:1px solid var(--wt-line-strong);border-radius:5px;background:var(--wt-surface)}
+.field-report .detail-writeup-section .writeup-embedded .mode table{width:100%;min-width:540px;border-collapse:collapse;color:var(--wt-muted);font-size:13px}
+.field-report .detail-writeup-section .writeup-embedded .mode>table{min-width:0;width:100%;max-width:100%;table-layout:fixed}
+.field-report .detail-writeup-section .writeup-embedded .mode>table th,
+.field-report .detail-writeup-section .writeup-embedded .mode>table td{overflow-wrap:anywhere;word-break:break-word}
+.field-report .detail-writeup-section .writeup-embedded .mode th{padding:11px 13px;background:var(--wt-surface-2);border-bottom:1px solid var(--wt-line-strong);color:#d8ffb9;text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.field-report .detail-writeup-section .writeup-embedded .mode td{padding:10px 13px;border-bottom:1px solid var(--wt-line);vertical-align:top}
+.field-report .detail-writeup-section .writeup-embedded .mode tbody tr:last-child td{border-bottom:0}
+.field-report .detail-writeup-section .writeup-embedded .mode tbody tr:nth-child(even){background:rgba(142,255,154,.035)}
+.field-report .detail-writeup-section .writeup-embedded .mode .chiffres{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:22px 0}
+.field-report .detail-writeup-section .writeup-embedded .mode .chiffres>*{min-width:0;padding:13px 14px;border:1px solid var(--wt-line-strong);border-radius:4px;background:var(--wt-surface-2)}
+
+/* Semantic transitions and result badges are consistent across source eras. */
+.field-report .detail-writeup-section .writeup-embedded .mode .barre,
+.field-report .detail-writeup-section .writeup-embedded .mode .rub,
+.field-report .detail-writeup-section .writeup-embedded .mode .inter{height:1px;margin:28px 0;border:0;background:linear-gradient(90deg,transparent,var(--wt-line-strong),transparent)}
+.field-report .detail-writeup-section .writeup-embedded .mode .answer,
+.field-report .detail-writeup-section .writeup-embedded .mode .flag,
+.field-report .detail-writeup-section .writeup-embedded .mode .ok{display:inline-flex;align-items:center;max-width:100%;margin:8px 0;padding:7px 10px;border:1px solid #4c9e61;border-radius:4px;background:#0c2513;color:#c7ffb4!important;font:600 12px/1.45 "Fira Code",monospace;overflow-wrap:anywhere}
+.field-report .detail-writeup-section .writeup-embedded .menu,
+.field-report .detail-writeup-section .writeup-embedded .menu-in{box-sizing:border-box;width:100%;max-width:100%;min-width:0}
+.field-report .detail-writeup-section .writeup-embedded .menu-in{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.field-report .detail-writeup-section .writeup-embedded .menu .invite{box-sizing:border-box;min-width:0;max-width:100%;flex:1 1 220px;overflow-x:auto}
+.field-report .detail-writeup-section .writeup-embedded .menu button{box-sizing:border-box;min-width:0;max-width:100%;flex:0 1 auto;white-space:normal;overflow-wrap:anywhere}
+
+@media(max-width:760px){
+  .field-report .detail-writeup-section .writeup-embedded main{padding:24px 14px 48px}
+  .field-report .detail-writeup-section .writeup-embedded .mode h2{margin-top:32px}
+  .field-report .detail-writeup-section .writeup-embedded .mode .etape>.tt{align-items:flex-start;flex-wrap:wrap;gap:6px 10px}
+  .field-report .detail-writeup-section .writeup-embedded .mode .boite,.field-report .detail-writeup-section .writeup-embedded .mode .nt,.field-report .detail-writeup-section .writeup-embedded .mode .win,.field-report .detail-writeup-section .writeup-embedded .mode .encadre,.field-report .detail-writeup-section .writeup-embedded .mode .public{padding:13px 14px}
+  .field-report .detail-writeup-section .writeup-embedded .mode table{min-width:480px}
+  .field-report .detail-writeup-section .writeup-embedded .mode>table{min-width:0;width:100%;table-layout:fixed}
+}
+body.theme-light .field-report .mavi-highlight-legend{background:#f1f8f1!important;border-color:#9abc9f!important;color:#213b26!important}
+body.theme-light .field-report .mavi-highlight-legend__title,
+body.theme-light .field-report .mavi-highlight-legend__item{color:#213b26!important}
+body.theme-light .field-report .detail-heading h3{color:#142117!important}
+body.theme-light .field-report .detail-section-heading h4{color:#1c3821!important}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode h2,
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode h3,
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode h4,
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode h5{color:#17351f!important}
+
+/* Ultra-wide screens should gain breathing room, not turn every table and
+   paragraph into a 2,600px rail. Keep the three-column report intact while
+   giving the reading column a deliberate max measure and a shared centerline. */
+@media(min-width:1800px){
+  .field-report .writeup-detail>:is(.writeup-highlight-legend-slot,.detail-heading,.detail-section,.detail-pager,.writeup-detail-empty){width:min(100%,2200px);margin-inline:auto}
+  .field-report .writeup-highlight-legend-slot .mavi-highlight-legend{width:100%;box-sizing:border-box}
+  .field-report .detail-writeup-section .writeup-embedded{width:100%;max-width:100%;margin-inline:auto}
+}
+@media(max-width:480px){
+  .field-report .detail-writeup-section .writeup-embedded{font-size:14px}
+  .field-report .detail-writeup-section .writeup-embedded main{padding-inline:11px}
+  .field-report .detail-writeup-section .writeup-embedded .mode h1{font-size:28px}
+  .field-report .detail-writeup-section .writeup-embedded .mode .chiffres{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field-report .detail-writeup-section .writeup-embedded .mode pre,.field-report .detail-writeup-section .writeup-embedded .mode .ligne-cmd{font-size:11.5px;padding:11px 12px}
+}
+/* The light variant is opt-in through the site's existing body.theme-light
+   hook, so it remains available even when the OS/browser prefers dark mode. */
+body.theme-light .field-report .detail-writeup-section .writeup-embedded{--wt-bg:#f6faf6;--wt-surface:#fff;--wt-surface-2:#eef6ee;--wt-surface-3:#e5f0e6;--wt-line:#c8dccb;--wt-line-strong:#9abc9f;--wt-text:#142117;--wt-muted:#344b38;--wt-soft:#5e7562;color-scheme:light;background:var(--wt-bg)!important;color:var(--wt-text)!important}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode pre,body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode .ligne-cmd,body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode .cmd{background:#edf5ee!important;color:#203a27!important}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode code:not(pre code){background:#e8f3e9;color:#27542d}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode th{color:#24522b!important}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode h4{color:var(--wt-accent)!important}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode h5{color:var(--wt-accent)!important}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode a{color:#126b63}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode .answer,
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode .flag,
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode .ok{background:#e8f6e9;color:#1e5729!important;border-color:#6ca374}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .writeup-source-header,
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .menu{background:#edf6ee!important;color:#29442e!important;border-color:#b4ceb6!important}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .writeup-source-header pre,
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .writeup-source-header .boot{background:#e4f0e6!important;color:#203a27!important;border-color:#aac7ad!important}
+body.theme-light .field-report .mavi-highlight{color:#17261a!important;text-shadow:none}
+body.theme-light .field-report .mavi-highlight--observation{background:rgba(29,122,212,.16);box-shadow:inset 0 -2px #1d7ad4,0 0 0 1px rgba(29,122,212,.2)}
+body.theme-light .field-report .mavi-highlight--hypothesis{background:rgba(197,138,0,.18);box-shadow:inset 0 -2px #b37a00,0 0 0 1px rgba(179,122,0,.2)}
+body.theme-light .field-report .mavi-highlight--insight{background:rgba(116,57,198,.16);box-shadow:inset 0 -2px #7439c6,0 0 0 1px rgba(116,57,198,.2)}
+body.theme-light .field-report .mavi-highlight--false-lead{background:rgba(205,36,36,.15);box-shadow:inset 0 -2px #bd2424,0 0 0 1px rgba(189,36,36,.2)}
+body.theme-light .field-report .mavi-highlight--strategy{background:rgba(212,105,0,.16);box-shadow:inset 0 -2px #c45f00,0 0 0 1px rgba(196,95,0,.2)}
+body.theme-light .field-report .mavi-highlight--validation{background:rgba(20,145,64,.16);box-shadow:inset 0 -2px #149140,0 0 0 1px rgba(20,145,64,.2)}
+body.theme-light .field-report .mavi-auto-highlight{color:#17261a!important;text-shadow:none}
+body.theme-light .field-report .mavi-highlight-legend{background:#f4f8f2;border-color:#c9d8c8;color:#304033}
+
+/* Personal notes use one invariant two-card language everywhere: a short
+   À RETENIR card followed by a CHEATSHEET card. Older entries used .nt,
+   .personal-note-close or .boite for the same content; normalize those
+   wrappers here without touching the authored prose or commands. */
+.field-report .detail-notes-rich{--wt-surface:#0a150c;--wt-line-strong:#456e4b;--wt-muted:#c1d0c3;--wt-accent:#a8f078}
+.field-report .detail-notes-rich .personal-notes-sequence>.personal-note-close,
+.field-report .detail-notes-rich .personal-notes-sequence>.boite,
+.field-report .detail-notes-rich .personal-notes-sequence>.nt{box-sizing:border-box;width:100%;max-width:100%;margin:0;padding:16px 18px;border:1px solid var(--wt-line-strong)!important;border-left:3px solid var(--wt-accent)!important;border-radius:3px;background:var(--wt-surface)!important;color:var(--wt-muted);box-shadow:none}
+.field-report .detail-notes-rich .personal-notes-sequence>.personal-note-close+ .personal-note-close,
+.field-report .detail-notes-rich .personal-notes-sequence>.boite+ .boite,
+.field-report .detail-notes-rich .personal-notes-sequence>.boite+ .nt,
+.field-report .detail-notes-rich .personal-notes-sequence>.nt+ .boite{margin-top:16px}
+.field-report .detail-notes-rich .personal-notes-sequence>.personal-note-close h5,
+.field-report .detail-notes-rich .personal-notes-sequence>.nt h3.h1,
+.field-report .detail-notes-rich .personal-notes-sequence>.boite>.t{display:block;margin:0 0 10px;padding:0;border:0!important;color:#c8ff9b!important;font:700 10px/1.35 "Fira Code",monospace;letter-spacing:.1em;text-transform:uppercase}
+.field-report .detail-notes-rich .personal-notes-sequence>.personal-note-close p,
+.field-report .detail-notes-rich .personal-notes-sequence>.boite p{margin:0;color:var(--wt-muted);line-height:1.72}
+.field-report .detail-notes-rich :is(p,li,td,th,code){overflow-wrap:anywhere;word-break:break-word}
+.field-report .writeup-embedded :is(p,li,td,th,code){overflow-wrap:anywhere;word-break:break-word}
+.field-report .detail-notes-rich .personal-notes-sequence>.nt pre,
+.field-report .detail-notes-rich .personal-notes-sequence>.personal-note-close pre,
+.field-report .detail-notes-rich .personal-notes-sequence>.boite pre{max-width:100%;margin:0;padding:13px 14px;box-sizing:border-box;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#050a06!important;border:1px solid #294a32;color:#dff4e2;font:12px/1.6 "IBM Plex Mono",ui-monospace,monospace}
+body.theme-light .field-report .detail-notes-rich .personal-notes-sequence>.personal-note-close,
+body.theme-light .field-report .detail-notes-rich .personal-notes-sequence>.boite,
+body.theme-light .field-report .detail-notes-rich .personal-notes-sequence>.nt{background:var(--wt-surface)!important;color:var(--wt-muted)}
+body.theme-light .field-report .detail-notes-rich{--wt-surface:#fff;--wt-line-strong:#9abc9f;--wt-muted:#344b38;--wt-accent:#3f9d4a}
+body.theme-light .field-report .detail-notes-rich .personal-notes-sequence>.nt pre,
+body.theme-light .field-report .detail-notes-rich .personal-notes-sequence>.personal-note-close pre{background:#edf5ee!important;color:#203a27;border-color:#aac7ad}
+
+/* Some embedded templates carry their personal notes inside
+   .writeup-embedded rather than .detail-notes-rich.  Give those cards the
+   exact same shell as every other write-up, so the authored notes do not
+   change appearance from one challenge family to another. */
+.field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> :is(.personal-note-close,.boite,.nt){
+  box-sizing:border-box;width:100%;max-width:100%;margin:0;padding:16px 18px;
+  border:1px solid #456e4b!important;border-left:3px solid #a8f078!important;
+  border-radius:3px;background:#0a150c!important;color:#c1d0c3;box-shadow:none
+}
+.field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> :is(.personal-note-close,.boite,.nt)+ :is(.personal-note-close,.boite,.nt){margin-top:16px}
+.field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> .boite>.t,
+.field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> .nt h3.h1,
+.field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> .personal-note-close h5{
+  display:block;margin:0 0 10px;padding:0;border:0!important;color:#c8ff9b!important;
+  font:700 10px/1.35 "Fira Code",monospace;letter-spacing:.1em;text-transform:uppercase
+}
+.field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> :is(.personal-note-close,.boite,.nt) p{margin:0;color:#c1d0c3;line-height:1.72}
+.field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> :is(.personal-note-close,.boite,.nt) pre{max-width:100%;margin:0;padding:13px 14px;box-sizing:border-box;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#050a06!important;border:1px solid #294a32;color:#dff4e2;font:12px/1.6 "IBM Plex Mono",ui-monospace,monospace}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> :is(.personal-note-close,.boite,.nt){background:#fff!important;color:#344b38}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> :is(.personal-note-close,.boite,.nt) p{color:#344b38}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .personal-notes-sequence> :is(.personal-note-close,.boite,.nt) pre{background:#edf5ee!important;color:#203a27;border-color:#aac7ad}
+
+@media(max-width:1600px){
+  .field-report .writeup-embedded .ligne,
+  .field-report .writeup-embedded .ligne b,
+  .field-report .writeup-embedded .ligne code{
+    max-width:100%;
+    white-space:pre-wrap!important;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .field-report .writeup-embedded .banniere{
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+  }
+}
+
+/* Markdown-like code blocks: compact, readable and split by authored steps. */
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.etape,.boite,.nt,.win,.encadre){
+  width:100%;
+  max-width:100%;
+}
+.field-report .detail-writeup-section .writeup-embedded .code-block-stack{
+  display:grid;
+  gap:14px;
+  width:100%;
+  max-width:100%;
+  margin:20px 0;
+}
+.field-report .detail-writeup-section .writeup-embedded .code-block-step{
+  display:grid;
+  gap:7px;
+  min-width:0;
+  width:100%;
+}
+.field-report .detail-writeup-section .writeup-embedded .code-block-note{
+  margin:0;
+  padding:8px 11px;
+  border-left:2px solid #8eea72;
+  border-top:1px solid #29432c;
+  border-right:1px solid #29432c;
+  border-bottom:1px solid #29432c;
+  border-radius:4px;
+  background:#071208;
+  color:#9fb4a3;
+  font:600 12px/1.45 "Fira Code",ui-monospace,monospace;
+  letter-spacing:.01em;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted{
+  position:relative;
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  margin:0;
+  padding:40px 16px 15px;
+  overflow:auto;
+  border:1px solid #344a3a;
+  border-radius:6px;
+  background:#0b1115!important;
+  color:#d9e8db!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.16);
+  font:13px/1.58 "Fira Code",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  tab-size:4;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted .code-lang-badge{
+  position:absolute;
+  inset:0 0 auto;
+  display:block;
+  width:auto;
+  max-width:none;
+  margin:0;
+  padding:7px 11px;
+  border:0;
+  border-bottom:1px solid #29432c;
+  border-radius:5px 5px 0 0;
+  background:#071208;
+  color:var(--code-accent,#a5f272);
+  text-align:left;
+  font:700 9px/1.2 "Fira Code",ui-monospace,monospace;
+  letter-spacing:.09em;
+}
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-bash{--code-accent:#a5f272}
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-python{--code-accent:#ffd866}
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-powershell{--code-accent:#7fdcff}
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-json{--code-accent:#7fdcff}
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-text,
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-output{--code-accent:#c7d5c9}
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-mixed .code-lang-badge{background:#211a08;color:#ffc857;border-bottom-color:#6c5220}
+.field-report .detail-writeup-section .writeup-embedded pre.code-language-output .code-lang-badge{background:#0c130d;color:#a9beac}
+.field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted .code-content{
+  display:block;
+  min-width:0;
+  margin:0;
+  padding:0;
+  color:inherit;
+  font:inherit;
+  white-space:inherit;
+}
+@media(max-width:760px){
+  .field-report .detail-writeup-section .writeup-embedded .code-block-stack{width:100%;gap:12px;margin:16px 0}
+  .field-report .detail-writeup-section .writeup-embedded .code-block-note{font-size:11px;line-height:1.42}
+  .field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted{width:100%;font-size:11.5px;line-height:1.52;padding:38px 12px 12px}
+}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .code-block-note{border-color:#b9cbbd;background:#edf5ee;color:#31503a}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted{border-color:#b9cbbd;background:#edf5ee!important;color:#203a27!important;box-shadow:0 8px 20px rgba(23,55,30,.1)}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted .code-lang-badge{border-bottom-color:#b9cbbd;background:#e4f0e6}
+
+/* Use the complete available reading column; the viewport and its parent grid
+   remain the only width limits. */
+.field-report .detail-writeup-section .writeup-embedded .mode p,
+.field-report .detail-writeup-section .writeup-embedded .mode ul,
+.field-report .detail-writeup-section .writeup-embedded .mode ol{
+  width:100%;
+  max-width:100%;
+}
+
+/* Responsive embedded material: terminal lines and ASCII headers are content,
+   not layout rails. Let them reflow or scroll inside their own surface so they
+   never push the article column or clip the reader's evidence. */
+@media(max-width:1280px){
+  .field-report .writeup-embedded :is(p,li,td,th,code){overflow-wrap:anywhere;word-break:break-word}
+  .field-report .writeup-embedded .ligne,
+  .field-report .writeup-embedded .ligne b,
+  .field-report .writeup-embedded .ligne code{
+    max-width:100%;
+    white-space:pre-wrap!important;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+  }
+  .field-report .writeup-embedded .banniere{
+    max-width:100%;
+    box-sizing:border-box;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+  }
+}
+@media(max-width:1200px) and (min-width:621px){
+  .field-report .writeup-embedded .menu .invite{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;contain:paint}
+}
+@media(max-width:980px){
+  .field-report .writeup-embedded table{
+    display:block;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%;
+    table-layout:fixed;
+    overflow-x:auto;
+  }
+  .field-report .writeup-embedded table thead,
+  .field-report .writeup-embedded table tbody,
+  .field-report .writeup-embedded table tr{width:100%;max-width:100%}
+  .field-report .writeup-embedded table th,
+  .field-report .writeup-embedded table td{overflow-wrap:anywhere;word-break:break-word}
+}
+
+/* Keep the challenge identity visible outside the embedded article too. */
+.field-report .detail-heading h3,
+.field-report .detail-section-heading h4{color:var(--challenge-accent,#a8f078)!important}
+.field-report .detail-writeup-section .writeup-embedded main{max-width:none!important;margin-left:0!important;margin-right:0!important}
+@media(min-width:901px){.field-report .detail-writeup-section .writeup-embedded main{padding-inline:0}}
+
+/* Unified write-up pass: the embedded challenges come from several source
+   eras, so these rules are the final visual contract shared by every fiche. */
+body:has(.field-report) #matrix{opacity:.16!important}
+body:has(.field-report) #matrixFront{opacity:.08!important}
+.field-report .writeup-embedded .writeup-source-header #pluie{opacity:.14!important}
+.field-report .writeup-embedded .writeup-source-header .boot{position:relative;padding-top:22px}
+.field-report .writeup-embedded .writeup-source-header .boot::before{content:'JOURNAL EMBARQUÉ · ARCHIVE DU WRITE-UP';position:absolute;top:5px;left:0;color:#7c9b80;font:700 9px/1.2 'Fira Code',monospace;letter-spacing:.08em}
+.field-report .mavi-highlight-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 15px;border:1px solid #46634b!important;border-radius:4px;background:#0b170c!important;color:#d9eadb!important;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.field-report .mavi-highlight-legend__title{color:#eff8ef!important;font:700 10px/1.3 'Fira Code',monospace;letter-spacing:.09em;text-transform:uppercase}
+.field-report .mavi-highlight-legend__item{display:inline-flex;align-items:center;gap:6px;color:#d4e7d6!important;font-size:12px;line-height:1.35}
+.field-report .mavi-highlight-legend__swatch{flex:0 0 10px;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 8px currentColor}
+.field-report .detail-writeup-link{display:none!important}
+:lang(fr) .field-report .writeup-toc>a.writeup-toc-writeup{font-size:0}
+:lang(fr) .field-report .writeup-toc>a.writeup-toc-writeup::after{content:'↓ Résolution complète';font-size:12px}
+:lang(pt) .field-report .writeup-toc>a.writeup-toc-writeup{font-size:0}
+:lang(pt) .field-report .writeup-toc>a.writeup-toc-writeup::after{content:'↓ Resolução completa';font-size:12px}
+.field-report .detail-heading h3{color:#f0f5ed!important}
+.field-report .detail-section-heading h4{color:#e5efe6!important}
+.field-report .detail-section-heading span{color:#b8cbb9!important}
+.field-report .detail-writeup-section .writeup-embedded .mode h2,
+.field-report .detail-writeup-section .writeup-embedded .mode h3,
+.field-report .detail-writeup-section .writeup-embedded .mode h4,
+.field-report .detail-writeup-section .writeup-embedded .mode h5{color:#eaf3e9!important}
+.field-report .detail-writeup-section .writeup-embedded .mode h2{border-bottom-color:#527a56}
+.field-report .detail-writeup-section .writeup-embedded .mode h3{border-left-color:var(--challenge-accent,#82e56b)}
+.field-report .detail-writeup-section .writeup-embedded h3::before,
+.field-report .detail-writeup-section .writeup-embedded h3.h1::before,
+.field-report .detail-writeup-section .writeup-embedded h4::before{content:none!important}
+.field-report .detail-writeup-section .writeup-embedded .mode p,
+.field-report .detail-writeup-section .writeup-embedded .mode ul,
+.field-report .detail-writeup-section .writeup-embedded .mode ol{max-width:96ch}
+.field-report .detail-writeup-section .writeup-embedded .mode p{font-size:15px;line-height:1.76}
+.field-report .detail-writeup-section .writeup-embedded .mode li{line-height:1.68}
+.field-report .detail-writeup-section .writeup-embedded .mode pre,
+.field-report .detail-writeup-section .writeup-embedded .mode .ligne-cmd,
+.field-report .detail-writeup-section .writeup-embedded .mode .cmd,
+.field-report .detail-writeup-section .writeup-embedded .mode .script{width:fit-content;min-width:min(100%,28rem);max-width:100%;line-height:1.48}
+.field-report .detail-writeup-section .writeup-embedded .mode pre code{white-space:inherit}
+.field-report .detail-writeup-section .writeup-embedded .mode .code-lang-badge{display:block;width:max-content;max-width:100%;margin:-2px 0 8px;padding:3px 7px;border:1px solid #4c7352;border-radius:2px;background:#102214;color:#caff9e;font:700 9px/1.2 'Fira Code',monospace;letter-spacing:.09em}
+.field-report .detail-writeup-section .writeup-embedded .mode pre[data-code-kind=excerpt] .code-lang-badge{border-color:#bd80ff;background:#20142d;color:#ddbaff}
+.field-report .detail-writeup-section .writeup-embedded .mode pre[data-code-kind=template] .code-lang-badge{border-color:#d89b59;background:#2a1c10;color:#ffd2a2}
+.field-report .detail-writeup-section .writeup-embedded .mode .code-content{display:block;min-width:0;white-space:inherit}
+.field-report .detail-writeup-section .writeup-embedded .mode .boite[data-annotation-kind],
+.field-report .detail-writeup-section .writeup-embedded .mode .encadre[data-annotation-kind],
+.field-report .detail-writeup-section .writeup-embedded .mode .nt[data-annotation-kind]{border-left-width:3px}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=hypothesis]{border-color:#8e7831!important;border-left-color:#ffd15a!important;background:rgba(255,209,90,.07)!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=hypothesis]>.t,
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=hypothesis]>h3{color:#ffd15a!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=false-lead]{border-color:#8f4545!important;border-left-color:#ff7474!important;background:rgba(255,116,116,.06)!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=false-lead]>.t,
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=false-lead]>h3{color:#ff8e8e!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=observation]{border-left-color:#4ca9ff!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=observation]>.t,
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=observation]>h3{color:#79bdff!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=insight]{border-left-color:#bd80ff!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=insight]>.t,
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=insight]>h3{color:#d1a7ff!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=strategy]{border-left-color:#ffab60!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=strategy]>.t,
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=strategy]>h3{color:#ffb873!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=validation]{border-left-color:#70e994!important}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=validation]>.t,
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.encadre,.nt,.win,.public)[data-annotation-kind=validation]>h3{color:#8df3a8!important}
+.field-report .detail-writeup-section .writeup-embedded .mavi-highlight,
+.field-report .detail-writeup-section .writeup-embedded .mavi-auto-highlight{box-decoration-break:clone;-webkit-box-decoration-break:clone;line-height:1.65}
+.field-report .detail-writeup-section .writeup-embedded .mode .barre,
+.field-report .detail-writeup-section .writeup-embedded .mode .rub,
+.field-report .detail-writeup-section .writeup-embedded .mode .inter{margin:34px 0}
+@media(max-width:760px){
+  .field-report .mavi-highlight-legend{align-items:flex-start;gap:7px 10px}
+  .field-report .detail-writeup-section .writeup-embedded .mode pre,
+  .field-report .detail-writeup-section .writeup-embedded .mode .ligne-cmd,
+  .field-report .detail-writeup-section .writeup-embedded .mode .cmd,
+  .field-report .detail-writeup-section .writeup-embedded .mode .script{width:100%;min-width:0;font-size:12px}
+}
+
+/* Final column contract: text and technical surfaces use all space provided
+   by the responsive write-up grid. */
+.field-report .detail-writeup-section .writeup-embedded .mode p,
+.field-report .detail-writeup-section .writeup-embedded .mode ul,
+.field-report .detail-writeup-section .writeup-embedded .mode ol,
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.etape,.boite,.nt,.win,.encadre),
+.field-report .detail-writeup-section .writeup-embedded .code-block-stack,
+.field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted{
+  width:100%;
+  max-width:100%;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode pre[data-code-display-language=script] .code-lang-badge{
+  border-color:#75d95a;
+  background:#102a14;
+  color:#caff9e;
+}
+
+/* Shared reference template: A Little Based established the contract, but the
+   contract now belongs to every write-up and every mode. Content overrides
+   remain challenge-specific; this visual layer is deliberately generic. */
+.field-report .detail-writeup-section .writeup-embedded .mode{
+  width:100%;
+  max-width:100%;
+  margin-inline:auto;
+  font-size:16px;
+  line-height:1.72;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode > h3,
+.field-report .detail-writeup-section .writeup-embedded .mode > .personal-notes-sequence > h3{
+  width:100%;
+  max-width:100%;
+  margin:48px 0 18px;
+  padding:0 0 10px 14px;
+  border-left:3px solid var(--challenge-accent,#a5f272);
+  border-bottom:1px solid #294a32;
+  color:#eff8ef!important;
+  font-size:clamp(21px,2.1vw,30px);
+  line-height:1.22;
+  letter-spacing:-.015em;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode > h3:first-of-type,
+.field-report .detail-writeup-section .writeup-embedded .mode > .personal-notes-sequence > h3:first-of-type{margin-top:8px}
+.field-report .detail-writeup-section .writeup-embedded .mode p,
+.field-report .detail-writeup-section .writeup-embedded .mode ul,
+.field-report .detail-writeup-section .writeup-embedded .mode ol,
+.field-report .detail-writeup-section .writeup-embedded .mode .etape > .cp > p,
+.field-report .detail-writeup-section .writeup-embedded .mode .etape > .cp > ul,
+.field-report .detail-writeup-section .writeup-embedded .mode .etape > .cp > ol{
+  width:100%;
+  max-width:100%;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape{
+  width:100%;
+  max-width:100%;
+  margin:28px 0;
+  border:0;
+  border-top:1px solid #294a32;
+  border-bottom:1px solid #294a32;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape > .tt{
+  min-height:0;
+  padding:13px 0 11px;
+  border:0;
+  border-bottom:1px solid #1d3322;
+  background:transparent;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape > .tt b{
+  color:#a5f272!important;
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape > .tt span{
+  color:#eff8ef!important;
+  font-size:15px;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode .etape > .cp{padding:18px 0 20px}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.duo .boite){
+  border:1px solid #35583b;
+  border-left:3px solid #a5f272;
+  border-radius:4px;
+  background:rgba(11,28,15,.58);
+  box-shadow:none;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode .duo{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  width:100%;
+  max-width:100%;
+  margin:24px 0;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted{
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  white-space:pre-wrap;
+  overflow-x:auto;
+  overflow-wrap:anywhere;
+  background:#000!important;
+  border-color:#29432c;
+}
+.field-report .detail-writeup-section .writeup-embedded .mode .tbl,
+.field-report .detail-writeup-section .writeup-embedded .mode .personal-notes-sequence{width:100%;max-width:100%}
+.field-report .detail-writeup-section .writeup-embedded .mode :is(pre,.ligne-cmd,.cmd,.script){
+  width:100%;
+  max-width:100%;
+  background:#000!important;
+}
+@media(max-width:760px){
+  .field-report .detail-writeup-section .writeup-embedded .mode{font-size:15px}
+  .field-report .detail-writeup-section .writeup-embedded .mode > h3,
+  .field-report .detail-writeup-section .writeup-embedded .mode > .personal-notes-sequence > h3{margin-top:34px}
+  .field-report .detail-writeup-section .writeup-embedded .mode .duo{grid-template-columns:1fr;gap:10px}
+  .field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted{min-width:0;width:100%;max-width:100%;font-size:11.5px}
+}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode .etape{border-color:#bfd4c1}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode :is(.boite,.duo .boite){border-color:#9abc9f;background:#f3f8f3}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode :is(pre,pre.code-highlighted,.ligne-cmd,.cmd,.script){
+  border-color:#29432c!important;
+  background:#000!important;
+  color:#d9e8db!important;
+}
+body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode pre.code-highlighted .code-lang-badge{
+  border-bottom-color:#29432c;
+  background:#071208;
+  color:var(--code-accent,#a5f272);
+}

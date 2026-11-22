@@ -1,0 +1,3 @@
+<div lang="pt"><h2>A reter</h2><p>Um APK é primeiro um ZIP. Ler o JSON, seguir o codec e confirmar case/package. Deep link é routing, não é a resposta. Não instalar o APK.</p><h2>CHEATSHEET</h2><p>Formato esperado: <code>ANS-[A-F0-9]{16}</code>. Associar cada APK ao set através dos metadados, nunca pela ordem dos ficheiros.</p><pre>with zipfile.ZipFile(apk) as z:
+    puzzle = json.loads(z.read('assets/huntress_puzzle.json'))
+answer = puzzle['encoded'][::-1]</pre></div>

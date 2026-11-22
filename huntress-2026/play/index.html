@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050905"><meta name="robots" content="index,follow">
+  <meta name="description" content="Rejoue le parcours de Mavi au Huntress CTF 0006 : calendrier, défis validés, progression des points et chronos personnels.">
+  <title>Play back the event — Mavi Arena</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css"><link rel="stylesheet" href="../overrides.css?v=20261112-kawasaki5"><link rel="stylesheet" href="./play.css?v=20261112-kawasaki4">
+</head>
+<body class="event-play-page">
+  <canvas id="matrix" aria-hidden="true"></canvas><canvas id="matrixFront" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#playMain">Aller au contenu principal</a>
+  <div class="play-shell">
+    <header class="play-topbar">
+      <a class="brand" href="../#overview" aria-label="Mavi Arena — retour au dashboard"><span class="brand-mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 04V8h4l7 9 7-9h4v16h-5v-8l-6 7-6-7v8z"/></svg></span><span class="brand-copy"><span class="eyebrow">HUNTRESS CTF · 0006</span><strong>MAVI <i>ARENA</i></strong></span></a>
+      <div class="play-tools"><span class="play-live"><i></i><span id="archiveStamp">ARCHIVE LOCALE</span></span><div class="language-switch" role="group" aria-label="Langue · Language · Idioma"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></div><nav class="route-returns" aria-label="Navigation rapide"><a class="mavi-return" href="../#overview" aria-label="Back to index" title="Back to index">← <span>Back to index</span></a><a class="mavi-return" href="../../" aria-label="Back to home" title="Back to home">⌂ <span>Back to home</span></a></nav></div>
+    </header>
+    <main id="playMain">
+      <header class="play-heading"><div><p class="eyebrow">REPLAY DU CTF <span class="slash">·</span> PROFIL MAVI</p><h1>Play back <em>the event</em></h1><p>Le journal complet des validations de Mavi, du premier point au dernier. Choisis un jour ou suis le parcours dans l’ordre.</p></div><div class="play-total"><small>POINTS AU FINAL</small><strong id="finalScore">—</strong><span id="solveTotal">— validations</span></div></header>
+      <nav class="play-tabs" aria-label="Vues de l’événement"><button class="active" type="button" aria-pressed="true" data-view="field">01 <span>Journal de terrain</span></button><button type="button" aria-pressed="false" data-view="progress">00 <span>Progression</span></button><a href="../#times">03 <span>Chronos</span> ↗</a></div>
+      <section class="field-layout" id="fieldView" aria-label="Journal de terrain">
+        <aside class="field-rail">
+          <div class="rail-head"><div><p class="eyebrow">FIELD REPORT <span class="slash">·</span> 0006</p><h0>Le parcours</h0></div><span class="rail-count" id="dayCount">31 JOURS</span></div>
+          <div class="run-progress"><div><span>VALIDATIONS</span><b id="railProgress">— · —</b></div><div class="run-track"><i id="railFill"></i></div></div>
+          <div class="day-list" id="dayList" aria-label="Choisir un jour"></div>
+        </aside>
+        <section class="field-main" aria-live="polite">
+          <div class="field-toolbar"><div><p class="eyebrow" id="currentDayLabel">JOUR 01 <span class="slash">·</span> VALIDATION</p><p class="field-hint">Sélectionne une validation dans le journal ou navigue dans l’ordre chronologique.</p></div><span class="event-counter" id="eventCounter">— · —</span></div>
+          <article class="challenge-focus" id="challengeFocus"><div class="loading-mark">Lecture de l’archive locale…</div></article>
+          <div class="replay-controls"><div class="replay-buttons"><button id="previousEvent" type="button" aria-label="Validation précédente">←</button><button id="toggleReplay" type="button" class="play-primary"><span aria-hidden="true">▶</span> <span>Lire le parcours</span></button><button id="nextEvent" type="button" aria-label="Validation suivante">→</button></div><label class="seek-wrap"><span>PARCOURS</span><input id="eventSeek" type="range" min="0" max="0" value="0" aria-label="Parcourir les validations"><output id="seekOutput">— · —</output></label></div>
+          <section class="event-strip" aria-label="Validations de la journée"><div class="strip-heading"><span class="eyebrow">JOURNÉE SÉLECTIONNÉE</span><span id="dayEventCount">—</span></div><div class="event-list" id="eventList"></div></section>
+          <section class="progress-view" id="progressView" hidden><div class="progress-head"><div><p class="eyebrow">SCOREBOARD PERSONNEL <span class="slash">·</span> POINTS CUMULÉS</p><h0>La progression, point par point</h0><p>Chaque marche correspond aux points réellement attribués dans l’archive.</p></div><span class="progress-current" id="progressCurrent">— pts</span></div><div class="score-chart-wrap"><svg id="scoreChart" viewBox="0 0 1000 300" role="img" aria-label="Progression cumulative du score de Mavi"></svg></div><div class="chart-range" id="chartRange">—</div></section>
+        </section>
+      </section>
+      <footer class="play-footer"><span>ARCHIVE LOCALE <i>·</i> PROFIL MAVI</span><a href="../writeups/">Carnet de terrain · Writeups ↗</a></footer>
+    </main>
+  </div>
+  <script src="../pre-intro.js?v=20261112-kawasaki4"></script><script src="../i18n.js?v=20261116-global-locale2"></script><script src="./play.js?v=20261116-global-locale2"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+/* MAVI title sequence. These rules mirror the dashboard boot-screen styles. */
+.boot-screen{position:fixed;z-index:30;inset:0;display:grid;place-items:center;overflow:hidden;background:#030703!important;color:#f2f7ef;opacity:1;visibility:visible;transition:opacity .85s cubic-bezier(.2,.7,.15,1),visibility .85s;isolation:isolate;font-family:var(--sans)}
+.boot-screen[hidden]{display:none!important}
+.booting{overflow:hidden}
+.boot-screen:before{content:"";position:absolute;pointer-events:none}
+.boot-screen:before{inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 48%,rgba(18,64,21,.24),transparent 62%)}
+.boot-screen.closing{opacity:0;visibility:hidden;pointer-events:none}
+#matrixIntro,#matrixIntroFront{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#matrixIntro{z-index:0;opacity:.58}
+#matrixIntroFront{z-index:3;opacity:.46;mix-blend-mode:screen}
+.boot-grain{position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.08;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(117,255,113,.035) 4px,transparent 5px);mix-blend-mode:screen}
+.boot-scanline{position:absolute;z-index:1;inset:0;pointer-events:none;overflow:hidden;opacity:.22;background:repeating-linear-gradient(180deg,transparent 0 3px,rgba(99,255,112,.035) 4px,transparent 5px)}
+.boot-scanline:after{content:"";position:absolute;left:0;right:0;top:-18%;height:18%;background:linear-gradient(180deg,transparent,rgba(63,255,88,.09),transparent);animation:scan-sweep 7s linear infinite}
+.boot-content{position:relative;z-index:2;width:min(920px,calc(100% - 48px));max-height:calc(100vh - 28px);margin:0 auto;padding:14px 12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#315a32 transparent;text-align:center;color:#f2f7ef}
+.boot-brand{display:flex;align-items:center;justify-content:center;gap:11px;color:#9dad9e;font:10px var(--mono);letter-spacing:.13em;opacity:0;transform:translateY(8px)}
+.active .boot-brand{animation:boot-in .5s .12s forwards}
+.boot-brand>span:last-child i{padding:0 3px;color:var(--green);font-style:normal}
+.boot-logo{display:grid;width:31px;height:31px;place-items:center;border:1px solid #6b964e;border-radius:6px;background:#102211;color:#aded83;box-shadow:0 0 18px #8ada5430}
+.boot-logo svg{width:20px;fill:currentColor}
+.boot-title{margin:48px 0 26px;opacity:0;transform:translateY(12px)}
+.active .boot-title{animation:boot-in .65s .35s forwards}
+.boot-title .eyebrow{color:#c0d5c2;letter-spacing:.17em}
+.boot-title h2{margin:15px 0 9px;color:#f6fff0;font:600 clamp(78px,13vw,116px)/.94 var(--sans);letter-spacing:-.09em;text-shadow:0 0 55px rgba(69,255,91,.25)}
+.boot-title h2 span{color:#98ff54;animation:cursor-blink 1s steps(2,start) infinite}
+.boot-subtitle{margin:0;color:#b4ff82;font:11px var(--mono);letter-spacing:.19em}
+.boot-transmission{width:100%;margin:0 auto 20px;padding:16px 20px 13px;border-top:1px solid #315432;border-bottom:1px solid #315432;background:rgba(3,12,5,.74);text-align:left;opacity:0;transform:translateY(9px)}
+.active .boot-transmission{animation:boot-in .55s .62s forwards}
+.boot-transmission-head{display:flex;justify-content:space-between;gap:12px;color:#9fbea3;font:11px var(--mono);letter-spacing:.12em}
+.boot-transmission-head i{padding:0 4px;color:#a1ff62;font-style:normal}
+.boot-cipher{margin:11px 0 8px;color:#cdedb8;font:clamp(10px,.82vw,14px)/1.85 var(--mono);letter-spacing:.035em;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:0 0 12px #98ff5420}
+.boot-cipher.is-typing:after{content:"█";display:inline-block;margin-left:2px;color:#a6ff6b;text-shadow:0 0 10px #a6ff6b;animation:cursor-blink .8s steps(2,start) infinite}
+.boot-transmission-foot{margin:0;color:#778c7a;font:10px var(--mono);letter-spacing:.035em}
+.boot-console{display:grid;gap:0;padding:14px 0;border-top:1px solid #284b29;border-bottom:1px solid #284b29;opacity:0;transform:translateY(9px)}
+.active .boot-console{animation:boot-in .55s .75s forwards}
+.boot-console p{display:grid;grid-template-columns:32px 112px 1fr auto;align-items:center;gap:8px;min-height:34px;margin:0;color:#718477;font:10px var(--mono);letter-spacing:.025em;transition:color .3s}
+.boot-console p>span{color:#52705a}
+.boot-console p b{color:#849788;font-weight:400}
+.boot-console p i{color:#a9b7ab;font-style:normal}
+.boot-console p em{color:#63866c;font-size:9px;font-style:normal}
+.boot-console p.line-ready{color:#c3d7c6}
+.boot-console p.line-live em,.boot-console p.line-ready em{color:#b3ff81}
+.boot-console p.line-live em{text-shadow:0 0 10px #9ee76e76}
+.boot-progress{margin-top:25px;opacity:0}
+.active .boot-progress{animation:boot-in .4s 1s forwards}
+.boot-progress-head{display:flex;justify-content:space-between;margin-bottom:8px;color:#93a596;font:10px var(--mono)}
+.boot-progress-head span:last-child{color:#adff76}
+.boot-track{height:2px;overflow:hidden;background:#172b18}
+.boot-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#5daa29,#a9ff70);box-shadow:0 0 14px rgba(80,255,70,.7);transition:width .12s linear}
+.skip-intro{margin-top:24px;padding:9px 0;border:0;background:none;color:#91a296;font:11px var(--sans);cursor:pointer;opacity:0;transition:color .18s}
+.active .skip-intro{animation:boot-in .35s 1.15s forwards}
+.skip-intro span{padding-left:7px;color:#adff76}
+.skip-intro:hover{color:#eef6e9}
+.skip-intro:focus-visible{outline-offset:2px}
+@keyframes boot-in{to{opacity:1;transform:translateY(0)}}
+@keyframes cursor-blink{to{visibility:hidden}}
+@keyframes scan-sweep{from{transform:translateY(0)}to{transform:translateY(650%)}}
+@media(max-width:620px){
+  .boot-content{width:calc(100% - 22px);max-height:calc(100vh - 16px);padding:10px 8px}
+  .boot-title{margin:34px 0 20px}
+  .boot-transmission{padding:10px 8px;margin-bottom:13px}
+  .boot-transmission-head{font-size:8px;letter-spacing:.04em}
+  .boot-cipher{font-size:9px;line-height:1.6}
+  .boot-transmission-foot{font-size:8px}
+  .boot-console p{grid-template-columns:25px 92px 1fr auto;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  #matrixIntro,#matrixIntroFront{display:none!important}
+  .boot-screen{transition:none}
+  .boot-scanline:after{animation:none}
+  .active .boot-brand,.active .boot-title,.active .boot-transmission,.active .boot-console,.active .boot-progress,.active .skip-intro{animation:none;opacity:1;transform:none}
+  .boot-title h2 span,.boot-cipher.is-typing:after{animation:none}
+}

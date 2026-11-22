@@ -1,0 +1,13 @@
+<div class="personal-notes-sequence detailed-notes">
+  <div class="boite"><span class="t">O que retenho</span><p>Começo no manifest para confirmar que a Activity está realmente exportada e sigo os parâmetros no smali. O deep link <code>huntress01://exported-trust/unlock</code> permite ao chamador fornecer <code>answer</code> e <code>case_id</code>; a URI substitui os extras. « Exported » descreve uma fronteira de confiança, não a resposta. Depois volto aos bytes do APK atribuído, autentico <code>assets/huntress_puzzle.json</code>, valido <code>ANS-[0-9A-F]{16}</code> e submeto com o <code>answer_id</code> exato. Não executo o APK nem reutilizo variantes; a validação é o veredicto do Game Master.</p></div>
+  <div class="boite i"><span class="t">CHEATSHEET</span><pre>sha256sum exported_trust.apk
+unzip -t exported_trust.apk
+unzip -l exported_trust.apk
+unzip -p exported_trust.apk assets/huntress_puzzle.json
+apktool d exported_trust.apk -o exported_trust
+grep -RniE 'exported|VIEW|BROWSABLE|huntress01' exported_trust
+grep -RniE 'getStringExtra|getData|getQueryParameter|case_id|answer|loadUrl' exported_trust/smali
+py -3 poc.py
+
+Verificar: exported=true · URI prioritária · JSON autenticado · ANS- + 16 hex · answer_id exato · veredicto GM.</pre></div>
+</div>

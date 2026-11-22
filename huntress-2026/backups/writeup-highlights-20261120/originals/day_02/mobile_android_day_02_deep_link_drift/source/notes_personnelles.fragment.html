@@ -1,0 +1,3 @@
+<div lang="fr"><h2>À retenir</h2><p>Un APK est d'abord une archive ZIP. Je lis l'asset JSON, je suis le codec déclaré et je vérifie la cohérence case/package. Le deep link indique comment l'application peut être appelée, pas le code à soumettre. Je n'installe pas l'APK.</p><h2>CHEATSHEET</h2><p>Le motif de réponse est <code>ANS-[A-F0-9]{16}</code>. Lier chaque APK à son set par les métadonnées, jamais par l'ordre des fichiers.</p><pre>Get-FileHash .\deep_link_drift.apk -Algorithm SHA256
+py -c "import zipfile,json; z=zipfile.ZipFile('deep_link_drift.apk'); print(json.loads(z.read('assets/huntress_puzzle.json')))"
+answer = encoded[::-1]</pre></div>

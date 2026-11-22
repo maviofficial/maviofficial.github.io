@@ -1,0 +1,6 @@
+<div lang="fr"><h2>À retenir</h2><p>Identifier le format par les magic bytes, puis lire headers, sections et symboles. Le symbole demandé reste manglé : je ne soumets pas le démangled. Pour le vtable, choisir la classe propriétaire de <code>score</code>, pas le premier symbole RTTI. Décrypter <code>HCFG</code> et vérifier le CRC sur le payload prévu. Ne pas exécuter.</p><h2>CHEATSHEET</h2><p>La séquence fiable est : ZIP → magic bytes → ELF/PE → sections → symboles → HCFG → valeurs. Pour PE, regarder aussi COFF et les imports.</p><pre>Get-FileHash .\evidence.zip -Algorithm SHA256
+readelf -h sample.elf
+readelf -S sample.elf
+readelf -s sample.elf | grep -E 'score|ZTV|ZTI'
+objdump -s -j .hcfg sample.elf</pre></div>
+

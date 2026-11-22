@@ -1,0 +1,17 @@
+<div class="personal-notes-sequence personal-notes-summary">
+  <div class="personal-note-close"><h5>À retenir</h5><p><code>curl</code> me donne la réponse HTTP brute, pas forcément le DOM final. Si le HTML reçu ne contient rien, je ne conclus pas que le challenge est vide : je compare la source brute avec le document construit après JavaScript. Je cherche un candidat unique dans les commentaires, je conserve le flag exactement et je laisse le Game Master valider sous l’<code>answer_id</code> fourni.</p></div>
+  <div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre>curl -L https://ctf.huntress.com/rules -o rules_source.html
+wc -c rules_source.html
+grep -nE '&lt;!--|flag\{' rules_source.html
+
+chromium --headless --disable-gpu --disable-dev-shm-usage \
+  --virtual-time-budget=3000 --dump-dom \
+  https://ctf.huntress.com/rules &gt; rules_dom.html
+
+grep -nE 'flag\{[0-9a-f]{32}\}' rules_dom.html
+# source brute ≠ DOM final
+# un seul candidat, puis answer_id exact
+
+# Console DevTools (F12 → Console), après chargement de la page
+(()=>{const w=document.createTreeWalker(document,NodeFilter.SHOW_COMMENT);const out=[];let n;while(n=w.nextNode())out.push(...(n.data.match(/flag\{[0-9a-f]{32}\}/ig)||[]));return out})()</pre></div>
+</div>

@@ -1,0 +1,17 @@
+<div class="personal-notes-sequence detailed-notes">
+  <div class="boite"><span class="t">What I keep</span><p>I read an ELF in this order: archive and hash, header, sections, symbols, then the targeted function. I keep class, byte order, machine, type and entry point separate from section data and code. <code>.symtab</code> is not <code>.dynsym</code>: a symbol can exist in the static table without being dynamically exported. Here <code>recover_code</code> loads <code>0x539</code> into <code>EAX</code> and returns <code>1337</code>. I never execute the binary. For variants, I preserve slot → ELF → nine fields and answer <code>none</code> only when absence is proven and allowed by the format.</p></div>
+  <div class="boite i"><span class="t">CHEATSHEET</span><pre>sha256sum evidence.zip
+unzip -t evidence.zip
+unzip -l evidence.zip
+unzip -p evidence.zip symbol-orientation.elf &gt; sample.elf
+readelf -h sample.elf
+readelf -SW sample.elf
+readelf -p .huntress sample.elf
+readelf -Ws sample.elf
+objdump -d -M intel --disassemble=recover_code sample.elf
+
+Shortcut: header → class/endian/machine/type/entry
+.huntress → marker · .symtab → symbol
+mov eax,imm ; ret → return value
+proven absence → none · never execute the ELF.</pre></div>
+</div>

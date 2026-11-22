@@ -1,0 +1,2 @@
+<div lang="pt"><h2>A reter</h2><p>Nunca confiar no nome ou na extensão do contentor. Extrair até ao objeto pedido e calcular os hashes sobre os bytes exatos da nota. Hash do ZIP exterior seria o nível errado.</p><h2>CHEATSHEET</h2><p>Usar <code>read_bytes()</code>; não normalizar texto, finais de linha ou encoding antes do hash.</p><pre>raw = Path('evidence-note.txt').read_bytes()
+len(raw), hashlib.md5(raw).hexdigest(), hashlib.sha1(raw).hexdigest(), hashlib.sha256(raw).hexdigest(), raw[:16].hex()</pre></div>

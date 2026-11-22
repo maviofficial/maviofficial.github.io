@@ -1,0 +1,85 @@
+{
+  "window": "rolling-six-months",
+  "items": [
+    {
+      "slug": "nuclei-vulnerability-research",
+      "activityDate": "2026-11-16",
+      "precision": "day"
+    },
+    {
+      "slug": "super-mario-land-reinforcement-learning",
+      "activityDate": "2026-11-16",
+      "precision": "day"
+    },
+    {
+      "slug": "godot-local-multiplayer",
+      "activityDate": "2026-11-16",
+      "precision": "day"
+    },
+    {
+      "slug": "bloodstained-save-editor-prototype",
+      "activityDate": "2026-11-16",
+      "precision": "day"
+    },
+    {
+      "slug": "cc1101-rf-433mhz-study",
+      "activityDate": "2026-11-16",
+      "precision": "day"
+    },
+    {
+      "slug": "librelink-android-reverse-engineering",
+      "activityDate": "2026-11-16",
+      "precision": "day"
+    },
+    {
+      "slug": "ultrasonic-radar",
+      "activityDate": "2026-11-16",
+      "precision": "day"
+    },
+    {
+      "slug": "sms-automation-android",
+      "activityDate": "2026-11-15",
+      "precision": "day"
+    },
+    {
+      "slug": "jigbot-discord-community-platform",
+      "activityDate": "2026-11-15",
+      "precision": "day"
+    },
+    {
+      "slug": "xdelta-web-gateway",
+      "activityDate": "2026-11-15",
+      "precision": "day"
+    },
+    {
+      "slug": "python-in-memory-encryption-prototype",
+      "activityDate": "2026-11-15",
+      "precision": "day"
+    },
+    {
+      "slug": "whatsapp-export-date-filter",
+      "activityDate": "2026-11-15",
+      "precision": "day"
+    },
+    {
+      "slug": "windows-process-click-automation",
+      "activityDate": "2026-11-15",
+      "precision": "day"
+    },
+    {
+      "slug": "huntress-ctf-2026",
+      "activityDate": "2026-11-01",
+      "precision": "day"
+    },
+    {
+      "slug": "roggpupower",
+      "activityDate": "2026-10",
+      "precision": "month"
+    },
+    {
+      "slug": "bash-hosts-manager",
+      "activityDate": "2026-09",
+      "precision": "month"
+    }
+  ]
+}

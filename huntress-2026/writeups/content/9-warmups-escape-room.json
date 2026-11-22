@@ -1,0 +1,474 @@
+{
+  "schemaVersion": 1,
+  "match": "9|warmups|escape-room",
+  "status": "verified",
+  "sources": [
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/poc.py",
+      "detail": "PoC Mavi lu depuis les octets locaux; SHA-256 3e47647c0fcd55fb5ddd5b02e53e0834d75be009a136b7246734c4805a49a6fa."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/poc_mastery.py",
+      "detail": "Adaptateur Mastery Mavi lu localement; SHA-256 fb25d28f352021e335c88aa05b9f8a019379850d840cd2e5b6cd3a9f37bf79f1."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/attempts/single_solve.json",
+      "detail": "Assignment Mavi Single: answer_id message, blob de 644 octets, SHA-256 0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b, sans deadline."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/attempts/time_trial.json",
+      "detail": "Assignment Mavi Time Trial: answer_id message, deadline 2026-10-30T07:45:50.064Z, blob de 662 octets, SHA-256 cc1b88a9607629c47a20be0113ce827848d5ae036563d0d80ac0e0760eed4c72."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/attempts/mastery.json",
+      "detail": "Assignment Mavi Mastery: 43 answer_ids set1.message à set43.message, archive de 24237 octets, SHA-256 a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd, deadline null dans cette copie."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/owned/single",
+      "detail": "Reçu owned Mavi: CORRECT warmups-day-09; aucun identifiant owned privé n'est recopié."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/owned/time",
+      "detail": "Reçu owned Mavi: CORRECT warmups-day-09/time_trial; aucun identifiant owned privé n'est recopié."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/owned/mastery",
+      "detail": "Reçu owned Mavi: CORRECT warmups-day-09/mastery; aucun identifiant owned privé n'est recopié."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027_test_1/day_09/warmups_day_09",
+      "detail": "Comparaison test_1: mêmes deux PoC, artefacts Time/Mastery distincts et manifests CORRECT; aucune donnée test_1 n'est utilisée comme preuve Mavi."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027_test_account/day_09/warmups_day_09",
+      "detail": "Comparaison test_account: mêmes deux PoC uniquement; artifacts, attempts et owned absents, donc aucune validation de compte."
+    }
+  ],
+  "challenge": {
+    "id": "warmups-day-09",
+    "name": "👶 Escape Room",
+    "day": 9,
+    "lane": "warmups",
+    "summary": "Détecter le codage à partir des octets réellement attribués, décoder chaque message jusqu'à stabilisation et soumettre le slug indiqué sur sa dernière ligne non vide.",
+    "prompt": "These characters would very much like to escape.",
+    "questions": {
+      "single_solve": [
+        {
+          "answerId": "message",
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "artifact": "blob.txt",
+          "answerFormat": {
+            "kind": "pattern",
+            "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+          },
+          "normalization": "trim"
+        }
+      ],
+      "time_trial": [
+        {
+          "answerId": "message",
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:cc1b88a9607629c47a20be0113ce827848d5ae036563d0d80ac0e0760eed4c72]",
+          "artifact": "blob.txt",
+          "answerFormat": {
+            "kind": "pattern",
+            "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+          },
+          "normalization": "trim"
+        }
+      ],
+      "mastery": [
+        {"answerId":"set1.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-01.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":1},
+        {"answerId":"set2.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-02.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":2},
+        {"answerId":"set3.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-03.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":3},
+        {"answerId":"set4.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-04.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":4},
+        {"answerId":"set5.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-05.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":5},
+        {"answerId":"set6.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-06.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":6},
+        {"answerId":"set7.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-07.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":7},
+        {"answerId":"set8.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-08.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":8},
+        {"answerId":"set9.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-09.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":9},
+        {"answerId":"set10.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-10.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":10},
+        {"answerId":"set11.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-11.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":11},
+        {"answerId":"set12.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-12.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":12},
+        {"answerId":"set13.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-13.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":13},
+        {"answerId":"set14.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-14.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":14},
+        {"answerId":"set15.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-15.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":15},
+        {"answerId":"set16.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-16.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":16},
+        {"answerId":"set17.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-17.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":17},
+        {"answerId":"set18.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-18.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":18},
+        {"answerId":"set19.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-19.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":19},
+        {"answerId":"set20.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-20.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":20},
+        {"answerId":"set21.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-21.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":21},
+        {"answerId":"set22.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-22.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":22},
+        {"answerId":"set23.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-23.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":23},
+        {"answerId":"set24.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-24.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":24},
+        {"answerId":"set25.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-25.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":25},
+        {"answerId":"set26.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-26.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":26},
+        {"answerId":"set27.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-27.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":27},
+        {"answerId":"set28.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-28.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":28},
+        {"answerId":"set29.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-29.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":29},
+        {"answerId":"set30.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-30.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":30},
+        {"answerId":"set31.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-31.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":31},
+        {"answerId":"set32.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-32.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":32},
+        {"answerId":"set33.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-33.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":33},
+        {"answerId":"set34.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-34.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":34},
+        {"answerId":"set35.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-35.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":35},
+        {"answerId":"set36.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-36.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":36},
+        {"answerId":"set37.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-37.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":37},
+        {"answerId":"set38.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-38.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":38},
+        {"answerId":"set39.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-39.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":39},
+        {"answerId":"set40.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-40.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":40},
+        {"answerId":"set41.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-41.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":41},
+        {"answerId":"set42.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-42.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":42},
+        {"answerId":"set43.message","question":"Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit? [assigned-artifact-sha256:a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd]","artifact":"blob-43.txt","answerFormat":{"kind":"pattern","syntax":"three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"},"normalization":"trim","set":43}
+      ]
+    }
+  },
+  "modeDetails": {
+    "single_solve": {
+      "clock": "untimed",
+      "answerIds": ["message"],
+      "artifactSha256": "0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b",
+      "maviVerdict": "CORRECT",
+      "offlineReplay": "1/1 answer prepared from exact local bytes"
+    },
+    "time_trial": {
+      "clock": "server-enforced; archived Mavi deadline 2026-10-30T07:45:50.064Z",
+      "answerIds": ["message"],
+      "artifactSha256": "cc1b88a9607629c47a20be0113ce827848d5ae036563d0d80ac0e0760eed4c72",
+      "maviSubmitResult": "CORRECT",
+      "maviArchivedVerdict": "solved",
+      "test1ArchivedVerdict": "CORRECT",
+      "offlineReplay": "1/1 answer prepared from exact local bytes"
+    },
+    "mastery": {
+      "clock": "archived Mavi assignment has deadline null; the copied test_1 assignment has deadline 2026-11-01T06:09:35.874Z",
+      "answerIds": ["set1.message","set2.message","set3.message","set4.message","set5.message","set6.message","set7.message","set8.message","set9.message","set10.message","set11.message","set12.message","set13.message","set14.message","set15.message","set16.message","set17.message","set18.message","set19.message","set20.message","set21.message","set22.message","set23.message","set24.message","set25.message","set26.message","set27.message","set28.message","set29.message","set30.message","set31.message","set32.message","set33.message","set34.message","set35.message","set36.message","set37.message","set38.message","set39.message","set40.message","set41.message","set42.message","set43.message"],
+      "artifactSha256": "a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd",
+      "maviSubmitResult": "CORRECT",
+      "maviArchivedVerdict": "CORRECT",
+      "test1ArchivedVerdict": "CORRECT",
+      "offlineReplay": "43/43 answers prepared from the exact local ZIP"
+    }
+  },
+  "doneLooksLike": "Single Solve et Time Trial: soumettre le slug exact sous answer_id message. Mastery: soumettre 43 slugs, un par answer_id set1.message à set43.message. Le résultat local attendu est 1/1 ou 43/43; la preuve de validation Mavi est CORRECT dans owned/manifests.",
+  "derivedAnswers": {
+    "single_solve": [
+      {
+        "answerId": "message",
+        "artifact": "blob.txt",
+        "answer": "happy-piano-whale-26",
+        "provenanceClass": "Mavi personal",
+        "replay": "1/1",
+        "source": "Mavi exact bytes + poc.py offline replay"
+      }
+    ],
+    "time_trial": [
+      {
+        "answerId": "message",
+        "artifact": "01_blob.txt",
+        "answer": "lucky-sprout-boulder-73",
+        "provenanceClass": "Mavi personal",
+        "replay": "1/1",
+        "source": "Mavi exact bytes + poc.py offline replay"
+      }
+    ],
+    "mastery_mavi": [
+      {"answerId":"set1.message","artifact":"blob-01.txt","answer":"happy-island-coral-87"},
+      {"answerId":"set2.message","artifact":"blob-02.txt","answer":"dainty-river-clover-73"},
+      {"answerId":"set3.message","artifact":"blob-03.txt","answer":"dashing-raven-coral-29"},
+      {"answerId":"set4.message","artifact":"blob-04.txt","answer":"droll-signal-badger-17"},
+      {"answerId":"set5.message","artifact":"blob-05.txt","answer":"handy-harbor-bridge-67"},
+      {"answerId":"set6.message","artifact":"blob-06.txt","answer":"snappy-beacon-opal-45"},
+      {"answerId":"set7.message","artifact":"blob-07.txt","answer":"calm-tent-badger-61"},
+      {"answerId":"set8.message","artifact":"blob-08.txt","answer":"hearty-starfish-turtle-94"},
+      {"answerId":"set9.message","artifact":"blob-09.txt","answer":"clever-daisy-maple-23"},
+      {"answerId":"set10.message","artifact":"blob-10.txt","answer":"kind-comet-quartz-10"},
+      {"answerId":"set11.message","artifact":"blob-11.txt","answer":"gentle-puzzle-ivy-58"},
+      {"answerId":"set12.message","artifact":"blob-12.txt","answer":"dainty-tent-whale-32"},
+      {"answerId":"set13.message","artifact":"blob-13.txt","answer":"speedy-coral-badger-15"},
+      {"answerId":"set14.message","artifact":"blob-14.txt","answer":"speedy-summit-whale-32"},
+      {"answerId":"set15.message","artifact":"blob-15.txt","answer":"droll-cactus-pepper-52"},
+      {"answerId":"set16.message","artifact":"blob-16.txt","answer":"crisp-daisy-pepper-69"},
+      {"answerId":"set17.message","artifact":"blob-17.txt","answer":"zesty-squirrel-marble-93"},
+      {"answerId":"set18.message","artifact":"blob-18.txt","answer":"nimble-raven-grove-36"},
+      {"answerId":"set19.message","artifact":"blob-19.txt","answer":"sturdy-beacon-turtle-19"},
+      {"answerId":"set20.message","artifact":"blob-20.txt","answer":"jaunty-compass-waterfall-63"},
+      {"answerId":"set21.message","artifact":"blob-21.txt","answer":"fancy-beacon-laurel-53"},
+      {"answerId":"set22.message","artifact":"blob-22.txt","answer":"cozy-sunset-harbor-43"},
+      {"answerId":"set23.message","artifact":"blob-23.txt","answer":"merry-clock-wagon-38"},
+      {"answerId":"set24.message","artifact":"blob-24.txt","answer":"merry-meadow-coral-14"},
+      {"answerId":"set25.message","artifact":"blob-25.txt","answer":"peppy-cloud-badger-74"},
+      {"answerId":"set26.message","artifact":"blob-26.txt","answer":"spiffy-clock-glade-61"},
+      {"answerId":"set27.message","artifact":"blob-27.txt","answer":"fancy-lantern-onyx-37"},
+      {"answerId":"set28.message","artifact":"blob-28.txt","answer":"gentle-river-grove-30"},
+      {"answerId":"set29.message","artifact":"blob-29.txt","answer":"zippy-crater-quill-59"},
+      {"answerId":"set30.message","artifact":"blob-30.txt","answer":"spiffy-rainbow-wizard-75"},
+      {"answerId":"set31.message","artifact":"blob-31.txt","answer":"fancy-basket-cocoa-36"},
+      {"answerId":"set32.message","artifact":"blob-32.txt","answer":"fancy-signal-wizard-90"},
+      {"answerId":"set33.message","artifact":"blob-33.txt","answer":"daring-stream-wizard-54"},
+      {"answerId":"set34.message","artifact":"blob-34.txt","answer":"quick-sunset-badger-87"},
+      {"answerId":"set35.message","artifact":"blob-35.txt","answer":"groovy-summit-tulip-40"},
+      {"answerId":"set36.message","artifact":"blob-36.txt","answer":"calm-storm-onyx-46"},
+      {"answerId":"set37.message","artifact":"blob-37.txt","answer":"spiffy-cloud-cider-34"},
+      {"answerId":"set38.message","artifact":"blob-38.txt","answer":"zippy-candle-bridge-26"},
+      {"answerId":"set39.message","artifact":"blob-39.txt","answer":"snappy-anchor-boulder-58"},
+      {"answerId":"set40.message","artifact":"blob-40.txt","answer":"snappy-squirrel-copper-86"},
+      {"answerId":"set41.message","artifact":"blob-41.txt","answer":"jaunty-lantern-flint-82"},
+      {"answerId":"set42.message","artifact":"blob-42.txt","answer":"proud-blanket-blossom-36"},
+      {"answerId":"set43.message","artifact":"blob-43.txt","answer":"happy-forest-brook-48"}
+    ]
+  },
+  "supplementaryReplays": {
+    "test_1": {
+      "provenanceClass": "test_1 complementary archive",
+      "pocSha256": {
+        "poc.py": "3e47647c0fcd55fb5ddd5b02e53e0834d75be009a136b7246734c4805a49a6fa",
+        "poc_mastery.py": "fb25d28f352021e335c88aa05b9f8a019379850d840cd2e5b6cd3a9f37bf79f1"
+      },
+      "singleSolve": {
+        "artifactSha256": "0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b",
+        "answerId": "message",
+        "answer": "happy-piano-whale-26",
+        "localReplay": "1/1",
+        "result": "not used as Mavi validation"
+      },
+      "timeTrial": {
+        "artifactSha256": "1f229646f974d7b1846b9cb33d0c7f73883daffc54f18312956aa93c446b1cc4",
+        "answerId": "message",
+        "answer": "speedy-cloud-dune-79",
+        "localReplay": "1/1",
+        "manifestResult": "CORRECT",
+        "result": "excluded from Mavi validation"
+      },
+      "mastery": {
+        "artifactSha256": "968228484af4de707ce81317f05fb8b3ee3f6e1eaf0d71374821ea356cebbbc0",
+        "localReplay": "43/43",
+        "manifestResult": "CORRECT",
+        "answers": {
+          "set1.message":"lively-blanket-opal-78","set2.message":"zesty-tent-waterfall-71","set3.message":"speedy-signal-brook-94","set4.message":"jovial-rainbow-laurel-73","set5.message":"hearty-candle-tulip-85","set6.message":"cozy-anchor-beaver-80","set7.message":"deft-daisy-pebble-87","set8.message":"jaunty-basket-quartz-10","set9.message":"bright-river-blossom-18","set10.message":"kind-anchor-tiger-15","set11.message":"eager-rocket-birch-76","set12.message":"happy-starfish-opal-15","set13.message":"dapper-compass-waterfall-17","set14.message":"hearty-raven-opal-55","set15.message":"sturdy-comet-glade-19","set16.message":"plucky-blanket-bison-65","set17.message":"zesty-prairie-maple-39","set18.message":"sunny-beacon-badger-12","set19.message":"droll-storm-bridge-75","set20.message":"witty-summit-beaver-94","set21.message":"jazzy-cabin-nugget-31","set22.message":"plucky-coral-ripple-74","set23.message":"groovy-chimney-ivy-10","set24.message":"fancy-button-opal-48","set25.message":"groovy-coral-harbor-96","set26.message":"tidy-sailor-quartz-55","set27.message":"kind-beacon-blossom-78","set28.message":"calm-meadow-clover-60","set29.message":"lively-basket-ripple-18","set30.message":"happy-sailor-badger-59","set31.message":"dandy-button-glade-32","set32.message":"cozy-garden-grove-18","set33.message":"daring-cabin-harbor-33","set34.message":"fancy-rainbow-onyx-34","set35.message":"proud-sparrow-flint-56","set36.message":"zesty-signal-ridge-35","set37.message":"daring-starfish-coral-15","set38.message":"tidy-crater-lagoon-13","set39.message":"snappy-forest-butter-37","set40.message":"perky-cloud-trail-87","set41.message":"sturdy-candle-wagon-29","set42.message":"groovy-pillow-ridge-47","set43.message":"hearty-canoe-ember-85"
+        },
+        "result": "excluded from Mavi validation"
+      }
+    },
+    "test_account": {
+      "provenanceClass": "test_account PoC-only",
+      "pocSha256": {
+        "poc.py": "3e47647c0fcd55fb5ddd5b02e53e0834d75be009a136b7246734c4805a49a6fa",
+        "poc_mastery.py": "fb25d28f352021e335c88aa05b9f8a019379850d840cd2e5b6cd3a9f37bf79f1"
+      },
+      "localEvidence": "artifacts, attempts and owned are absent for this path",
+      "result": "not used as validation"
+    }
+  },
+  "artifacts": [
+    {
+      "account": "Mavi",
+      "name": "blob.txt",
+      "purpose": "Artefact Single attribué; chaîne JSON contenant des échappements Unicode qui décodent le message et le slug final.",
+      "sha256": "0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b",
+      "bytes": 644,
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/artifacts/single/blob.txt",
+      "provenanceClass": "Mavi personal"
+    },
+    {
+      "account": "Mavi",
+      "name": "blob_1.txt",
+      "purpose": "Copie locale non référencée par l'assignment; même SHA-256 que blob.txt, non utilisée pour la validation.",
+      "sha256": "0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b",
+      "bytes": 644,
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/artifacts/single/blob_1.txt",
+      "provenanceClass": "Mavi local duplicate"
+    },
+    {
+      "account": "Mavi",
+      "name": "01_blob.txt",
+      "purpose": "Artefact Time attribué; même contrat de décodage que Single, avec une variante de slug.",
+      "sha256": "cc1b88a9607629c47a20be0113ce827848d5ae036563d0d80ac0e0760eed4c72",
+      "bytes": 662,
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/artifacts/time/attempts/8b54d545-bfce-4703-848a-d7a28813ad38/01_blob.txt",
+      "provenanceClass": "Mavi personal"
+    },
+    {
+      "account": "Mavi",
+      "name": "01_warmups-day-09-mastery.zip",
+      "purpose": "Archive Mastery; 43 fichiers blob-01.txt à blob-43.txt, chacun associé à setN.message.",
+      "sha256": "a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd",
+      "bytes": 24237,
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027/day_09/warmups_day_09/artifacts/mastery/attempts/974011a3-4401-4c4e-b717-fadb7c663c1b/01_warmups-day-09-mastery.zip",
+      "provenanceClass": "Mavi personal"
+    },
+    {
+      "account": "test_1",
+      "name": "blob.txt",
+      "purpose": "Copie Single partagée; même octets et même réponse locale que Mavi, sans reçu owned test_1.",
+      "sha256": "0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b",
+      "bytes": 644,
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027_test_1/day_09/warmups_day_09/artifacts/single/blob.txt",
+      "provenanceClass": "test_1 complementary archive"
+    },
+    {
+      "account": "test_1",
+      "name": "01_blob.txt",
+      "purpose": "Variante Time test_1; ne doit jamais être substituée à l'artefact Mavi.",
+      "sha256": "1f229646f974d7b1846b9cb33d0c7f73883daffc54f18312956aa93c446b1cc4",
+      "bytes": 644,
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027_test_1/day_09/warmups_day_09/artifacts/time/attempts/4b46c2a5-4eff-447c-9b49-0cea5259e9f6/01_blob.txt",
+      "provenanceClass": "test_1 complementary archive"
+    },
+    {
+      "account": "test_1",
+      "name": "01_warmups-day-09-mastery.zip",
+      "purpose": "Variante Mastery test_1 de 43 blobs; réponses conservées séparément.",
+      "sha256": "968228484af4de707ce81317f05fb8b3ee3f6e1eaf0d71374821ea356cebbbc0",
+      "bytes": 24228,
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027_test_1/day_09/warmups_day_09/artifacts/mastery/attempts/913a8cfa-f681-48bc-ae56-e5ff2af4609f/01_warmups-day-09-mastery.zip",
+      "provenanceClass": "test_1 complementary archive"
+    }
+  ],
+  "evidenceFiles": [
+    {"account":"Mavi","path":"artifacts/time/.../manifest.json","bytes":604,"sha256":"336be96c9dd63a8ea7a9a3cbc24f227d98364c7bb63cbaa71b2c34463a9d0c87","result":"CORRECT submit; archived verdict solved"},
+    {"account":"Mavi","path":"artifacts/mastery/.../manifest.json","bytes":1690,"sha256":"4f6d87a83faf875bce3a3353db202e4d8425fc5af2aa94c8f2d1fed4d4a6fe09","result":"CORRECT; archived verdict CORRECT"},
+    {"account":"test_1","path":"artifacts/time/.../manifest.json","bytes":605,"sha256":"69d25ba97a0c742069bd9adaa1042eae47640c7871aca758d178d4ece29526e9","result":"CORRECT; complementary only"},
+    {"account":"test_1","path":"artifacts/mastery/.../manifest.json","bytes":1690,"sha256":"7406d856afc3e1725f7071c42d2bd41ed258471f9db73078670d1fdfc344a8d3","result":"CORRECT; complementary only"}
+  ],
+  "commands": [
+    {
+      "shell": "powershell",
+      "command": "Get-FileHash -Algorithm SHA256 on poc.py and poc_mastery.py in Mavi, test_1 and test_account",
+      "output": "All three accounts: poc.py=3e47647c0fcd55fb5ddd5b02e53e0834d75be009a136b7246734c4805a49a6fa; poc_mastery.py=fb25d28f352021e335c88aa05b9f8a019379850d840cd2e5b6cd3a9f37bf79f1",
+      "source": "local filesystem only"
+    },
+    {
+      "shell": "powershell",
+      "command": "Get-FileHash -Algorithm SHA256 on the assigned Mavi and test_1 artifacts",
+      "output": "Mavi Single 0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b (644); Mavi Time cc1b88a9607629c47a20be0113ce827848d5ae036563d0d80ac0e0760eed4c72 (662); Mavi Mastery a1014a994d589af36dedd61f6aec494de83bfccc889755b98c473d8f557a56dd (24237); test_1 Single 0629f19688ce7a45151073cf61fbcc4282f87a686ea5f35b50ed0d5d0081c70b (644); test_1 Time 1f229646f974d7b1846b9cb33d0c7f73883daffc54f18312956aa93c446b1cc4 (644); test_1 Mastery 968228484af4de707ce81317f05fb8b3ee3f6e1eaf0d71374821ea356cebbbc0 (24228)",
+      "source": "local filesystem only"
+    },
+    {
+      "shell": "wsl/python3",
+      "command": "Import the exact local poc.py; build kind=file contexts with size and SHA-256; call solve for Single/Time and solve_mastery for Mastery; no HTTP client or Game Master call",
+      "output": "Mavi Single: 1/1, message -> happy-piano-whale-26. Mavi Time: 1/1, message -> lucky-sprout-boulder-73. Mavi Mastery: ZIP discovered by signature, 43 entries, 43 valid messages, 43/43 answers prepared; exact map is in derivedAnswers.mastery_mavi.",
+      "source": "offline replay from downloaded bytes"
+    },
+    {
+      "shell": "wsl/python3",
+      "command": "Inspect both mastery ZIPs with zipfile without extracting to disk",
+      "output": "Mavi: entries=43, first blob-01.txt..blob-03.txt, last blob-41.txt..blob-43.txt, uncompressed=20001, all_blob_names=True. test_1: entries=43, same name range, uncompressed=19992, all_blob_names=True.",
+      "source": "offline archive inventory"
+    },
+    {
+      "shell": "powershell",
+      "command": "Read only the Mavi owned receipts and exact local manifests, selecting verdict/result/answer_ids and excluding private identifiers",
+      "output": "Mavi owned: CORRECT warmups-day-09; CORRECT warmups-day-09/time_trial; CORRECT warmups-day-09/mastery. Mavi manifests: Time submit result CORRECT with archived verdict solved; Mastery result CORRECT with archived verdict CORRECT. test_1 manifests: Time CORRECT and Mastery CORRECT.",
+      "source": "local evidence; no submit/retry performed"
+    }
+  ],
+  "annotations": [
+    {
+      "type": "observation",
+      "title": "Le prompt ne donne pas le slug",
+      "text": "Escape Room est seulement un indice de thème. Le PoC extrait le slug depuis les octets décodés et ne connaît aucun slug à l'avance."
+    },
+    {
+      "type": "observation",
+      "title": "Single et Time utilisent des échappements JSON/Unicode",
+      "text": "Les traces Mavi montrent une chaîne \"\\u004e...\" qui se décode en une ligne anglaise complète; la dernière ligne non vide contient respectivement happy-piano-whale-26 et lucky-sprout-boulder-73."
+    },
+    {
+      "type": "observation",
+      "title": "Mastery contient neuf fragments par blob",
+      "text": "Les blobs Mastery sont numérotés 01 à 09. La trace réelle identifie ROT13 pour les fragments 01 à 03, binaire 8 bits pour 04, ASCII décimal pour 05, ASCII octal pour 06, Percent-Encoding URL pour 07, entités HTML5 pour 08 et échappements JSON pour 09."
+    },
+    {
+      "type": "observation",
+      "title": "Le texte intermédiaire Mastery peut rester partiellement bruité",
+      "text": "La trace Mavi réelle conserve un préfixe non anglais dans l'aperçu décodé des trois premiers fragments, mais le slug final est sur la dernière ligne et passe les contrôles de lisibilité; il ne faut pas réécrire cet aperçu en phrase inventée."
+    },
+    {
+      "type": "strategyChange",
+      "title": "Association par contenu et métadonnées",
+      "text": "Le moteur ne suppose ni extension ZIP, ni ordre arbitraire de fichiers, ni valeur de slug. Il vérifie les octets, inventorie les entrées, croise les références de question et associe blob-NN.txt à setN.message."
+    },
+    {
+      "type": "security",
+      "title": "ZIP traité en mémoire",
+      "text": "Le PoC inspecte les signatures ZIP en RAM et refuse chemins absolus ou traversals, doublons, liens symboliques, entrées chiffrées et dépassements de budgets. Aucun artefact n'est envoyé sur le réseau."
+    },
+    {
+      "type": "validation",
+      "title": "Preuve Mavi",
+      "text": "Le statut verified repose sur les trois reçus owned Mavi, les résultats des manifests Time/Mastery et le rejeu hors réseau depuis les octets Mavi exacts."
+    },
+    {
+      "type": "validation",
+      "title": "Comptes séparés",
+      "text": "test_1 partage les PoC et le blob Single mais possède des variantes Time/Mastery distinctes avec d'autres réponses. test_account ne possède ni artefact ni tentative pour ce chemin."
+    },
+    {
+      "type": "limite",
+      "title": "Aucun submit dans cette rédaction",
+      "text": "Les verdicts publiés ici sont des reçus locaux déjà archivés. Cette rédaction n'a effectué ni START, ni RETRY, ni SUBMIT réseau."
+    }
+  ],
+  "expertNotes": "Le cœur de la preuve est le couplage octets -> answer_id -> verdict. Pour Single et Time, poc.py vérifie taille et SHA-256, détecte les échappements JSON/Unicode, stabilise le texte puis exige un slug sur la dernière ligne non vide. Pour Mastery, poc_mastery.py charge exactement le même poc.py; l'archive Mavi contient 43 blobs nommés blob-01.txt à blob-43.txt, et les 43 answer_ids sont set1.message à set43.message. La trace montre 43 messages décodés valides et 43/43 réponses préparées. Le moteur effectue aussi des contrôles anti-ZIP-bomb et de chemin avant tout résultat. La variante test_1 est une preuve de séparation des comptes, pas une source de réponses Mavi.",
+  "personalNotes": "Mes notes, fondées uniquement sur les fichiers locaux: le changement important entre les modes est la livraison, pas l'identifiant de réponse. Single et Time ont un seul answer_id message; Mastery en a 43. Mavi Single et test_1 Single ont le même SHA-256, tandis que les artefacts Time/Mastery divergent et produisent des slugs différents. Je garde donc les réponses Mavi dans derivedAnswers.mastery_mavi et les réponses test_1 sous supplementaryReplays.test_1. Aucun transcript personnel exploitable ni secret/capability n'est requis pour cette fiche.",
+  "personalNotesSource": "Reconstruction technique à partir de poc.py, poc_mastery.py, artifacts, attempts et owned/single|time|mastery de Mavi, avec comparaison des mêmes chemins test_1/test_account; pas une note narrative inventée.",
+  "validation": [
+    {
+      "challengeId": "warmups-day-09",
+      "mode": "single_solve",
+      "answerId": "message",
+      "answer": "happy-piano-whale-26",
+      "result": "CORRECT",
+      "provenanceClass": "Mavi personal",
+      "source": "Mavi exact blob + offline poc.py replay + owned/single"
+    },
+    {
+      "challengeId": "warmups-day-09/time_trial",
+      "mode": "time_trial",
+      "answerId": "message",
+      "answer": "lucky-sprout-boulder-73",
+      "result": "CORRECT",
+      "archivedVerdict": "solved",
+      "provenanceClass": "Mavi personal",
+      "source": "Mavi exact blob + offline poc.py replay + manifest + owned/time"
+    },
+    {
+      "challengeId": "warmups-day-09/mastery",
+      "mode": "mastery",
+      "answerId": "set1.message à set43.message",
+      "answer": "43 slugs Mavi listés dans derivedAnswers.mastery_mavi",
+      "result": "CORRECT",
+      "provenanceClass": "Mavi personal",
+      "source": "Mavi exact ZIP + offline poc_mastery.py replay 43/43 + manifest + owned/mastery"
+    },
+    {
+      "challengeId": "warmups-day-09/time_trial",
+      "mode": "time_trial",
+      "answerId": "message",
+      "answer": "speedy-cloud-dune-79",
+      "result": "CORRECT",
+      "provenanceClass": "test_1 complementary archive",
+      "source": "test_1 exact blob + offline replay + test_1 manifest; exclu de la validation Mavi"
+    },
+    {
+      "challengeId": "warmups-day-09/mastery",
+      "mode": "mastery",
+      "answerId": "set1.message à set43.message",
+      "answer": "43 slugs test_1 sous supplementaryReplays.test_1.mastery.answers",
+      "result": "CORRECT",
+      "provenanceClass": "test_1 complementary archive",
+      "source": "test_1 exact ZIP + offline replay 43/43 + test_1 manifest; exclu de la validation Mavi"
+    }
+  ],
+  "flag": {
+    "value": null,
+    "verified": false,
+    "source": "Escape Room expose des slugs comme réponses player-facing; aucun flag séparé vérifiable n'est présent dans les preuves locales."
+  },
+  "evidenceGaps": [
+    "test_account ne fournit aucun artefact, assignment, owned ou manifest pour ce challenge.",
+    "Aucun submit, retry ou accès réseau n'a été effectué pendant cette rédaction.",
+    "Les identifiants owned privés, capabilities et tout secret de transport sont volontairement absents."
+  ]
+}

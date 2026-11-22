@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <meta name="author" content="Mavi">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="Mavi's personal projects across security, reverse engineering, scripts, systems, connected devices, mobile and games." data-i18n-content="home.metaDescription">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mavi — Security Research & Engineering" data-i18n-content="home.pageTitle">
+  <meta property="og:description" content="Personal projects across security, reverse engineering, scripts, systems, connected devices, mobile and games." data-i18n-content="home.metaDescription">
+  <meta property="og:image" content="./huntress-2026/assets/certificate.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mavi — Security Research & Engineering" data-i18n-content="home.pageTitle">
+  <meta name="twitter:description" content="Personal projects across security, reverse engineering, scripts, systems, connected devices, mobile and games." data-i18n-content="home.metaDescription">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","name":"Mavi — Personal Projects","mainEntity":{"@type":"Person","name":"Mavi","alternateName":"mavi","description":"Personal projects across security, reverse engineering, scripts, systems, connected devices, mobile and games."}}</script>
+  <link rel="icon" type="image/svg+xml" href="./huntress-2026/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./mavi.css?v=20261112-kawasaki4">
+  <link rel="stylesheet" href="./mavi-prelude.css?v=20261116-intro-restore1">
+  <link rel="stylesheet" href="./mavi-intro.css?v=20261116-intro-restore1">
+  <link rel="stylesheet" href="./mavi-work.css?v=20261115-family-colours2">
+  <link rel="stylesheet" href="./mavi-deck.css?v=20261115-family-colours2">
+  <link rel="stylesheet" href="./mavi-taxonomy.css?v=20261112-kawasaki4">
+  <link rel="stylesheet" href="./projects/projects.css?v=20261115-family-colours3">
+  <title data-i18n="home.pageTitle">Mavi — Security Research & Engineering</title>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <canvas id="matrix" aria-hidden="true"></canvas><canvas id="matrixFront" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <section id="bootScreen" class="boot-screen" aria-label="Séquence d’ouverture Mavi" aria-live="polite" hidden>
+    <div class="boot-grain" aria-hidden="true"></div><canvas id="matrixIntro" aria-hidden="true"></canvas><canvas id="matrixIntroFront" aria-hidden="true"></canvas><div class="boot-scanline" aria-hidden="true"></div>
+    <div class="boot-content">
+      <div class="boot-brand"><span class="boot-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 24V8h4l7 9 7-9h4v16h-5v-8l-6 7-6-7v8z"/></svg></span><span>MAVI <i>/</i> SECURITY &amp; ENGINEERING</span></div>
+      <div class="boot-title"><p class="eyebrow">ESPACE PERSONNEL</p><h2>MAVI<span>_</span></h2><p class="boot-subtitle">mavi@home:~$ ./mavi</p></div>
+      <section class="boot-transmission" aria-label="Transmission interceptée">
+        <div class="boot-transmission-head"><span>TRANSMISSION INTERCEPTÉE <i>/</i> 2050</span></div>
+        <pre class="boot-cipher" aria-label="Message hexadécimal à déchiffrer">34edeec99e8ec2796cc14dff4beb4dce8bb1d72226c0d98863efe7636ed467fe938ed4df83f0efb72e608e90822c0b83d4ac9a1f731af9e26152aba0ab3482387ab414f846a7d128b86ca77048ea782e003c7a2bf60d686ab7fb151d49f0639ca14f1113138f21e53553e87b665d20f4a11a71c2e692ae5c95a56b42de5baffac5d20a915c874f43ea8a59a84274db9401e650bfe542fe70586db147508f2692d198d33d52e8aee6dab560f5b5c56385238dc956d6d44f3a94e90d7b4105bd079e9db2fdb11b0d29a440260eda651941f9e0816863c5692afb60accab7f13c82fdc3fc054ff9ab22ea41907b7d333a663a6fe870f503aac2cc8ab3c634d6c53b98826df2c3f49bc648f4765d0d896d4a1bde7905d309b55a1c40a57dfdd19436163b54af0f957bc73d378da51f5a7cae1e8bdd0e7659af9e90c8e387b6039d89d5494e8a64142120f1e11c48933cb1cb</pre>
+      </section>
+      <div class="boot-console" aria-hidden="true"><p><span>01</span><b>IDENTITÉ</b><i>mavi</i><em>VÉRIFIÉE</em></p><p><span>02</span><b>ARCHIVE</b><i>Projets MAVI</i><em>CHARGÉE</em></p><p><span>03</span><b>SYSTÈME</b><i>Environnement personnel</i><em>CHARGEMENT</em></p></div>
+      <div class="boot-progress"><div class="boot-progress-head"><span id="bootStatus">Connexion à l’archive locale</span><span id="bootPercent">00%</span></div><div class="boot-track"><i id="bootFill"></i></div></div>
+      <button id="skipIntro" class="skip-intro" type="button">Passer l’introduction <span aria-hidden="true">↗</span></button>
+    </div>
+  </section>
+
+  <section id="preIntro" class="prelude" data-prelude-mode="mavi" data-prelude-storage-key="mavi-prelude-seen-v10" aria-labelledby="preludeTitle" aria-modal="true" role="dialog" tabindex="-1" hidden>
+    <canvas id="preludeMatrix" class="prelude-matrix" aria-hidden="true"></canvas><canvas id="preludeMatrixFront" class="prelude-matrix prelude-matrix-front" aria-hidden="true"></canvas>
+    <main class="prelude-stage">
+      <header class="prelude-top"><span class="prelude-mark" aria-hidden="true">M</span><div><span>MAVI SECURITY / ENGINEERING</span><strong>MAVI <i>·</i> TRANSMISSION 2050</strong></div><span class="prelude-status"><i></i> <span data-prelude-status>CANAL SÉCURISÉ</span></span></header>
+      <div class="prelude-body">
+        <div class="prelude-intro"><p class="prelude-kicker">MAVI <span>/</span> MESSAGE INTERCEPTÉ</p><h1 id="preludeTitle">Le futur n’attend<br><em>pas le décryptage.</em></h1><p class="prelude-lede">Quelques fragments traversent le bruit. À toi d’ouvrir le canal.</p></div>
+        <section class="prelude-terminal" aria-label="Séquence de décryptage">
+          <div class="prelude-terminal-head"><span>TERMINAL <i>·</i> SESSION 2050</span><span data-prelude-phase>INITIALISATION</span></div>
+          <div class="prelude-log" data-prelude-log aria-live="polite" aria-atomic="false"></div>
+          <div class="prelude-message" data-prelude-message hidden></div>
+          <div class="prelude-actions"><span data-prelude-hint>Une transmission en quatre étapes.</span><button class="prelude-show-all" data-prelude-show-all type="button">Afficher le texte</button><button class="prelude-continue" data-prelude-continue type="button">Continuer <span aria-hidden="true">↗</span></button><button class="prelude-skip" data-prelude-skip type="button">Passer le message</button></div>
+          <div class="prelude-progress" aria-hidden="true"><i data-prelude-progress></i></div>
+        </section>
+      </div>
+      <footer class="prelude-footer"><span data-prelude-footer>MESSAGE PERSONNEL · MAVI</span></footer>
+    </main>
+  </section>
+
+<header class="site-header">
+    <a class="wordmark" href="./" aria-label="Mavi — home"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation" data-i18n-aria="nav.aria">
+      <a href="./projects/" data-i18n="nav.projects">Projects</a>
+      <a href="./profile/" data-i18n="nav.profile">Profile</a>
+      <a href="./certifications/" data-i18n="nav.certifications">Certifications</a>
+      <a href="./last_6_months/" data-i18n="nav.recent">Last 6 months</a>
+    </nav>
+    <div class="header-tools"><div class="language-switch" role="group" aria-label="Language · Langue · Idioma" data-i18n-aria="lang.label"><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></div><a class="header-contact" href="https://www.linkedin.com/in/mikeva/" target="_blank" rel="noopener noreferrer" aria-label="Contact Mavi sur LinkedIn"><span data-i18n="nav.connect">Get in touch</span> <span aria-hidden="true">↗</span></a></div>
+  </header>
+
+  <main id="main" class="home-page">
+    <section class="home-hero page-gutter" aria-labelledby="heroTitle">
+      <div class="home-hero-copy">
+        <p class="overline"><span class="status-dot"></span><span class="terminal-command-line" data-i18n-html="home.kicker"><span class="terminal-path">~/homepage</span> <span class="terminal-prompt">$</span> <span class="terminal-command">./welcome.sh</span></span></p>
+        <h1 id="heroTitle" data-i18n-html="home.title"><span class="welcome-title-line">Bienvenue dans mon</span><br><em>Univers</em></h1>
+        <p class="home-hero-lede" data-i18n="home.intro">Là où la curiosité rencontre la technique, où chaque système mérite d’être compris et chaque vulnérabilité devient une occasion d’apprendre.</p>
+        <p class="home-hero-invitation" data-i18n="home.invitation">Explorez mes projets, mes recherches et mes défis.</p>
+      </div>
+    </section>
+
+    <section class="home-nav-section page-gutter" aria-label="Quick access" data-i18n-aria="home.navAria">
+      <div class="home-nav-deck" id="homeNavDeck" aria-live="polite"></div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer page-gutter"><a class="wordmark" href="./"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a><p>© <span id="year">2026</span> Mavi</p><a href="#main" data-i18n="home.top">Back to top ↑</a></footer>
+
+      <script src="./huntress-2026/pre-intro.js?v=20261112-kawasaki4" defer></script>
+      <script src="./huntress-2026/i18n.js?v=20261116-global-locale2" defer></script>
+  <script src="./mavi-intro.js?v=20261116-intro-restore1" defer></script>
+  <script src="./mavi-i18n.js?v=20261117-localization3" defer></script>
+  <script src="./mavi.js?v=20261117-animation-dynamic1" defer></script>
+</body>
+</html>
+

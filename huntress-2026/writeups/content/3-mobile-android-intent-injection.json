@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "match": "3|mobile-android|intentinjection",
+  "status": "blocked",
+  "sources": [
+    {
+      "path": "day_03/gm_live_list.json",
+      "detail": "Catalogue local Game Master : titre, lane, jour et disponibilite des trois modes."
+    },
+    {
+      "path": "day_03/mobile_android_day_03_intent_injection/attempts/mastery_5a844ae1-6423-42ef-8dbd-60b26b352322.json",
+      "detail": "Assignment Mastery local : prompt, trois questions, cas, packages, answer_id exacts, formats, deadline et SHA-256 des APK attribuees."
+    },
+    {
+      "path": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/manifest.json",
+      "detail": "Manifeste de provenance : APK, empreintes, audit du PoC, valeurs calculees et verdict de soumission groupé CORRECT."
+    },
+    {
+      "path": "day_03/mobile_android_day_03_intent_injection/poc.py",
+      "detail": "PoC local Single/Time : lecture des octets en memoire, controle SHA-256, parcours ZIP imbrique et decodage du codec declare. Aucun reseau ni submit."
+    },
+    {
+      "path": "day_03/mobile_android_day_03_intent_injection/poc_mastery.py",
+      "detail": "Wrapper local Mastery qui reutilise le decodeur commun et conserve la liaison answer_id, delivery et APK."
+    },
+    {
+      "path": "VALID.txt",
+      "detail": "Journal historique : CORRECT est atteste pour Single, Time Trial et Mastery, mais les lignes Single/Time ne conservent pas les answer_id et les APK correspondantes ne sont pas dans le dossier local."
+    },
+    {
+      "path": "website/huntress-2026/backups/writeup-highlights-20261120/originals/day_03/mobile_android_day_03_intent_injection/writeup_intent_injection.html",
+      "detail": "Trace historique de write-up : analyse statique de la frontiere Intent et notes de methode. Les valeurs Single/Time de cette trace ne sont pas reutilisees comme reponses verifiees faute d'assignment local correspondant."
+    }
+  ],
+  "challenge": {
+    "id": "mobile-android-day-03-intent-injection",
+    "title": "📱 Intent Injection",
+    "day": 3,
+    "lane": "mobile-android",
+    "summary": "Tracer des extras controles par l'attaquant a travers une frontiere de navigation interne, puis soumettre le code ANS fourni par l'artefact attribue.",
+    "description": "Trace attacker-controlled extras through an internal navigation boundary.",
+    "modes": {
+      "single_solve": {
+        "id": "mobile-android-day-03-intent-injection",
+        "available_in_catalog": true,
+        "clock_running": false,
+        "question": null,
+        "answer_ids": null,
+        "answer_format": null,
+        "evidence_status": "missing_local_assignment"
+      },
+      "time_trial": {
+        "id": "mobile-android-day-03-intent-injection/time_trial",
+        "available_in_catalog": true,
+        "clock_running": false,
+        "question": null,
+        "answer_ids": null,
+        "answer_format": null,
+        "evidence_status": "historical_validation_without_local_assignment"
+      },
+      "mastery": {
+        "id": "mobile-android-day-03-intent-injection/mastery",
+        "available_in_catalog": true,
+        "clock_running": false,
+        "attempt_id": "5a844ae1-6423-42ef-8dbd-60b26b352322",
+        "deadline": "2026-11-01T02:07:24.909Z",
+        "answer_ids": ["set1.answer", "set2.answer", "set3.answer"],
+        "answer_format": "Pour chaque question, soumettre uniquement le code backend exact au format ANS- suivi de 16 caracteres hexadecimaux majuscules, sans espace ni texte explicatif.",
+        "evidence_status": "complete_local_assignment_and_verdict"
+      }
+    },
+    "question": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": [
+        {
+          "id": "set1.answer",
+          "artifact": "delivery 1: intent_injection_mastery_01.apk",
+          "case_id": "MOB-03-A44356F818",
+          "package": "com.huntress.mobile.d03.va44356f818bf",
+          "text": "For case MOB-03-A44356F818 in package com.huntress.mobile.d03.va44356f818bf: Trace attacker-controlled extras through an internal navigation boundary. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact"
+        },
+        {
+          "id": "set2.answer",
+          "artifact": "delivery 2: intent_injection_mastery_02.apk",
+          "case_id": "MOB-03-89D5BF7514",
+          "package": "com.huntress.mobile.d03.v89d5bf751448",
+          "text": "For case MOB-03-89D5BF7514 in package com.huntress.mobile.d03.v89d5bf751448: Trace attacker-controlled extras through an internal navigation boundary. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact"
+        },
+        {
+          "id": "set3.answer",
+          "artifact": "delivery 3: intent_injection_mastery_03.apk",
+          "case_id": "MOB-03-8C27168DD9",
+          "package": "com.huntress.mobile.d03.v8c27168dd926",
+          "text": "For case MOB-03-8C27168DD9 in package com.huntress.mobile.d03.v8c27168dd926: Trace attacker-controlled extras through an internal navigation boundary. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact"
+        }
+      ]
+    },
+    "answerId": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": ["set1.answer", "set2.answer", "set3.answer"]
+    },
+    "answerFormat": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": "Pour chaque question, soumettre uniquement le code backend exact au format ANS- suivi de 16 caracteres hexadecimaux majuscules, sans espace ni texte explicatif."
+    },
+    "done": "Le Mastery est termine lorsque les trois reponses sont soumises sous set1.answer, set2.answer et set3.answer et que le Game Master renvoie CORRECT."
+  },
+  "artifacts": [
+    {
+      "name": "01_intent_injection_mastery_01.apk",
+      "purpose": "APK attribuee a set1.answer (delivery 1). Elle contient assets/huntress_puzzle.json, le puzzle Day 03 et son codec declare.",
+      "sha256": "67a71c88c38288582739bd39cd7b43dd1b3a5baac9171eef91061d800f7e93dc",
+      "bytes": 12704,
+      "path": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/01_intent_injection_mastery_01.apk",
+      "answer_id": "set1.answer"
+    },
+    {
+      "name": "02_intent_injection_mastery_02.apk",
+      "purpose": "APK attribuee a set2.answer (delivery 2). Elle contient le deuxieme puzzle Day 03.",
+      "sha256": "a55f6dbc97cf93fc8258d1ee3d1ed5237917f9c563e381ddfaebc37a78ddc90a",
+      "bytes": 12704,
+      "path": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/02_intent_injection_mastery_02.apk",
+      "answer_id": "set2.answer"
+    },
+    {
+      "name": "03_intent_injection_mastery_03.apk",
+      "purpose": "APK attribuee a set3.answer (delivery 3). Elle contient le troisieme puzzle Day 03.",
+      "sha256": "651b8761d83ccd8d0d31594a5604255e0f2c21a53dbbb353b4c325b8faa38960",
+      "bytes": 12704,
+      "path": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/03_intent_injection_mastery_03.apk",
+      "answer_id": "set3.answer"
+    }
+  ],
+  "commands": [
+    {
+      "shell": "PowerShell",
+      "command": "Get-FileHash .\\day_03\\mobile_android_day_03_intent_injection\\artifacts\\mastery\\attempts\\5a844ae1-6423-42ef-8dbd-60b26b352322\\*.apk -Algorithm SHA256",
+      "output": "Les trois fichiers font 12704 octets. Les SHA-256 obtenues sont respectivement 67a71c88c38288582739bd39cd7b43dd1b3a5baac9171eef91061d800f7e93dc, a55f6dbc97cf93fc8258d1ee3d1ed5237917f9c563e381ddfaebc37a78ddc90a et 651b8761d83ccd8d0d31594a5604255e0f2c21a53dbbb353b4c325b8faa38960.",
+      "provenance": "local_reproduction",
+      "source": "octets APK locaux + manifest.json"
+    },
+    {
+      "shell": "Python",
+      "command": "zipfile.ZipFile(apk).read('assets/huntress_puzzle.json'); json.loads(...)",
+      "output": "Chaque APK contient AndroidManifest.xml, assets/huntress_puzzle.json, classes.dex et META-INF. Le JSON est schema=huntress.mobile.puzzle.v1, day=3, codec=base64. Le decodage des trois data produit ANS-4745B9E2F4490F67, ANS-4F40940C9CB2346D et ANS-7E53A4AF04C60D3A.",
+      "provenance": "local_reproduction",
+      "source": "lecture en memoire des trois APK locales; aucune installation ni execution native"
+    },
+    {
+      "shell": "Python",
+      "command": "lecture statique de classes.dex et filtrage de marqueurs de flux",
+      "output": "Les octets contiennent les marqueurs ChallengeActivity, getIntent, getStringExtra, getData, getQueryParameter, answer, case_id et loadUrl. Les autres litteraux internes ne sont pas recopies.",
+      "provenance": "local_reproduction",
+      "source": "classes.dex des trois APK Mastery locales"
+    },
+    {
+      "shell": "Python",
+      "command": "poc_mastery.py::solve(context) sur les trois APK de l'attempt 5a844ae1-6423-42ef-8dbd-60b26b352322",
+      "output": "3/3 reponses reliees de maniere certaine; codec=base64; SHA-256 conformes; aucun appel reseau et aucun submit depuis le PoC.",
+      "provenance": "local_reproduction",
+      "source": "poc.py + poc_mastery.py + octets APK locaux"
+    },
+    {
+      "shell": "JSON local",
+      "command": "lecture du manifest.json de l'attempt 5a844ae1-6423-42ef-8dbd-60b26b352322",
+      "output": "verdict_at_archiving=CORRECT; soumission groupée sous set1.answer, set2.answer et set3.answer; feedback.result=CORRECT.",
+      "provenance": "historical",
+      "source": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/manifest.json"
+    },
+    {
+      "shell": "Journal historique",
+      "command": "recherche de mobile-android-day-03-intent-injection dans VALID.txt",
+      "output": "CORRECT est journalise pour Single, Time Trial et Mastery. Les lignes Single/Time retrouvees ne conservent pas leurs answer_id ni leur APK locale; elles ne servent donc pas a verifier une reponse ici.",
+      "provenance": "historical",
+      "source": "VALID.txt"
+    }
+  ],
+  "annotations": [
+    {
+      "type": "observation",
+      "title": "Chaque delivery Mastery est une APK de 12704 octets",
+      "text": "Le manifeste relie explicitement delivery 1, 2 et 3 aux trois answer_id. Les trois empreintes ont ete recalculees sur les octets locaux."
+    },
+    {
+      "type": "hypothesis",
+      "title": "La frontiere Intent est le sujet, pas le nom du package",
+      "text": "Le prompt et les marqueurs statiques indiquent qu'il faut suivre les donnees d'Intent et leurs parametres. Le package et le case_id identifient la variante; ils ne remplacent pas le code ANS a soumettre."
+    },
+    {
+      "type": "insight",
+      "title": "Le JSON embarque declare la transformation",
+      "text": "Pour cette tentative, assets/huntress_puzzle.json annonce codec=base64. Le decodeur applique uniquement ce codec, verifie le motif ANS- suivi de 16 caracteres hexadecimaux majuscules et conserve le lien delivery → answer_id."
+    },
+    {
+      "type": "false-lead",
+      "title": "Ne pas installer ni lancer l'APK",
+      "text": "Les octets sont inspectables comme une archive ZIP et le PoC lit l'asset en memoire. Une execution native ou une requete vers un endpoint n'ajouterait pas de preuve necessaire a cette variante."
+    },
+    {
+      "type": "false-lead",
+      "title": "Ne pas associer par ordre d'extraction",
+      "text": "L'association retenue vient de l'assignment Mastery et du nom de delivery controle par le PoC. L'ordre des entrees ZIP ne suffit pas a identifier un answer_id."
+    },
+    {
+      "type": "strategy",
+      "title": "Garder les variantes et les modes separes",
+      "text": "L'attempt 5a844... fournit les trois APK qui ont produit le verdict CORRECT. Une autre assignment Mastery locale contient d'autres cas et d'autres hashes; elle n'est pas fusionnee avec cette tentative. Single et Time restent sans artefact local complet."
+    },
+    {
+      "type": "validation",
+      "title": "Le calcul local et le verdict serveur sont deux preuves",
+      "text": "Le PoC prouve le decodage depuis les octets et la coherence des associations. Le manifeste prouve independamment que la soumission des trois answer_id a ete acceptee avec result=CORRECT."
+    }
+  ],
+  "expertNotes": "Le defi porte sur le suivi d'extras controles par l'attaquant a travers une frontiere de navigation interne. La preuve locale complete concerne l'attempt Mastery 5a844ae1-6423-42ef-8dbd-60b26b352322 : trois APK de 12704 octets, trois SHA-256 conformes, trois questions et trois answer_id exacts. Je pars des octets, ouvre chaque APK comme un ZIP en memoire, lis assets/huntress_puzzle.json, verifie schema et jour, puis applique le codec base64 declare. Le resultat est controle par le format ANS-[0-9A-F]{16} et par le mapping delivery/answer_id. Le manifeste archive la soumission groupee et le verdict CORRECT. Les marqueurs statiques de classes.dex confirment la presence de la chaine de lecture Intent (getIntent, getStringExtra, getData, getQueryParameter) sans necessiter d'executer l'APK. Les validations historiques Single et Time sont conservees comme contexte, mais leurs answer_id et artefacts correspondants manquent dans le dossier local; ils ne sont donc pas presentes comme reponses verifiees. Le statut global reste blocked pour cette raison.",
+  "personalNotes": "<div lang=\"fr\"><div class=\"boite\"><span class=\"t\">A retenir</span><p>Je suis le flux de donnees avant de chercher un code : les extras, la data de l'Intent et les parametres de requete doivent rester dans le bon ordre. Pour la reponse, je reviens toujours aux octets attribues et au codec annonce par l'asset.</p></div><div class=\"boite i\"><span class=\"t\">CHEATSHEET</span><pre>Get-FileHash .\\*.apk -Algorithm SHA256; zipfile.ZipFile(apk).read('assets/huntress_puzzle.json'); json.loads(...); base64.b64decode(data); format exact : ANS- + 16 hex MAJUSCULES; mapping strict : delivery → answer_id</pre></div><p>Je ne marque pas Single ou Time comme resolus localement tant que l'assignment et l'APK de la variante ne sont pas presents.</p></div>",
+  "verifiedAnswers": [
+    {
+      "mode": "mastery",
+      "challengeId": "mobile-android-day-03-intent-injection/mastery",
+      "attemptId": "5a844ae1-6423-42ef-8dbd-60b26b352322",
+      "answerId": "set1.answer",
+      "value": "ANS-4745B9E2F4490F67",
+      "artifact": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/01_intent_injection_mastery_01.apk",
+      "method": "poc_mastery.py local reproduction: base64 decode of assets/huntress_puzzle.json data",
+      "verdict": "CORRECT",
+      "source": "manifest.json + local APK bytes",
+      "verified": true
+    },
+    {
+      "mode": "mastery",
+      "challengeId": "mobile-android-day-03-intent-injection/mastery",
+      "attemptId": "5a844ae1-6423-42ef-8dbd-60b26b352322",
+      "answerId": "set2.answer",
+      "value": "ANS-4F40940C9CB2346D",
+      "artifact": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/02_intent_injection_mastery_02.apk",
+      "method": "poc_mastery.py local reproduction: base64 decode of assets/huntress_puzzle.json data",
+      "verdict": "CORRECT",
+      "source": "manifest.json + local APK bytes",
+      "verified": true
+    },
+    {
+      "mode": "mastery",
+      "challengeId": "mobile-android-day-03-intent-injection/mastery",
+      "attemptId": "5a844ae1-6423-42ef-8dbd-60b26b352322",
+      "answerId": "set3.answer",
+      "value": "ANS-7E53A4AF04C60D3A",
+      "artifact": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/03_intent_injection_mastery_03.apk",
+      "method": "poc_mastery.py local reproduction: base64 decode of assets/huntress_puzzle.json data",
+      "verdict": "CORRECT",
+      "source": "manifest.json + local APK bytes",
+      "verified": true
+    }
+  ],
+  "validationRecords": [
+    {
+      "challengeId": "mobile-android-day-03-intent-injection/mastery",
+      "mode": "mastery",
+      "attemptId": "5a844ae1-6423-42ef-8dbd-60b26b352322",
+      "answerId": ["set1.answer", "set2.answer", "set3.answer"],
+      "result": "CORRECT",
+      "source": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/manifest.json",
+      "method": "soumission groupee apres resolution statique locale",
+      "provenance": "historical",
+      "verified": true
+    },
+    {
+      "challengeId": "mobile-android-day-03-intent-injection",
+      "mode": "single_solve",
+      "attemptId": null,
+      "answerId": null,
+      "result": "CORRECT",
+      "source": "VALID.txt, ligne 1929",
+      "method": "validation historique deja enregistree; assignment, answer_id et APK correspondante non conserves dans le dossier local",
+      "provenance": "historical",
+      "verified": false
+    },
+    {
+      "challengeId": "mobile-android-day-03-intent-injection/time_trial",
+      "mode": "time_trial",
+      "attemptId": "372f877a-b35f-42d8-b0c4-2309671cf65d",
+      "answerId": null,
+      "result": "CORRECT",
+      "source": "VALID.txt, ligne 1938",
+      "method": "validation historique de statut; answer_id et APK correspondante non conserves dans le dossier local",
+      "provenance": "historical",
+      "verified": false
+    }
+  ],
+  "validation": {
+    "challengeId": "mobile-android-day-03-intent-injection/mastery",
+    "mode": "mastery",
+    "attemptId": "5a844ae1-6423-42ef-8dbd-60b26b352322",
+    "answerId": ["set1.answer", "set2.answer", "set3.answer"],
+    "result": "CORRECT",
+    "source": "day_03/mobile_android_day_03_intent_injection/artifacts/mastery/attempts/5a844ae1-6423-42ef-8dbd-60b26b352322/manifest.json"
+  },
+  "evidenceGaps": [
+    "Aucune assignment locale Single Solve avec question, answer_id, attempt et APK correspondante n'est presente dans day_03/mobile_android_day_03_intent_injection.",
+    "Aucune assignment locale Time Trial complete avec answer_id et APK correspondante n'est presente dans le dossier; VALID.txt conserve un verdict CORRECT mais pas le contrat de reponse.",
+    "Le write-up historique conserve des valeurs Single/Time, mais elles ne sont pas rattachees ici a une assignment locale et ne sont pas marquees comme verifiees.",
+    "Le statut global est blocked malgre le Mastery verifie, car la couverture exhaustive des trois modes exige des preuves locales completes pour Single et Time."
+  ],
+  "flag": {
+    "value": "9c6ee29d4d49f3ff3b7fe5deaeae3296",
+    "verified": true,
+    "source": "VALID.txt, ligne 1944, statut Mastery de l'attempt 5a844ae1-6423-42ef-8dbd-60b26b352322; manifest.json result=CORRECT",
+    "challengeId": "mobile-android-day-03-intent-injection/mastery",
+    "attemptId": "5a844ae1-6423-42ef-8dbd-60b26b352322",
+    "answerId": ["set1.answer", "set2.answer", "set3.answer"],
+    "method": "reponses calculees par poc_mastery.py depuis les trois APK locales, puis soumission groupee",
+    "verdict": "CORRECT"
+  }
+}

@@ -1,0 +1,3 @@
+<div lang="fr"><h2>À retenir</h2><p>Le titre « Half a Turn » me fait penser à ROT13. Je dois décoder le blob complet, garder la dernière ligne non vide et conserver l'association exacte entre la livraison et son <code>answer_id</code>. Un texte lisible au milieu du fichier n'est pas forcément la réponse.</p><h2>CHEATSHEET</h2><p>Vérifier l'empreinte avant toute analyse. Le format attendu est strict : trois mots minuscules, des tirets, puis deux chiffres.</p><pre>Get-FileHash .\blob.txt -Algorithm SHA256
+py -c "import codecs,pathlib; b=pathlib.Path('blob.txt').read_bytes(); print(codecs.decode(b.decode(),'rot_13'))"
+answer = [x.strip() for x in decoded.splitlines() if x.strip()][-1]</pre></div>

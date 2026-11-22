@@ -1,0 +1,30 @@
+const fs = require('fs');
+const path = require('path');
+const root = path.resolve(__dirname, '..');
+const src = path.join(root, '..', 'WRITEUP', 'day_01', 'read_the_rules', 'writeup_read_the_rules.html');
+const direct = path.join(root, 'huntress-2026', 'writeups', 'day_01', 'read_the_rules', 'index.html');
+const loc = path.join(root, '..', 'WRITEUP', 'day_01', 'locales.json');
+const frag = n => fs.readFileSync(path.join(root, '..', 'WRITEUP', 'day_01', 'read_the_rules', 'source', n), 'utf8').trim();
+const notes = frag('notes_personnelles.fragment.html');
+const expert = frag('expert.fragment.html');
+function updateFrench(html) {
+  const start = '<section class="mode on" data-mode="notes" id="notes">';
+  const middle = '<section class="mode" data-mode="expert" id="expert">';
+  const end = '</section></main>';
+  const a = html.indexOf(start), b = html.indexOf(middle, a), c = html.indexOf(end, b);
+  if (a < 0 || b < 0 || c < 0) throw new Error('sections introuvables');
+  html = html.slice(0, a) + start + '<div class="public"><b>[1] MES NOTES</b> · résolution, vérifications et résultat.</div>' + notes + '</section>' + middle + expert + end + html.slice(c + end.length);
+  return html.replace('[    0.004211] GET https://ctf.huntress.com/rules · HTML capturé', '[    0.004211] curl : HTML brut capturé · aucun flag exploitable').replace('[    0.009872] recherche : commentaires HTML et texte non rendu', '[    0.009872] Next.js : contenu complété côté navigateur').replace('[    0.010003] aucune interaction ni exécution JavaScript locale', '[    0.010003] DOM final : JavaScript exécuté · commentaire inspecté');
+}
+fs.writeFileSync(src, updateFrench(fs.readFileSync(src, 'utf8')));
+fs.writeFileSync(direct, updateFrench(fs.readFileSync(direct, 'utf8')));
+const locales = JSON.parse(fs.readFileSync(loc, 'utf8'));
+const e = locales['day_01/read_the_rules'];
+const enNotes = '<div class="public"><b>[1] MY NOTES</b> · resolution, checks and result.</div><div class="personal-notes-sequence detailed-notes"><p class="personal-note-intro">I started with the simplest thing: fetch the page with curl. The response arrives, but the flag is not in that raw HTML. This is a Next.js application and part of the content is built after the page loads.</p><article class="etape"><div class="tt"><b>01.</b><span>Check the raw response</span></div><div class="cp"><p>The captured file is 8,584 bytes. I search for HTML comments and <code>flag{...}</code>: there are none. Curl does not run the page JavaScript.</p></div></article><article class="etape"><div class="tt"><b>02.</b><span>Move to the browser DOM</span></div><div class="cp"><p>I let Chromium load the page and inspect the DOM. The application JavaScript has finished and the document is no longer the same as the raw response.</p></div></article><article class="etape"><div class="tt"><b>03.</b><span>Read the hidden comment</span></div><div class="cp"><p>The flag appears in an HTML comment in the final DOM. I keep the exact value: <span class="flag">flag{bf61aced6e7f9335385a70f33b20d188}</span>.</p></div></article><div class="boite"><span class="t">Takeaway</span><p>Keep separate curl’s raw response, the JavaScript that completes the page, and the final DOM inspected in the browser.</p></div></div>';
+const ptNotes = '<div class="public"><b>[1] AS MINHAS NOTAS</b> · resolução, verificações e resultado.</div><div class="personal-notes-sequence detailed-notes"><p class="personal-note-intro">Comecei pelo mais simples: buscar a página com curl. A resposta chega, mas o flag não está nesse HTML bruto. É uma aplicação Next.js e parte do conteúdo é construída depois do carregamento.</p><article class="etape"><div class="tt"><b>01.</b><span>Verificar a resposta bruta</span></div><div class="cp"><p>O ficheiro capturado tem 8 584 bytes. Procuro comentários HTML e <code>flag{...}</code>: não existe nenhum. Curl não executa o JavaScript da página.</p></div></article><article class="etape"><div class="tt"><b>02.</b><span>Passar para o DOM do navegador</span></div><div class="cp"><p>Deixo o Chromium carregar a página e inspecciono o DOM. O JavaScript terminou e o documento já não é igual à resposta bruta.</p></div></article><article class="etape"><div class="tt"><b>03.</b><span>Ler o comentário escondido</span></div><div class="cp"><p>O flag aparece num comentário HTML do DOM final. Guardo o valor exacto: <span class="flag">flag{bf61aced6e7f9335385a70f33b20d188}</span>.</p></div></article><div class="boite"><span class="t">A reter</span><p>É preciso separar a resposta bruta do curl, o JavaScript que completa a página e o DOM final inspeccionado.</p></div></div>';
+e.en.notes = enNotes; e.en.personalNotes = enNotes; e.en.expert = frag('expert_en.fragment.html');
+e.pt.notes = ptNotes; e.pt.personalNotes = ptNotes; e.pt.expert = frag('expert_pt.fragment.html');
+e.en.header = e.en.header.replace('[    0.004211] GET https://ctf.huntress.com/rules · HTML captured', '[    0.004211] curl: raw HTML captured · no usable flag').replace('[    0.009872] search: HTML comments and non-rendered text', '[    0.009872] Next.js: content completed in browser').replace('[    0.010003] no local JavaScript interaction or execution', '[    0.010003] final DOM: JavaScript executed · comment inspected');
+e.pt.header = e.pt.header.replace('[    0.004211] GET https://ctf.huntress.com/rules · HTML capturado', '[    0.004211] curl: HTML bruto capturado · nenhum flag utilizável').replace('[    0.009872] pesquisa: comentários HTML e texto não renderizado', '[    0.009872] Next.js: conteúdo completado no navegador').replace('[    0.010003] sem interação nem execução de JavaScript local', '[    0.010003] DOM final: JavaScript executado · comentário inspeccionado');
+fs.writeFileSync(loc, JSON.stringify(locales, null, 2) + '\n');
+console.log('Read the Rules updated.');

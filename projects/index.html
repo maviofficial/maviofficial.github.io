@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <meta name="author" content="Mavi">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="Explore Mavi’s technical project library: security research, reverse engineering, automation, systems, IoT and CTF work." data-i18n-content="projects.metaDescription">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Projects & Research — Mavi">
+  <meta property="og:description" content="A technical project library spanning security research, systems, automation and hardware experiments.">
+  <link rel="icon" type="image/svg+xml" href="huntress-2026/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+   <link rel="stylesheet" href="mavi.css?v=20261112-kawasaki4">
+   <link rel="stylesheet" href="mavi-work.css?v=20261115-family-colours2">
+  <link rel="stylesheet" href="projects/projects.css?v=20261116-archive-bars3">
+   <link rel="stylesheet" href="mavi-deck.css?v=20261115-family-colours2">
+   <link rel="stylesheet" href="mavi-taxonomy.css?v=20261112-kawasaki4">
+  <title data-i18n="projects.pageTitle">Projects & Research — Mavi</title>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <canvas id="matrix" aria-hidden="true"></canvas><canvas id="matrixFront" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="Mavi — home"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation" data-i18n-aria="nav.aria"><a href="projects/" aria-current="page" data-i18n="nav.projects">Projects</a><a href="profile/" data-i18n="nav.profile">Profile</a><a href="certifications/" data-i18n="nav.certifications">Certifications</a><a href="last_6_months/" data-i18n="nav.recent">Ces 6 derniers mois</a></nav>
+    <div class="header-tools"><div class="language-switch" role="group" aria-label="Language · Langue · Idioma" data-i18n-aria="lang.label"><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></div><a class="header-contact" href="https://www.linkedin.com/in/mikeva/" target="_blank" rel="noopener noreferrer"><span data-i18n="nav.connect">Get in touch</span> <span aria-hidden="true">↗</span></a></div>
+  </header>
+
+  <main id="main" class="page-gutter project-archive">
+    <section class="archive-hero" aria-labelledby="archiveTitle">
+      <p class="section-index" data-i18n="projects.kicker">MAVI · PROJECT LIBRARY</p>
+      <div class="archive-title-row"><div><h1 id="archiveTitle" data-i18n-html="projects.title">Projects, research<br><em>& experiments.</em></h1><p data-i18n="projects.subtitle">A working archive of things built, studied and tested. Browse by discipline or search the work directly.</p></div><div class="archive-index" aria-hidden="true"><span data-i18n="projects.index">INDEX</span><strong id="archiveProjectCount">—</strong><i></i><span data-i18n="projects.fieldnotes">FIELD NOTES</span></div></div>
+      <div class="archive-toolbar archive-toolbar-tree">
+        <label class="project-search"><span data-i18n="projects.search">SEARCH THE ARCHIVE</span><input id="projectSearch" name="q" type="search" autocomplete="off" placeholder="Project, tool or topic…" aria-label="Search projects by name, tool or topic" data-i18n-placeholder="projects.searchPlaceholder" data-i18n-aria="projects.searchAria"></label>
+      </div>
+      <details class="archive-filter-panel"><summary data-i18n="tree.filterSummary">More filters</summary><div class="archive-filter-grid">
+        <label class="project-filter"><span data-i18n="tree.filterFamily">FAMILY</span><select id="filterFamily"><option value="" data-i18n="tree.allFamilies">All families</option></select></label>
+        <label class="project-filter"><span data-i18n="tree.filterGroup">GROUP</span><select id="filterGroup"><option value="" data-i18n="tree.allGroups">All groups</option></select></label>
+        <label class="project-filter"><span data-i18n="tree.filterTechnology">TECHNOLOGY</span><select id="filterTechnology"><option value="" data-i18n="tree.allTechnologies">All technologies</option></select></label>
+        <label class="project-filter"><span data-i18n="tree.filterType">TYPE</span><select id="filterType"><option value="" data-i18n="tree.allTypes">All types</option><option value="project">Project</option><option value="script">Script</option><option value="tool">Tool</option><option value="lab">Lab</option><option value="study">Study</option><option value="ctf" data-i18n="tree.typeCtf">CTF</option></select></label>
+        <label class="project-filter"><span data-i18n="tree.filterStatus">STATUS</span><select id="filterStatus"><option value="" data-i18n="tree.allStatuses">All statuses</option><option value="verified">Verified</option><option value="in-progress">In progress</option><option value="research">Research</option><option value="draft" data-i18n="tree.statusDraft">Draft · to review</option></select></label>
+      </div></details>
+      <div class="project-view-switch" role="group" aria-label="Affichage des projets" data-i18n-aria="projects.viewAria">
+        <button type="button" data-project-view="cards" aria-pressed="true" data-i18n="projects.viewCards">Cartes</button>
+        <button type="button" data-project-view="tree" aria-pressed="false" data-i18n="projects.viewTree">Arbre</button>
+        <a class="project-graph-link" href="projects/graph/" data-i18n="tree.graphLink">Project Graph</a>
+      </div>
+      <div class="archive-results"><span id="projectCount" aria-live="polite">Loading project archive…</span><span data-i18n="projects.selected">SELECTED WORK · PROJECT TREE</span></div>
+    </section>
+    <section class="project-view-panel" id="projectCardsPanel" aria-label="Project families"><div id="projectFamilyDeck" aria-live="polite"><p class="loading-note" data-i18n="home.loadingProjects">Chargement des domaines…</p></div></section>
+    <section class="project-view-panel" id="projectTreePanel" aria-label="Project entries" data-i18n-aria="projects.bodyAria" hidden><div id="projectGrid"></div><p class="empty-projects" id="emptyProjects" hidden data-i18n="projects.empty">No projects match that search. Try another term or clear the domain filter.</p></section>
+    <section class="archive-footer-note archive-footer-return"><a href="./"><span data-i18n="projects.backHome">Back to Mavi home</span> <span aria-hidden="true">↗</span></a></section>
+  </main>
+  <footer class="site-footer page-gutter"><a class="wordmark" href="./"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a><p>© <span id="year">2026</span> Mavi <span>·</span> <span data-i18n="footer.copy">Built with curiosity, no shortcuts.</span></p><a href="#main" data-i18n="home.top">Back to top ↑</a></footer>
+  <script src="huntress-2026/pre-intro.js?v=20261112-kawasaki4" defer></script>
+  <script src="huntress-2026/i18n.js?v=20261116-global-locale2" defer></script>
+   <script src="mavi-i18n.js?v=20261117-localization1" defer></script>
+   <script src="mavi.js?v=20261115-ctf-taxonomy1" defer></script>
+  <script src="projects/projects.js?v=20261115-ctf-taxonomy2" defer></script>
+</body>
+</html>

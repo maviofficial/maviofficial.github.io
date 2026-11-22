@@ -1,0 +1,3 @@
+<div lang="en"><h2>Keep in mind</h2><p>Code in the artifact is not code to execute. Decode descriptors, parse data, and extract static fields. Never use <code>eval</code>, launch WSH/PowerShell, or contact an indicator URL. The role comes from the actual graph, not the filename.</p><h2>CHEATSHEET</h2><p>Keep function, invocation, and property syntax as separate fields. In Mastery, preserve the <code>setN.</code> prefix and never bind by file order.</p><pre>decoded = decode_descriptor(raw, codec)
+descriptor = json.loads(decoded.decode('utf-8'))
+# no eval(), no subprocess, no network</pre></div>

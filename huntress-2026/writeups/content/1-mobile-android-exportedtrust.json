@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "match": "1|mobile-android|exportedtrust",
+  "status": "reconstructed",
+  "sources": [
+    "day_01/day_01.json",
+    "day_01/mobile_android_day_01_exported_trust/poc.py",
+    "day_01/mobile_android_day_01_exported_trust/poc_mastery.py",
+    "day_01/mobile_android_day_01_exported_trust/attempts/mastery_6f9c1234-3bb6-44fe-b250-8698428f5c11.json",
+    "day_01/mobile_android_day_01_exported_trust/artifacts/mastery/attempts/6f9c1234-3bb6-44fe-b250-8698428f5c11/manifest.json"
+  ],
+  "challenge": {
+    "summary": "Défi Mobile Android du Jour 1. L'assignment Mastery demande d'identifier une Activity de deep-link exportée qui attache un identifiant client intégré, de l'invoquer avec la référence de cas correspondante, puis de retourner le code de preuve backend exact.",
+    "question": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": [
+        {
+          "id": "set1.answer",
+          "artifact": "01_exported_trust_mastery_01.apk",
+          "text": "For case MOB-01-6DB67922EE in package com.huntress.mobile.d01.v6db67922eec5: Identify an exported deep-link Activity that attaches an embedded client credential, invoke it with the correct case reference, and return the backend evidence code. Submit only the exact backend answer code returned for this case."
+        },
+        {
+          "id": "set2.answer",
+          "artifact": "02_exported_trust_mastery_02.apk",
+          "text": "For case MOB-01-9C40FB7A3C in package com.huntress.mobile.d01.v9c40fb7a3c8c: Identify an exported deep-link Activity that attaches an embedded client credential, invoke it with the correct case reference, and return the backend evidence code. Submit only the exact backend answer code returned for this case."
+        },
+        {
+          "id": "set3.answer",
+          "artifact": "03_exported_trust_mastery_03.apk",
+          "text": "For case MOB-01-7FFA16DBBA in package com.huntress.mobile.d01.v7ffa16dbba60: Identify an exported deep-link Activity that attaches an embedded client credential, invoke it with the correct case reference, and return the backend evidence code. Submit only the exact backend answer code returned for this case."
+        }
+      ]
+    },
+    "answerId": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": [
+        "set1.answer",
+        "set2.answer",
+        "set3.answer"
+      ]
+    },
+    "answerFormat": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": "Pour chaque question, soumettre uniquement le code backend exact au format ANS- suivi de 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif."
+    }
+  },
+  "artifacts": [
+    {
+      "name": "01_exported_trust_mastery_01.apk",
+      "purpose": "APK attribué à la première question Mastery, delivery 1 dans l'assignment local.",
+      "sha256": "bc9d531cf86435c9365e95ea1054115bb00954a9e29e3749d8918dec93d12e9b",
+      "path": "day_01/mobile_android_day_01_exported_trust/artifacts/mastery/attempts/6f9c1234-3bb6-44fe-b250-8698428f5c11/01_exported_trust_mastery_01.apk"
+    },
+    {
+      "name": "02_exported_trust_mastery_02.apk",
+      "purpose": "APK attribué à la deuxième question Mastery, delivery 2 dans l'assignment local.",
+      "sha256": "c8b6594242b8bd17cbad3b2d4c58d36ab16feff00aaa9f56d67ba5bf2dadbc26",
+      "path": "day_01/mobile_android_day_01_exported_trust/artifacts/mastery/attempts/6f9c1234-3bb6-44fe-b250-8698428f5c11/02_exported_trust_mastery_02.apk"
+    },
+    {
+      "name": "03_exported_trust_mastery_03.apk",
+      "purpose": "APK attribué à la troisième question Mastery, delivery 3 dans l'assignment local.",
+      "sha256": "bfa7d6cba5c6e10ddd14b5204de6b82c1b6c838d665ad5971ceafdf074c54e74",
+      "path": "day_01/mobile_android_day_01_exported_trust/artifacts/mastery/attempts/6f9c1234-3bb6-44fe-b250-8698428f5c11/03_exported_trust_mastery_03.apk"
+    }
+  ],
+  "commands": [
+    {
+      "shell": "Python",
+      "command": "poc.py::_extract(artifact, answer_id) sur les trois APK archivées de l'attempt 6f9c1234-3bb6-44fe-b250-8698428f5c11",
+      "output": "01_exported_trust_mastery_01.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=plain | preuve=ANS-D49109AEF15AF291\n02_exported_trust_mastery_02.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=plain | preuve=ANS-E4595E009604ADBC\n03_exported_trust_mastery_03.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=plain | preuve=ANS-CF0A5B2F139D1B59",
+      "source": "day_01/mobile_android_day_01_exported_trust/poc.py + les trois APK listées dans artifacts"
+    },
+    {
+      "shell": "Python",
+      "command": "poc_mastery.py :: solve(context)",
+      "output": "Le wrapper Mastery recharge le décodeur local poc.py et délègue à la même logique avec le contexte Mastery. Le fichier documente l'absence d'appel HTTP et de réponse d'exécution supplémentaire dans l'archive locale.",
+      "source": "day_01/mobile_android_day_01_exported_trust/poc_mastery.py"
+    },
+    {
+      "shell": "JSON local",
+      "command": "lecture du manifest.json de l'attempt 6f9c1234-3bb6-44fe-b250-8698428f5c11",
+      "output": "set1.answer -> accepted, remaining=2; set2.answer -> accepted, remaining=1; set3.answer -> CORRECT; verdict_at_archiving=CORRECT.",
+      "source": "day_01/mobile_android_day_01_exported_trust/artifacts/mastery/attempts/6f9c1234-3bb6-44fe-b250-8698428f5c11/manifest.json"
+    }
+  ],
+  "annotations": [
+    {
+      "type": "observation",
+      "title": "Trois APK, trois réponses attribuées",
+      "text": "L'assignment local relie explicitement delivery 1, 2 et 3 aux answer_id set1.answer, set2.answer et set3.answer. Les trois APK font chacune 12704 octets et le manifeste conserve leurs SHA-256."
+    },
+    {
+      "type": "hypothesis",
+      "title": "La piste vient de l'Activity exportée",
+      "text": "L'assignment oriente l'analyse vers une Activity de deep-link exportée, un identifiant client intégré et une référence de cas. Le PoC local ne nomme pas l'Activity et ne montre pas d'invocation Android; cette partie reste donc une consigne du challenge, pas un résultat reconstruit."
+    },
+    {
+      "type": "declic",
+      "title": "Lire le JSON par son schéma",
+      "text": "Le PoC reconnaît un puzzle par ses champs schema, codec et data, puis accepte les codecs plain, base64 et hex. Il vérifie aussi que le jour vaut 1 et que la réponse respecte le motif ANS- suivi de 16 hexadécimaux majuscules."
+    },
+    {
+      "type": "falseTrail",
+      "title": "Ne pas déduire la réponse par l'ordre",
+      "text": "Lorsque plusieurs valeurs sont trouvées, le PoC refuse de les associer aux answer_id par simple ordre ou par nom de fichier. Il exige une liaison explicite avec l'identifiant demandé."
+    },
+    {
+      "type": "strategyChange",
+      "title": "Réutiliser le décodeur pour Mastery",
+      "text": "Le fichier poc_mastery.py ne crée pas une seconde méthode d'analyse : il recharge poc.py et lui passe le contexte Mastery, avec les liaisons artifact_by_answer_id et answer_specs lorsqu'elles sont fournies."
+    },
+    {
+      "type": "validation",
+      "title": "Verdict Mastery archivé",
+      "text": "Le manifeste local indique deux verdicts accepted, d'abord pour set1.answer puis set2.answer, avec remaining à 2 puis 1; la troisième soumission set3.answer produit result=CORRECT. Le verdict final archivé est CORRECT."
+    }
+  ],
+  "expertNotes": "Fiche reconstruite à partir du PoC, de l'assignment Mastery et du manifeste d'artefacts. La méthode documentée est de travailler sur les octets de l'APK attribuée, d'ouvrir l'archive en mémoire, de repérer assets/huntress_puzzle.json par son contenu, de décoder data selon codec et de vérifier le format exact de la réponse. Le PoC applique des limites de taille, de profondeur et de décompression, refuse les chemins dangereux, les doublons, les liens symboliques et les archives chiffrées. Il ne fait ni appel réseau ni extraction sur disque. Le manifeste conserve la validation GM de la tentative Mastery, mais pas les codes ANS dans une sortie textuelle séparée; aucune valeur n'est recopiée ici.",
+  "personalNotes": "Aucune note personnelle dédiée à Exported Trust n'est archivée dans les preuves utilisées. Je garde donc cette partie comme une reconstruction technique : je pars des APK archivées, je laisse le PoC authentifier assets/huntress_puzzle.json et je conserve la correspondance explicite entre chaque delivery et son answer_id. Je n'attribue pas à Mavi une invocation Android ou une étape qui n'apparaît pas dans ces fichiers. Les éventuelles données d'accès présentes dans d'autres notes locales sont redacted et ne sont pas reprises.",
+  "validation": {
+    "challengeId": "mobile-android-day-01-exported-trust/mastery",
+    "mode": "mastery",
+    "answerId": [
+      "set1.answer",
+      "set2.answer",
+      "set3.answer"
+    ],
+    "result": "CORRECT",
+    "source": "day_01/mobile_android_day_01_exported_trust/artifacts/mastery/attempts/6f9c1234-3bb6-44fe-b250-8698428f5c11/manifest.json"
+  },
+  "flag": null
+}

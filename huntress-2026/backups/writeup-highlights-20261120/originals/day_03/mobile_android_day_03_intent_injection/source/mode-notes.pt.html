@@ -1,0 +1,7 @@
+<div class="personal-notes-sequence detailed-notes"><div class="boite "><span class="t">A reter</span><p>Em deep link Android, seguir a fonte que vence por último. Aqui <code>getData()</code> e <code>getQueryParameter()</code> podem sobrescrever extras. O asset Base64 carrega a resposta; case_id e package identificam a variante.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>unzip -l intent_injection.apk
+apktool d -f intent_injection.apk -o out
+rg -n -i &quot;getIntent|getStringExtra|getData|getQueryParameter|exported|BROWSABLE&quot; out
+Get-Content -Raw out\assets\huntress_puzzle.json
+[Convert]::FromBase64String($data)
+
+Formato: ANS- + 16 hex maiúsculos.</pre></div></div>

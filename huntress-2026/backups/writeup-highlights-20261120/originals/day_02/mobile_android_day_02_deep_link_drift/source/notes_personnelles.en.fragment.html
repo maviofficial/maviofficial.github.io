@@ -1,0 +1,3 @@
+<div lang="en"><h2>Keep in mind</h2><p>An APK is a ZIP first. Read the JSON asset, follow its codec, and cross-check case/package. A deep link is routing metadata, not the answer. Do not install the APK.</p><h2>CHEATSHEET</h2><p>Expected shape: <code>ANS-[A-F0-9]{16}</code>. Bind every APK to its set using metadata, never file order.</p><pre>with zipfile.ZipFile(apk) as z:
+    puzzle = json.loads(z.read('assets/huntress_puzzle.json'))
+answer = puzzle['encoded'][::-1]</pre></div>

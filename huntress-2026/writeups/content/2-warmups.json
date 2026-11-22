@@ -1,0 +1,348 @@
+{
+  "schemaVersion": 1,
+  "match": "2|warmups",
+  "status": "blocked",
+  "sources": [
+    {
+      "path": "day_02/gm_live_list.json",
+      "detail": "Catalogue local : identifiant warmups-day-02, nom Half a Turn, jour 2, lane warmups et variantes single_solve, time_trial, mastery."
+    },
+    {
+      "path": "day_02/warmups_day_02/attempts/mastery.json",
+      "detail": "Assignment Mastery archivé : prompt, huit questions, answer_id exacts, formats, livraisons et échéance."
+    },
+    {
+      "path": "day_02/warmups_day_02/attempts/mastery_6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef.json",
+      "detail": "Copie locale de l'assignment Mastery retenu pour les octets archivés; elle conserve l'attempt_id et les huit SHA-256 attendus par le serveur."
+    },
+    {
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/manifest.json",
+      "detail": "Manifeste local : huit livraisons, tailles, SHA-256, answer_id soumis et verdict_at_archiving=CORRECT."
+    },
+    {
+      "path": "day_02/warmups_day_02/poc.py",
+      "detail": "PoC local v7 : lecture des octets, contrôle SHA-256, décodage des fragments Base64/ROT13, extraction du dernier slug et association answer_id/fichier."
+    },
+    {
+      "path": "day_02/warmups_day_02/poc_mastery.py",
+      "detail": "Wrapper local du PoC Mastery; il réutilise le moteur de décodage sans réseau ni soumission."
+    },
+    {
+      "path": "C:/Users/mva/Desktop/chatgpt/ctf-huntress-2026/conversations/2026-10/2026-10-14 — Decode ROT13 Answer.md",
+      "detail": "Transcript complet : l'assignment Half a Turn, l'intuition ROT13 et la conception du PoC sont conservés dans les messages du 2026-10-14. Il sert à restituer le raisonnement, pas à remplacer les blobs archivés."
+    }
+  ],
+  "challenge": {
+    "id": "warmups-day-02",
+    "name": "👶 Half a Turn",
+    "lane": "warmups",
+    "day": 2,
+    "prompt": "Thirteen steps forward. Funny how that works out.",
+    "modes": ["single_solve", "time_trial", "mastery"],
+    "summary": "Le titre et le prompt orientent vers une rotation de treize caractères. L'artefact Mastery local est une série de huit blobs texte : chaque livraison contient un fragment Base64 puis un fragment ROT13. Après transformation complète, la dernière ligne non vide donne le slug exact à soumettre.",
+    "timer": {
+      "single_solve": "Aucune assignment Single Solve locale : durée et état du chronomètre non documentés ici.",
+      "time_trial": "Aucune assignment Time Trial locale : échéance et état du chronomètre non documentés ici.",
+      "mastery": {
+        "startedAt": "2026-11-01T02:06:50.925Z",
+        "deadline": "2026-11-01T02:07:15.925Z",
+        "running": false,
+        "note": "Assignment historique archivée; la deadline est passée et aucun chronomètre ne tourne maintenant."
+      }
+    },
+    "question": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": [
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set1.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 1: blob.txt",
+          "set": 1
+        },
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set2.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 2: blob.txt",
+          "set": 2
+        },
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set3.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 3: blob.txt",
+          "set": 3
+        },
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set4.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 4: blob.txt",
+          "set": 4
+        },
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set5.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 5: blob.txt",
+          "set": 5
+        },
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set6.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 6: blob.txt",
+          "set": 6
+        },
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set7.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 7: blob.txt",
+          "set": 7
+        },
+        {
+          "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+          "answerId": "set8.message",
+          "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+          "normalization": "trim",
+          "artifact": "delivery 8: blob.txt",
+          "set": 8
+        }
+      ]
+    },
+    "answerId": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": [
+        "set1.message",
+        "set2.message",
+        "set3.message",
+        "set4.message",
+        "set5.message",
+        "set6.message",
+        "set7.message",
+        "set8.message"
+      ]
+    },
+    "answerFormat": {
+      "single_solve": null,
+      "time_trial": null,
+      "mastery": "Trois mots minuscules séparés par des tirets, puis un tiret et deux chiffres; soumettre uniquement le slug.",
+      "source_note": "Le format et les huit answer_id Mastery sont copiés de l'assignment local. Les assignments Single Solve et Time Trial ne sont pas présents dans les preuves locales de ce worker et restent donc non renseignés."
+    },
+    "done": "Pour le Mastery archivé, huit slugs doivent être soumis, un par answer_id set1.message à set8.message. Le manifeste local atteste que cette soumission groupée a reçu CORRECT."
+  },
+  "artifacts": [
+    {
+      "name": "01_blob.txt",
+      "purpose": "Livraison Mastery 1, associée à set1.message par la livraison officielle 1 et le manifeste local.",
+      "bytes": 134,
+      "sha256": "1d7aaca3694625f32db3a0ef5ff8ebc08a5b2dca715a9839e5ff31d256803bdf",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/01_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 1
+    },
+    {
+      "name": "02_blob.txt",
+      "purpose": "Livraison Mastery 2, associée à set2.message par la livraison officielle 2 et le manifeste local.",
+      "bytes": 133,
+      "sha256": "0da793d985756f50391cb119d6f43c003384bec0dce5b003142735cb89bf3d11",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/02_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 2
+    },
+    {
+      "name": "03_blob.txt",
+      "purpose": "Livraison Mastery 3, associée à set3.message par la livraison officielle 3 et le manifeste local.",
+      "bytes": 134,
+      "sha256": "32c6342e1dd76bcd955527fae36b89042b26acfd30dabed98bf8fbe0740b75ba",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/03_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 3
+    },
+    {
+      "name": "04_blob.txt",
+      "purpose": "Livraison Mastery 4, associée à set4.message par la livraison officielle 4 et le manifeste local.",
+      "bytes": 133,
+      "sha256": "b32c95fc5aa2bd40a35899c7af98413d00a4aff688c5abcf403fd13312a30797",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/04_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 4
+    },
+    {
+      "name": "05_blob.txt",
+      "purpose": "Livraison Mastery 5, associée à set5.message par la livraison officielle 5 et le manifeste local.",
+      "bytes": 132,
+      "sha256": "5281eb804e35217bb18ef88c735dbfded08df4266c223c08cd0a9f72dc9b74e5",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/05_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 5
+    },
+    {
+      "name": "06_blob.txt",
+      "purpose": "Livraison Mastery 6, associée à set6.message par la livraison officielle 6 et le manifeste local.",
+      "bytes": 138,
+      "sha256": "35e5defd90b25d346859a8a9395f515ff2e9d699e07584bae2cf03b3783e7264",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/06_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 6
+    },
+    {
+      "name": "07_blob.txt",
+      "purpose": "Livraison Mastery 7, associée à set7.message par la livraison officielle 7 et le manifeste local.",
+      "bytes": 133,
+      "sha256": "570d8dbe7bdf38e1c07b888eeb7701636180bff3313af59a93521083ea55c2a0",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/07_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 7
+    },
+    {
+      "name": "08_blob.txt",
+      "purpose": "Livraison Mastery 8, associée à set8.message par la livraison officielle 8 et le manifeste local.",
+      "bytes": 134,
+      "sha256": "a229b535b7dc29a87f851ef0a6c9ddb583b89b1f5c4629f06ff92005a0fc11ef",
+      "path": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/08_blob.txt",
+      "variant": "mastery",
+      "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+      "delivery": 8
+    }
+  ],
+  "commands": [
+    {
+      "shell": "PowerShell",
+      "command": "Get-FileHash day_02\\warmups_day_02\\artifacts\\mastery\\attempts\\6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef\\*_blob.txt -Algorithm SHA256",
+      "output": "Les huit empreintes calculées localement correspondent aux huit SHA-256 du manifeste : 01=1d7aaca3694625f32db3a0ef5ff8ebc08a5b2dca715a9839e5ff31d256803bdf; 02=0da793d985756f50391cb119d6f43c003384bec0dce5b003142735cb89bf3d11; 03=32c6342e1dd76bcd955527fae36b89042b26acfd30dabed98bf8fbe0740b75ba; 04=b32c95fc5aa2bd40a35899c7af98413d00a4aff688c5abcf403fd13312a30797; 05=5281eb804e35217bb18ef88c735dbfded08df4266c223c08cd0a9f72dc9b74e5; 06=35e5defd90b25d346859a8a9395f515ff2e9d699e07584bae2cf03b3783e7264; 07=570d8dbe7bdf38e1c07b888eeb7701636180bff3313af59a93521083ea55c2a0; 08=a229b535b7dc29a87f851ef0a6c9ddb583b89b1f5c4629f06ff92005a0fc11ef.",
+      "source": "local reproduction from the exact archived bytes; no network"
+    },
+    {
+      "shell": "WSL/Kali + Python 3",
+      "command": "Importer poc_mastery.py depuis /mnt/c, construire les huit bindings delivery→answer_id depuis attempts/mastery.json, puis appeler solve(context) hors réseau.",
+      "output": "[HALF A TURN / ROT13] mode=mastery | 8 answer_id(s)\n01/07 | 134 octets | SHA-256=1d7aaca3694625f32db3a0ef5ff8ebc08a5b2dca715a9839e5ff31d256803bdf | CONFORME\n05/07 | TEXTE APRÈS DÉCODAGE COMPLET : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: lucky-cactus-harbor-18\n...\nAssociation : 8 message(s) décodé(s) pour 8 question(s)\nTERMINÉ | 8/8 réponse(s) préparée(s). GM.py les soumet et affiche ensuite ACCEPTED ou CORRECT.\nREAL_POC_RESULT_COUNT 8\nset1.message = lucky-cactus-harbor-18\nset2.message = proud-sailor-coral-13\nset3.message = witty-garden-pepper-98\nset4.message = handy-rocket-hazel-66\nset5.message = spry-sailor-dune-75\nset6.message = plucky-compass-flint-49\nset7.message = droll-meadow-wagon-37\nset8.message = speedy-crater-hazel-56",
+      "source": "réexécution WSL locale sur les huit blobs exacts; aucun submit"
+    },
+    {
+      "shell": "JSON manifest inspection",
+      "command": "Get-Content day_02\\warmups_day_02\\artifacts\\mastery\\attempts\\6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef\\manifest.json | ConvertFrom-Json",
+      "output": "verdict_at_archiving=CORRECT; one archived submit; answer_ids=set1.message,set2.message,set3.message,set4.message,set5.message,set6.message,set7.message,set8.message; no flag field was recorded for this answer-slug challenge.",
+      "source": "local manifest; historical Game Master verdict, not a new submission"
+    }
+  ],
+  "answers": [
+    {
+      "answerId": "set1.message",
+      "value": "lucky-cactus-harbor-18",
+      "source": "01_blob.txt after complete local decoding"
+    },
+    {
+      "answerId": "set2.message",
+      "value": "proud-sailor-coral-13",
+      "source": "02_blob.txt after complete local decoding"
+    },
+    {
+      "answerId": "set3.message",
+      "value": "witty-garden-pepper-98",
+      "source": "03_blob.txt after complete local decoding"
+    },
+    {
+      "answerId": "set4.message",
+      "value": "handy-rocket-hazel-66",
+      "source": "04_blob.txt after complete local decoding"
+    },
+    {
+      "answerId": "set5.message",
+      "value": "spry-sailor-dune-75",
+      "source": "05_blob.txt after complete local decoding"
+    },
+    {
+      "answerId": "set6.message",
+      "value": "plucky-compass-flint-49",
+      "source": "06_blob.txt after complete local decoding"
+    },
+    {
+      "answerId": "set7.message",
+      "value": "droll-meadow-wagon-37",
+      "source": "07_blob.txt after complete local decoding"
+    },
+    {
+      "answerId": "set8.message",
+      "value": "speedy-crater-hazel-56",
+      "source": "08_blob.txt after complete local decoding"
+    }
+  ],
+  "annotations": [
+    {
+      "type": "observation",
+      "title": "Le prompt contient treize étapes",
+      "text": "Le prompt local dit « Thirteen steps forward ». Les huit blobs archivés sont du texte structuré en deux fragments numérotés et ne sont pas des archives binaires."
+    },
+    {
+      "type": "hypothesis",
+      "title": "Le titre suggère ROT13",
+      "text": "« Half a Turn » et « Thirteen » donnent une hypothèse ROT13, mais cette hypothèse ne suffit pas : le premier fragment de chaque blob doit aussi être reconnu comme Base64 puis décodé en UTF-8."
+    },
+    {
+      "type": "insight",
+      "title": "Les deux fragments n'ont pas le même codec",
+      "text": "Le PoC local identifie le fragment 01 comme Base64 vers UTF-8 et le fragment 02 comme ROT13. La concaténation produit une instruction lisible dont la dernière partie est le slug à soumettre."
+    },
+    {
+      "type": "false-lead",
+      "title": "Ne pas décoder le blob entier comme un seul Base64",
+      "text": "L'alphabet du premier fragment ressemble à du Base64, mais le second fragment contient des caractères et un texte ROT13. Le traiter avec le mauvais codec ou prendre une chaîne lisible intermédiaire ne valide pas la réponse."
+    },
+    {
+      "type": "strategy",
+      "title": "Décoder depuis les octets et lier la livraison",
+      "text": "Le PoC lit les fichiers réels, vérifie leur SHA-256, décode chaque fragment et associe la livraison 1 à set1.message jusqu'à la livraison 8 à set8.message via l'assignment et le manifeste. Aucun ordre de découverte différent n'est utilisé."
+    },
+    {
+      "type": "validation",
+      "title": "Verdict Mastery archivé",
+      "text": "Les huit slugs produits localement correspondent aux huit answer_id soumis. Le manifeste de l'attempt 6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef indique verdict_at_archiving=CORRECT."
+    }
+  ],
+  "expertNotes": "Le contrat est simple mais impose de ne pas mélanger les étapes : le SHA-256 prouve le blob attribué, le contenu UTF-8 expose deux fragments numérotés, le fragment 01 se décode en Base64 et le fragment 02 en ROT13. Je concatène les résultats, sélectionne la dernière ligne non vide puis vérifie le motif exact trois mots minuscules + deux chiffres. Le titre et « Thirteen steps forward » donnent une piste, pas la réponse; le PoC démontre le codec sur les octets. En Mastery, chaque blob porte le même nom logique blob.txt, donc le binding delivery 1→set1.message jusqu'à delivery 8→set8.message est indispensable. Le moteur refuse une source ambiguë et ne fait aucun appel réseau. La reproduction WSL affiche 8/8 réponses et le manifeste local conserve le verdict Mastery CORRECT; cela ne permet pas d'inventer les questions Single ou Time absentes.",
+  "personalNotes": "Le titre me donne la direction, mais je ne m'arrête pas à « ROT13 ». Je vérifie d'abord l'empreinte du blob, je sépare les deux lignes, je décode le Base64 puis le ROT13, et je prends seulement la dernière ligne claire. Le détail important en Mastery, c'est l'attache entre chaque livraison et son answer_id : tous les fichiers s'appellent blob.txt, donc je ne peux pas les associer à leur place dans un dossier au hasard.",
+  "validation": {
+    "challengeId": "warmups-day-02/mastery",
+    "mode": "mastery",
+    "attemptId": "6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef",
+    "answerId": [
+      "set1.message",
+      "set2.message",
+      "set3.message",
+      "set4.message",
+      "set5.message",
+      "set6.message",
+      "set7.message",
+      "set8.message"
+    ],
+    "result": "CORRECT",
+    "source": "day_02/warmups_day_02/artifacts/mastery/attempts/6cdb42a9-d894-4cb0-bc33-e0b15ffe82ef/manifest.json; historical local archive, no new submission"
+  },
+  "flag": null,
+  "gaps": [
+    "Aucune assignment locale Single Solve n'a été trouvée : question, answer_id, artefact, hash et verdict restent null/non renseignés.",
+    "Aucune assignment locale Time Trial n'a été trouvée : question, answer_id, artefact, échéance et verdict restent null/non renseignés.",
+    "Aucun fichier CherryTree (.ctb) correspondant à ce challenge n'est présent dans le workspace; il n'est pas utilisé comme preuve.",
+    "Le verdict CORRECT documenté est celui de la variante Mastery et ne doit pas être propagé aux deux autres variantes.",
+    "Le transcript complet est disponible dans l'archive ChatGPT indiquée dans sources; les modes Single/Time restent non renseignés faute d'assignment local, malgré la reproduction complète du Mastery."
+  ]
+}

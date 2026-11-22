@@ -1,0 +1,5 @@
+<div lang="fr"><h2>À retenir</h2><p>Le code présent dans l'artefact n'est pas du code à exécuter. Je décode les descripteurs, je parse les données et j'extrais les champs statiques. Je n'utilise pas <code>eval</code>, je ne lance pas WSH/PowerShell et je ne contacte aucune URL. Le rôle vient du graphe réel, pas du nom du fichier.</p><h2>CHEATSHEET</h2><p>Garder la triplette de syntaxe séparée : fonction, invocation, propriété. Pour le Mastery, garder le préfixe <code>setN.</code> avec chaque réponse et ne jamais associer les fichiers par ordre.</p><pre>raw = Path(sample).read_bytes()
+decoded = decode_descriptor(raw, codec)
+descriptor = json.loads(decoded.decode('utf-8'))
+assert descriptor['role'] in ALLOWED_ROLES
+# pas de eval(), pas de subprocess, pas de réseau</pre></div>

@@ -1,0 +1,17 @@
+<div class="personal-notes-sequence detailed-notes">
+  <div class="boite"><span class="t">À retenir</span><p>Je lis un ELF dans cet ordre : archive et hash, header, sections, symboles, puis fonction ciblée. Je sépare <code>ELF64</code>, l’endianness, la machine, le type et le point d’entrée des données de section et du code. <code>.symtab</code> n’est pas <code>.dynsym</code> : un symbole peut être présent dans la table statique sans être exporté dynamiquement. Ici, <code>recover_code</code> charge <code>0x539</code> dans <code>EAX</code> puis retourne <code>1337</code>. Je n’exécute jamais le binaire. Pour les variantes, je garde le lien slot → ELF → neuf champs et je réponds <code>none</code> uniquement lorsqu’une absence est prouvée et autorisée par le format.</p></div>
+  <div class="boite i"><span class="t">CHEATSHEET</span><pre>sha256sum evidence.zip
+unzip -t evidence.zip
+unzip -l evidence.zip
+unzip -p evidence.zip symbol-orientation.elf &gt; sample.elf
+readelf -h sample.elf
+readelf -SW sample.elf
+readelf -p .huntress sample.elf
+readelf -Ws sample.elf
+objdump -d -M intel --disassemble=recover_code sample.elf
+
+Raccourci : header → class/endian/machine/type/entry
+.huntress → marker · .symtab → symbole
+mov eax,imm ; ret → valeur de retour
+absence prouvée → none · ne jamais exécuter l’ELF.</pre></div>
+</div>

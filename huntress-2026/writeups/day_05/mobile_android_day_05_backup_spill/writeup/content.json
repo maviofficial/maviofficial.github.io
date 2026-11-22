@@ -1,0 +1,478 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_05/mobile_android_day_05_backup_spill",
+  "day": 5,
+  "lane": "mobile-android",
+  "status": "verified",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "5|mobile-android|backupspill",
+    "status": "verified",
+    "evidenceStatus": "Mastery vérifié sur les octets locaux ; Single reconstruit depuis CherryTree ; Time Trial bloqué faute d'assignment et d'artefact locaux.",
+    "sources": [
+      {
+        "path": "day_05/gm_live_list.json",
+        "detail": "Catalogue local du Game Master : mobile-android-day-05-backup-spill, titre officiel, jour 5, lane mobile-android et trois modes."
+      },
+      {
+        "path": "day_05/mobile_android_day_05_backup_spill/attempts/mastery.json",
+        "detail": "Assignment Mastery local : attempt 7b294756-0aa9-44b1-8b6f-52da8fb62fe1, prompt, trois questions, cases, packages, answer_id, livraisons, deadline et hashes."
+      },
+      {
+        "path": "day_05/mobile_android_day_05_backup_spill/artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/manifest.json",
+        "detail": "Manifest local : trois APK, hashes, liaison delivery/set, audit du PoC et verdict d'archivage CORRECT."
+      },
+      {
+        "path": "day_05/mobile_android_day_05_backup_spill/poc.py",
+        "detail": "PoC local sans réseau : lecture en mémoire d'APK/ZIP, validation SHA-256, détection du JSON huntress.mobile.puzzle.v1 du jour 5, codec split et contrôle ANS."
+      },
+      {
+        "path": "day_05/mobile_android_day_05_backup_spill/poc_mastery.py",
+        "detail": "Wrapper Mastery local : réutilise poc.py et renvoie les réponses sous les answer_id exacts sans soumission."
+      },
+      {
+        "path": "huntress_2026.ctb",
+        "detail": "Node CherryTree 67 : assignment Single, attempt a26474d5-2eb9-473a-80cd-95f5a8e855df, question, answer_id answer, hash de l'APK et sortie apktool du JSON embarqué."
+      },
+      {
+        "path": "VALID.txt",
+        "detail": "Journal Game Master local : validations historiques CORRECT pour Single, Time Trial et Mastery ; flags repris uniquement avec leur ligne."
+      },
+      {
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027_test_account\\day_05\\mobile_android_day_05_backup_spill",
+        "detail": "Copie WSL accessible et concordante pour les deux PoC, les trois APK Mastery, le manifest et les attempts ; aucun artefact Single ou Time supplémentaire."
+      }
+    ],
+    "challenge": {
+      "id": "mobile-android-day-05-backup-spill",
+      "title": "📱 Backup Spill",
+      "day": 5,
+      "lane": "mobile-android",
+      "summary": "Extraire l'état synthétique de l'application admis par une frontière de sauvegarde défaillante.",
+      "description": "Extract synthetic application state admitted by a flawed backup boundary.",
+      "modes": {
+        "single_solve": {
+          "id": "mobile-android-day-05-backup-spill",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": 1,
+          "answer_ids": [
+            "answer"
+          ],
+          "answer_format": "ANS- suivi de exactement 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif.",
+          "attempt_id": "a26474d5-2eb9-473a-80cd-95f5a8e855df",
+          "evidence_status": "reconstructed_from_cherrytree; historical_CORRECT_in_VALID.txt"
+        },
+        "time_trial": {
+          "id": "mobile-android-day-05-backup-spill/time_trial",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "question_count": null,
+          "answer_ids": null,
+          "answer_format": null,
+          "attempt_id": "f09ad255-7efe-4738-b6bb-9499b725e9b7",
+          "evidence_status": "blocked_missing_local_assignment_and_artifact; historical_CORRECT_in_VALID.txt"
+        },
+        "mastery": {
+          "id": "mobile-android-day-05-backup-spill/mastery",
+          "available_in_catalog": true,
+          "clock_running": false,
+          "deadline": "2026-11-01T02:08:46.622Z",
+          "attempt_id": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+          "question_count": 3,
+          "answer_ids": [
+            "set1.answer",
+            "set2.answer",
+            "set3.answer"
+          ],
+          "answer_format": "Sous chaque answer_id, soumettre uniquement ANS- suivi de 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif.",
+          "evidence_status": "complete_local_assignment_manifest_and_poc_replay"
+        }
+      },
+      "question": {
+        "single_solve": {
+          "id": "answer",
+          "case_id": "MOB-05-9E90479049",
+          "package": "com.huntress.mobile.d05.v9e904790496a",
+          "artifact": "backup_spill.apk",
+          "text": "For case MOB-05-9E90479049 in package com.huntress.mobile.d05.v9e904790496a: Extract synthetic application state admitted by a flawed backup boundary. Submit only the exact backend answer code returned for this case.",
+          "answer_format": {
+            "kind": "pattern",
+            "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+          },
+          "normalization": "exact",
+          "evidence_status": "reconstructed_from_CherryTree_codebox; APK bytes absent from current workspace"
+        },
+        "time_trial": {
+          "id": null,
+          "text": "Le prompt générique est connu : Extract synthetic application state admitted by a flawed backup boundary. L'assignment exacte, le case_id, le package, l'answer_id et l'APK Time Trial ne sont pas conservés localement.",
+          "answer_format": null,
+          "normalization": null,
+          "evidence_status": "blocked"
+        },
+        "mastery": [
+          {
+            "id": "set1.answer",
+            "case_id": "MOB-05-E03EBAD333",
+            "package": "com.huntress.mobile.d05.ve03ebad33301",
+            "artifact": "delivery 1: backup_spill_mastery_01.apk",
+            "text": "For case MOB-05-E03EBAD333 in package com.huntress.mobile.d05.ve03ebad33301: Extract synthetic application state admitted by a flawed backup boundary. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 1
+          },
+          {
+            "id": "set2.answer",
+            "case_id": "MOB-05-3DC47E1847",
+            "package": "com.huntress.mobile.d05.v3dc47e1847e9",
+            "artifact": "delivery 2: backup_spill_mastery_02.apk",
+            "text": "For case MOB-05-3DC47E1847 in package com.huntress.mobile.d05.v3dc47e1847e9: Extract synthetic application state admitted by a flawed backup boundary. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 2
+          },
+          {
+            "id": "set3.answer",
+            "case_id": "MOB-05-BB5364D218",
+            "package": "com.huntress.mobile.d05.vbb5364d21834",
+            "artifact": "delivery 3: backup_spill_mastery_03.apk",
+            "text": "For case MOB-05-BB5364D218 in package com.huntress.mobile.d05.vbb5364d21834: Extract synthetic application state admitted by a flawed backup boundary. Submit only the exact backend answer code returned for this case.",
+            "answer_format": {
+              "kind": "pattern",
+              "syntax": "ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text"
+            },
+            "normalization": "exact",
+            "set": 3
+          }
+        ]
+      },
+      "answerId": {
+        "single_solve": "answer",
+        "time_trial": null,
+        "mastery": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer"
+        ]
+      },
+      "answerFormat": {
+        "single_solve": "ANS- suivi de 16 caractères hexadécimaux majuscules, exact, sans espace ni texte.",
+        "time_trial": null,
+        "mastery": "Une valeur au même format sous chacun des trois answer_id exacts."
+      },
+      "done": "Le challenge est terminé lorsque les codes sont soumis sous les answer_id exacts et que le Game Master renvoie CORRECT. Les preuves locales établissent cette condition pour Mastery ; Single est historiquement CORRECT mais son APK n'est plus présente ; Time Trial est historiquement CORRECT mais son assignment et son artefact ne sont pas archivés."
+    },
+    "artifacts": [
+      {
+        "name": "backup_spill.apk",
+        "purpose": "APK Single attribuée dans l'assignment CherryTree ; hash et taille conservés, octets absents du workspace actuel.",
+        "sha256": "50345aca4361eb555258e7bbf3afd862d01c64945c52b8e5af8d1498f7f99719",
+        "bytes": 12704,
+        "path": "/home/kali/huntress_2027/day_05/mobile_android_day_05_backup_spill/artifacts/single/backup_spill.apk",
+        "available_local": false,
+        "provenance": "huntress_2026.ctb, node 67, codebox offset 3"
+      },
+      {
+        "name": "01_backup_spill_mastery_01.apk",
+        "purpose": "APK Mastery delivery 1, liée à set1.answer et au set 1.",
+        "sha256": "f753e9cba23a02b19916f519d6c52d1b2256f43aacab6aaf5171df44fed00746",
+        "bytes": 12704,
+        "path": "day_05/mobile_android_day_05_backup_spill/artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/01_backup_spill_mastery_01.apk",
+        "answer_id": "set1.answer",
+        "delivery": 0,
+        "available_local": true
+      },
+      {
+        "name": "02_backup_spill_mastery_02.apk",
+        "purpose": "APK Mastery delivery 2, liée à set2.answer et au set 2.",
+        "sha256": "93d510784a744062fe604f590608c22375666c59475875f3f70429ad58e7309f",
+        "bytes": 12704,
+        "path": "day_05/mobile_android_day_05_backup_spill/artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/02_backup_spill_mastery_02.apk",
+        "answer_id": "set2.answer",
+        "delivery": 1,
+        "available_local": true
+      },
+      {
+        "name": "03_backup_spill_mastery_03.apk",
+        "purpose": "APK Mastery delivery 3, liée à set3.answer et au set 3.",
+        "sha256": "b40bb7a28d1fb86523d6c437a8277ff6a1b414b78e294a277aeb660b6942848b",
+        "bytes": 12704,
+        "path": "day_05/mobile_android_day_05_backup_spill/artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/03_backup_spill_mastery_03.apk",
+        "answer_id": "set3.answer",
+        "delivery": 2,
+        "available_local": true
+      }
+    ],
+    "commands": [
+      {
+        "command": "sha256sum artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/*.apk",
+        "output": "f753e9cba23a02b19916f519d6c52d1b2256f43aacab6aaf5171df44fed00746  artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/01_backup_spill_mastery_01.apk\n93d510784a744062fe604f590608c22375666c59475875f3f70429ad58e7309f  artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/02_backup_spill_mastery_02.apk\nb40bb7a28d1fb86523d6c437a8277ff6a1b414b78e294a277aeb660b6942848b  artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/03_backup_spill_mastery_03.apk",
+        "shell": "bash"
+      },
+      {
+        "command": "unzip -Z1 artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/01_backup_spill_mastery_01.apk",
+        "output": "AndroidManifest.xml\nassets/huntress_puzzle.json\nclasses.dex\nMETA-INF/FIXTURE-.SF\nMETA-INF/FIXTURE-.RSA\nMETA-INF/MANIFEST.MF",
+        "shell": "bash"
+      },
+      {
+        "command": "python3 - <<'PY'\nimport glob, json, zipfile\nroot = 'artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1'\nfor index, name in enumerate(sorted(glob.glob(root + '/*.apk')), 1):\n    with zipfile.ZipFile(name) as archive:\n        puzzle = json.loads(archive.read('assets/huntress_puzzle.json'))\n    answer = ''.join(part for _, part in sorted(zip(puzzle['order'], puzzle['parts'])))\n    print(f'set{index}.answer={answer}')\nPY",
+        "output": "set1.answer=ANS-5C0FFD4E9D125126\nset2.answer=ANS-47041998B0057DDC\nset3.answer=ANS-D5567D49A864EB0E",
+        "shell": "bash"
+      },
+      {
+        "command": "grep -n -E 'verdict_at_archiving|set1.answer|set2.answer|set3.answer|CORRECT' artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/manifest.json",
+        "output": "5:  \"verdict_at_archiving\": \"CORRECT\",\n36:        \"set1.answer\": {\n43:        \"set2.answer\": {\n50:        \"set3.answer\": {\n62:      \"result\": \"CORRECT\",\n71:        \"result\": \"CORRECT\"",
+        "shell": "bash"
+      },
+      {
+        "command": "grep -n -i -E 'backup.?spill|MOB-05-|mobile-android-day-05' ../../VALID.txt",
+        "output": "688: CORRECT (single_solve) : valide par Game Master\n1138: CORRECT (time_trial) : valide par Game Master\n1627: CORRECT (mastery) : valide par Game Master",
+        "shell": "bash"
+      }
+    ],
+    "verifiedAnswers": [
+      {
+        "mode": "single_solve",
+        "challengeId": "mobile-android-day-05-backup-spill",
+        "answerId": "answer",
+        "attemptId": "a26474d5-2eb9-473a-80cd-95f5a8e855df",
+        "answer": "ANS-5709E180A353BE7B",
+        "method": "Reconstruction du JSON huntress_puzzle.json conservé dans le codebox CherryTree : placement des parts selon order=[2,0,1].",
+        "verdict": "CORRECT",
+        "source": "huntress_2026.ctb node 67 + VALID.txt ligne 688",
+        "provenance": "historical_GM_status_and_CherryTree_reconstruction; APK bytes missing locally",
+        "verified": false
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-05-backup-spill/mastery",
+        "answerId": "set1.answer",
+        "attemptId": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+        "answer": "ANS-5C0FFD4E9D125126",
+        "method": "poc_mastery.py local reproduction from delivery 1 and assets/huntress_puzzle.json",
+        "verdict": "CORRECT",
+        "source": "manifest.json local + VALID.txt ligne 1969",
+        "provenance": "local_bytes_and_historical_GM_status",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-05-backup-spill/mastery",
+        "answerId": "set2.answer",
+        "attemptId": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+        "answer": "ANS-47041998B0057DDC",
+        "method": "poc_mastery.py local reproduction from delivery 2 and assets/huntress_puzzle.json",
+        "verdict": "CORRECT",
+        "source": "manifest.json local + VALID.txt ligne 1969",
+        "provenance": "local_bytes_and_historical_GM_status",
+        "verified": true
+      },
+      {
+        "mode": "mastery",
+        "challengeId": "mobile-android-day-05-backup-spill/mastery",
+        "answerId": "set3.answer",
+        "attemptId": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+        "answer": "ANS-D5567D49A864EB0E",
+        "method": "poc_mastery.py local reproduction from delivery 3 and assets/huntress_puzzle.json",
+        "verdict": "CORRECT",
+        "source": "manifest.json local + VALID.txt ligne 1969",
+        "provenance": "local_bytes_and_historical_GM_status",
+        "verified": true
+      }
+    ],
+    "validationRecords": [
+      {
+        "challengeId": "mobile-android-day-05-backup-spill",
+        "mode": "single_solve",
+        "attemptId": "a26474d5-2eb9-473a-80cd-95f5a8e855df",
+        "answerId": "answer",
+        "result": "CORRECT",
+        "source": "VALID.txt ligne 688 + assignment CherryTree node 67",
+        "method": "Verdict historique ; réponse reconstruite depuis le JSON extrait conservé dans CherryTree.",
+        "provenance": "historical_and_reconstructed",
+        "verified": false
+      },
+      {
+        "challengeId": "mobile-android-day-05-backup-spill/time_trial",
+        "mode": "time_trial",
+        "attemptId": "f09ad255-7efe-4738-b6bb-9499b725e9b7",
+        "answerId": null,
+        "result": "CORRECT",
+        "source": "VALID.txt lignes 1138 et 1967",
+        "method": "Statut Game Master historique ; assignment, answer_id et APK Time Trial absents du corpus local.",
+        "provenance": "historical_only",
+        "verified": false
+      },
+      {
+        "challengeId": "mobile-android-day-05-backup-spill/mastery",
+        "mode": "mastery",
+        "attemptId": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+        "answerId": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer"
+        ],
+        "result": "CORRECT",
+        "source": "day_05/.../manifest.json + VALID.txt ligne 1969",
+        "method": "Manifest local : trois réponses sous les trois answer_id ; PoC relancé sur les trois APK exactes.",
+        "provenance": "historical_and_local_reproduction",
+        "verified": true
+      }
+    ],
+    "validation": [
+      {
+        "challengeId": "mobile-android-day-05-backup-spill",
+        "mode": "single_solve",
+        "answerId": "answer",
+        "result": "CORRECT",
+        "source": "Kali owned/single : [J05 ANDROID SINGLE] CORRECT en 7.3s"
+      },
+      {
+        "challengeId": "mobile-android-day-05-backup-spill/time_trial",
+        "mode": "time_trial",
+        "attemptId": "f09ad255-7efe-4738-b6bb-9499b725e9b7",
+        "answerId": "answer",
+        "result": "CORRECT",
+        "source": "Kali artifacts/time/attempts/f09ad255-…/manifest.json ; VALID.txt 2026-10-30T07:43:20"
+      },
+      {
+        "challengeId": "mobile-android-day-05-backup-spill/mastery",
+        "mode": "mastery",
+        "attemptId": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+        "answerId": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer"
+        ],
+        "result": "CORRECT",
+        "source": "manifest.json local + VALID.txt ligne 1969"
+      }
+    ],
+    "flag": {
+      "value": "f6525501d4c8015a14eba94e81cd3267",
+      "verified": true,
+      "source": "VALID.txt ligne 1969 et manifest local de l'attempt 7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+      "challengeId": "mobile-android-day-05-backup-spill/mastery",
+      "attemptId": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+      "answerId": [
+        "set1.answer",
+        "set2.answer",
+        "set3.answer"
+      ],
+      "verdict": "CORRECT"
+    },
+    "flagRecords": [
+      {
+        "mode": "single_solve",
+        "value": "1e4d3b4fc2a1cff4ada93ffe6dcafb1e",
+        "answerId": "answer",
+        "attemptId": null,
+        "verdict": "CORRECT",
+        "source": "VALID.txt ligne 688",
+        "provenance": "historical_GM_status; assignment CherryTree present, current APK absent"
+      },
+      {
+        "mode": "time_trial",
+        "value": "362d1bbe93482fdd093cc7f5c248d36c",
+        "answerId": null,
+        "attemptId": "f09ad255-7efe-4738-b6bb-9499b725e9b7",
+        "verdict": "CORRECT",
+        "source": "VALID.txt lignes 1138 et 1967",
+        "provenance": "historical_GM_status; Time Trial assignment and APK absent locally"
+      },
+      {
+        "mode": "mastery",
+        "value": "f6525501d4c8015a14eba94e81cd3267",
+        "answerId": [
+          "set1.answer",
+          "set2.answer",
+          "set3.answer"
+        ],
+        "attemptId": "7b294756-0aa9-44b1-8b6f-52da8fb62fe1",
+        "verdict": "CORRECT",
+        "source": "VALID.txt lignes 1627 et 1969 + manifest.json local",
+        "provenance": "historical_GM_status_with_matching_local_attempt"
+      }
+    ],
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Le contrat player-facing est un code par cas",
+        "text": "Les assignments conservés demandent uniquement le code backend exact au format ANS- suivi de 16 caractères hexadécimaux majuscules. La normalisation est exact."
+      },
+      {
+        "type": "observation",
+        "title": "Le codec split porte l'ordre final",
+        "text": "Les trois JSON Mastery portent parts et order=[2,0,1]. Le PoC place chaque fragment dans son rang final ; il ne lit pas les fragments dans l'ordre d'énumération."
+      },
+      {
+        "type": "observation",
+        "title": "Les livraisons sont liées par preuve explicite",
+        "text": "set1.answer, set2.answer et set3.answer sont reliés respectivement aux delivery 1, 2 et 3 par le nom de fichier, le set et la liaison d'artifact du contexte."
+      },
+      {
+        "type": "validation",
+        "title": "Le PoC et le verdict GM sont deux preuves distinctes",
+        "text": "Le PoC prouve la dérivation des trois codes depuis les octets locaux ; le manifest et VALID.txt prouvent séparément la réponse CORRECT du Game Master."
+      },
+      {
+        "type": "limitation",
+        "title": "Aucune exécution Android dynamique n'est revendiquée",
+        "text": "Les contrôles sont statiques et lisent les APK comme ZIP en mémoire. Les marqueurs DEX observés ne suffisent pas à prétendre avoir vu un flux de sauvegarde Android en runtime."
+      },
+      {
+        "type": "limitation",
+        "title": "Time Trial non reproduit",
+        "text": "VALID.txt conserve un statut CORRECT et un flag historique pour le Time Trial, mais ni assignment, ni answer_id, ni APK, ni manifest correspondant ne sont disponibles dans le corpus local."
+      },
+      {
+        "type": "limitation",
+        "title": "Single reconstruit",
+        "text": "CherryTree conserve l'assignment, le hash, la taille et le JSON extrait de l'APK Single. Les octets de cette APK ne sont pas présents dans le workspace actuel ; la réponse est donc reconstructed et non verified."
+      }
+    ],
+    "expertNotes": "Je ne lance pas l’APK. Le contrôle est statique : ZIP/APK, manifeste, DEX et JSON embarqué. Le codec split impose de trier les fragments par la permutation order, puis le PoC vérifie le schéma, le jour, le format ANS-[0-9A-F]{16}, le SHA-256 et l’association setN.answer. Le verdict Mastery conservé dans le manifest est CORRECT ; les réponses Single et Time restent séparées de cette preuve.",
+    "personalNotes": "<div class=\"personal-notes-sequence detailed-notes\"><p class=\"personal-note-intro\">Je ne commence pas par installer Backup Spill. Je commence par ouvrir l’APK comme une archive et par vérifier les trois livraisons. Le puzzle est dans les données embarquées, pas dans une exécution nécessaire de l’application.</p><article class=\"step\"><h3>01 · Fixer les trois APK Mastery</h3><p>Je commence par les empreintes parce que chaque APK correspond à un set différent. Je ne mets jamais les trois réponses dans une liste sans conserver delivery et answer_id.</p><pre class=\"cmd\">sha256sum artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/*.apk</pre><pre class=\"out\">SORTIE OBTENUE :\nf753e9cba23a02b19916f519d6c52d1b2256f43aacab6aaf5171df44fed00746  artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/01_backup_spill_mastery_01.apk\n93d510784a744062fe604f590608c22375666c59475875f3f70429ad58e7309f  artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/02_backup_spill_mastery_02.apk\nb40bb7a28d1fb86523d6c437a8277ff6a1b414b78e294a277aeb660b6942848b  artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/03_backup_spill_mastery_03.apk</pre><p>Les trois fichiers font 12704 octets mais leurs SHA-256 sont différents. La taille seule ne permet donc pas de les distinguer.</p></article><article class=\"step\"><h3>02 · Lire l’APK comme un ZIP et inspecter le JSON</h3><p>Je traite l’APK comme une archive : je lis seulement AndroidManifest.xml, assets/huntress_puzzle.json et classes.dex. Je n’installe pas l’application et je ne lance pas son code.</p><pre class=\"cmd\">python3 -c &quot;import zipfile,json; z=zipfile.ZipFile('backup_spill.apk'); print(z.namelist()); print(json.loads(z.read('assets/huntress_puzzle.json')))&quot;</pre><pre class=\"out\">SORTIE OBTENUE :\nChaque APK est un ZIP de 6 membres : AndroidManifest.xml, assets/huntress_puzzle.json, classes.dex et trois entrées META-INF. classes.dex fait 2588 octets. Les JSON portent schema=huntress.mobile.puzzle.v1, day=5, codec=split et order=[2,0,1]. Les marqueurs statiques ChallengeActivity, getIntent, getStringExtra, answer, case_id et backup sont présents dans les trois DEX.</pre><p>Les trois puzzles indiquent schema=v1, day=5, codec=split et order=[2,0,1]. Les marqueurs DEX confirment le contexte sans prouver un comportement dynamique.</p></article><article class=\"step\"><h3>03 · Reconstituer les réponses Mastery</h3><p>Le codec split impose de placer les fragments selon order=[2,0,1]. Le wrapper reçoit les APK et leurs hashes, lit le JSON, vérifie le DEX et construit ensuite la valeur sous le champ answer du set correspondant.</p><pre class=\"cmd\">python3 - &lt;&lt;&#39;PY&#39;\nimport glob, json, zipfile\nroot = &#39;artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1&#39;\nfor index, name in enumerate(sorted(glob.glob(root + &#39;/*.apk&#39;)), 1):\n    with zipfile.ZipFile(name) as archive:\n        puzzle = json.loads(archive.read(&#39;assets/huntress_puzzle.json&#39;))\n    answer = &#39;&#39;.join(part for _, part in sorted(zip(puzzle[&#39;order&#39;], puzzle[&#39;parts&#39;])))\n    print(f&#39;set{index}.answer={answer}&#39;)\nPY</pre><pre class=\"out\">SORTIE OBTENUE :\nset1.answer=ANS-5C0FFD4E9D125126\nset2.answer=ANS-47041998B0057DDC\nset3.answer=ANS-D5567D49A864EB0E</pre><p>Le résultat est 3/3 : set1, set2 et set3 ont chacun une valeur ANS-[0-9A-F]{16}.</p></article><article class=\"step\"><h3>04 · Comparer avec le contrat Single</h3><p>Je relis l’assignment historique pour ne pas transformer une réponse Mastery en réponse Single. Le contrat Single fournit un autre hash et un autre identifiant MOB-05.</p><pre class=\"cmd\">grep -n -E &#39;verdict_at_archiving|set1.answer|set2.answer|set3.answer|CORRECT&#39; artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1/manifest.json</pre><pre class=\"out\">SORTIE OBTENUE :\\n5:  &quot;verdict_at_archiving&quot;: &quot;CORRECT&quot;,\n36:        &quot;set1.answer&quot;: {\n43:        &quot;set2.answer&quot;: {\n50:        &quot;set3.answer&quot;: {\n62:      &quot;result&quot;: &quot;CORRECT&quot;,\n71:        &quot;result&quot;: &quot;CORRECT&quot;</pre><p>La reconstruction Single donne ANS-5709E180A353BE7B. L’APK correspondant n’est plus disponible localement, donc je distingue cette valeur historique du rejeu Mastery.</p></article><article class=\"step\"><h3>05 · Lire les validations archivées</h3><p>Je termine par le journal de verdicts déjà présent. Cette commande ne soumet rien : elle confirme seulement les trois états historiques et leur provenance.</p><pre class=\"cmd\">grep -n -i -E &#39;backup.?spill|MOB-05-|mobile-android-day-05&#39; ../../VALID.txt</pre><pre class=\"out\">SORTIE OBTENUE :\n688: CORRECT (single_solve) : valide par Game Master\n1138: CORRECT (time_trial) : valide par Game Master\n1627: CORRECT (mastery) : valide par Game Master</pre><p>Single, Time Trial et Mastery sont archivés CORRECT, avec des flags historiques séparés. Je n’utilise pas ces lignes pour fabriquer une nouvelle soumission.</p></article><div class=\"boite\"><span class=\"t\">La séparation importante</span><p>Les trois valeurs Mastery sont reconstruites sur les APK disponibles. Le Single est une reconstruction historique à partir de l’assignment, et le Time Trial possède seulement son statut archivé dans les sources retenues. Je garde donc les modes séparés au lieu de présenter une seule réponse comme universelle.</p></div></div>",
+    "evidenceGaps": [
+      "Mise à jour 2026-11-22 : l'APK Single (backup_spill.apk, SHA-256 50345aca…9719) et l'attempt Time Trial f09ad255 (assignment, APK, manifeste CORRECT) sont présents dans la copie Kali /home/k/pwn/huntress_2027/day_05/mobile_android_day_05_backup_spill ; les réponses Single et Time ont été reproduites hors réseau.",
+      "Aucune extraction de sauvegarde ADB ni appel au backend loopback 127.0.0.1:19090 n'a été effectué : la fiche reste statique.",
+      "La valeur client_secret présente dans le DEX est synthétique mais n'est pas publiée."
+    ],
+    "personalNotesSource": "Rédaction DAY05 : PoC, artifacts, manifests, assignments et sorties locales vérifiées.",
+    "derivedAnswers": {
+      "single_solve": {
+        "answer": "ANS-5709E180A353BE7B",
+        "source": "artifacts/single/backup_spill.apk ; assets/huntress_puzzle.json codec split ; poc.py solve()"
+      },
+      "time_trial": {
+        "answer": "ANS-B39DB6B0EF32F0C7",
+        "source": "Kali artifacts/time/attempts/f09ad255-…/01_backup_spill_time_trial.apk ; poc.py solve()"
+      },
+      "mastery": {
+        "set1.answer": "ANS-5C0FFD4E9D125126",
+        "set2.answer": "ANS-47041998B0057DDC",
+        "set3.answer": "ANS-D5567D49A864EB0E",
+        "source": "artifacts/mastery/attempts/7b294756-…/*.apk ; poc_mastery.py"
+      }
+    }
+  },
+  "legacySource": "content/5-mobile-android-backup-spill.json",
+  "overrides": {
+    "fr": {
+      "modes": {
+        "notes": "<div class=\"public\"><b>[1] MES NOTES</b> · Single Solve → Time Trial → Mastery, commandes Kali et sorties réelles.</div><div class=\"personal-notes-sequence detailed-notes\"><p class=\"personal-note-intro\">Backup Spill est le challenge Android du jour 5. Chaque question a la même forme : pour un case <code>MOB-05-…</code> et un package <code>com.huntress.mobile.d05.v…</code>, « extract synthetic application state admitted by a flawed backup boundary » et soumettre le code backend exact. Le format est strict : <code>ANS-</code> suivi de 16 caractères hexadécimaux majuscules. Je travaille en statique : je n’installe pas l’APK, je n’utilise pas ADB et je n’interroge aucun backend.</p><h3>00 · Contrat compact</h3><pre class=\"language-output\">SINGLE SOLVE — answer_ids : [answer]\nTIME TRIAL   — answer_ids : [answer]\nMASTERY      — answer_ids : [set1.answer, set2.answer, set3.answer]</pre><p>Single et Time Trial ont un seul identifiant, <code>answer</code>, mais un case et un package différents : <code>MOB-05-9E90479049</code> / <code>…v9e904790496a</code> en Single, <code>MOB-05-597E34370B</code> / <code>…v597e34370b5a</code> en Time Trial. Le Mastery livre trois APK, chacune liée à son set par « delivery N », avec trois cases distincts.</p><h3>01 · Single Solve : trouver la frontière de sauvegarde</h3><article class=\"etape\"><div class=\"tt\"><b>01.</b><span>Identifier l’APK et vérifier qu’elle correspond à la question</span></div><div class=\"cp\"><p><b>Objectif :</b> m’assurer que le package de l’APK est bien celui cité dans la question. <b>Pourquoi :</b> en Android, l’identité est le package, pas le nom du fichier.</p><pre class=\"language-bash\">cd ~/pwn/huntress_2027/day_05/mobile_android_day_05_backup_spill\nsha256sum artifacts/single/*.apk; wc -c artifacts/single/backup_spill.apk\naapt dump badging artifacts/single/backup_spill.apk 2&gt;&amp;1 | head -6</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">50345aca4361eb555258e7bbf3afd862d01c64945c52b8e5af8d1498f7f99719  artifacts/single/backup_spill_1.apk\n50345aca4361eb555258e7bbf3afd862d01c64945c52b8e5af8d1498f7f99719  artifacts/single/backup_spill.apk\n12704 artifacts/single/backup_spill.apk\npackage: name='com.huntress.mobile.d05.v9e904790496a' versionCode='5' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'\nsdkVersion:'23'\ntargetSdkVersion:'23'\nuses-permission: name='android.permission.INTERNET'\napplication: label='' icon=''\nlaunchable-activity: name='com.huntress.mobile.d05.v9e904790496a.MainActivity'  label='' icon=''</pre><p class=\"writeup-command-interpretation\">12 704 octets, deux copies identiques, package <code>com.huntress.mobile.d05.v9e904790496a</code> : c’est exactement celui de la question Single. <code>targetSdkVersion</code> vaut 23 (Android 6) : les règles de sauvegarde modernes (<code>dataExtractionRules</code>, Android 12+) ne s’appliquent donc pas.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>02.</b><span>Regarder le conteneur APK avec file et zipinfo</span></div><div class=\"cp\"><p><b>Objectif :</b> confirmer que c’est un APK standard et repérer tout fichier inattendu. <b>Pourquoi :</b> un APK est un ZIP ; <code>zipinfo</code> liste chaque membre avec ses attributs, ce qui fait ressortir un asset ajouté.</p><pre class=\"language-bash\">file artifacts/single/backup_spill.apk; zipinfo artifacts/single/backup_spill.apk</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">artifacts/single/backup_spill.apk: Android package (APK), with AndroidManifest.xml, with APK Signing Block\nArchive:  artifacts/single/backup_spill.apk\nZip file size: 12704 bytes, number of entries: 6\n-rw-rw-rw-  2.3 unx     3488 b- defX 80-Jan-01 00:00 AndroidManifest.xml\n-rw-rw-rw-  2.3 unx      127 b- defX 80-Jan-01 00:00 assets/huntress_puzzle.json\n-rw-rw-rw-  2.3 unx     2588 b- defX 80-Jan-01 00:00 classes.dex\n-rw----     2.0 fat      422 b- defN 80-Jan-01 00:00 META-INF/FIXTURE-.SF\n-rw----     2.0 fat     1367 b- defN 80-Jan-01 00:00 META-INF/FIXTURE-.RSA\n-rw----     2.0 fat      298 b- defN 80-Jan-01 00:00 META-INF/MANIFEST.MF\n6 files, 8290 bytes uncompressed, 4359 bytes compressed:  47.4%</pre><p class=\"writeup-command-interpretation\">APK signé (v1 via <code>META-INF</code>, et un APK Signing Block v2+). Il ne contient que six membres : manifeste, un seul <code>classes.dex</code>, la signature, et un asset non standard, <code>assets/huntress_puzzle.json</code> (127 octets). Pas de <code>resources.arsc</code> ni de <code>res/</code> : il n’y a même pas de fichier XML de règles de sauvegarde.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>03.</b><span>Lire le manifeste binaire</span></div><div class=\"cp\"><p><b>Objectif :</b> trouver la « flawed backup boundary ». <b>Pourquoi aapt :</b> <code>AndroidManifest.xml</code> est en XML binaire, et <code>aapt dump xmltree</code> le lit sans décompiler l’APK.</p><pre class=\"language-bash\">aapt dump xmltree artifacts/single/backup_spill.apk AndroidManifest.xml 2&gt;&amp;1 | grep -E \"E: |A: \" | sed 's/(Raw: \"[^\"]*\")//' | head -60</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">    E: application (line=5)\n      A: android:theme(0x01010000)=@0x01030237\n      A: android:label(0x01010001)=\"Day 05 — Backup Spill\"\n      A: android:debuggable(0x0101000f)=(type 0x12)0x0\n      A: android:allowBackup(0x01010280)=(type 0x12)0xffffffff\n      A: android:usesCleartextTraffic(0x010104ec)=(type 0x12)0x0\n      E: meta-data (line=8)\n        A: android:name(0x01010003)=\"huntress.day\"\n        A: android:value(0x01010024)=(type 0x10)0x5\n      E: meta-data (line=9)\n        A: android:name(0x01010003)=\"huntress.mechanic\"\n        A: android:value(0x01010024)=\"backup-admitted SharedPreferences\"\n      E: activity (line=11)\n        A: android:name(0x01010003)=\".MainActivity\"\n        A: android:exported(0x01010010)=(type 0x12)0xffffffff\n      …\n      E: activity (line=17)\n        A: android:name(0x01010003)=\".ChallengeActivity\"\n        A: android:exported(0x01010010)=(type 0x12)0xffffffff\n          E: data (line=22)\n            A: android:scheme(0x01010027)=\"huntress05\"\n            A: android:host(0x01010028)=\"backup-spill\"\n            A: android:pathPrefix(0x0101002b)=\"/unlock\" </pre><p class=\"writeup-command-interpretation\">Sortie raccourcie au bloc <code>application</code>. <code>android:allowBackup=0xffffffff</code> signifie <code>true</code>. Il n’y a ni <code>fullBackupContent</code> ni règle d’exclusion : une sauvegarde ADB (<code>adb backup</code>) emporte tout le dossier privé de l’app, <code>shared_prefs/</code> compris. La méta-donnée <code>huntress.mechanic = backup-admitted SharedPreferences</code> le dit explicitement. L’app n’est pas <code>debuggable</code>, donc <code>run-as</code> n’est pas possible : la sauvegarde est la frontière qui fuit.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>04.</b><span>Décoder l’APK avec apktool</span></div><div class=\"cp\"><p><b>Objectif :</b> obtenir le manifeste en XML lisible et le smali de toutes les classes, dans un dossier jetable. <b>Pourquoi apktool en plus d’aapt :</b> il produit un vrai <code>AndroidManifest.xml</code> à grep, <code>apktool.yml</code> (versions SDK), et le smali complet.</p><pre class=\"language-bash\">D=$(mktemp -d)\napktool d -q -f -o $D/out artifacts/single/backup_spill.apk 2&gt;&amp;1 | tail -3; ls $D/out\ngrep -n -E 'allowBackup|fullBackupContent|dataExtractionRules|huntress.mechanic|debuggable|targetSdk' $D/out/AndroidManifest.xml $D/out/apktool.yml</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">AndroidManifest.xml\napktool.yml\nassets\noriginal\nsmali\n/tmp/tmp.AiReNnyM2z/out/AndroidManifest.xml:5:    &lt;application android:theme=\"@android:style/Theme.Material.Light\" android:label=\"Day 05 — Backup Spill\" android:debuggable=\"false\" android:allowBackup=\"true\" android:usesCleartextTraffic=\"false\"&gt;\n/tmp/tmp.AiReNnyM2z/out/AndroidManifest.xml:7:        &lt;meta-data android:name=\"huntress.mechanic\" android:value=\"backup-admitted SharedPreferences\" /&gt;\n/tmp/tmp.AiReNnyM2z/out/apktool.yml:9:  targetSdkVersion: '23'</pre><p class=\"writeup-command-interpretation\">En clair cette fois : <code>android:allowBackup=\"true\"</code>, <code>debuggable=\"false\"</code>, et <code>grep</code> ne trouve <b>aucun</b> <code>fullBackupContent</code> ni <code>dataExtractionRules</code>. Avec <code>targetSdkVersion: '23'</code>, la sauvegarde complète inclut donc les SharedPreferences sans exclusion.</p></div></article><div class=\"boite\" data-annotation-kind=\"hypothesis\"><span class=\"t\">Hypothèse</span><p>L’état « admis par la sauvegarde » est une valeur que l’app range dans ses SharedPreferences sous une clé de contrôle. Je cherche cette clé dans le DEX, puis l’état synthétique dans les assets.</p></div><article class=\"etape\"><div class=\"tt\"><b>05.</b><span>Chercher la frontière dans le smali avec grep</span></div><div class=\"cp\"><p><b>Objectif :</b> trouver où l’app manipule la zone sauvegardée et vers où elle envoie les données. <b>Pourquoi grep récursif :</b> le smali d’apktool est du texte, donc trois motifs suffisent (<code>backup_store</code>, <code>SharedPreferences</code>, l’adresse du backend).</p><pre class=\"language-bash\">grep -rn -E 'backup_store|SharedPreferences|127\\.0\\.0\\.1' $D/out/smali | sed 's/SECRET-[0-9A-F]*/SECRET-[MASQUÉ]/' | cut -c1-200 | head -8</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">/tmp/tmp.AiReNnyM2z/out/smali/com/huntress/mobile/d05/v9e904790496a/ChallengeActivity.smali:64:    const-string v6, \"http://127.0.0.1:19090/mobile/attempt/d05-e5d60c6bc4cf0bc1/evidence?case_id=\"\n/tmp/tmp.AiReNnyM2z/out/smali/com/huntress/mobile/d05/v9e904790496a/BackupSpill.smali:8:.field public static final CONTROL:Ljava/lang/String; = \"backup_store\"\n/tmp/tmp.AiReNnyM2z/out/smali/com/huntress/mobile/d05/v9e904790496a/BackupSpill.smali:17:    const-string v0, \"DAY-05:backup_store:backup-admitted SharedPreferences\"\n/tmp/tmp.AiReNnyM2z/out/smali/com/huntress/mobile/d05/v9e904790496a/MainActivity.smali:25:    const-string v1, \"Huntress Mobile Arena \\u2014 Day 05\\\\nBackup Spill\\\\n\\\\nCase reference: MOB-05-9E9047904</pre><p class=\"writeup-command-interpretation\">Trois classes. <code>BackupSpill</code> nomme la zone (<code>CONTROL = \"backup_store\"</code>). <code>ChallengeActivity</code> construit l’URL du backend loopback à partir du <code>case_id</code>. <code>MainActivity</code> affiche la référence <code>MOB-05-9E9047904…</code> (ligne coupée par mon <code>cut -c1-200</code>), qui correspond au case de la question.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>06.</b><span>Chercher les chaînes du DEX</span></div><div class=\"cp\"><p><b>Objectif :</b> voir ce que l’app manipule. <b>Pourquoi <code>strings</code> d’abord :</b> sur un DEX de 2,5 Ko, c’est souvent suffisant et plus rapide qu’une décompilation.</p><pre class=\"language-bash\">unzip -p artifacts/single/backup_spill.apk classes.dex | strings -n 6 | head -60</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">3&amp;client_secret=SECRET-[MASQUÉ]&amp;proof=\nCONTROL\n5DAY-05:backup_store:backup-admitted SharedPreferences\n Day 05\\nBackup Spill\\n\\nCase reference: MOB-05-9E90479049\\n\\nAnalyze the public APK and cross the backup-admitted SharedPreferences boundary.\n…\n3Lcom/huntress/mobile/d05/v9e904790496a/BackupSpill;\n#Missing challenge answer or case_id\nanswer\nbackup_store\ncase_id\n…\nLhttp://127.0.0.1:19090/mobile/attempt/d05-e5d60c6bc4cf0bc1/evidence?case_id=</pre><p class=\"writeup-command-interpretation\">Sortie raccourcie, et j’ai masqué la valeur <code>client_secret</code> : elle est synthétique, mais je ne recopie pas de secret dans une fiche publique. Le DEX confirme le case <code>MOB-05-9E90479049</code>, la clé de contrôle <code>backup_store</code> et un endpoint « backend » en loopback (<code>127.0.0.1:19090</code>), qui attend <code>case_id</code>, <code>client_secret</code> et <code>proof</code>. Ce backend tourne sur l’appareil de jeu ; je ne l’appelle pas.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>07.</b><span>Confirmer en smali</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier le rôle de <code>backup_store</code> dans la classe <code>BackupSpill</code>.</p><pre class=\"language-bash\">D=$(mktemp -d); unzip -q -o artifacts/single/backup_spill.apk classes.dex -d $D &amp;&amp; baksmali d $D/classes.dex -o $D/out &amp;&amp; ls $D/out/com/huntress/mobile/d05/*/\ngrep -n -E \"const-string|invoke|getSharedPreferences|backup_store|putString\" $D/out/com/huntress/mobile/d05/*/BackupSpill.smali | sed 's/SECRET-[0-9A-F]*/SECRET-[MASQUÉ]/' | head -30</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">BackupSpill.smali\nChallengeActivity.smali\nMainActivity.smali\n8:.field public static final CONTROL:Ljava/lang/String; = \"backup_store\"\n17:    const-string v0, \"DAY-05:backup_store:backup-admitted SharedPreferences\"</pre><p class=\"writeup-command-interpretation\"><code>BackupSpill.CONTROL = \"backup_store\"</code> nomme la zone exposée. La classe ne fait aucun appel <code>getSharedPreferences</code> réel : c’est une fixture statique qui <i>décrit</i> le mécanisme. L’état synthétique lui-même est livré dans l’APK.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>08.</b><span>Lire l’état synthétique livré dans les assets</span></div><div class=\"cp\"><p><b>Objectif :</b> récupérer le code. <b>Pourquoi les assets :</b> c’est le seul fichier non standard de l’APK (<code>unzip -l</code> liste 6 entrées, dont <code>assets/huntress_puzzle.json</code> de 127 octets).</p><pre class=\"language-bash\">unzip -p artifacts/single/backup_spill.apk assets/huntress_puzzle.json</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">{\"schema\":\"huntress.mobile.puzzle.v1\",\"day\":5,\"codec\":\"split\",\"data\":\"\",\"parts\":[\"0A353BE7B\",\"ANS-5\",\"709E18\"],\"order\":[2,0,1]}</pre><p class=\"writeup-command-interpretation\">Le code est découpé en trois fragments avec un tableau <code>order</code>. Les concaténer tels quels donnerait <code>0A353BE7BANS-5709E18</code>, qui n’a même pas le préfixe au bon endroit.</p></div></article><div class=\"boite\" data-annotation-kind=\"false-lead\"><span class=\"t\">Fausse piste · lecture de order</span><p>Le piège, signalé dans un commentaire du PoC (« Ce n’est PAS la liste des indices à lire successivement »), consiste à lire <code>order</code> comme un ordre de lecture : prendre <code>parts[2]</code>, puis <code>parts[0]</code>, puis <code>parts[1]</code>. Ça donne <code>709E18</code> + <code>0A353BE7B</code> + <code>ANS-5</code>, une chaîne qui ne commence pas par <code>ANS-</code>. Le format attendu suffit à rejeter cette lecture.</p></div><article class=\"etape\"><div class=\"tt\"><b>09.</b><span>Reconstruire avec la bonne sémantique de order</span></div><div class=\"cp\"><p><b>Objectif :</b> appliquer <code>order[i]</code> comme <b>rang final</b> du fragment <code>parts[i]</code>, c’est-à-dire une permutation inverse.</p><pre class=\"language-bash\">unzip -p artifacts/single/backup_spill.apk assets/huntress_puzzle.json | python3 -c '\nimport json, sys\no = json.load(sys.stdin); slots = [\"\"] * len(o[\"parts\"])\nfor piece, slot in zip(o[\"parts\"], o[\"order\"]): slots[slot] = piece\nprint(\"parts =\", o[\"parts\"], \"order =\", o[\"order\"]); print(\"rang final =\", slots); print(\"\".join(slots))'</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">parts = ['0A353BE7B', 'ANS-5', '709E18'] order = [2, 0, 1]\nrang final = ['ANS-5', '709E18', '0A353BE7B']\nANS-5709E180A353BE7B</pre><p class=\"writeup-command-interpretation\"><code>ANS-</code> suivi de <code>5709E180A353BE7B</code> : exactement 16 caractères hexadécimaux majuscules. C’est la règle que j’ai notée le 18 octobre en ajoutant le codec <code>split</code>, qui manquait au PoC du jour 4 : <code>order</code> donne la position finale de chaque fragment.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>10.</b><span>Contre-vérifier la permutation avec jq</span></div><div class=\"cp\"><p><b>Objectif :</b> refaire la reconstruction avec un outil indépendant de Python. <b>Comment :</b> <code>transpose</code> associe chaque fragment à son rang, <code>sort_by(.[1])</code> trie par rang final, puis <code>join</code> recolle les fragments.</p><pre class=\"language-bash\">jq . $D/out/assets/huntress_puzzle.json\njq -r '[.parts, .order] | transpose | sort_by(.[1]) | map(.[0]) | join(\"\")' $D/out/assets/huntress_puzzle.json</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">{\n  \"schema\": \"huntress.mobile.puzzle.v1\",\n  \"day\": 5,\n  \"codec\": \"split\",\n  \"data\": \"\",\n  \"parts\": [\n    \"0A353BE7B\",\n    \"ANS-5\",\n    \"709E18\"\n  ],\n  \"order\": [\n    2,\n    0,\n    1\n  ]\n}\nANS-5709E180A353BE7B</pre><p class=\"writeup-command-interpretation\">Même résultat qu’en Python. Le champ <code>data</code> est vide pour ce codec : tout le contenu est dans <code>parts</code> et <code>order</code>.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>11.</b><span>Identifier le signataire</span></div><div class=\"cp\"><p><b>Objectif :</b> savoir qui a signé l’APK. <b>Pourquoi :</b> sur un vrai cas, le certificat permet de rattacher l’app à un éditeur ; ici, il confirme que c’est une fixture du lab.</p><pre class=\"language-bash\">unzip -p artifacts/single/backup_spill.apk META-INF/FIXTURE-.RSA | openssl pkcs7 -inform DER -print_certs -noout 2&gt;&amp;1 | head -4</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">subject=CN=Huntress Artifact Assembly Line, O=Huntress Labs, C=US\nissuer=CN=Huntress Artifact Assembly Line, O=Huntress Labs, C=US</pre><p class=\"writeup-command-interpretation\">Certificat auto-signé (sujet = émetteur) de la chaîne de génération des artefacts Huntress. Ça n’apporte rien à la réponse, mais ça confirme que l’APK est synthétique et que l’analyse statique est le bon cadre.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>12.</b><span>Rejouer le PoC Single</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier que le PoC lit l’APK en RAM et associe la valeur à <code>answer</code>. J’utilise la question de l’assignment Single conservé dans CherryTree. Je montre ci-dessous la partie Single du script de rejeu.</p><pre class=\"language-bash\">cat &gt; /tmp/bs_single.json &lt;&lt;'JS'\n{\"answer_ids\":[\"answer\"],\"questions\":[{\"id\":\"answer\",\"question\":\"For case MOB-05-9E90479049 in package com.huntress.mobile.d05.v9e904790496a: Extract synthetic application state admitted by a flawed backup boundary. Submit only the exact backend answer code returned for this case.\",\"artifact\":\"backup_spill.apk\"}]}\nJS\npython3 -B - &lt;&lt;'PY'\nimport importlib.util, sys, hashlib, json, io, contextlib\ndef load(path, name):\n    spec = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(spec)\n    sys.modules[name] = m; spec.loader.exec_module(m); return m\ndef run(mod, cid, mode, assign, apks):\n    a = json.load(open(assign)); a = a.get(\"assignment\", a)\n    arts = []\n    for i, f in enumerate(apks):\n        raw = open(f, \"rb\").read()\n        arts.append({\"kind\": \"memory\", \"data\": raw, \"filename\": f.split(\"/\")[-1], \"sha256\": hashlib.sha256(raw).hexdigest(), \"delivery\": None})\n    q = {x[\"id\"]: x for x in a[\"questions\"]}\n    ctx = {\"challenge_id\": cid, \"challenge\": {\"mode\": mode}, \"answer_ids\": a[\"answer_ids\"], \"answer_specs\": q,\n           \"artifact\": arts[0], \"artifacts\": arts, \"start\": {\"questions\": a[\"questions\"]}}\n    buf = io.StringIO()\n    with contextlib.redirect_stdout(buf): res = mod.solve(ctx)\n    print(\"\\n\".join(l for l in buf.getvalue().splitlines() if \"Puzzle\" in l or \"prouvées\" in l))\n    print(\"RESULT\", res)\np = load(\"poc.py\", \"bs_core\")\nrun(p, \"mobile-android-day-05-backup-spill\", \"single_solve\", \"/tmp/bs_single.json\", [\"artifacts/single/backup_spill.apk\"])\nPY</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] Puzzle Day 05 : backup_spill.apk!assets/huntress_puzzle.json | codec=split | code valide\n    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)\nRESULT {'answer': 'ANS-5709E180A353BE7B'}</pre><p class=\"writeup-command-interpretation\">Même valeur que ma reconstruction manuelle.</p></div></article><div class=\"boite\" data-annotation-kind=\"validation\"><span class=\"t\">Validation</span><p><code>answer</code> = <span class=\"flag\">ANS-5709E180A353BE7B</span>. Journal Kali <code>owned/single</code> : <code>[J05 ANDROID SINGLE ]   ✓ CORRECT     SINGLE CORRECT en 7.3s — CORRECT (single_solve) : valide par Game Master.</code></p></div><div class=\"boite\" data-annotation-kind=\"observation\"><span class=\"t\">Observation</span><p>Le Game Master accepte le code tiré de l’asset. Dans ce lab, l’« état admis par la sauvegarde » est donc livré tel quel dans l’APK ; le backend loopback et le <code>client_secret</code> du DEX décrivent le scénario réel (lire les SharedPreferences d’une sauvegarde puis échanger le secret contre le code), mais il n’était pas nécessaire de le jouer.</p></div><h3>02 · Time Trial : même mécanique, 50 secondes</h3><article class=\"etape\"><div class=\"tt\"><b>13.</b><span>Lire l’assignment et l’APK Time</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier que la frontière et le codec n’ont pas changé. Le chrono serveur va de 07:43:17.870Z à 07:44:07.870Z.</p><pre class=\"language-bash\">python3 - &lt;&lt;'PY'   # attempts/time_trial.json\n…\nPY\nT=$(ls -d artifacts/time/attempts/*/)\nsha256sum ${T}01_backup_spill_time_trial.apk\naapt dump badging ${T}01_backup_spill_time_trial.apk | head -1\naapt dump xmltree ${T}01_backup_spill_time_trial.apk AndroidManifest.xml | grep -E \"allowBackup|huntress.mechanic|backup-admitted\"\nunzip -p ${T}01_backup_spill_time_trial.apk assets/huntress_puzzle.json</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">f09ad255-7efe-4738-b6bb-9499b725e9b7 2026-10-30T07:43:17.870Z 2026-10-30T07:44:07.870Z ['answer'] a8c24ec33f7d8d372f262b928b7193c84d2539359f2d88de2b07090288404698\nanswer | For case MOB-05-597E34370B in package com.huntress.mobile.d05.v597e34370b5a: Extract synthetic application state admitted by a flawed backup boundary. Submit only the exact backend answer code returned for this case. | backup_spill_time_trial.apk | {'kind': 'pattern', 'syntax': 'ANS- followed by exactly 16 uppercase hexadecimal characters; no spaces or explanatory text'}\na8c24ec33f7d8d372f262b928b7193c84d2539359f2d88de2b07090288404698  artifacts/time/attempts/f09ad255-7efe-4738-b6bb-9499b725e9b7/01_backup_spill_time_trial.apk\npackage: name='com.huntress.mobile.d05.v597e34370b5a' versionCode='5' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'\n      A: android:allowBackup(0x01010280)=(type 0x12)0xffffffff\n        A: android:name(0x01010003)=\"huntress.mechanic\" (Raw: \"huntress.mechanic\")\n        A: android:value(0x01010024)=\"backup-admitted SharedPreferences\" (Raw: \"backup-admitted SharedPreferences\")\n{\"schema\":\"huntress.mobile.puzzle.v1\",\"day\":5,\"codec\":\"split\",\"data\":\"\",\"parts\":[\"0EF32F0C7\",\"ANS-B\",\"39DB6B\"],\"order\":[2,0,1]}</pre><p class=\"writeup-command-interpretation\">Les deux premières lignes viennent de mon premier script d’inventaire, les suivantes du second ; je les regroupe ici. Le SHA-256 correspond à l’assignment, le package à la question, et c’est toujours <code>allowBackup=true</code> avec le codec <code>split</code> et <code>order=[2,0,1]</code>. Seuls les fragments changent.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>14.</b><span>Rejouer le PoC Time : un refus instructif</span></div><div class=\"cp\"><p><b>Objectif :</b> reproduire l’appel du GM. Premier essai avec le nom de fichier local archivé.</p><pre class=\"language-bash\">run(p, \"mobile-android-day-05-backup-spill/time_trial\", \"time_trial\", \"attempts/time_trial.json\", [T + \"01_backup_spill_time_trial.apk\"])</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">REFUS ValueError Fichier explicitement nommé absent pour answer</pre><p class=\"writeup-command-interpretation\">La question cite <code>backup_spill_time_trial.apk</code>, alors que j’avais passé le nom local <code>01_backup_spill_time_trial.apk</code>. Le PoC refuse de relier une réponse à un fichier dont le nom ne correspond pas. C’est voulu.</p></div></article><div class=\"boite\" data-annotation-kind=\"strategy\"><span class=\"t\">Changement de stratégie</span><p>Le manifeste d’archivage conserve <code>\"original_filename\": \"backup_spill_time_trial.apk\"</code>, et c’est ce champ que le GM transmet au PoC. Je le passe à mon tour.</p></div><article class=\"etape\"><div class=\"tt\"><b>15.</b><span>Rejouer avec original_filename</span></div><div class=\"cp\"><p><b>Objectif :</b> reproduire fidèlement le contexte GM.</p><pre class=\"language-bash\">art = {\"kind\": \"memory\", \"data\": raw, \"filename\": \"01_backup_spill_time_trial.apk\", \"original_filename\": \"backup_spill_time_trial.apk\", …}\nres = p.solve(ctx)</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] Puzzle Day 05 : backup_spill_time_trial.apk!assets/huntress_puzzle.json | codec=split | code valide\n    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] time_trial | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)\nRESULT {'answer': 'ANS-B39DB6B0EF32F0C7'}</pre><p class=\"writeup-command-interpretation\"><code>ANS-B</code> + <code>39DB6B</code> + <code>0EF32F0C7</code>.</p></div></article><div class=\"boite\" data-annotation-kind=\"validation\"><span class=\"t\">Validation</span><p>Manifeste Time : <code>mobile-android-day-05-backup-spill/time_trial solved</code>, puis <code>CORRECT ['answer']</code>. <code>answer</code> = <span class=\"flag\">ANS-B39DB6B0EF32F0C7</span>. <code>VALID.txt</code> : <code>2026-10-30T07:43:20+00:00 | J05 | ANDROID | mobile-android-day-05-backup-spill/time_trial | TIME | PROXY | CORRECT | 60.0s | PROXY SOLVED après START | flag=[MASQUÉ]</code>.</p></div><h3>03 · Mastery : trois APK, trois cases</h3><div class=\"boite\" data-annotation-kind=\"false-lead\"><span class=\"t\">Fausse piste</span><p>30 octobre, 07:49 : <code>[J05 ANDROID MASTERY]   ✗ ERREUR      MASTERY ERREUR en 353.1s — GMError : SSH worker : initialisation refusée</code>, avec dans <code>ERROR.txt</code> la cause complète : <code>'Le worker exige exactement un PoC actif'</code>. Même blocage d’infrastructure que pour les autres lanes du jour.</p></div><article class=\"etape\"><div class=\"tt\"><b>16.</b><span>Lire le contrat et les trois livraisons</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier l’association <code>setN.answer → delivery N</code> et le contenu de chaque APK. La tentative <code>7b294756</code> part à 02:06:56.622Z, avec une deadline à 02:08:46.622Z (110 s). Ici, <code>$WIN</code> désigne la copie Windows du projet, montée dans Kali sous <code>/mnt/c</code>.</p><pre class=\"language-bash\">W=$WIN/day_05/mobile_android_day_05_backup_spill\nM=$W/artifacts/mastery/attempts/7b294756-0aa9-44b1-8b6f-52da8fb62fe1\nls $M; for f in $M/*.apk; do echo \"== $(basename $f)\"; aapt dump badging $f | head -1 | cut -d\"'\" -f2; unzip -p $f assets/huntress_puzzle.json; echo; done\npython3 - $W &lt;&lt;'PY'   # assignment + manifest\n…\nPY</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">01_backup_spill_mastery_01.apk\n02_backup_spill_mastery_02.apk\n03_backup_spill_mastery_03.apk\nmanifest.json\n== 01_backup_spill_mastery_01.apk\ncom.huntress.mobile.d05.ve03ebad33301\n{\"schema\":\"huntress.mobile.puzzle.v1\",\"day\":5,\"codec\":\"split\",\"data\":\"\",\"parts\":[\"E9D125126\",\"ANS-5\",\"C0FFD4\"],\"order\":[2,0,1]}\n== 02_backup_spill_mastery_02.apk\ncom.huntress.mobile.d05.v3dc47e1847e9\n{\"schema\":\"huntress.mobile.puzzle.v1\",\"day\":5,\"codec\":\"split\",\"data\":\"\",\"parts\":[\"8B0057DDC\",\"ANS-4\",\"704199\"],\"order\":[2,0,1]}\n== 03_backup_spill_mastery_03.apk\ncom.huntress.mobile.d05.vbb5364d21834\n{\"schema\":\"huntress.mobile.puzzle.v1\",\"day\":5,\"codec\":\"split\",\"data\":\"\",\"parts\":[\"9A864EB0E\",\"ANS-D\",\"5567D4\"],\"order\":[2,0,1]}\n2026-11-01T02:06:56.622Z 2026-11-01T02:08:46.622Z ['set1.answer', 'set2.answer', 'set3.answer']\nset1.answer | For case MOB-05-E03EBAD333 in package com.huntress.mobile.d05.ve03ebad33301 | delivery 1: backup_spill_mastery_01.apk\nset2.answer | For case MOB-05-3DC47E1847 in package com.huntress.mobile.d05.v3dc47e1847e9 | delivery 2: backup_spill_mastery_02.apk\nset3.answer | For case MOB-05-BB5364D218 in package com.huntress.mobile.d05.vbb5364d21834 | delivery 3: backup_spill_mastery_03.apk\nCORRECT [('01_backup_spill_mastery_01.apk', 12704, 0), ('02_backup_spill_mastery_02.apk', 12704, 1), ('03_backup_spill_mastery_03.apk', 12704, 2)]\nCORRECT ['set1.answer', 'set2.answer', 'set3.answer'] None</pre><p class=\"writeup-command-interpretation\">Chaque package de la question correspond au package de sa livraison. Les trois APK font exactement 12 704 octets : impossible de les distinguer par la taille, il faut les distinguer par leur package et leur numéro de livraison. Le manifeste note <code>delivery</code> à partir de 0, alors que l’assignment écrit « delivery 1 ». Le PoC convertit explicitement l’un en l’autre.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>17.</b><span>Rejouer poc_mastery</span></div><div class=\"cp\"><p><b>Objectif :</b> obtenir les trois codes, chacun sous son set.</p><pre class=\"language-bash\">m = load(\"poc_mastery.py\", \"bs_mastery\")\nrun(m, \"mobile-android-day-05-backup-spill/mastery\", \"mastery\", W + \"/attempts/mastery_7b294756-….json\", sorted(glob.glob(d + \"*.apk\")))</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] Puzzle Day 05 : backup_spill_mastery_01.apk!assets/huntress_puzzle.json | codec=split | code valide\n    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] Puzzle Day 05 : backup_spill_mastery_02.apk!assets/huntress_puzzle.json | codec=split | code valide\n    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] Puzzle Day 05 : backup_spill_mastery_03.apk!assets/huntress_puzzle.json | codec=split | code valide\n    [BACKUP SPILL backup-spill-day05-v1-split-multi-apk-20261019] mastery | 3/3 réponse(s) prouvées | 3 APK/ZIP attribué(s)\nRESULT {'set1.answer': 'ANS-5C0FFD4E9D125126', 'set2.answer': 'ANS-47041998B0057DDC', 'set3.answer': 'ANS-D5567D49A864EB0E'}</pre><p class=\"writeup-command-interpretation\">Trois codes, trois sets. Le PoC reconnaît le numéro de pièce lisible dans <code>backup_spill_mastery_0N.apk</code> (<code>_NUMBERED_APK</code>) et le recoupe avec « delivery N » de la question.</p></div></article><div class=\"boite\" data-annotation-kind=\"validation\"><span class=\"t\">Validation</span><p>Manifeste <code>7b294756</code> : <code>CORRECT ['set1.answer', 'set2.answer', 'set3.answer']</code>, sans <code>remaining</code>. <code>VALID.txt</code> : <code>2026-11-01T02:06:58+00:00 | J05 | ANDROID | mobile-android-day-05-backup-spill/mastery | MASTERY | PROXY | CORRECT | 2.5s | START voie legacy (chrono serveur) -> CORRECT | flag=[MASQUÉ]</code>.</p></div><h3>04 · Ce que je retiens</h3><ul><li><code>allowBackup=true</code> (ou absent avant l’API 31) sans <code>fullBackupContent</code> ni <code>dataExtractionRules</code> expose <code>shared_prefs/</code> à une sauvegarde ADB.</li><li>Je vérifie toujours que le package de l’APK correspond au package de la question avant de répondre.</li><li>Dans <code>split</code>, <code>order[i]</code> est le rang final de <code>parts[i]</code>, pas l’indice à lire.</li><li>Le nom de fichier qui compte pour le routage est le nom <b>officiel</b> (<code>original_filename</code>), pas celui de l’archive locale.</li></ul></div>",
+        "expert": "<div class=\"public\"><b>[2] EXPERT</b> · formats, algorithmes et garde-fous du solveur.</div><div class=\"chiffres\"><div><b>12 704</b><span>octets par APK</span></div><div><b>6</b><span>entrées APK</span></div><div><b>[2,0,1]</b><span>order observé partout</span></div><div><b>5</b><span>codes ANS validés</span></div></div><pre class=\"language-output\">SINGLE SOLVE — answer_ids : [answer]\nTIME TRIAL   — answer_ids : [answer]\nMASTERY      — answer_ids : [set1.answer, set2.answer, set3.answer]</pre><h3>La vulnérabilité modélisée</h3><p><code>android:allowBackup</code> vaut <code>true</code> par défaut jusqu’à Android 11 pour les apps qui ne le précisent pas. Avec <code>targetSdkVersion=23</code> et sans <code>android:fullBackupContent</code>, la sauvegarde automatique et <code>adb backup</code> incluent <code>shared_prefs/</code>, <code>databases/</code> et <code>files/</code>. Un attaquant avec un accès ADB (ou à une sauvegarde cloud) peut alors extraire l’archive <code>.ab</code> (en-tête « ANDROID BACKUP », zlib, éventuellement chiffrée AES) et lire les préférences en clair. La correction consiste à mettre <code>allowBackup=false</code>, ou à exclure explicitement les fichiers sensibles (<code>&lt;full-backup-content&gt;&lt;exclude domain=\"sharedpref\" …/&gt;</code>, <code>dataExtractionRules</code> pour l’API 31+), et à ne jamais stocker de secret en clair dans les SharedPreferences.</p><h3>Format du puzzle</h3><pre class=\"language-bash\">{\"schema\":\"huntress.mobile.puzzle.v1\",\"day\":5,\"codec\":\"split\",\"data\":\"\",\n \"parts\":[P0,P1,P2],\"order\":[o0,o1,o2]}\n\nslots[o_i] = P_i      → réponse = slots[0] + slots[1] + slots[2]\ncontrôles : order = permutation de 0..n-1 ; Σ|parts| ≤ 128 ; réponse ~ ^ANS-[0-9A-F]{16}$</pre><p>Le PoC accepte aussi les codecs des jours précédents (<code>base64</code>, <code>xor</code> avec clé entière sur Base64, <code>hex</code>, <code>reverse</code>, <code>plain</code>) et applique uniquement le codec déclaré par le JSON. Tout est lu en RAM, sans extraction. Les ZIP imbriqués sont limités en profondeur (4), en nombre d’entrées (512) et en taille décompressée (64 Mo). Les chemins dangereux, les membres chiffrés et les liens symboliques sont refusés.</p><h3>Routage des réponses</h3><div class=\"tbl\"><table><thead><tr><th>Signal</th><th>Exemple</th><th>Usage</th></tr></thead><tbody><tr><td>nom officiel cité par la question</td><td><code>backup_spill_time_trial.apk</code></td><td>doit correspondre à <code>original_filename</code>, sinon refus</td></tr><tr><td>case / package</td><td><code>MOB-05-E03EBAD333</code> / <code>…ve03ebad33301</code></td><td>contrôle d’identité APK ↔ question</td></tr><tr><td>« delivery N » (1-based)</td><td><code>delivery 2</code></td><td>converti en index API 0-based</td></tr><tr><td>numéro de pièce lisible</td><td><code>backup_spill_mastery_02.apk</code></td><td>recoupé avec le set ; contradiction = refus</td></tr></tbody></table></div><h3>Résultats</h3><div class=\"tbl\"><table><thead><tr><th>Mode</th><th>Attempt / chrono</th><th>Case</th><th>answer_id → valeur</th><th>Verdict</th></tr></thead><tbody><tr><td>Single Solve</td><td><code>a26474d5…</code> · sans chrono</td><td>MOB-05-9E90479049</td><td><code>answer</code> → <span class=\"flag\">ANS-5709E180A353BE7B</span></td><td>CORRECT (owned/single)</td></tr><tr><td>Time Trial</td><td><code>f09ad255…</code> · 50 s</td><td>MOB-05-597E34370B</td><td><code>answer</code> → <span class=\"flag\">ANS-B39DB6B0EF32F0C7</span></td><td>CORRECT (manifeste)</td></tr><tr><td>Mastery</td><td><code>7b294756…</code> · 110 s</td><td>E03EBAD333 / 3DC47E1847 / BB5364D218</td><td><code>set1.answer</code> → <span class=\"flag\">ANS-5C0FFD4E9D125126</span><br><code>set2.answer</code> → <span class=\"flag\">ANS-47041998B0057DDC</span><br><code>set3.answer</code> → <span class=\"flag\">ANS-D5567D49A864EB0E</span></td><td>CORRECT (manifeste)</td></tr></tbody></table></div>"
+      },
+      "personalNotes": "<div class=\"personal-notes-sequence personal-notes-summary\"><div class=\"personal-note-close\"><h5>À retenir</h5><p>La faille est dans le manifeste : <code>allowBackup=true</code> sans règle d’exclusion, avec une cible API 23. L’état exposé est livré dans <code>assets/huntress_puzzle.json</code>. Dans <code>split</code>, <code>order[i]</code> est la position finale de <code>parts[i]</code>. Le package doit correspondre à la question, et le routage se fait par le nom officiel et la livraison, jamais par le nom de l’archive locale.</p></div><div class=\"personal-note-close personal-note-cheatsheet\"><h5>CHEATSHEET</h5><pre>aapt dump badging app.apk | head -1                       # package\naapt dump xmltree app.apk AndroidManifest.xml | grep -E \"allowBackup|fullBackupContent|dataExtraction\"\n# 0xffffffff = true\nunzip -l app.apk; unzip -p app.apk assets/huntress_puzzle.json\nunzip -p app.apk classes.dex | strings -n 6\nbaksmali d classes.dex -o out\n# split : slots[order[i]] = parts[i] → ANS-[0-9A-F]{16}\n# Mastery : setN.answer ↔ delivery N ↔ backup_spill_mastery_0N.apk</pre></div></div>",
+      "header": "<pre class=\"boot\" aria-label=\"Journal de démarrage\"><span class=\"ligne\" style=\"animation-delay:0.10s\">[    0.000000] vi-loader 2026.11 · mobile android sélectionné</span>\n<span class=\"ligne\" style=\"animation-delay:0.35s\">[    0.004211] backup_spill.apk : 12704 octets · targetSdk 23</span>\n<span class=\"ligne\" style=\"animation-delay:0.60s\">[    0.009872] android:allowBackup=true · aucune règle d’exclusion</span>\n<span class=\"ligne\" style=\"animation-delay:0.85s\">[    0.010003] assets/huntress_puzzle.json · codec split</span>\n<span class=\"ligne\" style=\"animation-delay:1.10s\">[    0.412900] code reconstruit · ANS-5709E180A353BE7B</span></pre><pre class=\"banniere ascii-compact\" aria-label=\"BACKUP SPILL\">████   ███   ████ █   █ █   █ ████         ████ ████  █████ █     █\n█   █ █   █ █     █  █  █   █ █   █       █     █   █   █   █     █\n████  █████ █     ███   █   █ ████  █████  ███  ████    █   █     █\n█   █ █   █ █     █  █  █   █ █               █ █       █   █     █\n████  █   █  ████ █   █  ███  █           ████  █     █████ █████ █████</pre><p class=\"sous\">Huntress CTF 2026 · jour 05 · mobile android. Une frontière de sauvegarde trop large et un code découpé en fragments.<span class=\"curseur\" aria-hidden=\"true\"></span></p><p class=\"signe\">writeup par <b>mavi</b> · machine <b>m@vi</b></p>"
+    }
+  }
+}

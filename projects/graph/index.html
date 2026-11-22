@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="../../">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805"><meta name="author" content="Mavi">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="An interactive map of Mavi's project families, groups and documented work." data-i18n-content="tree.graphMeta">
+  <link rel="icon" type="image/svg+xml" href="huntress-2026/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mavi.css?v=20261112-kawasaki4"><link rel="stylesheet" href="mavi-deck.css?v=20261112-kawasaki4"><link rel="stylesheet" href="mavi-taxonomy.css?v=20261112-kawasaki4">
+  <title data-i18n="tree.graphTitle">Project Graph — Mavi</title>
+<link rel="stylesheet" href="projects/graph/graph.css?v=20261115-knowledge7">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <canvas id="matrix" aria-hidden="true"></canvas><canvas id="matrixFront" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="Mavi — home"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation" data-i18n-aria="nav.aria"><a href="projects/" aria-current="page" data-i18n="nav.projects">Projects</a><a href="profile/" data-i18n="nav.profile">Profile</a><a href="certifications/" data-i18n="nav.certifications">Certifications</a><a href="last_6_months/" data-i18n="nav.recent">Ces 6 derniers mois</a></nav>
+    <div class="header-tools"><div class="language-switch" role="group" aria-label="Language · Langue · Idioma" data-i18n-aria="lang.label"><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></div><a class="header-contact" href="https://www.linkedin.com/in/mikeva/" target="_blank" rel="noopener noreferrer"><span data-i18n="nav.connect">Get in touch</span> <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <main id="main" class="graph-page">
+    <section class="graph-intro">
+      <div>
+        <p class="graph-kicker" data-i18n="graph.kicker">KNOWLEDGE BASE · GRAPH VIEW</p>
+        <h1 data-i18n-html="graph.titleHtml">Knowledge <em>graph</em></h1>
+      </div>
+    </section>
+    <nav class="graph-view-nav" aria-label="Project views" data-i18n-aria="graph.viewNav">
+      <span data-i18n="graph.viewNav">Project views</span>
+      <a href="projects/?view=cards" data-i18n="projects.viewCards">Cards</a>
+      <a href="projects/?view=tree" data-i18n="projects.viewTree">Tree</a>
+      <a href="projects/graph/" aria-current="page" data-i18n="tree.graphLink">Project Graph</a>
+    </nav>
+
+    <section class="graph-workbench" aria-label="Knowledge graph workspace" data-i18n-aria="graph.workspace">
+      <div class="graph-toolbar">
+        <div class="graph-toolbar-title"><span class="graph-status-dot"></span><strong id="graphViewName">Overview</strong><span id="graphCount" aria-live="polite" data-i18n="graph.loading">Loading…</span></div>
+        <div id="graphPresets" class="graph-presets" role="group" aria-label="Graph views" data-i18n-aria="graph.views"><span data-i18n="graph.views">Views</span><button type="button" data-graph-preset="overview" class="is-active" aria-pressed="true" data-i18n="graph.view.overview">Overview</button><button type="button" data-graph-preset="domains" aria-pressed="false" data-i18n="graph.view.domains">Domains</button><button type="button" data-graph-preset="technologies" aria-pressed="false" data-i18n="graph.view.technologies">Tech stack</button><button type="button" data-graph-preset="projects" aria-pressed="false" data-i18n="graph.view.projects">Projects</button><button type="button" data-graph-preset="everything" aria-pressed="false" data-i18n="graph.view.everything">Everything</button></div>
+        <label class="graph-search"><span aria-hidden="true">⌕</span><input id="graphSearch" type="search" autocomplete="off" placeholder="Search technologies, projects…" data-i18n-placeholder="graph.search"><kbd>⌘ K</kbd></label>
+        <div class="graph-toolbar-actions"><button id="graphReset" class="graph-icon-button" type="button" title="Reset view" aria-label="Reset view" data-i18n-title="graph.resetView" data-i18n-aria="graph.resetView">↺</button><button id="graphFullscreen" class="graph-icon-button" type="button" title="Fullscreen" aria-label="Fullscreen" data-i18n-title="graph.fullscreen" data-i18n-aria="graph.fullscreen">⛶</button><button id="graphSettings" class="graph-icon-button is-active" type="button" title="Open graph settings" aria-label="Open graph settings" data-i18n-title="graph.settings.open" data-i18n-aria="graph.settings.open" aria-expanded="true">⚙</button></div>
+      </div>
+      <div class="graph-body">
+        <aside id="graphPanel" class="graph-panel" aria-label="Graph settings" data-i18n-aria="graph.settings">
+          <div class="graph-panel-tabs" role="tablist" aria-label="Graph settings sections" data-i18n-aria="graph.settingsSections">
+            <button id="graphTabFilters" class="is-active" type="button" role="tab" aria-selected="true" aria-controls="graphPanelFilters" data-graph-tab="filters" data-i18n="graph.filters">Filters</button><button id="graphTabGroups" type="button" role="tab" aria-selected="false" aria-controls="graphPanelGroups" data-graph-tab="groups" data-i18n="graph.groups">Groups</button><button id="graphTabDisplay" type="button" role="tab" aria-selected="false" aria-controls="graphPanelDisplay" data-graph-tab="display" data-i18n="graph.display">Display</button><button id="graphTabForces" type="button" role="tab" aria-selected="false" aria-controls="graphPanelForces" data-graph-tab="forces" data-i18n="graph.forces">Forces</button>
+          </div>
+          <div class="graph-panel-scroll">
+            <section id="graphPanelFilters" class="graph-tab-panel is-active" role="tabpanel" aria-labelledby="graphTabFilters" data-graph-panel="filters">
+              <div class="graph-panel-heading"><div><h2 data-i18n="graph.filters">Filters</h2><p data-i18n="graph.chooseMap">Choose what enters the map.</p></div><button class="graph-reset-link" data-graph-reset="filters" type="button" data-i18n="graph.reset">Reset</button></div>
+              <label class="graph-control-label"><span data-i18n="graph.searchFiles">Search files</span><input id="graphFilterSearch" type="search" placeholder="technology or project…" data-i18n-placeholder="graph.searchFilter"></label>
+              <div class="graph-toggle-list"><label><input id="graphShowDomains" type="checkbox" checked><span class="graph-check"></span><span data-i18n="graph.domains">Domains</span><small id="graphDomainTotal">13</small></label><label><input id="graphShowTech" type="checkbox" checked><span class="graph-check"></span><span data-i18n="graph.technologies">Technologies</span><small id="graphTechTotal">246</small></label><label><input id="graphShowProjects" type="checkbox"><span class="graph-check"></span><span data-i18n="graph.projects">Projects</span><small id="graphProjectTotal">125</small></label></div>
+              <div class="graph-rule"></div><label class="graph-control-label"><span data-i18n="graph.domain">Domain</span><select id="graphDomain"><option value="" data-i18n="graph.allDomains">All domains</option></select></label>
+              <div class="graph-local-control"><div><span id="graphDepthLabel" data-i18n="graph.localDepth">Local graph depth</span><output id="graphDepthValue">1</output></div><input id="graphDepth" type="range" min="1" max="3" value="1" aria-labelledby="graphDepthLabel" aria-valuetext="1"><button id="graphClearFocus" type="button" hidden data-i18n="graph.clearFocus">Clear local focus</button></div>
+              <p class="graph-help" data-i18n="graph.filterTip">Tip: hide projects to get a clean technology map. Click a technology to see its related work.</p>
+            </section>
+            <section id="graphPanelGroups" class="graph-tab-panel" role="tabpanel" aria-labelledby="graphTabGroups" data-graph-panel="groups">
+              <div class="graph-panel-heading"><div><h2 data-i18n="graph.groups">Groups</h2><p data-i18n="graph.groupsCopy">Show or hide the predefined domain groups.</p></div><button class="graph-reset-link" data-graph-reset="groups" type="button" data-i18n="graph.reset">Reset</button></div>
+              <p class="graph-help" data-i18n="graph.readOnly">Read-only map: groups only filter what is visible. The project archive cannot be changed here.</p>
+              <div id="graphGroups" class="graph-group-list"></div>
+            </section>
+            <section id="graphPanelDisplay" class="graph-tab-panel" role="tabpanel" aria-labelledby="graphTabDisplay" data-graph-panel="display">
+              <div class="graph-panel-heading"><div><h2 data-i18n="graph.display">Display</h2><p data-i18n="graph.visualLanguage">Control the visual language.</p></div><button class="graph-reset-link" data-graph-reset="display" type="button" data-i18n="graph.reset">Reset</button></div>
+              <div class="graph-toggle-list"><label><input id="graphShowLabels" type="checkbox" checked><span class="graph-check"></span><span data-i18n="graph.showLabels">Show labels</span></label><label><input id="graphShowArrows" type="checkbox"><span class="graph-check"></span><span data-i18n="graph.arrows">Arrows</span></label><label><input id="graphAnimate" type="checkbox" checked><span class="graph-check"></span><span data-i18n="graph.animateLayout">Animate layout</span></label></div>
+              <div class="graph-slider-list"><label><span data-i18n="graph.fadeThreshold">Text fade threshold</span> <output id="graphFadeValue">25%</output><input id="graphFade" type="range" min="0" max="100" value="25"></label><label><span data-i18n="graph.nodeSize">Node size</span> <output id="graphNodeSizeValue">1.0×</output><input id="graphNodeSize" type="range" min="50" max="180" value="100"></label><label><span data-i18n="graph.linkThickness">Link thickness</span> <output id="graphLinkValue">1.0×</output><input id="graphLink" type="range" min="50" max="220" value="100"></label></div><button id="graphReplay" class="graph-action-button graph-replay-button" type="button" data-i18n="graph.replay">Replay time-lapse</button>
+            </section>
+            <section id="graphPanelForces" class="graph-tab-panel" role="tabpanel" aria-labelledby="graphTabForces" data-graph-panel="forces">
+              <div class="graph-panel-heading"><div><h2 data-i18n="graph.forces">Forces</h2><p data-i18n="graph.shapeLayout">Shape the physical layout.</p></div><button class="graph-reset-link" data-graph-reset="forces" type="button" data-i18n="graph.reset">Reset</button></div>
+              <div class="graph-slider-list"><label><span data-i18n="graph.centerForce">Center force</span> <output id="graphCenterValue">35%</output><input id="graphCenter" type="range" min="0" max="100" value="35"></label><label><span data-i18n="graph.repelForce">Repel force</span> <output id="graphRepelValue">70%</output><input id="graphRepel" type="range" min="0" max="100" value="70"></label><label><span data-i18n="graph.linkForce">Link force</span> <output id="graphLinkForceValue">45%</output><input id="graphLinkForce" type="range" min="0" max="100" value="45"></label><label><span data-i18n="graph.linkDistance">Link distance</span> <output id="graphDistanceValue">120</output><input id="graphDistance" type="range" min="40" max="260" value="120"></label></div>
+              <p class="graph-help" data-i18n="graph.obsidianForces">Obsidian uses these four forces to keep clusters readable while preserving relationships.</p>
+            </section>
+          </div>
+          <div class="graph-panel-footer"><button id="graphRestore" type="button" data-i18n="graph.restore">Restore default settings</button><span data-i18n="graph.instant">Changes apply instantly</span></div>
+        </aside>
+        <button id="graphPanelBackdrop" class="graph-panel-backdrop" type="button" aria-label="Close graph settings" data-i18n-aria="graph.closeSettings" hidden></button>
+        <div class="graph-canvas-wrap">
+          <div class="graph-canvas-meta"><span><i class="legend-domain"></i><span data-i18n="graph.legend.domain">Domain</span></span><span><i class="legend-tech"></i><span data-i18n="graph.legend.technology">Technology</span></span><span><i class="legend-project"></i><span data-i18n="graph.legend.project">Project</span></span><span class="graph-canvas-hint" data-i18n="graph.canvasHint">Scroll to zoom · drag to move · hover to focus</span></div>
+          <div class="graph-stage"><div id="graphLoading" class="graph-loading" role="status" data-i18n="graph.loading">Loading graph…</div><div id="graphEmpty" class="graph-empty" hidden role="status"><strong data-i18n="graph.emptyTitle">No matching nodes</strong><span data-i18n="graph.emptyCopy">Try another term or reset the filters.</span><button id="graphClearSearch" type="button" data-i18n="graph.clearFilters">Clear filters</button></div><aside id="graphDetail" hidden aria-live="polite"></aside><div id="graphContextMenu" class="graph-context-menu" hidden role="menu"></div><svg id="projectGraph" viewBox="0 0 1800 1100" role="img" aria-label="Interactive technology knowledge graph" data-i18n-aria="tree.graphAria"><defs><pattern id="graphGrid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#5e845a"></circle></pattern><marker id="graphArrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#68836c"></path></marker></defs><rect class="graph-grid" x="0" y="0" width="1800" height="1100"></rect><g id="graphViewport"><g id="graphEdges"></g><g id="graphNodes"></g></g></svg></div>
+          <div class="graph-canvas-footer"><span id="graphZoomLabel">100%</span><button id="graphZoomOut" type="button" aria-label="Zoom out" data-i18n-aria="graph.zoomOut">−</button><button id="graphZoomIn" type="button" aria-label="Zoom in" data-i18n-aria="graph.zoomIn">+</button><span class="graph-canvas-spacer"></span><button id="graphFit" type="button" data-i18n="graph.fit">Fit graph</button></div>
+        </div>
+      </div>
+    </section>
+    <details class="graph-list"><summary data-i18n="graph.accessibleList">Open the accessible technology list</summary><div class="graph-list-content" id="graphList"></div></details>
+    <p class="graph-back"><a href="projects/" data-i18n="tree.backInventory">Back to the project inventory</a></p>
+  </main>
+  <footer class="site-footer page-gutter"><a class="wordmark" href="./"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a><p>© <span id="year">2026</span> Mavi</p><a href="#main" data-i18n="home.top">Back to top ↑</a></footer>
+  <script src="huntress-2026/pre-intro.js?v=20261112-kawasaki4" defer></script><script src="huntress-2026/i18n.js?v=20261103-shared-language1" defer></script><script src="mavi-i18n.js?v=20261117-localization1" defer></script><script src="projects/graph/graph.js?v=20261116-knowledge15" defer></script>
+</body>
+</html>

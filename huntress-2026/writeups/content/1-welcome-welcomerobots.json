@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "match": "1|welcome|welcomerobots",
+  "status": "verified",
+  "sources": [
+    "day_01/welcome_robots/poc.py",
+    "day_01/welcome_robots/welcome_robots.py",
+    "huntress_2026.ctb — nœud Welcome_Robots",
+    "VALID.txt — entrées J01 ORIENT welcome-robots"
+  ],
+  "challenge": {
+    "summary": "Défi d’orientation du Jour 1. Il ne demande pas d’artefact local : le démarrage de la tentative fournit un issued_flag pour welcome-robots.",
+    "question": "Extraire le champ issued_flag retourné au démarrage de la tentative welcome-robots, puis l’utiliser pour la validation.",
+    "answerId": "flag",
+    "answerFormat": "La chaîne exacte fournie par issued_flag, soumise sous l’answer_id flag."
+  },
+  "artifacts": [],
+  "commands": [
+    {
+      "shell": "python",
+      "command": "day_01/welcome_robots/poc.py — fonction solve(context)",
+      "output": "Le PoC vérifie que la tentative contient issued_flag et que answer_ids contient flag, puis retourne issued_flag sans le modifier. Il s’arrête si l’un de ces deux éléments manque.",
+      "source": "day_01/welcome_robots/poc.py"
+    },
+    {
+      "shell": "python",
+      "command": "day_01/welcome_robots/welcome_robots.py",
+      "output": "Le script documente le cycle démarrage puis validation de la valeur attribuée. Aucune exécution réseau n’a été relancée pour cette fiche.",
+      "source": "day_01/welcome_robots/welcome_robots.py"
+    }
+  ],
+  "annotations": [
+    {
+      "type": "observation",
+      "title": "Pas d’artefact à analyser",
+      "text": "NEEDS_ARTIFACT vaut False dans le PoC local : le travail porte sur la valeur renvoyée par la tentative, pas sur un fichier téléchargé."
+    },
+    {
+      "type": "declic",
+      "title": "Le démarrage donne déjà la réponse",
+      "text": "La note locale indique de lister le challenge_id welcome-robots pour obtenir issued_flag, puis de réutiliser cette valeur dans la validation."
+    },
+    {
+      "type": "validation",
+      "title": "Validation enregistrée",
+      "text": "Le relevé JSON du nœud Welcome_Robots contient result=CORRECT et solved_by.name=mavi."
+    }
+  ],
+  "expertNotes": "Welcome Robots sert d’orientation. Le chemin documenté est court : démarrer la tentative, récupérer issued_flag, vérifier que l’answer_id attendu est flag, puis soumettre cette chaîne au Game Master. Le PoC local ne décode aucun fichier et ne déduit pas la valeur ; il l’extrait de la réponse de démarrage. La note originale contient une valeur d’accès qui est volontairement exclue de cette fiche.",
+  "personalNotes": "Je l’ai traité comme l’étape d’entrée du CTF : je démarre la machine, je liste le challenge_id welcome-robots, je récupère issued_flag, puis je le valide avec le Game Master. La note locale précise que ce passage est obligatoire pour l’orientation. Aucun autre détail personnel n’est documenté dans la source ; une valeur d’accès présente dans la note a été retirée.",
+  "validation": {
+    "challengeId": "welcome-robots",
+    "mode": "single_solve",
+    "answerId": "flag",
+    "result": "CORRECT",
+    "source": "huntress_2026.ctb — nœud Welcome_Robots, codebox JSON (solved_by=mavi)"
+  },
+  "flag": {
+    "value": "62d25463ecfe3c508a527590fd051666",
+    "verified": true,
+    "source": "huntress_2026.ctb — nœud Welcome_Robots, codebox JSON result=CORRECT"
+  }
+}

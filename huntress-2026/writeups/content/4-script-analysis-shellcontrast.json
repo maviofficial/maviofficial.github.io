@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "match": "4|script-analysis|shellcontrast",
+  "status": "verified",
+  "sources": [
+    {
+      "path": "day_04/gm_live_list.json",
+      "detail": "Catalogue local officiel : script-analysis-day-04-shell-contrast, Dim and Dimmer, jour 4, trois modes."
+    },
+    {
+      "path": "day_04/script_analysis_day_04_shell_contrast/poc.py",
+      "detail": "PoC statique local : ZIP AES en mémoire, décodage PS1/JS/BAT/CMD/VBS, routage par answer_id, aucune exécution de script et aucun réseau. SHA-256 : 18651e78855d4f4814382ed703096944286c33657389266624975b1434e79cc6."
+    },
+    {
+      "path": "day_04/script_analysis_day_04_shell_contrast/poc_mastery.py",
+      "detail": "Adaptateur Mastery local réutilisant poc.py. SHA-256 : 8ff48ff98cf36fc5d1a9231a935624052a992ddf3a1c828814a0508e526aef92."
+    },
+    {
+      "path": "day_04/script_analysis_day_04_shell_contrast/attempts/time_trial_e47bb773-a735-4c32-b29a-6c5ed44fd864.json",
+      "detail": "Contrat Time Trial local : 231 questions, 231 answer_id, formats et deadline conservés."
+    },
+    {
+      "path": "day_04/script_analysis_day_04_shell_contrast/attempts/mastery_75063888-7473-48dd-9e4c-44815133efbd.json",
+      "detail": "Contrat Mastery local : 462 questions, deux sets de 231 answer_id et deux livraisons."
+    },
+    {
+      "path": "day_04/script_analysis_day_04_shell_contrast/artifacts/**/manifest.json",
+      "detail": "Manifestes locaux : hashes des octets attribués, audits du PoC et verdicts d’archivage."
+    },
+    {
+      "path": "VALID.txt:134,558,564,891,1044,1126,1610,1959,2011",
+      "detail": "Journal local de validations Game Master : CORRECT pour Single, Time Trial et Mastery, avec flags historiques lorsque présents."
+    },
+    {
+      "path": "C:/Users/mva/Desktop/chatgpt/ctf-huntress-2026",
+      "detail": "Archive privée consultée : aucune conversation exacte shell_contrast/Dim and Dimmer trouvée ; aucune donnée metadata-only n’est utilisée comme transcript."
+    }
+  ],
+  "challenge": {
+    "id": "script-analysis-day-04-shell-contrast",
+    "name": "📜 Dim and Dimmer",
+    "day": 4,
+    "lane": "script-analysis",
+    "summary": "Reconstituer statiquement des descripteurs cachés dans des scripts PS1, JScript, Batch/CMD et VBScript, décoder leurs représentations et router chaque réponse vers le specimen et la livraison annoncés.",
+    "prompt": "These VBScript specimens hide their material behind character codes, reversible transforms, and winding control flow. Unwind every representation on paper, classify each behavior, and find out which stage passes the baton to which.",
+    "modes": ["single_solve", "time_trial", "mastery"],
+    "questionSummary": {
+      "single_solve": {
+        "count": 231,
+        "answerIdStatus": "assignment Single détaillé non conservé localement",
+        "answerIdGrammar": "Les 231 IDs correspondent au schéma non préfixé conservé par le contrat Time Trial : resource-*, collection-*, impact-*, jscript-*, batch-* et vbscript-*.",
+        "formatCounts": {"enum": 75, "mitre_attack_id": 2, "exact_text": 126, "pattern": 28}
+      },
+      "time_trial": {
+        "count": 231,
+        "answerIdSource": "day_04/script_analysis_day_04_shell_contrast/attempts/time_trial_e47bb773-a735-4c32-b29a-6c5ed44fd864.json",
+        "formatCounts": {"enum": 75, "mitre_attack_id": 2, "exact_text": 126, "pattern": 28}
+      },
+      "mastery": {
+        "count": 462,
+        "answerIdSource": "day_04/script_analysis_day_04_shell_contrast/attempts/mastery_75063888-7473-48dd-9e4c-44815133efbd.json",
+        "answerIdGrammar": "Les 231 IDs de chaque set sont préfixés set1. ou set2. puis reprennent exactement les IDs Time Trial.",
+        "formatCounts": {"enum": 150, "mitre_attack_id": 4, "exact_text": 252, "pattern": 56}
+      },
+      "exactIdGroups": {
+        "resource": ["scenario", "attack", "url", "wallet", "mutex"],
+        "collection": ["scenario", "attack", "url", "file", "user-agent"],
+        "impact": ["scenario", "attack", "extension", "note", "url"],
+        "jscript": "benign|stager|dropper|downloader|launcher|chain|uploader|impact|relay avec les champs role, attack et les indicateurs/transformations propres au specimen",
+        "batch": "benign|stager|dropper|downloader|uploader|launcher|impact|chain|relay avec role, attack, adapter, campaign, expansion, control, graph et l’indicateur propre au specimen",
+        "vbscript": "benign|stager|dropper|downloader|uploader|launcher|impact|chain|relay avec role, attack, adapter, representation, transform, control et l’indicateur propre au specimen"
+      }
+    }
+  },
+  "artifacts": [
+    {
+      "name": "evidence.zip",
+      "purpose": "Livraison Single locale retenue pour le replay statique ; 30 scripts, aucun script exécuté.",
+      "bytes": 29767,
+      "sha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591",
+      "path": "day_04/script_analysis_day_04_shell_contrast/artifacts/single/evidence.zip",
+      "variant": "single_solve"
+    },
+    {
+      "name": "01_evidence.zip",
+      "purpose": "Livraison Time Trial locale liée au contrat e47bb773 ; un seul conteneur AES.",
+      "bytes": 29661,
+      "sha256": "6830fecdf4b1bfdf85bb1568be19e50d933bc3848014965379f6974ed0f3f3aa",
+      "path": "day_04/script_analysis_day_04_shell_contrast/artifacts/time/attempts/e47bb773-a735-4c32-b29a-6c5ed44fd864/01_evidence.zip",
+      "variant": "time_trial",
+      "attemptId": "e47bb773-a735-4c32-b29a-6c5ed44fd864"
+    },
+    {
+      "name": "01_evidence.zip",
+      "purpose": "Livraison Mastery set1 liée par SHA-256 au contrat et aux answer_id set1.",
+      "bytes": 30528,
+      "sha256": "eec6399ce8327b97eb21f67c431ff01e35ccb337d7f96b5ac6f034a4674df701",
+      "path": "day_04/script_analysis_day_04_shell_contrast/artifacts/mastery/attempts/75063888-7473-48dd-9e4c-44815133efbd/01_evidence.zip",
+      "variant": "mastery",
+      "delivery": 1,
+      "attemptId": "75063888-7473-48dd-9e4c-44815133efbd"
+    },
+    {
+      "name": "02_evidence.zip",
+      "purpose": "Livraison Mastery set2 liée par SHA-256 au contrat et aux answer_id set2.",
+      "bytes": 30339,
+      "sha256": "50af14b668c7a862b297cf69641be9787fa25b621692b47a82419a97c5a5b4b8",
+      "path": "day_04/script_analysis_day_04_shell_contrast/artifacts/mastery/attempts/75063888-7473-48dd-9e4c-44815133efbd/02_evidence.zip",
+      "variant": "mastery",
+      "delivery": 2,
+      "attemptId": "75063888-7473-48dd-9e4c-44815133efbd"
+    }
+  ],
+  "commands": [
+    {
+      "shell": "PowerShell",
+      "command": "Get-FileHash day_04/script_analysis_day_04_shell_contrast/artifacts/single/evidence.zip,day_04/script_analysis_day_04_shell_contrast/artifacts/time/attempts/e47bb773-a735-4c32-b29a-6c5ed44fd864/01_evidence.zip,day_04/script_analysis_day_04_shell_contrast/artifacts/mastery/attempts/75063888-7473-48dd-9e4c-44815133efbd/*.zip -Algorithm SHA256",
+      "output": "Single=0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591; Time=6830fecdf4b1bfdf85bb1568be19e50d933bc3848014965379f6974ed0f3f3aa; Mastery1=eec6399ce8327b97eb21f67c431ff01e35ccb337d7f96b5ac6f034a4674df701; Mastery2=50af14b668c7a862b297cf69641be9787fa25b621692b47a82419a97c5a5b4b8.",
+      "source": "octets locaux exacts"
+    },
+    {
+      "shell": "Python 3",
+      "command": "zipfile.ZipFile(...).infolist() sur le Single evidence.zip",
+      "output": "30 membres : 3 .ps1, 9 .js, 5 .cmd, 4 .bat et 9 .vbs.",
+      "source": "rejeu local en mémoire"
+    },
+    {
+      "shell": "Python 3",
+      "command": "Importer day_04/script_analysis_day_04_shell_contrast/poc.py, charger le contrat Time Trial et le ZIP Single sans sha256 de START, puis appeler _solve(..., allowed_modes={'single_solve'}).",
+      "output": "SINGLE 231 / 231 sha 0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591.",
+      "source": "rejeu hors réseau sur les octets Single"
+    },
+    {
+      "shell": "Python 3",
+      "command": "Importer poc.py, charger time_trial_e47bb773-a735-4c32-b29a-6c5ed44fd864.json et le ZIP Time Trial correspondant, puis appeler _solve(..., allowed_modes={'time_trial'}).",
+      "output": "TIME 231 / 231 sha 6830fecdf4b1bfdf85bb1568be19e50d933bc3848014965379f6974ed0f3f3aa.",
+      "source": "rejeu hors réseau sur contrat et octets de la même tentative"
+    },
+    {
+      "shell": "Python 3",
+      "command": "Importer poc.py, charger mastery_75063888-7473-48dd-9e4c-44815133efbd.json, lier chaque answer_id set1/set2 au SHA-256 de sa livraison et appeler _solve(..., allowed_modes={'mastery'}).",
+      "output": "MASTERY 462 / 462 sha1 eec6399ce8327b97eb21f67c431ff01e35ccb337d7f96b5ac6f034a4674df701 sha2 50af14b668c7a862b297cf69641be9787fa25b621692b47a82419a97c5a5b4b8.",
+      "source": "rejeu hors réseau ; aucune requête Game Master"
+    },
+    {
+      "shell": "Python 3",
+      "command": "py -3 day_04/script_analysis_day_04_shell_contrast/poc.py",
+      "output": "PREVALIDATION : 231/231 answer_ids resolves et relies aux sources; DOUBLE CONTROLE BATCH : 72/72 reponses avec corroboration des octets CODEC/MATERIAL; VALIDATION GM : INCONNUE (aucun SUBMIT effectue par cet audit local).",
+      "source": "sortie réelle du mode audit local"
+    }
+  ],
+  "answerExamples": [
+    {"answerId": "resource-scenario", "value": "resource_hijacking", "source": "evidence.zip!resource-sample.ps1", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_ps_json"},
+    {"answerId": "resource-attack", "value": "T1496", "source": "evidence.zip!resource-sample.ps1", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_ps_json"},
+    {"answerId": "collection-scenario", "value": "synthetic_collection", "source": "evidence.zip!collection-sample.ps1", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_ps_json"},
+    {"answerId": "impact-attack", "value": "T1486", "source": "evidence.zip!impact-sample.ps1", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_ps_json"},
+    {"answerId": "jscript-stager-attack", "value": "T1105", "source": "evidence.zip!memory-stage.js", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_js_json"},
+    {"answerId": "jscript-dropper-attack", "value": "T1140", "source": "evidence.zip!embedded-write.js", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_js_json"},
+    {"answerId": "batch-stager-expansion", "value": "delayed", "source": "evidence.zip!memory-stage.bat", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "reconstructed_batch_descriptor"},
+    {"answerId": "batch-stager-control", "value": "call_subroutine", "source": "evidence.zip!memory-stage.bat", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "reconstructed_batch_descriptor"},
+    {"answerId": "batch-chain-graph", "value": "single", "source": "evidence.zip!staged-handoff.bat", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "reconstructed_batch_descriptor"},
+    {"answerId": "vbscript-stager-representation", "value": "hex_compact", "source": "evidence.zip!memory-stage.vbs", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_vbs_descriptor"},
+    {"answerId": "vbscript-stager-transform", "value": "repeating_key_xor", "source": "evidence.zip!memory-stage.vbs", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_vbs_descriptor"},
+    {"answerId": "vbscript-stager-control", "value": "direct", "source": "evidence.zip!memory-stage.vbs", "artifactSha256": "0d0dd7a9a5aeb504eb6c88dc3bb83e8864c4152ed5f3cf3ffd87e80f46bb2591", "method": "recovered_vbs_descriptor"}
+  ],
+  "annotations": [
+    {"type": "observation", "title": "Le ZIP n’est pas le comportement", "text": "Le conteneur AES protège les octets au repos. Le PoC ouvre les membres en mémoire et reconstruit les descripteurs ; aucun PS1, JS, BAT, CMD ou VBS n’est lancé."},
+    {"type": "observation", "title": "Quatre familles de script", "text": "Le pack local contient 3 PS1, 9 JScript, 9 Batch/CMD et 9 VBScript. Les transformations observées sont Base64/UTF-8/JSON, octets hexadécimaux ou décimaux, reverse, XOR, rotations et soustraction modulo 256."},
+    {"type": "strategy", "title": "Le contrat décide du routage", "text": "Chaque réponse est reliée à un answer_id et à un specimen. En Mastery, le préfixe set1./set2. est relié aux SHA-256 des deux livraisons ; l’ordre des fichiers n’est pas utilisé comme preuve."},
+    {"type": "observation", "title": "La contre-preuve Batch est indépendante", "text": "Le replay local a rapporté 72/72 réponses Batch avec une corroboration CODEC/MATERIAL. Les lignes FOR, CALL, GOTO et IF ERRORLEVEL servent à distinguer expansion et contrôle sans exécuter le script."},
+    {"type": "false-lead", "title": "Aucune URL visitée", "text": "Les URLs, chemins, campagnes et indicateurs décodés appartiennent aux fixtures synthétiques. Ils sont lus comme texte et ne déclenchent aucun accès réseau."},
+    {"type": "validation", "title": "Verdict séparé du calcul", "text": "Les replays locaux démontrent la résolution des answer_id ; les verdicts CORRECT proviennent de VALID.txt et des manifestes d’archives, pas d’un nouveau POST."},
+    {"type": "observation", "title": "Transcript absent", "text": "L’archive ChatGPT privée ne contient pas de transcript exact pour ce challenge. Les Mes Notes ci-dessous sont donc une reconstruction factuelle à partir des commandes et sorties locales, pas une citation d’un carnet contemporain."}
+  ],
+  "expertNotes": "La procédure reproductible est déterministe : (1) vérifier le SHA-256 du conteneur attribué ; (2) ouvrir le ZIP AES en mémoire ; (3) décoder les membres avec le moteur statique de poc.py ; (4) reconstruire les descripteurs et la topologie sans eval, interpréteur ni réseau ; (5) router chaque champ selon l’answer_id et la référence d’artefact fournie par le contrat. Les PS1 exposent trois familles sémantiques : resource_hijacking/T1496, synthetic_collection et synthetic_impact/T1486. Les JScript portent des rôles et techniques comme stager/T1105, dropper/T1140, uploader/T1041 et staged_chain/T1059.007. Les Batch/CMD séparent l’expansion (percent, delayed, call_double, for_indirect) du contrôle (direct, goto_dispatch, call_subroutine, if_guard, errorlevel_guard) et du graphe. Les VBScript séparent représentation (decimal_pipe, hex_compact, etc.), transform (reverse_bytes, repeating_key_xor, rolling_xor, identity) et contrôle. Le Mastery exige une association par SHA-256 entre set1/set2 et leurs livraisons ; c’est la raison de la table artifact_by_answer_id utilisée au replay local.",
+  "personalNotes": "Je commence par vérifier les octets et le contrat avant de regarder les valeurs. Je garde les trois modes séparés : le Single est rejoué avec le ZIP local, le Time Trial avec son assignment et son SHA-256, puis le Mastery avec deux livraisons liées aux préfixes set1/set2. Je lis les transformations sans exécuter les samples. La sortie locale me donne 231/231 en Single, 231/231 en Time Trial et 462/462 en Mastery ; je réserve le mot CORRECT aux journaux Game Master archivés.",
+  "personalNotesSource": "Reconstruction à la première personne depuis day_04/script_analysis_day_04_shell_contrast/poc.py, attempts/*.json, artifacts/**/manifest.json et les sorties locales de replay ; aucun transcript exact récupéré.",
+  "validation": [
+    {
+      "challengeId": "script-analysis-day-04-shell-contrast",
+      "mode": "single_solve",
+      "attemptId": null,
+      "answerId": null,
+      "answerIdCount": 231,
+      "answerIdSource": "assignment Single détaillé absent ; schéma non préfixé recoupé avec time_trial_e47bb773-a735-4c32-b29a-6c5ed44fd864.json",
+      "localReplay": "231/231",
+      "result": "CORRECT",
+      "source": "VALID.txt:891, journal local PROXY, CORRECT (single_solve)"
+    },
+    {
+      "challengeId": "script-analysis-day-04-shell-contrast/time_trial",
+      "mode": "time_trial",
+      "attemptId": "e47bb773-a735-4c32-b29a-6c5ed44fd864",
+      "answerId": "231 IDs exacts dans attempts/time_trial_e47bb773-a735-4c32-b29a-6c5ed44fd864.json",
+      "answerIdCount": 231,
+      "localReplay": "231/231",
+      "result": "CORRECT",
+      "source": "artifacts/time/attempts/e47bb773-a735-4c32-b29a-6c5ed44fd864/manifest.json et VALID.txt:558,1044,1126,1610,1959"
+    },
+    {
+      "challengeId": "script-analysis-day-04-shell-contrast/mastery",
+      "mode": "mastery",
+      "attemptId": "75063888-7473-48dd-9e4c-44815133efbd",
+      "answerId": "462 IDs exacts dans attempts/mastery_75063888-7473-48dd-9e4c-44815133efbd.json",
+      "answerIdCount": 462,
+      "localReplay": "462/462",
+      "result": "CORRECT",
+      "source": "artifacts/mastery/attempts/75063888-7473-48dd-9e4c-44815133efbd/manifest.json et VALID.txt:564,2011"
+    }
+  ],
+  "archivedFlags": [
+    {"mode": "single_solve", "value": "fe5bba3d971eb88e869d145fd966421d", "verified": true, "source": "VALID.txt:891, ligne PROXY CORRECT Single"},
+    {"mode": "time_trial", "value": "b1afe52217eacf1d7e2c4e3f64d2208a", "verified": true, "source": "VALID.txt:558, ligne PROXY STATUS CORRECT, attempt a1a617ef-6374-437e-ad40-75a401b07cc5"},
+    {"mode": "time_trial", "value": "17f082b0e6e902349491631b4692dbaf", "verified": true, "source": "VALID.txt:1044,1126,1610,1959, lignes PROXY CORRECT/STATUS CORRECT"},
+    {"mode": "mastery", "value": "8799fb5d82b57c2d5dfcc3c2eea214df", "verified": true, "source": "VALID.txt:564, ligne PROXY STATUS CORRECT, attempt 482f8c3a-4502-4b15-9b1f-e932f0584ff6"},
+    {"mode": "mastery", "value": "2d0ff745385985a49485641ecd55c105", "verified": true, "source": "VALID.txt:2011, RETRY voie legacy -> CORRECT"}
+  ],
+  "flag": {
+    "value": null,
+    "verified": false,
+    "source": "Pas de flag unique au niveau du challenge ; les flags historiques sont conservés par mode dans archivedFlags avec leur ligne VALID.txt."
+  },
+  "gaps": [
+    "Le contrat JSON détaillé du Single Solve n’est pas présent dans day_04 ; son compteur et son schéma d’IDs sont recoupés par le contrat Time Trial et le replay des octets Single, mais aucun answer_id Single individuel n’est revendiqué comme archivé.",
+    "Les contrats locaux Mastery ne portent pas directement le SHA-256 dans assignment ; le replay a donc utilisé les hashes des manifestes et une liaison explicite set1/set2 -> livraison.",
+    "Les autres variantes Time/Mastery sont conservées dans artifacts/**/manifest.json mais ne sont pas toutes détaillées dans cette fiche ; la preuve canonique retenue est l’attempt Mastery 75063888 et le Time Trial e47bb773.",
+    "Le transcript ChatGPT exact est absent ; aucune pensée personnelle, réponse ou validation n’est reconstruite depuis metadata-only.",
+    "Aucun START, RETRY ou SUBMIT réseau n’a été effectué pour cette livraison."
+  ]
+}

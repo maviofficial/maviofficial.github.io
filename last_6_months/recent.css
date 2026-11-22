@@ -1,0 +1,32 @@
+.recent-archive{padding-bottom:clamp(32px,5vw,64px)}
+.credential-archive{padding-bottom:clamp(32px,5vw,64px)}
+.credential-section{margin:0 0 clamp(28px,4vw,48px)}
+.credential-heading{display:flex;align-items:baseline;gap:20px;margin:0 0 12px;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.credential-heading .section-index{flex:none;margin:0;color:var(--green)}
+.credential-heading h2{margin:0;font-size:clamp(20px,2.5vw,29px);line-height:1.15;letter-spacing:-.04em}
+.credential-note{margin:0 0 60px;padding:16px 18px;border-left:2px solid var(--green);background:#0a110a;color:#bdc9bb;font-size:14px;line-height:1.6}
+.credential-card .project-card-image{aspect-ratio:16/8.5}
+.credential-card .project-card-body{min-height:216px}
+.credential-card .project-card-foot{margin-top:auto}
+.credential-archive .archive-hero{padding-bottom:clamp(26px,4vw,44px)}
+.recent-archive .archive-hero{padding-bottom:clamp(24px,4vw,42px)}
+.recent-window{min-width:210px}
+.recent-window strong{font-size:clamp(14px,1.2vw,18px);line-height:1.35;letter-spacing:-.02em}
+.recent-project-topic{margin-inline:0;border-top:0}
+.recent-project-topic .project-grid{margin:0;border:0;gap:14px}
+.recent-project-topic .project-card{overflow:hidden;border:1px solid var(--line-bright);border-radius:3px;background:#080d09;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.recent-project-topic .project-card:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 12px 34px #0008,0 0 20px #9eff5d12}
+.recent-project-topic .project-card-link{min-height:0;padding:0}
+.recent-project-topic .project-card-body{min-height:216px}
+.recent-project-topic .project-card-image-index{left:15px;bottom:12px}
+.recent-project-topic .project-card[hidden]{display:none!important}
+.recent-project-topic .project-card-link:focus-visible{outline:2px solid var(--green);outline-offset:3px;z-index:1}
+@media(max-width:960px){.recent-project-topic .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.recent-project-topic .project-grid{grid-template-columns:1fr;gap:10px}.recent-project-topic .project-card-link{display:grid;grid-template-columns:38% minmax(0,1fr)}.recent-project-topic .project-card-image{height:100%;min-height:175px;aspect-ratio:auto}.recent-project-topic .project-card-body{min-height:175px;padding:13px}}
+@media(max-width:680px){.credential-heading{align-items:flex-start;flex-direction:column;gap:5px}.credential-card .project-card-image{min-height:175px}}
+@media(prefers-reduced-motion:reduce){.recent-project-topic .project-card,.recent-project-topic .project-card-image img{transition:none!important}}
+
+/* Keep the recent-work closing bar aligned with the full page frame. */
+.archive-footer-note{width:100vw;margin-left:calc(50% - 50vw);padding-inline:var(--gutter)}
+.archive-footer-return{justify-content:flex-end}
+@media(max-width:680px){.archive-footer-return{align-items:center;justify-content:center}}

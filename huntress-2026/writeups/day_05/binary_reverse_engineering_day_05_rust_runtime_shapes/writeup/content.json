@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "challengePath": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes",
+  "day": 5,
+  "lane": "binary-reverse-engineering",
+  "status": "reconstructed",
+  "kind": "structured",
+  "builder": "generic",
+  "data": {
+    "schemaVersion": 1,
+    "match": "5|binary-reverse-engineering|rust-runtime-shapes",
+    "status": "reconstructed",
+    "sources": [
+      {
+        "path": "day_05/gm_live_list.json",
+        "detail": "Catalogue local : Rust Belt, jour 5, lane binary-reverse-engineering ; single_solve, time_trial et mastery sont listés, run_for_time_supported=false."
+      },
+      {
+        "path": "huntress_2026.ctb",
+        "detail": "Nœud CherryTree binary_reverse_engineering_day_05_rust_runtime_shapes : assignment Single Solve du 2026-10-18, prompt et 40 answer_id. L’archive référencée par ce codebox a un SHA différent des octets disponibles ; divergence conservée comme lacune."
+      },
+      {
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/attempts/mastery.json",
+        "detail": "Assignment Mastery : 80 questions, 80 answer_id set1.* et set2.*, deux livraisons, deadline 2026-11-01T02:08:18.334Z, attempt_id 08efd804-354b-4681-a575-af24749ee743."
+      },
+      {
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/manifest.json",
+        "detail": "Manifeste Mastery : deux archives et hashes ; verdict_at_archiving=exception. Aucun CORRECT ni flag dans ce manifeste."
+      },
+      {
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/poc.py",
+        "detail": "PoC statique : lecture ZIP en mémoire, détection ELF/PE, signature Rust, scan HCFG, XOR et CRC32 ; aucun binaire exécuté, aucun réseau."
+      },
+      {
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/poc_mastery.py",
+        "detail": "Wrapper Mastery du moteur statique poc.py, avec routage par delivery/set."
+      },
+      {
+        "path": "\\\\wsl.localhost\\kali-linux\\home\\k\\pwn\\huntress_2027_test_account\\day_05\\binary_reverse_engineering_day_05_rust_runtime_shapes",
+        "detail": "Copie WSL consultée en lecture seule ; les ZIP et PoC contrôlés ont les mêmes empreintes que les copies Windows."
+      }
+    ],
+    "challenge": {
+      "id": "binary-reverse-engineering-day-05-rust-runtime-shapes",
+      "name": "⚙️ Rust Belt",
+      "title": "⚙️ Rust Belt",
+      "day": 5,
+      "lane": "binary-reverse-engineering",
+      "prompt": "Rust leaves its own fingerprints: mangled symbols with a distinct accent, panic strings that confess, trait objects hiding in plain sight. Learn the accent.",
+      "summary": "Identifier un ELF Rust 64 bits à partir de sa signature runtime, puis valider une configuration HCFG dans les octets finaux : magie HCFG, version, clé XOR, longueur little-endian, CRC32 et JSON UTF-8.",
+      "modes": [
+        "single_solve",
+        "time_trial",
+        "mastery"
+      ],
+      "timer": {
+        "single_solve": {
+          "deadline": null,
+          "running": false,
+          "note": "Assignment Single CherryTree untimed ; aucun submit Game Master archivé. Reproduction locale seulement."
+        },
+        "time_trial": {
+          "deadline": null,
+          "running": false,
+          "note": "Aucun assignment Time Trial retrouvé ; answer_id, artefact, verdict et flag inconnus."
+        },
+        "mastery": {
+          "attemptId": "08efd804-354b-4681-a575-af24749ee743",
+          "deadline": "2026-11-01T02:08:18.334Z",
+          "running": false,
+          "note": "Deadline issue de attempts/mastery.json ; manifest verdict_at_archiving=exception."
+        }
+      },
+      "questionSummary": {
+        "single_solve": {
+          "count": 40,
+          "answerIds": [
+            "d01_artifact_sha256_1",
+            "d01_analysis_elf_class",
+            "d01_analysis_machine",
+            "d01_analysis_section_names",
+            "d01_analysis_symbols",
+            "d01_analysis_disassembly",
+            "d01_analysis_elf_type",
+            "d01_analysis_endianness",
+            "d02_artifact_sha256_1",
+            "d02_analysis_format",
+            "d02_analysis_config_campaign",
+            "d02_analysis_config_domain",
+            "d02_analysis_config_mutex",
+            "d02_analysis_config_url",
+            "d02_analysis_config_crc32_hex",
+            "d02_analysis_xor_key_hex",
+            "d03_artifact_sha256_1",
+            "d03_artifact_sha256_2",
+            "d03_analysis_format",
+            "d03_analysis_machine",
+            "d03_analysis_metadata_version",
+            "d03_analysis_config_campaign",
+            "d03_analysis_config_domain",
+            "d03_analysis_config_mutex",
+            "d04_artifact_sha256_1",
+            "d04_analysis_architecture",
+            "d04_analysis_format",
+            "d04_analysis_config_campaign",
+            "d04_analysis_config_domain",
+            "d04_analysis_config_mutex",
+            "d04_analysis_config_url",
+            "d04_analysis_config_crc32_hex",
+            "d05_artifact_sha256_1",
+            "d05_analysis_architecture",
+            "d05_analysis_format",
+            "d05_analysis_config_campaign",
+            "d05_analysis_config_domain",
+            "d05_analysis_config_mutex",
+            "d05_analysis_config_url",
+            "d05_analysis_config_crc32_hex"
+          ],
+          "answerFormat": "SHA-256 : 64 hex minuscules ; architecture/format : pattern accepté ; campaign/domain/mutex/url : texte exact ; CRC32 : 0x + huit hex minuscules."
+        },
+        "time_trial": {
+          "count": null,
+          "answerIds": null,
+          "answerFormat": "Assignment non retrouvé ; ne pas déduire les answer_id du Single ou du Mastery."
+        },
+        "mastery": {
+          "count": 80,
+          "answerIds": [
+            "set1.d01_artifact_sha256_1",
+            "set1.d01_analysis_elf_class",
+            "set1.d01_analysis_machine",
+            "set1.d01_analysis_section_names",
+            "set1.d01_analysis_symbols",
+            "set1.d01_analysis_disassembly",
+            "set1.d01_analysis_elf_type",
+            "set1.d01_analysis_endianness",
+            "set1.d02_artifact_sha256_1",
+            "set1.d02_analysis_format",
+            "set1.d02_analysis_config_campaign",
+            "set1.d02_analysis_config_domain",
+            "set1.d02_analysis_config_mutex",
+            "set1.d02_analysis_config_url",
+            "set1.d02_analysis_config_crc32_hex",
+            "set1.d02_analysis_xor_key_hex",
+            "set1.d03_artifact_sha256_1",
+            "set1.d03_artifact_sha256_2",
+            "set1.d03_analysis_format",
+            "set1.d03_analysis_machine",
+            "set1.d03_analysis_metadata_version",
+            "set1.d03_analysis_config_campaign",
+            "set1.d03_analysis_config_domain",
+            "set1.d03_analysis_config_mutex",
+            "set1.d04_artifact_sha256_1",
+            "set1.d04_analysis_architecture",
+            "set1.d04_analysis_format",
+            "set1.d04_analysis_config_campaign",
+            "set1.d04_analysis_config_domain",
+            "set1.d04_analysis_config_mutex",
+            "set1.d04_analysis_config_url",
+            "set1.d04_analysis_config_crc32_hex",
+            "set1.d05_artifact_sha256_1",
+            "set1.d05_analysis_architecture",
+            "set1.d05_analysis_format",
+            "set1.d05_analysis_config_campaign",
+            "set1.d05_analysis_config_domain",
+            "set1.d05_analysis_config_mutex",
+            "set1.d05_analysis_config_url",
+            "set1.d05_analysis_config_crc32_hex",
+            "set2.d01_artifact_sha256_1",
+            "set2.d01_analysis_elf_class",
+            "set2.d01_analysis_machine",
+            "set2.d01_analysis_section_names",
+            "set2.d01_analysis_symbols",
+            "set2.d01_analysis_disassembly",
+            "set2.d01_analysis_elf_type",
+            "set2.d01_analysis_endianness",
+            "set2.d02_artifact_sha256_1",
+            "set2.d02_analysis_format",
+            "set2.d02_analysis_config_campaign",
+            "set2.d02_analysis_config_domain",
+            "set2.d02_analysis_config_mutex",
+            "set2.d02_analysis_config_url",
+            "set2.d02_analysis_config_crc32_hex",
+            "set2.d02_analysis_xor_key_hex",
+            "set2.d03_artifact_sha256_1",
+            "set2.d03_artifact_sha256_2",
+            "set2.d03_analysis_format",
+            "set2.d03_analysis_machine",
+            "set2.d03_analysis_metadata_version",
+            "set2.d03_analysis_config_campaign",
+            "set2.d03_analysis_config_domain",
+            "set2.d03_analysis_config_mutex",
+            "set2.d04_artifact_sha256_1",
+            "set2.d04_analysis_architecture",
+            "set2.d04_analysis_format",
+            "set2.d04_analysis_config_campaign",
+            "set2.d04_analysis_config_domain",
+            "set2.d04_analysis_config_mutex",
+            "set2.d04_analysis_config_url",
+            "set2.d04_analysis_config_crc32_hex",
+            "set2.d05_artifact_sha256_1",
+            "set2.d05_analysis_architecture",
+            "set2.d05_analysis_format",
+            "set2.d05_analysis_config_campaign",
+            "set2.d05_analysis_config_domain",
+            "set2.d05_analysis_config_mutex",
+            "set2.d05_analysis_config_url",
+            "set2.d05_analysis_config_crc32_hex"
+          ],
+          "answerFormat": "Les questions d05 des deux sets demandent SHA-256, architecture, format ELF/PE, campaign/domain/mutex/url exacts et CRC32 0x + huit hex minuscules."
+        }
+      },
+      "done": "Single : 40 réponses. Mastery : 80 réponses set1.* puis set2.*. Aucun flag publié : aucun flag vérifié n’est présent dans les preuves retenues."
+    },
+    "artifacts": [
+      {
+        "name": "evidence.zip — Single local",
+        "purpose": "Archive locale de reproduction ; membres d01-- à d05--.",
+        "bytes": 1915989,
+        "sha256": "7735cc0254a9665fe465af53400aec47f7d59c089488e3b95fb454c556fd2958",
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/artifacts/single/evidence.zip",
+        "variant": "single_solve",
+        "availableLocally": true,
+        "provenance": "Windows et WSL identiques"
+      },
+      {
+        "name": "evidence_1.zip — copie Single",
+        "purpose": "Copie byte-identique de l’archive Single locale.",
+        "bytes": 1915989,
+        "sha256": "7735cc0254a9665fe465af53400aec47f7d59c089488e3b95fb454c556fd2958",
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/artifacts/single/evidence_1.zip",
+        "variant": "single_solve",
+        "availableLocally": true
+      },
+      {
+        "name": "evidence.zip — Single CherryTree",
+        "purpose": "Archive historique référencée par l’assignment, absente du chemin disponible.",
+        "bytes": 1916070,
+        "sha256": "6049e2c8cfdf9de77efbb58b283233edd7101bfb683b45a7f5277e5db4d3e117",
+        "path": "/home/kali/huntress_2027/day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/artifacts/single/evidence.zip",
+        "variant": "single_solve",
+        "availableLocally": false,
+        "provenance": "huntress_2026.ctb"
+      },
+      {
+        "name": "01_evidence.zip",
+        "purpose": "Mastery delivery 1, routée vers set1.*.",
+        "bytes": 1916003,
+        "sha256": "ced8ad3a13290dec67441fd598cfeadd1df6c1959c2de70884174d535572727f",
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/01_evidence.zip",
+        "variant": "mastery",
+        "delivery": 1,
+        "attemptId": "08efd804-354b-4681-a575-af24749ee743"
+      },
+      {
+        "name": "02_evidence.zip",
+        "purpose": "Mastery delivery 2, routée vers set2.*.",
+        "bytes": 2049113,
+        "sha256": "61761604c1a69d959c6a7b6c1f0302311d388eae4ae46ab4eb9f88aa1b2807ae",
+        "path": "day_05/binary_reverse_engineering_day_05_rust_runtime_shapes/artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/02_evidence.zip",
+        "variant": "mastery",
+        "delivery": 2,
+        "attemptId": "08efd804-354b-4681-a575-af24749ee743"
+      },
+      {
+        "name": "d05--sample.elf — Single local",
+        "purpose": "Spécimen Rust d05 du Single local.",
+        "bytes": null,
+        "sha256": "4ac8f95bcaa5f6738e04ee5051fed2ea3d5a80e5a8a3d4e49295f2739bccc247",
+        "path": "evidence.zip!d05--sample.elf",
+        "variant": "single_solve",
+        "availableLocally": true
+      },
+      {
+        "name": "d05--sample.elf — Mastery delivery 1",
+        "purpose": "Spécimen Rust d05 ciblé par set1.d05.*.",
+        "bytes": null,
+        "sha256": "327450a608b0fb9e40760b7bf22c2782e64f6cd250aac8141710c0816bb03624",
+        "path": "01_evidence.zip!d05--sample.elf",
+        "variant": "mastery",
+        "delivery": 1,
+        "availableLocally": true
+      },
+      {
+        "name": "d05--sample.elf — Mastery delivery 2",
+        "purpose": "Spécimen Rust d05 ciblé par set2.d05.*.",
+        "bytes": null,
+        "sha256": "2edfa43c4d287a62b69fa1cdcd8be484e55c316bbaf50946fc6b687c51c1ac33",
+        "path": "02_evidence.zip!d05--sample.elf",
+        "variant": "mastery",
+        "delivery": 2,
+        "availableLocally": true
+      }
+    ],
+    "commands": [
+      {
+        "command": "sha256sum artifacts/single/evidence.zip \\\n+artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/01_evidence.zip \\\n+artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/02_evidence.zip",
+        "output": "7735cc0254a9665fe465af53400aec47f7d59c089488e3b95fb454c556fd2958  artifacts/single/evidence.zip\nced8ad3a13290dec67441fd598cfeadd1df6c1959c2de70884174d535572727f  artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/01_evidence.zip\n61761604c1a69d959c6a7b6c1f0302311d388eae46ab4eb9f88aa1b2807ae  artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/02_evidence.zip",
+        "shell": "bash"
+      },
+      {
+        "command": "unzip -Z1 artifacts/single/evidence.zip",
+        "output": "d01--sample.elf\nd02--sample.elf\nd03--sample.dll\nd03--sample.runtimeconfig.json\nd04--sample.elf\nd05--sample.elf",
+        "shell": "bash"
+      },
+      {
+        "command": "7z x -so -pinfected artifacts/single/evidence.zip d05--sample.elf | file -",
+        "output": "/dev/stdin: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped",
+        "shell": "bash"
+      },
+      {
+        "command": "7z x -so -pinfected artifacts/single/evidence.zip d05--sample.elf | strings -a | grep -E 'HCFG|rustc version|rustc_demangle' | head -10",
+        "output": "__rust_end_short_backtrace__rust_begin_short_backtraces      [... omitted  frame ...]\nrustc version 1.90.0 (1159e78c4 2025-09-14)\n_ZN3std3sys9backtrace10_print_fmt28_$u7b$$u7b$closure$u7d$$u7d$17h050fc947e6248c95E\n_ZN14rustc_demangle2v07Printer10print_path17h9547046b4282927dE",
+        "shell": "bash"
+      }
+    ],
+    "annotations": [
+      {
+        "type": "observation",
+        "title": "Signature Rust",
+        "text": "Le PoC exige __rust_ et des marqueurs rustc/std/core, puis vérifie l’ELF ; le classement ne dépend pas du nom."
+      },
+      {
+        "type": "observation",
+        "title": "Format",
+        "text": "Les trois d05--sample.elf locaux sont ELF 64 bits x86-64 ; machine observée : 0x3e."
+      },
+      {
+        "type": "observation",
+        "title": "HCFG",
+        "text": "HCFG/version/longueur, XOR, CRC32 et JSON UTF-8 sont validés ; l’objet doit contenir campaign, domain, mutex et url."
+      },
+      {
+        "type": "comparison",
+        "title": "Variantes",
+        "text": "Single local=BR05-000 ; Mastery delivery 1=BR05-007 ; delivery 2=BR05-002. Aucun mélange entre sets."
+      },
+      {
+        "type": "limitation",
+        "title": "Single divergent",
+        "text": "CherryTree référence 1 916 070 octets, SHA 6049e2c8cfdf9de77efbb58b283233edd7101bfb683b45a7f5277e5db4d3e117 ; l’archive locale/WSL fait 1 915 989 octets, SHA 7735cc0254a9665fe465af53400aec47f7d59c089488e3b95fb454c556fd2958. Reproduction locale, pas verdict officiel."
+      },
+      {
+        "type": "limitation",
+        "title": "Mastery exception",
+        "text": "Le manifeste porte verdict_at_archiving=exception ; aucune preuve HTTP CORRECT/ACCEPTED et aucun flag."
+      },
+      {
+        "type": "limitation",
+        "title": "Time absent",
+        "text": "Aucun assignment, answer_id, archive ou verdict Time Trial n’est archivé ; run_for_time_supported=false vient du catalogue local."
+      }
+    ],
+    "expertNotes": "Je garde le binaire inerte. Le raisonnement se fait en couches : intégrité des ZIP, membre d05, magic ELF et machine 0x3e, marqueurs Rust, puis bloc HCFG validé par version, longueur little-endian, XOR, CRC32 et JSON UTF-8. Chaque valeur est ensuite rattachée à la livraison et à l’answer_id du contrat.",
+    "personalNotes": "<div class=\"personal-notes-sequence detailed-notes\"><p class=\"personal-note-intro\">Rust Belt est le challenge où je dois résister à l’envie de lancer le binaire pour voir ce qu’il fait. Je garde le raisonnement par couches : archive, format, signature Rust, bloc HCFG, puis réponse rattachée à la bonne livraison.</p><article class=\"step\"><h3>01 · Fixer l’identité des trois livraisons</h3><p>Je commence par les empreintes parce que Single, delivery 1 et delivery 2 portent des fichiers proches mais pas interchangeables. Le SHA-256 me donne le lien entre l’archive, le PoC et le set de réponses.</p><pre class=\"cmd\">sha256sum artifacts/single/evidence.zip \\\n+artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/01_evidence.zip \\\n+artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/02_evidence.zip</pre><pre class=\"out\">SORTIE OBTENUE :\n7735cc0254a9665fe465af53400aec47f7d59c089488e3b95fb454c556fd2958  artifacts/single/evidence.zip\nced8ad3a13290dec67441fd598cfeadd1df6c1959c2de70884174d535572727f  artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/01_evidence.zip\n61761604c1a69d959c6a7b6c1f0302311d388eae46ab4eb9f88aa1b2807ae  artifacts/mastery/attempts/08efd804-354b-4681-a575-af24749ee743/02_evidence.zip</pre><p>Les trois empreintes sont différentes. Je garde donc le Single, set1 et set2 dans trois contextes séparés.</p></article><article class=\"step\"><h3>02 · Repérer d05 sans faire confiance au nom</h3><p>Je liste les membres avant de chercher Rust. Le but est de montrer que d05 est un membre de l’archive et non un fichier que j’aurais choisi arbitrairement.</p><pre class=\"cmd\">python3 -c &quot;import zipfile; [print(name) for name in zipfile.ZipFile('artifacts/single/evidence.zip').namelist()]&quot;</pre><pre class=\"out\">SORTIE OBTENUE :\nd01--sample.elf ; d02--sample.elf ou d02--sample.exe ; d03--sample.dll ; d03--sample.runtimeconfig.json ; d04--sample.elf ou d04--sample.exe ; d05--sample.elf.</pre><p>Le membre d05--sample.elf apparaît avec les autres spécimens. Je peux ensuite filtrer celui-ci dans le PoC.</p></article><article class=\"step\"><h3>03 · Lire le format puis la signature Rust</h3><p>Le PoC travaille en mémoire : il vérifie la taille, le ZIP, les chemins et les limites, détecte le magic ELF, confirme la machine 0x3e et cherche les marqueurs Rust avant d’accepter le résultat.</p><pre class=\"cmd\">7z x -so -pinfected artifacts/single/evidence.zip d05--sample.elf | file -</pre><pre class=\"out\">SORTIE OBTENUE :\n/dev/stdin: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped</pre><p>Les trois livraisons donnent ELF/x86-64 et des marqueurs Rust cohérents. Rien n’est exécuté : les valeurs viennent des octets et du parseur.</p></article><article class=\"step\"><h3>04 · Décoder HCFG et contrôler le CRC</h3><p>Après le triage, le PoC cherche une occurrence HCFG valide, lit version, clé et longueur little-endian, applique le XOR au payload, décode le JSON UTF-8 puis recalcule le CRC32 sur la portée prévue.</p><pre class=\"cmd\">7z x -so -pinfected artifacts/single/evidence.zip d05--sample.elf | strings -a | grep -E &#39;HCFG|rustc version|rustc_demangle&#39; | head -10</pre><pre class=\"out\">SORTIE OBTENUE :\n__rust_end_short_backtrace__rust_begin_short_backtraces      [... omitted  frame ...]\nrustc version 1.90.0 (1159e78c4 2025-09-14)\n_ZN3std3sys9backtrace10_print_fmt28_$u7b$u7b$closure$u7d$u7d$17h050fc947e6248c95E\n_ZN14rustc_demangle2v07Printer10print_path17h9547046b4282927dE</pre><p>Le CRC confirme que le JSON décodé n’est pas seulement une chaîne lisible. La même chaîne de contrôles produit BR05-007 pour set1 et BR05-002 pour set2.</p></article><div class=\"boite\"><span class=\"t\">Ce que je retiens</span><p>Un nom comme <code>sample.elf</code> ne suffit pas. Je veux d’abord le hash, ensuite le magic, ensuite la signature runtime et enfin une configuration dont la longueur et le CRC sont cohérents. Si une livraison change, je recalcule tout et je ne recopie aucune valeur du set précédent.</p></div></div>",
+    "validation": [
+      {
+        "challengeId": "binary-reverse-engineering-day-05-rust-runtime-shapes",
+        "mode": "single_solve",
+        "answerIdCount": 40,
+        "result": "CORRECT",
+        "source": "VALID.txt 2026-10-30T07:01:03 (déjà validé par le Game Master) ; octets Kali 6049e2… reproduits 40/40"
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-05-rust-runtime-shapes/time_trial",
+        "mode": "time_trial",
+        "attemptId": "8553d0e4-936a-4ddf-871d-fc49faf3abb8",
+        "answerIdCount": 40,
+        "result": "CORRECT",
+        "source": "Kali artifacts/time/attempts/8553d0e4-…/manifest.json ; VALID.txt 2026-10-30T07:46:46"
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-05-rust-runtime-shapes/mastery",
+        "mode": "mastery",
+        "attemptId": "9509327d-3891-4160-b2ce-e3716446dfe1",
+        "result": "CORRECT",
+        "source": "VALID.txt 2026-10-30T07:17:26 (STATUS déjà validé) ; attempt non archivé"
+      },
+      {
+        "challengeId": "binary-reverse-engineering-day-05-rust-runtime-shapes/mastery",
+        "mode": "mastery",
+        "attemptId": "08efd804-354b-4681-a575-af24749ee743",
+        "answerIdCount": 80,
+        "result": "exception",
+        "source": "manifest.json Windows ; ERROR.txt 2026-11-01T02:08:23 HTTP 503 puis 02:31:04 RETRY impossible"
+      }
+    ],
+    "flag": null,
+    "gaps": [
+      "Flag absent des assignments, manifests, ZIP et sorties PoC ; aucun flag publié.",
+      "SHA Single CherryTree 6049... différent de la copie locale/WSL 7735... ; reproduction Single explicitement locale.",
+      "Assignment/verdict Time Trial absent.",
+      "Mastery manifest=exception, sans preuve CORRECT/ACCEPTED."
+    ],
+    "evidenceGaps": [
+      "Mise à jour 2026-11-22 : la copie Kali artifacts/single/evidence.zip (SHA-256 6049e2c8…e117, 1 916 070 octets) est exactement l'archive de l'assignment Single CherryTree ; la divergence ne concernait que la copie Windows (7735cc…).",
+      "Le texte des 40 questions Single n'est pas archivé ; les 40 answer_id sont identiques au Time Trial et le rejeu Single utilise les spécifications Time.",
+      "Le payload de la soumission Single d'origine n'est pas archivé ; VALID.txt atteste seulement un statut déjà validé.",
+      "Le Mastery est attesté CORRECT par STATUS (attempt 9509327d non archivé) ; l'attempt archivé 08efd804 est en exception (HTTP 503) sans soumission, ses valeurs locales n'ont pas de verdict.",
+      "Aucun flag n'est publié."
+    ],
+    "personalNotesSource": "Rédaction DAY05 : PoC, artifacts, manifests, assignments et sorties locales vérifiées.",
+    "derivedAnswers": {
+      "single_solve": {
+        "d05_analysis_format": "ELF",
+        "d05_analysis_architecture": "0x3e",
+        "d05_analysis_config_campaign": "BR05-000",
+        "d05_analysis_config_domain": "node-000.day05.example.invalid",
+        "d05_analysis_config_mutex": "Global\\HuntressBR05_000",
+        "d05_analysis_config_url": "https://node-000.day05.example.invalid/api/BR05-000",
+        "d05_analysis_config_crc32_hex": "0x8f37c323",
+        "source": "Kali artifacts/single/evidence.zip (6049e2…) ; poc.py, spécifications Time"
+      },
+      "time_trial": {
+        "d05_analysis_format": "ELF",
+        "d05_analysis_architecture": "0x3e",
+        "d05_analysis_config_campaign": "BR05-006",
+        "d05_analysis_config_domain": "node-006.day05.example.invalid",
+        "d05_analysis_config_mutex": "Global\\HuntressBR05_006",
+        "d05_analysis_config_url": "https://node-006.day05.example.invalid/api/BR05-006",
+        "d05_analysis_config_crc32_hex": "0xe103dc25",
+        "source": "Kali artifacts/time/attempts/8553d0e4-…/01_evidence.zip ; poc.py"
+      }
+    }
+  },
+  "legacySource": "content/5-binary-reverse-engineering-rust-runtime-shapes.json",
+  "overrides": {
+    "fr": {
+      "modes": {
+        "notes": "<div class=\"public\"><b>[1] MES NOTES</b> · Single Solve → Time Trial → Mastery, commandes Kali et sorties réelles.</div><div class=\"personal-notes-sequence detailed-notes\"><p class=\"personal-note-intro\">Rust Belt est le Binary du jour 5. L’énoncé parle d’« accent » : les symboles manglés, les chaînes de panique qui « avouent », les trait objects. Je dois reconnaître un binaire Rust par sa forme, puis extraire sa configuration cachée. Mais en lisant le contrat, je découvre que le challenge est <b>cumulatif</b> : l’archive contient un spécimen pour chaque jour, de 1 à 5, et les questions portent sur les cinq.</p><h3>00 · Contrat compact</h3><pre class=\"language-output\">SINGLE SOLVE — answer_ids : [d01_artifact_sha256_1, …, d05_analysis_config_crc32_hex]\nTIME TRIAL   — answer_ids : [d01_artifact_sha256_1, …, d05_analysis_config_crc32_hex]\nMASTERY      — answer_ids : [set1.d01_artifact_sha256_1, …, set2.d05_analysis_config_crc32_hex]</pre><p>40 questions en Single et en Time Trial (les mêmes 40 identifiants), 80 en Mastery (préfixes <code>set1.</code> et <code>set2.</code>, un ZIP par set). Par jour : <b>d01</b> (ELF C) SHA-256, classe, machine, noms de sections, symboles, désassemblage de <code>recover_code</code>, type et boutisme ; <b>d02</b> (C++) format, configuration (campagne, domaine, mutex, URL, CRC32) et clé XOR ; <b>d03</b> (.NET) deux SHA-256 (DLL + <code>runtimeconfig.json</code>), format, machine, version des métadonnées, configuration ; <b>d04</b> (Go) et <b>d05</b> (Rust) SHA-256, architecture, format et configuration complète. Les formats exigent par exemple 64 hex minuscules pour un SHA, <code>0x</code> + hex minuscule pour un CRC, et du JSON compact pour les listes.</p><h3>01 · Single Solve : reconnaître l’accent Rust</h3><article class=\"etape\"><div class=\"tt\"><b>01.</b><span>Identifier la livraison exacte</span></div><div class=\"cp\"><p><b>Objectif :</b> savoir quel ZIP correspond à l’assignment Single. <b>Pourquoi :</b> ma fiche indiquait une « divergence de SHA » avec CherryTree, et j’ai deux copies locales différentes.</p><pre class=\"language-bash\">cd ~/pwn/huntress_2027/day_05/binary_reverse_engineering_day_05_rust_runtime_shapes\nsha256sum artifacts/single/*.zip; unzip -l artifacts/single/evidence.zip\nwc -c artifacts/single/evidence.zip; unzip -z artifacts/single/evidence.zip | tail -1</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">7735cc0254a9665fe465af53400aec47f7d59c089488e3b95fb454c556fd2958  artifacts/single/evidence_1.zip\n6049e2c8cfdf9de77efbb58b283233edd7101bfb683b45a7f5277e5db4d3e117  artifacts/single/evidence.zip\nArchive:  artifacts/single/evidence.zip\nhuntress:day05-single\n  Length      Date    Time    Name\n---------  ---------- -----   ----\n    15616  2026-01-01 00:00   d01--variant-000.elf\n    16640  2026-01-01 00:00   d02--variant-000.elf\n     9216  2026-01-01 00:00   d03--variant-000.dll\n       98  2026-01-01 00:00   d03--variant-000.runtimeconfig.json\n  1867924  2026-01-01 00:00   d04--variant-000.elf\n  3997704  2026-01-01 00:00   d05--variant-000.elf\n---------                     -------\n  5907198                     6 files\n1916070 artifacts/single/evidence.zip\nhuntress:day05-single</pre><p class=\"writeup-command-interpretation\">Dans Kali, <code>evidence.zip</code> a le SHA-256 <code>6049e2c8…e117</code> et pèse 1 916 070 octets : c’est exactement l’archive de l’assignment Single conservé dans CherryTree. La « divergence » venait de la copie Windows, qui est l’autre ZIP (<code>7735cc…</code>, membres nommés <code>d0X--sample</code>). Le commentaire ZIP <code>huntress:day05-single</code> confirme le mode.</p></div></article><div class=\"boite\" data-annotation-kind=\"strategy\"><span class=\"t\">Changement de stratégie</span><p>Je travaille désormais sur la copie Kali <code>6049e2…</code>, la seule reliée à l’assignment Single. La copie Windows reste une variante de reproduction.</p></div><article class=\"etape\"><div class=\"tt\"><b>02.</b><span>Le ZIP est chiffré : extraire un seul membre</span></div><div class=\"cp\"><p><b>Objectif :</b> isoler le spécimen du jour 5 dans un dossier jetable.</p><pre class=\"language-bash\">Z=artifacts/single/evidence.zip; D=$(mktemp -d /tmp/rb05.XXXX)\n7z l -slt $Z 2&gt;/dev/null | grep -E \"^(Path|Method|Encrypted)\" | head -8\n7z x -y -pinfected -o$D $Z 'd05--variant-000.elf' &gt;/dev/null 2&gt;&amp;1; F=$D/d05--variant-000.elf\nfile $F; sha256sum $F; readelf -h $F | grep -E \"Class|Data|Type|Machine\"</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">Path = artifacts/single/evidence.zip\nPath = d01--variant-000.elf\nEncrypted = +\nMethod = AES-256 Deflate\nPath = d02--variant-000.elf\nEncrypted = +\nMethod = AES-256 Deflate\nPath = d03--variant-000.dll\n/tmp/rb05.UibQ/d05--variant-000.elf: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped\n4ac8f95bcaa5f6738e04ee5051fed2ea3d5a80e5a8a3d4e49295f2739bccc247  /tmp/rb05.UibQ/d05--variant-000.elf\n  Class:                             ELF64\n  Data:                              2's complement, little endian\n  Type:                              EXEC (Executable file)\n  Machine:                           Advanced Micro Devices X86-64</pre><p class=\"writeup-command-interpretation\">Les membres sont en WinZip AES-256 (mot de passe de distribution <code>infected</code>). Le spécimen est un ELF64 x86-64 little-endian, statique, non strippé, avec ses infos de debug. Les réponses <code>d05_analysis_format</code> et <code>d05_analysis_architecture</code> sont donc <code>ELF</code> et la machine <code>0x3e</code> (EM_X86_64).</p></div></article><article class=\"etape\"><div class=\"tt\"><b>03.</b><span>Identifier les six membres d’un coup</span></div><div class=\"cp\"><p><b>Objectif :</b> le challenge est cumulatif, donc je classe chaque membre par son vrai format avant de m’intéresser au Rust. <b>Pourquoi file + sha256sum :</b> les 40 réponses commencent par un SHA-256 et un format par jour.</p><pre class=\"language-bash\">7z x -y -pinfected -o$D $Z &gt;/dev/null 2&gt;&amp;1\n(cd $D &amp;&amp; file * &amp;&amp; sha256sum *)</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">d01--variant-000.elf:                ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped\nd02--variant-000.elf:                ELF 64-bit LSB executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, not stripped\nd03--variant-000.dll:                PE32 executable for MS Windows 4.00 (console), Intel i386 Mono/.Net assembly, 3 sections\nd03--variant-000.runtimeconfig.json: JSON text data\nd04--variant-000.elf:                ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, stripped\nd05--variant-000.elf:                ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, with debug_info, not stripped\na0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b  d01--variant-000.elf\ne9ca3054b0689f60a9c41a758781fae1406e127e5bfcc866c51f78748fdfd0d7  d02--variant-000.elf\na98b993fefd2095f0f25e88171441559b0d07c7e02cf026581590da58eea073d  d03--variant-000.dll\nd6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3  d03--variant-000.runtimeconfig.json\nd5aa218b11ca0d94d7186c01a0eae9547ba88a0ec93f61ae2c1e9f964512182f  d04--variant-000.elf\n4ac8f95bcaa5f6738e04ee5051fed2ea3d5a80e5a8a3d4e49295f2739bccc247  d05--variant-000.elf</pre><p class=\"writeup-command-interpretation\">Cinq familles distinctes. d01 et d02 sont des ELF dynamiques glibc (C et C++). d03 est un PE32 .NET accompagné de son <code>runtimeconfig.json</code>. d04 est un ELF statique <b>strippé</b>, typique de Go. d05 est un ELF statique <b>non strippé avec debug_info</b>. Ces hash donnent directement les réponses <code>dNN_artifact_sha256_*</code>.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>04.</b><span>Lister les sections du spécimen d05</span></div><div class=\"cp\"><p><b>Objectif :</b> repérer où chercher la configuration et vérifier la présence des infos de debug.</p><pre class=\"language-bash\">readelf -S -W $F | sed -n 's/^ *\\[ *[0-9]*\\] \\([^ ]*\\).*/\\1/p' | tr '\\n' ' '</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\"> .init .text .fini .rodata .eh_frame_hdr .gcc_except_table .eh_frame .tdata .tbss .init_array .fini_array .data.rel.ro .got .data .bss .comment .debug_aranges .debug_info .debug_abbrev .debug_line .debug_frame .debug_str .debug_ranges .symtab .strtab .shstrtab </pre><p class=\"writeup-command-interpretation\">Pas de section <code>.hcfg</code> dédiée : la configuration sera dans <code>.rodata</code> ou <code>.data</code>. <code>.gcc_except_table</code> (déroulement de pile pour les panics), les sections <code>.debug_*</code> et <code>.symtab</code> sont présentes, donc les symboles seront lisibles.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>05.</b><span>Écouter l’accent : runtime, rustc, panics, mangling</span></div><div class=\"cp\"><p><b>Objectif :</b> prouver que c’est du Rust et non du C/C++. <b>Pourquoi :</b> le PoC des jours 1-4 classait tout ELF comme « Day 01 ». Je l’avais relevé dès le 18 octobre : sans détection dédiée, le spécimen Rust risquait d’être classé comme l’ELF du Day 01.</p><pre class=\"language-bash\">printf '__rust_ : '; grep -c -a '__rust_' $F\nstrings -n 6 $F | grep -m3 -E 'rustc version|/rustc/[0-9a-f]{8}'\nstrings -n 6 $F | grep -m3 -E 'panicked at|called `Option::unwrap\\(\\)` on a `None` value'\nstrings -n 6 $F | grep -o -E '_ZN[0-9A-Za-z_$.]*17h[0-9a-f]{16}E' | head -3\nprintf 'symboles legacy _ZN..17h&lt;hash&gt;E : '; strings -n 6 $F | grep -c -E '_ZN[0-9A-Za-z_$.]*17h[0-9a-f]{16}E'</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">__rust_ : 3\n/rustc/1159e78c4747b02ef996e55082b704c09b970588/library/core/src/str/pattern.rs\n/rustc/1159e78c4747b02ef996e55082b704c09b970588/library/core/src/iter/traits/iterator.rs\n/rustc/1159e78c4747b02ef996e55082b704c09b970588/library/alloc/src/slice.rs\nRUST_BACKTRACEstream did not contain valid UTF-8failed to write the buffered data/… (chaînes std::io concaténées) …panicked at :\nthread '' panicked at \n)..RefCell already borrowed[called `Option::unwrap()` on a `None` value but the index is panic in a function that cannot unwind…\n_ZN5alloc11collections5btree8navigate39LazyLeafRange$LT$BorrowType$C$K$C$V$GT$10init_front17hef4b359707113fcbE\n_ZN5alloc11collections5btree8navigate75LazyLeafRange$LT$alloc..collections..btree..node..marker..Immut$C$K$C$V$GT$14next_unchecked17h6874ab305ea91ad8E\n_ZN4core6option15Option$LT$T$GT$6unwrap17h4faa7c2a0198850cE\nsymboles legacy _ZN..17h&lt;hash&gt;E : 9505</pre><p class=\"writeup-command-interpretation\">Sortie raccourcie : j’ai coupé la longue chaîne de messages <code>std::io</code>. Quatre signatures convergent. <code>__rust_*</code> (allocateur et backtrace) ; des chemins <code>/rustc/&lt;commit&gt;/library/…</code> qui identifient la toolchain ; les chaînes de panique (<code>panicked at</code>, <code>called `Option::unwrap()` on a `None` value</code>) ; et 9 505 symboles au mangling « legacy » Rust. Ce mangling ressemble à l’Itanium C++ (<code>_ZN…E</code>), mais il se termine toujours par <code>17h</code> + 16 hex de hash, avec des échappements <code>$LT$</code>, <code>$GT$</code>, <code>$C$</code> pour <code>&lt;</code>, <code>&gt;</code>, <code>,</code>. C’est l’« accent » de l’énoncé.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>06.</b><span>Dater la toolchain et démangler les symboles</span></div><div class=\"cp\"><p><b>Objectif :</b> confirmer la version de rustc et lire les noms de fonctions du programme. <b>Pourquoi nm --demangle=rust :</b> binutils sait démangler le format legacy Rust et retirer le hash <code>17h…</code>, alors que <code>c++filt</code> laisse le hash.</p><pre class=\"language-bash\">strings -n 8 $F | grep -m1 -E 'rustc version'\nnm $F | grep -c ' [Tt] '\nnm --demangle=rust $F | grep -E 'variant_000' | head -6\nnm $F | grep -E 'variant_000' | head -2; echo; echo '_ZN11variant_0008campaign17hafa32f8cc34c336fE' | c++filt</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">rustc version 1.90.0 (1159e78c4 2025-09-14)\n761\n0000000000407340 T variant_000::main\n0000000000406ba0 t variant_000::campaign\n0000000000406b00 t &lt;variant_000::EnvironmentModel as variant_000::BehaviorEngine&gt;::evaluate\n0000000000407340 T _ZN11variant_0004main17h7777e3a28bb82dbaE\n0000000000406ba0 t _ZN11variant_0008campaign17hafa32f8cc34c336fE\n\nvariant_000::campaign::hafa32f8cc34c336f</pre><p class=\"writeup-command-interpretation\">rustc 1.90.0, commit <code>1159e78c4</code> (le même que dans les chemins <code>/rustc/…</code>). 761 fonctions dans <code>.text</code>, presque toutes issues de <code>std</code>/<code>core</code>/<code>alloc</code> liés statiquement. Le code du spécimen tient en trois fonctions : <code>main</code>, <code>campaign</code> (le parseur HCFG) et <code>&lt;EnvironmentModel as BehaviorEngine&gt;::evaluate</code>, une implémentation de trait. Ce sont les « trait objects hiding in plain sight » de l’énoncé.</p></div></article><div class=\"boite\" data-annotation-kind=\"insight\"><span class=\"t\">Déclic</span><p><code>_ZN</code> seul ne prouve rien : le C++ l’utilise aussi. Le PoC exige donc <b>deux</b> preuves : <code>__rust_</code> présent <b>et</b> un marqueur de langage (<code>rustc</code>, <code>_ZN3std</code>, <code>_ZN4core</code>, <code>_RNv</code> pour le mangling v0, <code>core::panicking</code>…). Cette signature est testée <b>avant</b> la classification ELF générique du jour 1.</p></div><article class=\"etape\"><div class=\"tt\"><b>07.</b><span>Chercher la configuration HCFG</span></div><div class=\"cp\"><p><b>Objectif :</b> trouver le bloc de configuration. <b>Pourquoi grep binaire :</b> <code>-obUa</code> donne l’offset de chaque occurrence de la magie.</p><pre class=\"language-bash\">grep -obUa 'HCFG' $F | cut -d: -f1 | head\nxxd -s $OFF -l 48 $F      # OFF = première occurrence\n# en-tête supposé : magic(4) version(1) key(1) length(u16 LE) crc32(u32 LE)</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">27634\n355263\n355376\nsection contenant HCFG : .text offset=0x1010 taille=0x536a9\n00006bf2: 4843 4647 0f85 3a06 0000 4983 fc07 0f82  HCFG..:...I.....\n00006c02: c506 0000 4889 bc24 8800 0000 0f84 c906  ....H..$........\n00006c12: 0000 440f b66b 0644 0fb6 7307 41c1 e608  ..D..k.D..s.A...</pre><p class=\"writeup-command-interpretation\">Trois occurrences. La ligne « section contenant HCFG » vient d’un petit filtre Python sur <code>readelf -S -W</code>, lancé dans le même script. La première occurrence est dans <code>.text</code>, au milieu du code machine.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>08.</b><span>Décoder la première occurrence</span></div><div class=\"cp\"><p><b>Objectif :</b> tester naïvement « la première magie = la config ».</p><pre class=\"language-bash\">python3 - $F $OFF &lt;&lt;'PY'\nimport struct, sys, zlib, json\nd = open(sys.argv[1], \"rb\").read(); o = int(sys.argv[2])\nmagic, ver, key, length, crc = struct.unpack_from(\"&lt;4sBBHI\", d, o)\nenc = d[o + 12:o + 12 + length]; dec = bytes(b ^ key for b in enc)\nprint(f\"magic={magic} version={ver} key=0x{key:02x} length={length} crc_declared=0x{crc:08x} crc_calc=0x{zlib.crc32(dec) &amp; 0xffffffff:08x}\")\nprint(json.dumps(json.loads(dec), indent=1))\nPY</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">magic=b'HCFG' version=15 key=0x85 length=1594 crc_declared=0x83490000 crc_calc=0xfe96268a\nTraceback (most recent call last):\n  File \"&lt;stdin&gt;\", line 6, in &lt;module&gt;\n  ...\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0x82 in position 1: invalid start byte</pre><p class=\"writeup-command-interpretation\">Version 15, CRC faux, pas de JSON : ce n’est pas une configuration.</p></div></article><div class=\"boite\" data-annotation-kind=\"false-lead\"><span class=\"t\">Fausse piste</span><p>Prendre la première occurrence de <code>HCFG</code> est une erreur. Sur un binaire qui <i>parse</i> HCFG, la magie apparaît aussi dans le code qui la compare et dans les tables de chaînes. Il faut valider chaque candidat : version, longueur, CRC32 et JSON.</p></div><article class=\"etape\"><div class=\"tt\"><b>09.</b><span>Comprendre les faux candidats</span></div><div class=\"cp\"><p><b>Objectif :</b> voir ce que sont les deux premières occurrences. <b>Pourquoi :</b> je veux expliquer le faux positif, pas seulement l’éviter.</p><pre class=\"language-bash\">objdump -d -M intel --start-address=$((VA-4)) --stop-address=$((VA+12)) $F | grep -E '^\\s+[0-9a-f]+:'   # VA = 0x406bf2\nxxd -s $((0x56bb0)) -l 48 $F</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">  406bee:\t00 00                \tadd    BYTE PTR [rax],al\n  406bf0:\t81 3b 48 43 46 47    \tcmp    DWORD PTR [rbx],0x47464348\n  406bf6:\t0f 85 3a 06 00 00    \tjne    407236 &lt;_ZN11variant_0008campaign17hafa32f8cc34c336fE+0x696&gt;\n  406bfc:\t49                   \trex.WB\n  406bfd:\t83                   \t.byte 0x83\n00056bb0: 6573 6572 726f 724e 6f6e 6553 6f6d 6548  eserrorNoneSomeH\n00056bc0: 4346 475a 6572 6f6b 696e 645f 5f5a 4e29  CFGZerokind__ZN)\n00056bd0: 203d 2062 6f6f 6c63 6861 7269 3132 3875   = boolchari128u</pre><p class=\"writeup-command-interpretation\">La première occurrence est l’immédiat de <code>cmp DWORD PTR [rbx],0x47464348</code> (« HCFG » en little-endian), dans la fonction Rust <code>variant_000::campaign</code> : c’est le parseur qui cherche la magie. La deuxième est un morceau de la table de chaînes, où <code>Some</code>, <code>HCFG</code> et <code>Zero</code> sont collés sans séparateur (les chaînes Rust ne sont pas terminées par NUL).</p></div></article><article class=\"etape\"><div class=\"tt\"><b>10.</b><span>Valider tous les candidats</span></div><div class=\"cp\"><p><b>Objectif :</b> appliquer la même validation stricte que le PoC à chaque occurrence.</p><pre class=\"language-bash\">python3 - $F &lt;&lt;'PY'\nimport struct, sys, zlib, json, subprocess\nd = open(sys.argv[1], \"rb\").read()\nsecs = []\nfor line in subprocess.run([\"readelf\", \"-S\", \"-W\", sys.argv[1]], capture_output=True, text=True).stdout.splitlines():\n    p = line.replace(\"[ \", \"[\").split()\n    if len(p) &gt; 6 and p[0].startswith(\"[\") and p[0] != \"[Nr]\":\n        try: secs.append((p[1], int(p[4], 16), int(p[5], 16)))\n        except ValueError: pass\no = d.find(b\"HCFG\")\nwhile o != -1:\n    sec = next((n for n, off, sz in secs if off &lt;= o &lt; off + sz), \"?\")\n    magic, ver, key, length, crc = struct.unpack_from(\"&lt;4sBBHI\", d, o)\n    dec = bytes(b ^ key for b in d[o + 12:o + 12 + length]) if o + 12 + length &lt;= len(d) else b\"\"\n    ok = ver == 1 and (zlib.crc32(dec) &amp; 0xffffffff) == crc\n    print(f\"@0x{o:x} {sec:10} version={ver} key=0x{key:02x} length={length} crc=0x{crc:08x} valide={ok}\")\n    if ok: print(\"   \", json.loads(dec))\n    o = d.find(b\"HCFG\", o + 1)\nPY\nxxd -s 355376 -l 32 $F</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">@0x6bf2 .text      version=15 key=0x85 length=1594 crc=0x83490000 valide=False\n@0x56bbf .rodata    version=90 key=0x65 length=28530 crc=0x646e696b valide=False\n@0x56c30 .rodata    version=1 key=0x61 length=368 crc=0x8f37c323 valide=True\n    {'campaign': 'BR05-000', 'domain': 'node-000.day05.example.invalid', 'ipv4': '198.51.100.100', 'url': 'https://node-000.day05.example.invalid/api/BR05-000', 'mutex': 'Global\\\\HuntressBR05_000', 'windows_path': 'C:\\\\ProgramData\\\\HuntressLab\\\\day05\\\\BR05-000.dat', 'linux_path': '/var/tmp/huntress-lab/day05/BR05-000.dat', 'service': 'HuntressLab-Day05-000', 'host_model': 'workstation'}\n00056c30: 4843 4647 0161 7001 23c3 378f 1a43 0200  HCFG.ap.#.7..C..\n00056c40: 0c11 0008 060f 435b 4323 3351 544c 5151  ......C[C#3QTLQQ</pre><p class=\"writeup-command-interpretation\">Un seul candidat valide, dans <code>.rodata</code> à 0x56c30. En-tête : <code>48434647</code> = magie, <code>01</code> = version, <code>61</code> = clé XOR, <code>7001</code> = longueur 0x0170 = 368 (little-endian), <code>23c3378f</code> = CRC32 0x8f37c323. Les 368 octets XOR 0x61 donnent un JSON dont le CRC32 recalculé est exactement celui déclaré.</p></div></article><article class=\"etape\"><div class=\"tt\"><b>11.</b><span>Rejouer le PoC sur les 40 questions</span></div><div class=\"cp\"><p><b>Objectif :</b> produire les 40 réponses d’un coup. <b>Limite :</b> le texte des 40 questions Single n’a pas été archivé (CherryTree conserve leurs <code>answer_id</code>, identiques à ceux du Time Trial). Je rejoue donc la Single avec les spécifications du Time Trial.</p><pre class=\"language-bash\">python3 -B - &lt;&lt;'PY'\nimport importlib.util, sys, hashlib, json, io, contextlib, time\nspec = importlib.util.spec_from_file_location(\"rb_core\", \"poc.py\"); p = importlib.util.module_from_spec(spec)\nsys.modules[\"rb_core\"] = p; spec.loader.exec_module(p)\na = json.load(open(\"attempts/time_trial.json\")); a = a.get(\"assignment\", a)   # mêmes 40 answer_id que la Single\nraw = open(\"artifacts/single/evidence.zip\", \"rb\").read()\nart = {\"kind\": \"memory\", \"data\": raw, \"filename\": \"evidence.zip\", \"original_filename\": \"evidence.zip\",\n       \"sha256\": hashlib.sha256(raw).hexdigest(), \"delivery\": None}\nctx = {\"challenge_id\": \"binary-reverse-engineering-day-05-rust-runtime-shapes\", \"challenge\": {\"mode\": \"single_solve\"},\n       \"answer_ids\": a[\"answer_ids\"], \"answer_specs\": {q[\"id\"]: q for q in a[\"questions\"]},\n       \"artifact\": art, \"artifacts\": [art], \"start\": {\"questions\": a[\"questions\"]}}\nt0 = time.perf_counter()\nwith contextlib.redirect_stdout(io.StringIO()): r = p.solve(ctx)\nprint(f\"SINGLE : {len(r)}/{len(ctx['answer_ids'])} réponses en {time.perf_counter()-t0:.2f}s\")\nfor k in (\"d01_analysis_elf_class\", \"d03_analysis_format\", \"d04_analysis_config_campaign\", \"d05_analysis_format\", \"d05_analysis_architecture\",\n          \"d05_analysis_config_campaign\", \"d05_analysis_config_domain\", \"d05_analysis_config_mutex\", \"d05_analysis_config_url\", \"d05_analysis_config_crc32_hex\"):\n    print(\"  \", k, \"=\", r.get(k))\nPY</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">SINGLE : 40/40 réponses en 0.43s\n   d01_analysis_elf_class = ELF64\n   d03_analysis_format = PE32_CLI\n   d04_analysis_config_campaign = BR04-000\n   d05_analysis_format = ELF\n   d05_analysis_architecture = 0x3e\n   d05_analysis_config_campaign = BR05-000\n   d05_analysis_config_domain = node-000.day05.example.invalid\n   d05_analysis_config_mutex = Global\\HuntressBR05_000\n   d05_analysis_config_url = https://node-000.day05.example.invalid/api/BR05-000\n   d05_analysis_config_crc32_hex = 0x8f37c323</pre><p class=\"writeup-command-interpretation\">Les valeurs du jour 5 sont celles que j’ai trouvées à la main, et le PoC produit aussi les réponses des jours 1 à 4 (par exemple <code>ELF64</code> pour d01, <code>PE32_CLI</code> pour d03, la campagne Go <code>BR04-000</code>) avec les moteurs des jours précédents.</p></div></article><div class=\"boite\" data-annotation-kind=\"validation\"><span class=\"t\">Validation</span><p><code>VALID.txt</code> enregistre le Single comme validé par le Game Master : <code>2026-10-30T07:01:03+00:00 | J05 | BINARY | binary-reverse-engineering-day-05-rust-runtime-shapes | SINGLE | PROXY | CORRECT | 10.7s | Deja valide par le Game Master ; aucun nouveau SUBMIT.</code> La soumission d’origine (18 octobre, Homebase) n’a pas de payload archivé à côté du verdict. Je publie donc la méthode et les valeurs du jour 5 reproduites sur la livraison exacte, sans prétendre recopier la soumission elle-même.</p></div><h3>02 · Time Trial : 40 réponses en 50 secondes</h3><article class=\"etape\"><div class=\"tt\"><b>12.</b><span>Lire l’assignment et rejouer</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier la variante Time et ses réponses. Le chrono serveur va de 07:46:39.445Z à 07:47:29.445Z.</p><pre class=\"language-bash\">python3 - &lt;&lt;'PY'   # attempts/time_trial.json : attempt, horaires, nombre d'answer_id, SHA\n…\nPY\npython3 -c \"…manifest.json…\" $T\n# puis go(\"TIME\", p, ctx(\"…/time_trial\", \"time_trial\", \"attempts/time_trial.json\", glob(T+\"*.zip\")))</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">8553d0e4-936a-4ddf-871d-fc49faf3abb8 2026-10-30T07:46:39.445Z 2026-10-30T07:47:29.445Z 40 491ec99a0344d964c3f517c59bd84480fa943da4cdfa49ae2384c51a7a0c3e88\n['challenge_id', 'attempt_id', 'mode', 'verdict_at_archiving', 'artifacts', 'submits'] solved [('01_evidence.zip', 2049142, 'evidence.zip')]\nCORRECT 40 None\nTIME: 40/40 réponses en 0.38s\n   d05_analysis_format = ELF\n   d05_analysis_architecture = 0x3e\n   d05_analysis_config_campaign = BR05-006\n   d05_analysis_config_domain = node-006.day05.example.invalid\n   d05_analysis_config_mutex = Global\\HuntressBR05_006\n   d05_analysis_config_url = https://node-006.day05.example.invalid/api/BR05-006\n   d05_analysis_config_crc32_hex = 0xe103dc25</pre><p class=\"writeup-command-interpretation\">Sorties de deux scripts regroupées. Nouvelle variante (<code>BR05-006</code>, CRC <code>0xe103dc25</code>), 40 réponses en 0,38 s, et une seule soumission de 40 réponses archivée en <code>CORRECT</code>.</p></div></article><div class=\"boite\" data-annotation-kind=\"validation\"><span class=\"t\">Validation</span><p><code>VALID.txt</code> : <code>2026-10-30T07:46:46+00:00 | J05 | BINARY | binary-reverse-engineering-day-05-rust-runtime-shapes/time_trial | TIME | PROXY | CORRECT | 259.3s | PROXY SOLVED après START | flag=[MASQUÉ]</code>. Journal <code>owned/time</code> : <code>[J05 BINARY  TIME   ]   ✓ CORRECT     TIME CORRECT en 259.3s — PROXY SOLVED après START</code>.</p></div><h3>03 · Mastery : validé, mais pas sur l’attempt archivée</h3><div class=\"boite\" data-annotation-kind=\"observation\"><span class=\"t\">Observation</span><p>Le 30 octobre à 07:17, l’orchestrateur interroge STATUS et reçoit : <code>binary-reverse-engineering-day-05-rust-runtime-shapes/mastery | MASTERY | PROXY | CORRECT | 0.9s | Deja valide par le Game Master (STATUS) | attempt=9509327d-3891-4160-b2ce-e3716446dfe1</code>. Le Mastery était donc déjà validé par une tentative antérieure, dont je n’ai ni l’assignment ni les octets.</p></div><div class=\"boite\" data-annotation-kind=\"false-lead\"><span class=\"t\">Fausse piste</span><p>Les tentatives Hall of Fame suivantes échouent toutes pour des raisons d’infrastructure. Le 30 octobre à 08:05 : <code>SSH worker : initialisation refusée</code>. Le 1er novembre à 02:08 (attempt <code>08efd804</code>, 80 questions, 80 s) : <code>GMHTTPError : Game Master HTTP 503 pour status.</code>. À 02:31 : <code>RETRY impossible : Aucune variante chronométrée classée restante</code>.</p></div><article class=\"etape\"><div class=\"tt\"><b>13.</b><span>Rejouer le PoC sur l’attempt archivée</span></div><div class=\"cp\"><p><b>Objectif :</b> vérifier que l’échec de <code>08efd804</code> ne venait pas du PoC.</p><pre class=\"language-bash\">go(\"MASTERY 08efd804\", m, ctx(\"…/mastery\", \"mastery\", f\"{W}/attempts/mastery_{mid}.json\", sorted(glob(f\"{W}/artifacts/mastery/attempts/{mid}/*.zip\"))), […])</pre><p class=\"writeup-command-output-label\">SORTIE OBTENUE :</p><pre class=\"language-output\">MASTERY 08efd804: 80/80 réponses en 0.76s\n   set1.d05_analysis_config_campaign = BR05-007\n   set1.d05_analysis_config_crc32_hex = 0x4525249b\n   set2.d05_analysis_config_campaign = BR05-002\n   set2.d05_analysis_config_crc32_hex = 0x1c0b341e</pre><p class=\"writeup-command-interpretation\">Les 80 réponses sont prêtes en moins d’une seconde, et chaque set utilise sa propre livraison (<code>BR05-007</code> pour set1, <code>BR05-002</code> pour set2). L’échec était bien un 503 côté serveur. Le manifeste <code>08efd804</code> est en <code>exception</code> sans soumission : ces valeurs n’ont <b>pas</b> de verdict, et je ne les présente pas comme validées.</p></div></article><h3>04 · Ce que je retiens</h3><ul><li>Un binaire Rust se reconnaît par la combinaison <code>__rust_*</code> + chemins <code>/rustc/</code> + chaînes de panique + mangling <code>_ZN…17h&lt;hash&gt;E</code> (ou <code>_R</code> en v0), pas par <code>_ZN</code> seul.</li><li>Une magie trouvée par <code>grep</code> n’est qu’un candidat : il faut valider version, longueur, CRC32 et JSON.</li><li>Le premier <code>HCFG</code> trouvé était le <code>cmp</code> du parseur lui-même.</li><li>Avant de parler de « divergence », je compare les copies : la bonne archive était dans Kali.</li><li>Un Mastery déjà validé côté serveur n’a pas besoin de nouvelles tentatives classées ; sinon, les variantes s’épuisent.</li></ul></div>",
+        "expert": "<div class=\"public\"><b>[2] EXPERT</b> · formats, algorithmes et garde-fous du solveur.</div><div class=\"chiffres\"><div><b>6</b><span>membres AES-256</span></div><div><b>9 505</b><span>symboles _ZN…17h</span></div><div><b>3 → 1</b><span>candidats HCFG → valide</span></div><div><b>40 / 80</b><span>questions Time / Mastery</span></div></div><pre class=\"language-output\">SINGLE SOLVE — answer_ids : [d01_artifact_sha256_1, …, d05_analysis_config_crc32_hex]\nTIME TRIAL   — answer_ids : [d01_artifact_sha256_1, …, d05_analysis_config_crc32_hex]\nMASTERY      — answer_ids : [set1.d01_…, …, set2.d05_analysis_config_crc32_hex]</pre><h3>Format HCFG</h3><div class=\"tbl\"><table><thead><tr><th>Offset</th><th>Taille</th><th>Champ</th><th>Valeur (Single)</th></tr></thead><tbody><tr><td>+0</td><td>4</td><td>magie</td><td><code>48 43 46 47</code> « HCFG »</td></tr><tr><td>+4</td><td>1</td><td>version (doit valoir 1)</td><td><code>01</code></td></tr><tr><td>+5</td><td>1</td><td>clé XOR mono-octet</td><td><code>0x61</code></td></tr><tr><td>+6</td><td>2 (LE)</td><td>longueur du payload</td><td><code>70 01</code> = 368</td></tr><tr><td>+8</td><td>4 (LE)</td><td>CRC32 du JSON <b>décodé</b></td><td><code>23 c3 37 8f</code> = <code>0x8f37c323</code></td></tr><tr><td>+12</td><td>longueur</td><td>JSON UTF-8 XOR clé</td><td>campaign, domain, ipv4, url, mutex, windows_path, linux_path, service, host_model</td></tr></tbody></table></div><p>Le PoC parcourt <b>toutes</b> les occurrences de la magie et ne garde qu’un candidat qui a la version 1, une longueur dans les bornes, un CRC32 égal à celui du payload décodé, un JSON objet et les quatre clés obligatoires en chaînes (<code>campaign</code>, <code>domain</code>, <code>mutex</code>, <code>url</code>). Il exige exactement <b>un</b> candidat valide (<code>one_config</code>). La réponse <code>crc32_hex</code> reprend le format <code>0x%08x</code> ; la clé XOR (question d02) est au format <code>0x%x</code>.</p><h3>Signatures Rust</h3><div class=\"tbl\"><table><thead><tr><th>Indice</th><th>Exemple observé</th><th>Valeur probante</th></tr></thead><tbody><tr><td>runtime</td><td><code>__rust_*</code> (alloc, backtrace)</td><td>forte, combinée</td></tr><tr><td>toolchain</td><td><code>/rustc/1159e78c…/library/core/…</code></td><td>forte : identifie le commit de rustc</td></tr><tr><td>panics</td><td><code>panicked at</code>, <code>called `Option::unwrap()` on a `None` value</code></td><td>forte</td></tr><tr><td>mangling legacy</td><td><code>_ZN4core6option15Option$LT$T$GT$6unwrap17h4faa7c2a0198850cE</code></td><td><code>17h</code> + hash 16 hex, échappements <code>$LT$ $GT$ $C$</code></td></tr><tr><td>mangling v0</td><td><code>_RNv…</code></td><td>présent selon les options de rustc</td></tr><tr><td>chaînes non terminées</td><td><code>NoneSomeHCFGZero…</code></td><td>les <code>&amp;str</code> Rust sont stockés comme (pointeur, longueur), sans NUL</td></tr></tbody></table></div><h3>Moteur cumulatif</h3><pre class=\"language-bash\">unpack()            → ZIP AES (AE-1/AE-2) en RAM, CRC ZIP vérifié pour AE-1\ncollect_findings()  → classe chaque membre par FORMAT réel : ELF C (d01), C++ (d02), PE CLI .NET (d03),\n                      Go (d04, HCFG dans .noptrdata), Rust (d05, is_rust_runtime avant le repli ELF)\nassociate()         → dNN_ → spécimen du jour ; setN. → livraison N ; refus si 0 ou ≥2 candidats\n_value()            → sha / analysis_* / config_* / crc32_hex / xor_key_hex\nresolve()           → TIME : tout en un POST ; MASTERY : uniquement les sets attribués</pre><h3>Résultats</h3><div class=\"tbl\"><table><thead><tr><th>Mode</th><th>Attempt / chrono</th><th>Livraison</th><th>Valeurs d05 (extrait)</th><th>Verdict</th></tr></thead><tbody><tr><td>Single Solve</td><td>CTB · sans chrono</td><td><code>6049e2c8…e117</code> (Kali)</td><td><code>BR05-000</code> · <code>0x8f37c323</code></td><td>CORRECT (VALID.txt, déjà validé)</td></tr><tr><td>Time Trial</td><td><code>8553d0e4…</code> · 50 s</td><td><code>491ec99a…3e88</code></td><td><code>BR05-006</code> · <code>0xe103dc25</code></td><td>CORRECT 40/40 (manifeste)</td></tr><tr><td>Mastery</td><td><code>9509327d…</code> (non archivé)</td><td>—</td><td>—</td><td>CORRECT (STATUS, VALID.txt)</td></tr><tr><td>Mastery HoF</td><td><code>08efd804…</code> · 80 s</td><td>2 ZIP</td><td>set1 <code>BR05-007</code> · set2 <code>BR05-002</code></td><td>exception (HTTP 503), aucune soumission</td></tr></tbody></table></div>"
+      },
+      "personalNotes": "<div class=\"personal-notes-sequence personal-notes-summary\"><div class=\"personal-note-close\"><h5>À retenir</h5><p>L’accent Rust, c’est <code>__rust_*</code>, les chemins <code>/rustc/&lt;commit&gt;</code>, les chaînes de panique et le suffixe <code>17h&lt;hash&gt;E</code>. Le préfixe <code>_ZN</code> seul ne suffit pas. HCFG = magie, version, clé, longueur LE, CRC32 LE, puis JSON XOR. Je valide chaque occurrence : la première était le <code>cmp</code> du parseur. Le challenge est cumulatif (d01 à d05) et les sets Mastery ont chacun leur livraison.</p></div><div class=\"personal-note-close personal-note-cheatsheet\"><h5>CHEATSHEET</h5><pre>7z l -slt evidence.zip | grep Method          # AES-256 → -pinfected\n7z x -pinfected -o$D evidence.zip d05--*.elf\nreadelf -h $F | grep -E \"Class|Machine\"\ngrep -c -a __rust_ $F; strings $F | grep -E \"/rustc/|panicked at\"\nstrings $F | grep -c -E \"_ZN.*17h[0-9a-f]{16}E\"\ngrep -obUa HCFG $F                             # candidats\n# struct \"&lt;4sBBHI\" : magic ver key len crc ; data = XOR key ; crc32(data)==crc ; json\n# réponse crc : 0x%08x</pre></div></div>",
+      "header": "<pre class=\"boot\" aria-label=\"Journal de démarrage\"><span class=\"ligne\" style=\"animation-delay:0.10s\">[    0.000000] vi-loader 2026.11 · binary reverse engineering sélectionné</span>\n<span class=\"ligne\" style=\"animation-delay:0.35s\">[    0.004211] evidence.zip : 6 membres · d01 → d05</span>\n<span class=\"ligne\" style=\"animation-delay:0.60s\">[    0.009872] ELF64 x86-64 · rustc 1.90.0 · 9505 symboles _ZN…17h</span>\n<span class=\"ligne\" style=\"animation-delay:0.85s\">[    0.010003] HCFG : 3 candidats → 1 valide (.rodata)</span>\n<span class=\"ligne\" style=\"animation-delay:1.10s\">[    0.412900] config extraite · BR05-000 · 0x8f37c323</span></pre><pre class=\"banniere ascii-compact\" aria-label=\"RUST BELT\">████  █   █  ████ █████       ████  █████ █     █████\n█   █ █   █ █       █         █   █ █     █       █\n████  █   █  ███    █   █████ ████  ████  █       █\n█  █  █   █     █   █         █   █ █     █       █\n█   █  ███  ████    █         ████  █████ █████   █</pre><p class=\"sous\">Huntress CTF 2026 · jour 05 · binary. Reconnaître l’accent de Rust, puis valider la bonne configuration HCFG.<span class=\"curseur\" aria-hidden=\"true\"></span></p><p class=\"signe\">writeup par <b>mavi</b> · machine <b>m@vi</b></p>"
+    }
+  }
+}

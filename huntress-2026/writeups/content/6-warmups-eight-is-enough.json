@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "match": "6|warmups|eight-is-enough",
+  "status": "reconstructed",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "detail": "Règles de provenance, d'intégrité d'équipe et d'absence de soumission réseau appliquées à cette fiche."
+    },
+    {
+      "path": "HUNTRESS_WRITEUP_TRACKER.md",
+      "detail": "Tracker central consulté avant rédaction ; il n'est pas modifié par cette fiche."
+    },
+    {
+      "path": "day_06/gm_live_list.json",
+      "detail": "Catalogue local issu de Game Master op=list&all=true : warmups-day-06, warmups-day-06/time_trial et warmups-day-06/mastery, sous le titre officiel 👶 Eight Is Enough."
+    },
+    {
+      "path": "huntress_2026.ctb · node_id=95 · codebox offset=3",
+      "detail": "Assignment Single Solve officiel : question message, answer_id message, attempt_id ccb93306-07ac-4eb5-8a04-0597b4ef400c, SHA-256 et taille de blob.txt. Le fichier d'octets référencé n'est pas présent dans les copies locales inspectées."
+    },
+    {
+      "path": "day_06/warmups_day_06/attempts/mastery.json",
+      "detail": "Assignment Mastery officiel : 28 questions set1.message à set28.message, démarrage 2026-11-01T02:07:03.173Z et échéance serveur 2026-11-01T02:07:35.849Z."
+    },
+    {
+      "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/manifest.json",
+      "detail": "Manifeste Mastery canonique : 28 artefacts, hashes, association par fichier numéroté et submit global CORRECT sur les 28 answer_id."
+    },
+    {
+      "path": "day_06/warmups_day_06/poc.py",
+      "detail": "PoC local relu et exécuté hors réseau. Il traite les six fragments numérotés, valide les octets, décode les transformations observées et extrait le slug de la dernière ligne non vide."
+    },
+    {
+      "path": "day_06/warmups_day_06/poc_mastery.py",
+      "detail": "Adaptateur Mastery local qui réutilise poc.py ; aucun appel HTTP, aucun submit et aucune exécution d'artefact."
+    },
+    {
+      "path": "//wsl.localhost/kali-linux/home/k/pwn/huntress_2027_test_account/day_06/warmups_day_06",
+      "detail": "Recoupement WSL en lecture seule : même PoC, même tentative Mastery, mêmes 28 blobs et même manifeste ; aucune écriture effectuée."
+    },
+    {
+      "path": "C:/Users/mva/Desktop/chatgpt/ctf-huntress-2026/index/conversations.json",
+      "detail": "Recherche locale du projet ChatGPT : aucun transcript exact warmups-day-06 / Eight Is Enough retrouvé ; les entrées metadata-only ne sont pas utilisées comme preuve."
+    }
+  ],
+  "challenge": {
+    "id": "warmups-day-06",
+    "name": "👶 Eight Is Enough",
+    "day": 6,
+    "lane": "warmups",
+    "summary": "Décoder chaque blob attribué et soumettre le slug exact placé sur sa dernière ligne non vide. Les 28 livraisons Mastery locales utilisent six fragments numérotés : ROT13, binaire ASCII 8 bits, ASCII décimal et ASCII octal.",
+    "prompt": "Someone counted on eight fingers. Again.",
+    "modes": ["single_solve", "time_trial", "mastery"],
+    "runForTimeSupported": false,
+    "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+    "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+    "normalization": "trim",
+    "answerId": [
+      "message",
+      "set1.message",
+      "set2.message",
+      "set3.message",
+      "set4.message",
+      "set5.message",
+      "set6.message",
+      "set7.message",
+      "set8.message",
+      "set9.message",
+      "set10.message",
+      "set11.message",
+      "set12.message",
+      "set13.message",
+      "set14.message",
+      "set15.message",
+      "set16.message",
+      "set17.message",
+      "set18.message",
+      "set19.message",
+      "set20.message",
+      "set21.message",
+      "set22.message",
+      "set23.message",
+      "set24.message",
+      "set25.message",
+      "set26.message",
+      "set27.message",
+      "set28.message"
+    ],
+    "questionSummary": {
+      "single_solve": {
+        "count": 1,
+        "questions": [
+          {
+            "answerId": "message",
+            "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+            "artifact": "blob.txt",
+            "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+            "normalization": "trim"
+          }
+        ],
+        "deadline": null,
+        "evidenceStatus": "assignment_only"
+      },
+      "time_trial": {
+        "count": 1,
+        "questions": [
+          {
+            "answerId": "message",
+            "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+            "artifact": "blob.txt",
+            "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only",
+            "normalization": "trim"
+          }
+        ],
+        "deadline": null,
+        "evidenceStatus": "no_assignment_found"
+      },
+      "mastery": {
+        "count": 28,
+        "questions": [
+          {"answerId": "set1.message", "set": 1, "artifact": "delivery 1: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set2.message", "set": 2, "artifact": "delivery 2: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set3.message", "set": 3, "artifact": "delivery 3: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set4.message", "set": 4, "artifact": "delivery 4: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set5.message", "set": 5, "artifact": "delivery 5: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set6.message", "set": 6, "artifact": "delivery 6: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set7.message", "set": 7, "artifact": "delivery 7: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set8.message", "set": 8, "artifact": "delivery 8: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set9.message", "set": 9, "artifact": "delivery 9: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set10.message", "set": 10, "artifact": "delivery 10: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set11.message", "set": 11, "artifact": "delivery 11: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set12.message", "set": 12, "artifact": "delivery 12: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set13.message", "set": 13, "artifact": "delivery 13: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set14.message", "set": 14, "artifact": "delivery 14: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set15.message", "set": 15, "artifact": "delivery 15: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set16.message", "set": 16, "artifact": "delivery 16: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set17.message", "set": 17, "artifact": "delivery 17: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set18.message", "set": 18, "artifact": "delivery 18: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set19.message", "set": 19, "artifact": "delivery 19: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set20.message", "set": 20, "artifact": "delivery 20: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set21.message", "set": 21, "artifact": "delivery 21: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set22.message", "set": 22, "artifact": "delivery 22: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set23.message", "set": 23, "artifact": "delivery 23: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set24.message", "set": 24, "artifact": "delivery 24: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set25.message", "set": 25, "artifact": "delivery 25: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set26.message", "set": 26, "artifact": "delivery 26: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set27.message", "set": 27, "artifact": "delivery 27: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"},
+          {"answerId": "set28.message", "set": 28, "artifact": "delivery 28: blob.txt", "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?", "answerFormat": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only", "normalization": "trim"}
+        ],
+        "deadline": "2026-11-01T02:07:35.849Z",
+        "evidenceStatus": "verified"
+      }
+    },
+    "modeDetails": {
+      "single_solve": {
+        "clock": "untimed",
+        "running": false,
+        "attemptId": "ccb93306-07ac-4eb5-8a04-0597b4ef400c",
+        "startedAt": "2026-10-19T00:00:43.336Z",
+        "deadline": null,
+        "answerIds": ["message"],
+        "assignmentEvidence": "huntress_2026.ctb node_id=95 codebox offset=3",
+        "artifactEvidence": {
+          "filename": "blob.txt",
+          "bytes": 435,
+          "sha256": "92a7c6b43d3adb6ad2f517a9efdbeabdb540af8b72a2dc4a83c3056e313b2248",
+          "path": "/home/kali/huntress_2027/day_06/warmups_day_06/artifacts/single/blob.txt",
+          "availableLocally": false
+        },
+        "verdict": "not_archived"
+      },
+      "time_trial": {
+        "clock": "server-enforced when started",
+        "running": false,
+        "attemptId": null,
+        "startedAt": null,
+        "deadline": null,
+        "answerIds": [],
+        "assignmentEvidence": null,
+        "artifactEvidence": null,
+        "verdict": "not_archived"
+      },
+      "mastery": {
+        "clock": "server-enforced; archived deadline passed",
+        "running": false,
+        "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f",
+        "startedAt": "2026-11-01T02:07:03.173Z",
+        "deadline": "2026-11-01T02:07:35.849Z",
+        "answerIds": ["set1.message", "set2.message", "set3.message", "set4.message", "set5.message", "set6.message", "set7.message", "set8.message", "set9.message", "set10.message", "set11.message", "set12.message", "set13.message", "set14.message", "set15.message", "set16.message", "set17.message", "set18.message", "set19.message", "set20.message", "set21.message", "set22.message", "set23.message", "set24.message", "set25.message", "set26.message", "set27.message", "set28.message"],
+        "assignmentEvidence": "day_06/warmups_day_06/attempts/mastery.json",
+        "verdictEvidence": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/manifest.json",
+        "verdict": "CORRECT"
+      }
+    },
+    "doneLooksLike": "Single et Time demandent une valeur sous message. Mastery demande 28 valeurs, une sous chaque setN.message. Chaque valeur doit être le slug extrait de la dernière ligne non vide après décodage ; seul le verdict Mastery CORRECT est attesté par un manifeste local.",
+    "noNetworkAction": true
+  },
+  "artifacts": [
+    {"name": "blob.txt", "purpose": "Livraison Single Solve référencée par l'assignment CherryTree ; octets non présents localement.", "bytes": 435, "sha256": "92a7c6b43d3adb6ad2f517a9efdbeabdb540af8b72a2dc4a83c3056e313b2248", "path": "huntress_2026.ctb · node_id=95 · /home/kali/huntress_2027/day_06/warmups_day_06/artifacts/single/blob.txt", "variant": "single_solve", "attemptId": "ccb93306-07ac-4eb5-8a04-0597b4ef400c", "answerId": "message", "availableLocally": false},
+    {"name": "01_blob.txt", "purpose": "Livraison Mastery canonique associée à set1.message.", "bytes": 402, "sha256": "65675bc29555ff826baa3a1cb3a214b5f8501029a37fe1fd8c245ab173b45e75", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/01_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set1.message"},
+    {"name": "02_blob.txt", "purpose": "Livraison Mastery canonique associée à set2.message.", "bytes": 399, "sha256": "f842029f6053df6136945ce8d08aa1b52a4c7d20f6ff68f6fdb92f9f0b0f06a1", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/02_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set2.message"},
+    {"name": "03_blob.txt", "purpose": "Livraison Mastery canonique associée à set3.message.", "bytes": 399, "sha256": "495798fb5d230185d33956fc193c5fc7b913f1421a35b5c48f7455fe4265c57a", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/03_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set3.message"},
+    {"name": "04_blob.txt", "purpose": "Livraison Mastery canonique associée à set4.message.", "bytes": 395, "sha256": "ac029d5984651dfc773341afb16644b00d6a3b08aa5cf52500d4307257237e40", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/04_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set4.message"},
+    {"name": "05_blob.txt", "purpose": "Livraison Mastery canonique associée à set5.message.", "bytes": 410, "sha256": "e2b29087a6064176c0f3da1d1ae871389f4b3dc074e94fed6d531db9629a3938", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/05_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set5.message"},
+    {"name": "06_blob.txt", "purpose": "Livraison Mastery canonique associée à set6.message.", "bytes": 396, "sha256": "f45c7d8084a2b57714059d1767d45710f0e3e8bb68f6f0c79e1738c1c8a7acc6", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/06_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set6.message"},
+    {"name": "07_blob.txt", "purpose": "Livraison Mastery canonique associée à set7.message.", "bytes": 396, "sha256": "8c20fcc00b4e9c1a1d2ba68c6ec465dc1f4a346860a7045dcfb95f2cec2a42ce", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/07_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set7.message"},
+    {"name": "08_blob.txt", "purpose": "Livraison Mastery canonique associée à set8.message.", "bytes": 399, "sha256": "d68e9c86c61c4ebb7ae149767edc47608ebc8f32b4a59117efe76abfd15dd192", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/08_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set8.message"},
+    {"name": "09_blob.txt", "purpose": "Livraison Mastery canonique associée à set9.message.", "bytes": 387, "sha256": "ae3be0150a5d84f6f9dc17f09eaaaf1f60cbdecbc006944e5e4d975c445c2670", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/09_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set9.message"},
+    {"name": "10_blob.txt", "purpose": "Livraison Mastery canonique associée à set10.message.", "bytes": 410, "sha256": "e80808190bbe67bcbf84c59bd9567219ce4dc6d94bd0ed82a8dd265d41e5f57b", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/10_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set10.message"},
+    {"name": "11_blob.txt", "purpose": "Livraison Mastery canonique associée à set11.message.", "bytes": 396, "sha256": "3cba493f33d1fe45a5a6dcbe40d273f01f3e0972f8f15893eaa67ab99130631f", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/11_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set11.message"},
+    {"name": "12_blob.txt", "purpose": "Livraison Mastery canonique associée à set12.message.", "bytes": 401, "sha256": "d136478607a8b17b8fb4d49903e63c1f30c970495d201ef68ad4d90f2bec0487", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/12_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set12.message"},
+    {"name": "13_blob.txt", "purpose": "Livraison Mastery canonique associée à set13.message.", "bytes": 402, "sha256": "e34ebae48e0bbccf8db1a67ebe0eac00c4dc81859ca05667fb9d02c37065b492", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/13_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set13.message"},
+    {"name": "14_blob.txt", "purpose": "Livraison Mastery canonique associée à set14.message.", "bytes": 394, "sha256": "b84c71e1cd0c1720f3d5ebf46882987ee43e0757eae864cbefe9ab2b9650bad0", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/14_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set14.message"},
+    {"name": "15_blob.txt", "purpose": "Livraison Mastery canonique associée à set15.message.", "bytes": 396, "sha256": "e327fff29eb1df745706eeb193c901a01e54c2a7d590ce460a33302e10df03eb", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/15_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set15.message"},
+    {"name": "16_blob.txt", "purpose": "Livraison Mastery canonique associée à set16.message.", "bytes": 400, "sha256": "5d124a1bf1c9ec253d4116915b5b352310c16937d38bd49d1c1d95c715d4551f", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/16_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set16.message"},
+    {"name": "17_blob.txt", "purpose": "Livraison Mastery canonique associée à set17.message.", "bytes": 395, "sha256": "de5273a5d592d37d11ece72ff30827d7e5a111a62b07e8f8fb2b9bfd0be108ef", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/17_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set17.message"},
+    {"name": "18_blob.txt", "purpose": "Livraison Mastery canonique associée à set18.message.", "bytes": 396, "sha256": "fafd7a56c34128169e762659a1c63a5a021393fe446a3d973dcebc928e55add8", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/18_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set18.message"},
+    {"name": "19_blob.txt", "purpose": "Livraison Mastery canonique associée à set19.message.", "bytes": 387, "sha256": "062b964cc808f0f68dd8fc2c1c917bcf59ba2a62f61532509f41c330c28cd964", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/19_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set19.message"},
+    {"name": "20_blob.txt", "purpose": "Livraison Mastery canonique associée à set20.message.", "bytes": 396, "sha256": "43db5ff3b671a96ac5855afe70f81ab9de55a13bff10d2afc78e51a33bb5bb80", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/20_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set20.message"},
+    {"name": "21_blob.txt", "purpose": "Livraison Mastery canonique associée à set21.message.", "bytes": 400, "sha256": "086b6657ff98043e1855e12e24c99f2e1b108edc1e1ecd79032a3b398362acb1", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/21_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set21.message"},
+    {"name": "22_blob.txt", "purpose": "Livraison Mastery canonique associée à set22.message.", "bytes": 399, "sha256": "581e01835828cfb0ecebd7e77f1688e36051431c5d4256908fff7052ea785b29", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/22_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set22.message"},
+    {"name": "23_blob.txt", "purpose": "Livraison Mastery canonique associée à set23.message.", "bytes": 396, "sha256": "9f26a2112f5c899ad0d649b77c7f7f9a9df16f7e555c36aa012bb1debcda90ae", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/23_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set23.message"},
+    {"name": "24_blob.txt", "purpose": "Livraison Mastery canonique associée à set24.message.", "bytes": 396, "sha256": "d393c47fde40317b2d19245bfa13a1450f4b8e343ed50f74488162bbb99d879d", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/24_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set24.message"},
+    {"name": "25_blob.txt", "purpose": "Livraison Mastery canonique associée à set25.message.", "bytes": 387, "sha256": "232c7409796b1d4f039caa82237aac1d6538343e9dd7928b1e6a2338ccaaae78", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/25_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set25.message"},
+    {"name": "26_blob.txt", "purpose": "Livraison Mastery canonique associée à set26.message.", "bytes": 399, "sha256": "31545037f67c631d1778c745e21c36462a5ff8a1c34eb98bfa1967ed22e72450", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/26_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set26.message"},
+    {"name": "27_blob.txt", "purpose": "Livraison Mastery canonique associée à set27.message.", "bytes": 387, "sha256": "c28e684f38640e521ef800daf1698544eafdf5e41e6b28c497bfa8c0403e1d74", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/27_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set27.message"},
+    {"name": "28_blob.txt", "purpose": "Livraison Mastery canonique associée à set28.message.", "bytes": 401, "sha256": "dbe2cdb7c5e2f3608cf28168d6fdda72fe883c39b260b140f6f8109d3e46bd0b", "path": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/28_blob.txt", "variant": "mastery", "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f", "answerId": "set28.message"}
+  ],
+  "archivedVariants": [
+    {
+      "mode": "single_solve",
+      "status": "reconstructed",
+      "attemptId": "ccb93306-07ac-4eb5-8a04-0597b4ef400c",
+      "answerId": "message",
+      "result": "not_archived",
+      "source": "huntress_2026.ctb node_id=95 codebox offset=3",
+      "note": "Assignment et empreinte disponibles ; blob exact, sortie PoC et verdict Game Master absents des preuves locales inspectées."
+    },
+    {
+      "mode": "time_trial",
+      "status": "blocked",
+      "attemptId": null,
+      "answerId": "message",
+      "result": "not_archived",
+      "source": "day_06/gm_live_list.json + inventaires local et WSL",
+      "note": "La route officielle est listée, mais aucun assignment, deadline, artefact, answer_id ou verdict Time Trial n'a été retrouvé."
+    },
+    {
+      "mode": "mastery",
+      "status": "verified",
+      "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f",
+      "answerId": ["set1.message", "set2.message", "set3.message", "set4.message", "set5.message", "set6.message", "set7.message", "set8.message", "set9.message", "set10.message", "set11.message", "set12.message", "set13.message", "set14.message", "set15.message", "set16.message", "set17.message", "set18.message", "set19.message", "set20.message", "set21.message", "set22.message", "set23.message", "set24.message", "set25.message", "set26.message", "set27.message", "set28.message"],
+      "result": "CORRECT",
+      "source": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/manifest.json",
+      "note": "Les 28 hashes du manifeste correspondent aux octets locaux ; le replay offline du PoC produit 28 réponses et aucun appel réseau."
+    }
+  ],
+  "derivedAnswers": [
+    {"answerId": "set1.message", "value": "sturdy-banner-clover-66", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/01_blob.txt", "sha256": "65675bc29555ff826baa3a1cb3a214b5f8501029a37fe1fd8c245ab173b45e75", "observedOutput": "sturdy-banner-clover-66"},
+    {"answerId": "set2.message", "value": "eager-forest-marble-72", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/02_blob.txt", "sha256": "f842029f6053df6136945ce8d08aa1b52a4c7d20f6ff68f6fdb92f9f0b0f06a1", "observedOutput": "eager-forest-marble-72"},
+    {"answerId": "set3.message", "value": "crisp-daisy-boulder-14", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/03_blob.txt", "sha256": "495798fb5d230185d33956fc193c5fc7b913f1421a35b5c48f7455fe4265c57a", "observedOutput": "crisp-daisy-boulder-14"},
+    {"answerId": "set4.message", "value": "jazzy-castle-glade-66", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/04_blob.txt", "sha256": "ac029d5984651dfc773341afb16644b00d6a3b08aa5cf52500d4307257237e40", "observedOutput": "jazzy-castle-glade-66"},
+    {"answerId": "set5.message", "value": "dashing-cactus-copper-31", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/05_blob.txt", "sha256": "e2b29087a6064176c0f3da1d1ae871389f4b3dc074e94fed6d531db9629a3938", "observedOutput": "dashing-cactus-copper-31"},
+    {"answerId": "set6.message", "value": "nimble-cloud-dune-46", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/06_blob.txt", "sha256": "f45c7d8084a2b57714059d1767d45710f0e3e8bb68f6f0c79e1738c1c8a7acc6", "observedOutput": "nimble-cloud-dune-46"},
+    {"answerId": "set7.message", "value": "tidy-river-nugget-90", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/07_blob.txt", "sha256": "8c20fcc00b4e9c1a1d2ba68c6ec465dc1f4a346860a7045dcfb95f2cec2a42ce", "observedOutput": "tidy-river-nugget-90"},
+    {"answerId": "set8.message", "value": "bright-chimney-onyx-18", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/08_blob.txt", "sha256": "d68e9c86c61c4ebb7ae149767edc47608ebc8f32b4a59117efe76abfd15dd192", "observedOutput": "bright-chimney-onyx-18"},
+    {"answerId": "set9.message", "value": "spry-quilt-maple-96", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/09_blob.txt", "sha256": "ae3be0150a5d84f6f9dc17f09eaaaf1f60cbdecbc006944e5e4d975c445c2670", "observedOutput": "spry-quilt-maple-96"},
+    {"answerId": "set10.message", "value": "dashing-canyon-bridge-17", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/10_blob.txt", "sha256": "e80808190bbe67bcbf84c59bd9567219ce4dc6d94bd0ed82a8dd265d41e5f57b", "observedOutput": "dashing-canyon-bridge-17"},
+    {"answerId": "set11.message", "value": "funky-puzzle-dune-99", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/11_blob.txt", "sha256": "3cba493f33d1fe45a5a6dcbe40d273f01f3e0972f8f15893eaa67ab99130631f", "observedOutput": "funky-puzzle-dune-99"},
+    {"answerId": "set12.message", "value": "quick-beacon-boulder-45", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/12_blob.txt", "sha256": "d136478607a8b17b8fb4d49903e63c1f30c970495d201ef68ad4d90f2bec0487", "observedOutput": "quick-beacon-boulder-45"},
+    {"answerId": "set13.message", "value": "sturdy-stream-mosaic-92", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/13_blob.txt", "sha256": "e34ebae48e0bbccf8db1a67ebe0eac00c4dc81859ca05667fb9d02c37065b492", "observedOutput": "sturdy-stream-mosaic-92"},
+    {"answerId": "set14.message", "value": "calm-harbor-clover-49", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/14_blob.txt", "sha256": "b84c71e1cd0c1720f3d5ebf46882987ee43e0757eae864cbefe9ab2b9650bad0", "observedOutput": "calm-harbor-clover-49"},
+    {"answerId": "set15.message", "value": "witty-river-bison-13", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/15_blob.txt", "sha256": "e327fff29eb1df745706eeb193c901a01e54c2a7d590ce460a33302e10df03eb", "observedOutput": "witty-river-bison-13"},
+    {"answerId": "set16.message", "value": "kind-sparrow-willow-11", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/16_blob.txt", "sha256": "5d124a1bf1c9ec253d4116915b5b352310c16937d38bd49d1c1d95c715d4551f", "observedOutput": "kind-sparrow-willow-11"},
+    {"answerId": "set17.message", "value": "dashing-quilt-onyx-71", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/17_blob.txt", "sha256": "de5273a5d592d37d11ece72ff30827d7e5a111a62b07e8f8fb2b9bfd0be108ef", "observedOutput": "dashing-quilt-onyx-71"},
+    {"answerId": "set18.message", "value": "silly-piano-copper-71", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/18_blob.txt", "sha256": "fafd7a56c34128169e762659a1c63a5a021393fe446a3d973dcebc928e55add8", "observedOutput": "silly-piano-copper-71"},
+    {"answerId": "set19.message", "value": "silly-comet-opal-35", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/19_blob.txt", "sha256": "062b964cc808f0f68dd8fc2c1c917bcf59ba2a62f61532509f41c330c28cd964", "observedOutput": "silly-comet-opal-35"},
+    {"answerId": "set20.message", "value": "zesty-storm-ripple-92", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/20_blob.txt", "sha256": "43db5ff3b671a96ac5855afe70f81ab9de55a13bff10d2afc78e51a33bb5bb80", "observedOutput": "zesty-storm-ripple-92"},
+    {"answerId": "set21.message", "value": "funky-sparrow-coral-90", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/21_blob.txt", "sha256": "086b6657ff98043e1855e12e24c99f2e1b108edc1e1ecd79032a3b398362acb1", "observedOutput": "funky-sparrow-coral-90"},
+    {"answerId": "set22.message", "value": "eager-meadow-laurel-99", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/22_blob.txt", "sha256": "581e01835828cfb0ecebd7e77f1688e36051431c5d4256908fff7052ea785b29", "observedOutput": "eager-meadow-laurel-99"},
+    {"answerId": "set23.message", "value": "perky-piano-mosaic-37", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/23_blob.txt", "sha256": "9f26a2112f5c899ad0d649b77c7f7f9a9df16f7e555c36aa012bb1debcda90ae", "observedOutput": "perky-piano-mosaic-37"},
+    {"answerId": "set24.message", "value": "witty-compass-dune-36", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/24_blob.txt", "sha256": "d393c47fde40317b2d19245bfa13a1450f4b8e343ed50f74488162bbb99d879d", "observedOutput": "witty-compass-dune-36"},
+    {"answerId": "set25.message", "value": "merry-cloud-opal-90", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/25_blob.txt", "sha256": "232c7409796b1d4f039caa82237aac1d6538343e9dd7928b1e6a2338ccaaae78", "observedOutput": "merry-cloud-opal-90"},
+    {"answerId": "set26.message", "value": "brisk-banner-pepper-85", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/26_blob.txt", "sha256": "31545037f67c631d1778c745e21c36462a5ff8a1c34eb98bfa1967ed22e72450", "observedOutput": "brisk-banner-pepper-85"},
+    {"answerId": "set27.message", "value": "kind-candle-opal-70", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/27_blob.txt", "sha256": "c28e684f38640e521ef800daf1698544eafdf5e41e6b28c497bfa8c0403e1d74", "observedOutput": "kind-candle-opal-70"},
+    {"answerId": "set28.message", "value": "snappy-anchor-laurel-93", "sourcePath": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/28_blob.txt", "sha256": "dbe2cdb7c5e2f3608cf28168d6fdda72fe883c39b260b140f6f8109d3e46bd0b", "observedOutput": "snappy-anchor-laurel-93"}
+  ],
+  "commands": [
+    {
+      "shell": "PowerShell",
+      "command": "$root='day_06\\warmups_day_06\\artifacts\\mastery\\attempts\\699de618-672e-46f0-879e-03d0db72bc0f'; Get-ChildItem $root -Filter '*_blob.txt' | Sort-Object Name | Get-FileHash -Algorithm SHA256",
+      "output": "28/28 SHA-256 locaux conformes aux 28 entrées artifacts du manifeste Mastery.",
+      "provenance": "octets locaux + manifest.json"
+    },
+    {
+      "shell": "Python 3",
+      "command": "Importer day_06/warmups_day_06/poc.py, lire chaque NN_blob.txt en octets exacts et appeler _decode(raw, filename, detailed=False).",
+      "output": "28/28 slugs extraits ; les valeurs sont consignées dans derivedAnswers avec le fichier, l'answer_id et le SHA-256.",
+      "provenance": "reproduction locale hors réseau"
+    },
+    {
+      "shell": "Python 3",
+      "command": "Construire le contexte officiel à partir de attempts/mastery.json et des 28 artefacts, puis appeler poc_mastery.py.solve_mastery(context).",
+      "output": "Association : 28 message(s) décodé(s) pour 28 question(s) ; TERMINÉ | 28/28 réponse(s) préparée(s).",
+      "provenance": "replay local du moteur PoC ; aucun POST"
+    },
+    {
+      "shell": "SQLite en lecture seule",
+      "command": "select node_id,name from node where name='warmups_day_06'; select offset,syntax,length(txt) from codebox where node_id=95;",
+      "output": "node_id=95 ; codebox offset=3 ; syntax=json ; assignment Single présent.",
+      "provenance": "huntress_2026.ctb"
+    }
+  ],
+  "annotations": [
+    {
+      "type": "observation",
+      "title": "Le contrat porte sur la dernière ligne non vide",
+      "text": "Le PoC décode le blob complet, conserve les sorties observées puis extrait uniquement le slug final conforme au motif trois mots minuscules séparés par des tirets et deux chiffres."
+    },
+    {
+      "type": "observation",
+      "title": "Six fragments sont observés dans les 28 livraisons",
+      "text": "Sur les octets Mastery exacts, les fragments 01, 02 et 03 sont reconnus en ROT13 ; le fragment 04 en binaire ASCII 8 bits ; le fragment 05 en ASCII décimal ; le fragment 06 en ASCII octal."
+    },
+    {
+      "type": "integrity",
+      "title": "Les noms numérotés portent la liaison",
+      "text": "Les fichiers 01_blob.txt à 28_blob.txt sont associés respectivement à set1.message à set28.message par l'assignment et le manifeste. Le nom générique blob.txt n'est pas utilisé seul pour deviner une association."
+    },
+    {
+      "type": "validation",
+      "title": "Mastery CORRECT attesté",
+      "text": "Le manifeste conserve verdict_at_archiving=CORRECT et un submit result=CORRECT listant les 28 answer_id. Le replay offline reproduit les 28 valeurs sans réseau."
+    },
+    {
+      "type": "limitation",
+      "title": "Single incomplet",
+      "text": "CherryTree conserve l'assignment Single, son answer_id message et l'empreinte de blob.txt, mais l'octet correspondant n'est présent ni dans le workspace ni dans le dossier WSL inspecté ; aucun verdict Single n'est publié."
+    },
+    {
+      "type": "limitation",
+      "title": "Time Trial absent",
+      "text": "Le catalogue confirme la route time_trial, mais aucun assignment, deadline, artefact, answer_id ou verdict Time Trial n'a été retrouvé dans les preuves locales, WSL ou l'archive ChatGPT exacte."
+    },
+    {
+      "type": "safety",
+      "title": "Aucune donnée d'accès ni soumission",
+      "text": "La fiche ne contient ni credential, ni cookie, ni jeton de session, ni clé privée. Aucun appel Game Master et aucun submit réseau n'ont été effectués."
+    }
+  ],
+  "expertNotes": "Eight Is Enough est une chaîne de décodage déterministe par fragments. Les octets exacts sont vérifiés par SHA-256, les transformations reconnues par le PoC sont appliquées et chaque résultat est lié au set officiel avant extraction du slug final. Pour ce lot, le moteur observe ROT13 sur les trois premiers fragments, binaire 8 bits sur le quatrième, ASCII décimal sur le cinquième et ASCII octal sur le sixième. Le Mastery est reproductible et son manifeste Game Master est CORRECT ; l'absence des octets Single et Time empêche de transformer ces deux modes en verdicts inventés.",
+  "personalNotes": null,
+  "personalNotesSource": null,
+  "validation": [
+    {
+      "challengeId": "warmups-day-06/mastery",
+      "mode": "mastery",
+      "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f",
+      "answerId": ["set1.message", "set2.message", "set3.message", "set4.message", "set5.message", "set6.message", "set7.message", "set8.message", "set9.message", "set10.message", "set11.message", "set12.message", "set13.message", "set14.message", "set15.message", "set16.message", "set17.message", "set18.message", "set19.message", "set20.message", "set21.message", "set22.message", "set23.message", "set24.message", "set25.message", "set26.message", "set27.message", "set28.message"],
+      "result": "CORRECT",
+      "source": "day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/manifest.json"
+    },
+    {
+      "challengeId": "warmups-day-06/mastery",
+      "mode": "mastery",
+      "attemptId": "699de618-672e-46f0-879e-03d0db72bc0f",
+      "answerId": "set1.message…set28.message",
+      "result": "28/28 locally reproduced",
+      "source": "day_06/warmups_day_06/poc.py + 28 octets locaux ; aucun réseau"
+    },
+    {
+      "challengeId": "warmups-day-06",
+      "mode": "single_solve",
+      "attemptId": "ccb93306-07ac-4eb5-8a04-0597b4ef400c",
+      "answerId": "message",
+      "result": "assignment_only",
+      "source": "huntress_2026.ctb node_id=95 codebox offset=3 ; artefact exact non disponible pour replay"
+    },
+    {
+      "challengeId": "warmups-day-06/time_trial",
+      "mode": "time_trial",
+      "attemptId": null,
+      "answerId": "message",
+      "result": "not_archived",
+      "source": "route présente dans day_06/gm_live_list.json ; aucune preuve d'assignation ou de résultat retrouvée"
+    }
+  ],
+  "flag": {
+    "value": null,
+    "verified": false,
+    "source": "Aucun flag de scoring avec provenance complète n'est présent dans les preuves inspectées ; les slugs de réponse Mastery sont documentés séparément comme sorties vérifiées du PoC."
+  },
+  "gaps": [
+    "Aucun transcript ChatGPT exact pour warmups-day-06 / Eight Is Enough n'est disponible ; les entrées metadata-only sont exclues.",
+    "Le blob Single de 435 octets est référencé par CherryTree avec SHA-256, mais absent des copies locales inspectées ; aucune valeur Single n'est inventée.",
+    "Aucune assignment, deadline, livraison ou verdict Time Trial n'a été retrouvé dans le workspace ou WSL ; aucune valeur Time n'est inventée.",
+    "Le manifeste Mastery atteste CORRECT mais ne contient pas de flag de scoring publiable ; aucun flag n'est déduit.",
+    "Le tracker central, content/index.json et les styles n'ont pas été modifiés par cette fiche."
+  ]
+}

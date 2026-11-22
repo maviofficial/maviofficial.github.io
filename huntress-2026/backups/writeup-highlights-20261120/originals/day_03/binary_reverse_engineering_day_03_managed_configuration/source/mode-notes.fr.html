@@ -1,0 +1,11 @@
+<div class="personal-notes-sequence detailed-notes"><div class="boite "><span class="t">À retenir</span><p>Séparer archive, membre, format et configuration. D01 = ELF + sections/symboles. D02 = HCFG + XOR + CRC + JSON. D03 = PE32 + CLI/.NET + HCFG. Toujours hasher le membre demandé, jamais deviner depuis le nom du ZIP.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>unzip -l evidence.zip
+sha256sum d01--variant-000.elf d02--variant-000.elf d03--variant-000.dll
+readelf -h file.elf
+readelf -SW file.elf
+readelf -Ws file.elf
+objdump -d -M intel --disassemble=recover_code file.elf
+
+ELF : class · endian · machine · type · sections · symbols
+HCFG : magic · version · key · length · payload · CRC32
+PE/.NET : MZ/PE · machine · CLI · metadata version · HCFG
+Ne jamais exécuter les payloads.</pre></div></div>

@@ -1,0 +1,163 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Read the Rules · Huntress CTF Day 01</title><meta name="description" content="Write-up Read the Rules par mavi, Huntress CTF 2026 jour 01."><meta name="author" content="mavi"><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}.banniere.ascii-compact{font-size:clamp(5px,1.05vw,11px);line-height:1.08}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.menu .invite{color:var(--fg3);font-size:13px;margin-right:4px}
+.menu button{font:inherit;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style></head><body><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Journal de démarrage"><span class="ligne" style="animation-delay:0.10s">[    0.000000] vi-loader 2026.11 · lecture passive du site des règles</span>
+<span class="ligne" style="animation-delay:0.35s">[    0.004211] curl : HTML brut capturé · aucun flag exploitable</span>
+<span class="ligne" style="animation-delay:0.60s">[    0.009872] Next.js : contenu complété côté navigateur</span>
+<span class="ligne" style="animation-delay:0.85s">[    0.010003] DOM final : JavaScript exécuté · commentaire inspecté</span>
+<span class="ligne" style="animation-delay:1.10s">[    0.610044] flag trouvé dans le DOM · validation terminée</span></pre><pre class="banniere ascii-compact" aria-label="Read the Rules">███  ████  ██  ███      ████ █  █ ████     ███  █  █ █    ████  ███
+█  █ █    █  █ █  █      ██  █  █ █        █  █ █  █ █    █    █
+███  ███  ████ █  █      ██  ████ ███      ███  █  █ █    ███   ██
+█ █  █    █  █ █  █      ██  █  █ █        █ █  █  █ █    █       █
+█  █ ████ █  █ ███       ██  █  █ ████     █  █  ██  ████ ████ ███</pre><p class="sous">Huntress CTF 2026 · jour 01 · orientation. Jour 01 · web/HTML. Le flag est invisible dans le rendu mais présent dans le document.<span class="curseur" aria-hidden="true"></span></p><p class="signe">writeup par <b>mavi</b> · machine <b>m@vi</b> · preuves issues des artefacts, POC et notes CherryTree</p></div></header><nav class="menu" aria-label="Public"><div class="menu-in" role="tablist"><span class="invite">┌──(root㉿vi)-[~/day_01] └─# ./lire --pour</span><button role="tab" data-go="notes" aria-selected="true"><span class="k">[1]</span> MES NOTES</button><button role="tab" data-go="expert" aria-selected="false"><span class="k">[2]</span> EXPERT</button></div></nav><main><section class="mode on" data-mode="notes" id="notes"><div class="public"><b>[1] MES NOTES</b> · résolution, vérifications et résultat.</div><div class="personal-notes-sequence detailed-notes"><p class="personal-note-intro">Je suis d’abord parti au plus simple : récupérer la page avec curl. La réponse arrive bien, mais le flag n’est pas dans ce HTML brut. Ce n’est pas un échec du challenge : la page est une application Next.js et une partie du contenu est construite après le chargement par JavaScript.</p><article class="etape"><div class="tt"><b>01.</b><span>Je vérifie la réponse brute</span></div><div class="cp"><p>Le fichier capturé fait 8&nbsp;584 octets. Je cherche les commentaires et le motif <code>flag{...}</code> : il n’y en a aucun. Le script de collecte le confirme aussi : curl ne lance pas le JavaScript de la page.</p></div></article><article class="etape"><div class="tt"><b>02.</b><span>Je passe au DOM du navigateur</span></div><div class="cp"><p>Je laisse alors Chromium charger la page, ou j’inspecte le DOM avec les outils du navigateur. Là, le JavaScript de l’application a fini son travail et le document obtenu n’est plus le même que la réponse brute.</p></div></article><article class="etape"><div class="tt"><b>03.</b><span>Je lis le commentaire caché</span></div><div class="cp"><p>Le flag apparaît dans un commentaire HTML du DOM final. Il n’est pas visible à l’écran, mais il fait bien partie du document que le navigateur a construit. Je conserve la valeur exactement telle quelle : <span class="flag">flag{bf61aced6e7f9335385a70f33b20d188}</span>.</p></div></article><div class="boite"><span class="t">À retenir</span><p>Il faut séparer trois choses : la réponse brute de curl, le JavaScript qui complète la page et le DOM final inspecté dans le navigateur. Ici, le flag n’apparaît qu’après cette deuxième étape.</p></div></div></section><section class="mode" data-mode="expert" id="expert"><div class="public"><b>[2] EXPERT</b> · l’essentiel technique, directement exploitable.</div><div class="chiffres"><div><b>8 584</b><span>octets dans la réponse curl</span></div><div><b>0</b><span>commentaire dans le HTML brut</span></div><div><b>1</b><span>DOM final inspecté</span></div><div><b>1</b><span>commentaire avec le flag</span></div></div><div class="boite "><span class="t">[+] CONSTAT</span><p>Le premier fichier est le HTML brut renvoyé par le serveur : une coque Next.js, ses scripts et ses données, mais aucun commentaire exploitable et aucun <code>flag{...}</code>. Le script de collecte le dit clairement : <code>curl</code> ne lance pas le JavaScript. Je laisse donc Chromium terminer le chargement, puis j’inspecte le DOM final. C’est dans ce document construit par le navigateur que le commentaire contenant le flag apparaît.</p></div><h3>Procédure reproductible</h3><ol><li>Récupérer la réponse brute avec <code>curl</code> et compter les commentaires ainsi que le motif <code>flag{...}</code>.</li><li>Constater que cette première réponse ne suffit pas : elle ne contient ni commentaire ni flag, car <code>curl</code> n’exécute pas le JavaScript.</li><li>Charger la page dans Chromium/DevTools et attendre que l’application ait fini de construire le DOM.</li><li>Rechercher les commentaires du DOM final et conserver le flag exactement, accolades comprises.</li></ol><div class="win"><div class="barre"><b>preuve locale</b><span>réponse brute puis DOM final · aucune exécution du binaire</span></div><pre>HTML brut : 8584 octets · 0 commentaire · 0 flag&#10;DOM navigateur : commentaire HTML trouvé&#10;Résultat : flag{bf61aced6e7f9335385a70f33b20d188}</pre></div><div class="boite w"><span class="t">[!] LE PIÈGE</span><p>Dire simplement « le flag est dans le HTML » est trompeur ici. Il faut préciser de quel HTML on parle : la réponse brute obtenue par curl, ou le DOM final après l’exécution du JavaScript. Cette différence explique pourquoi la première collecte ne renvoie rien alors que l’inspection du navigateur permet de retrouver le commentaire.</p></div></section></main><footer>Huntress CTF 2026 · Day 01 · Read the Rules · source locale mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===id)));modes.forEach(m=>m.classList.toggle('on',m.dataset.mode===id));history.replaceState(null,'','#'+id)}buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script></body></html>
