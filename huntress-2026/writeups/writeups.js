@@ -114,10 +114,15 @@
       ['Je vérifie les sections, les symboles et la fonction ciblée','observation']
     ],
     'day_02/binary_reverse_engineering_day_02_cpp_and_pe_orientation':[
-      ['Identifier le format par les magic bytes, puis lire headers, sections et symboles.','observation'],
-      ['Pour le vtable, choisir la classe propriétaire de','insight'],
-      ['Le symbole demandé reste manglé : je ne soumets pas le demangled.','validation'],
-      ['Pour PE, regarder aussi COFF et les imports.','strategy']
+      ['Je ne fais jamais confiance à l’énoncé pour le format : c’est le magic du fichier qui décide.','strategy'],
+      ['Le binaire C du Day 02 n’est pas une copie du Day 01','observation'],
+      ['C’est la signature d’un texte structuré passé dans un XOR d’un seul octet.','hypothesis'],
+      ['Le CRC32 n’est donc pas une empreinte du binaire : c’est le contrôle d’intégrité de la configuration déchiffrée.','insight'],
+      ['Ce ne sont pas des tables du programme : ce sont celles de libstdc++, copiées au chargement.','false-lead'],
+      ['La première erreur était de croire que le format resterait celui du Single.','false-lead'],
+      ['dans un PE MinGW, le nom attendu est l’alias de section COFF','insight'],
+      ['Les trois sorties donnent 6, 3 et 1, exactement les trois issues lues dans','validation'],
+      ['Un PE MinGW donne les mêmes valeurs qu’un ELF ; il n’en donne pas les mêmes noms.','validation']
     ],
     'day_02/metadata_forensics_day_02_looks_can_be_deceiving':[
       ['Je ne fais jamais confiance au nom ou à l’extension du conteneur.','observation'],
@@ -134,11 +139,14 @@
       ['Je vérifie la cohérence case/package.','validation']
     ],
     'day_02/script_analysis_day_02_encoded_intent':[
-      ['Le code présent dans l’artefact n’est pas du code à exécuter.','observation'],
-      ['je ne lance pas WSH/PowerShell et je ne contacte aucune URL.','validation'],
-      ['Le rôle vient du graphe réel, pas du nom du fichier.','insight'],
-      ['Je décode les descripteurs, je parse les données et j’extrais les champs statiques.','strategy'],
-      ['Je n’utilise pas eval','false-lead']
+      ['Le listing Kali du Single donne douze membres.','observation'],
+      ['Le premier faux raccourci serait de croire que eval suffit à expliquer le résultat.','false-lead'],
+      ['Le rôle vient donc de la trajectoire complète, pas de la première chaîne lisible.','insight'],
+      ['Je sépare volontairement le résultat du décodeur et la façon dont le script le consomme.','strategy'],
+      ['Le hash et le descripteur courant empêchent ce raccourci.','validation'],
+      ['Mon premier réflexe est de chercher un codec commun aux neuf fichiers.','hypothesis'],
+      ["Le rejeu final ne remplace pas la preuve reconstruite : il vérifie que l'automatisation refait exactement le chemin manuel.",'validation'],
+      ['Les octets donnent 87/87 réponses en Single, 87/87 en Time Trial, puis 87/87 pour chacun des deux sets Mastery.','validation']
     ],
     'day_02/warmups_day_02':[
       ['Le titre « Half a Turn » me fait penser à ROT13.','hypothesis'],
@@ -147,11 +155,613 @@
       ['garder la dernière ligne non vide','validation']
     ],
     'day_03/binary_reverse_engineering_day_03_managed_configuration':[
-      ['Séparer archive, membre, format et configuration.','strategy'],
-      ['Toujours hasher le membre demandé, jamais deviner depuis le nom du ZIP.','validation'],
-      ['D01 = ELF + sections/symboles.','observation'],
-      ['D02 = HCFG + XOR + CRC + JSON.','insight'],
-      ['D03 = PE32 + CLI/.NET + HCFG.','observation']
+      ['Je lis une assembly .NET comme une base de données, pas comme un programme','strategy'],
+      ['Les deux empreintes sont identiques à celles du Day 03 : seuls les noms ont changé.','observation'],
+      ['Je lis les deux avant de choisir.','hypothesis'],
+      ['C’est la forme qu’un compilateur C# donne à','insight'],
+      ['Aucune instruction ne lit les octets 8 à 11 : le programme ne vérifie jamais le CRC32.','insight'],
+      ['Le premier PoC avait gardé le symbole désigné du Day 01, alors que la question demandait la liste des symboles de l’analyse.','false-lead'],
+      ['Le dernier envoi a donné','validation'],
+      ['Une configuration absente de','validation']
+    ],
+    'day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints':[
+      ['Je ne cherche pas la configuration dans les chaînes du binaire Go','strategy'],
+      ['Les anciens binaires sont inchangés','observation'],
+      ['Classer ce fichier par élimination aurait été une erreur','false-lead'],
+      ['Les noms du paquet','observation'],
+      ['le compilateur l’a inlinée dans','insight'],
+      ['Les quatre sorties donnent 8, 4, 2 et 1 : exactement le tableau lu dans le désassemblage.','validation'],
+      ['un lecteur de cette table doit retrouver','hypothesis'],
+      ['Je me trompais : chaque tentative était','false-lead'],
+      ['Un binaire Go strippé garde ses noms de fonctions, parce que le runtime en a besoin.','insight']
+    ],
+    'day_05/binary_reverse_engineering_day_05_rust_runtime_shapes':[
+      ['Je reconnais le langage par ses empreintes de compilateur et de runtime','strategy'],
+      ['Les cinq premiers membres ont exactement les empreintes du Day 04.','observation'],
+      ['Un tri sur ce préfixe aurait mélangé les deux','false-lead'],
+      ['Je lis donc chaque occurrence au lieu de faire confiance au compte.','hypothesis'],
+      ['C’est le CRC qui désigne la troisième.','insight'],
+      ['C’est cette référence qui désigne la configuration','insight'],
+      ['Les quatre sorties donnent 9, 5, 2 et 1','validation'],
+      ['La première occurrence d’un magic peut être une instruction ou un morceau de chaîne','validation']
+    ],
+    'day_06/binary_reverse_engineering_day_06_java_bytecode_loader':[
+      ['Je traite le JAR comme un fichier à empreinte avant de le traiter comme une archive à ouvrir.','strategy'],
+      ['Les six premiers membres sont ceux du Day 05, octet pour octet.','observation'],
+      ['Appliquée au JAR, cette habitude aurait','false-lead'],
+      ['Une seule frappe contredirait cette','hypothesis'],
+      ['C’est exactement l’en-tête HCFG des jours précédents, écrit en bytecode Java.','insight'],
+      ['Les quatre sorties donnent 11, 6, 3 et 1','validation'],
+      ['ne trouve pas le magic, je cherche la couche d’encodage avant de conclure à une absence.','insight'],
+      ['Le seul retour que j’ai fait après coup portait sur la lisibilité','strategy']
+    ],
+    'day_06/metadata_forensics_day_06_portable_deception':[
+      ['Le champ demandé est `pdf.header_version`','observation'],
+      ['le hash du conteneur ne remplace jamais le hash du document','strategy'],
+      ['La question demande précisément `header_version`','insight'],
+      ['Le RETRY est ici une seconde livraison réellement validée','validation'],
+      ['Le préfixe `set1.` ou `set2.` appartient au contrat','strategy'],
+      ['Le Single est validé à 00:23:56 UTC','validation'],
+      ['les headers PDF des membres attribués sont lisibles','observation']
+    ],
+    'day_06/mobile_android_day_06_provider_paths':[
+      ['Je fige l’APK avant de toucher au code.','strategy'],
+      ['Le manifest prouve une surface exportée, pas encore le code à soumettre.','observation'],
+      ['La surface Android expose la piste, tandis que la valeur utile reste dans la donnée embarquée.','hypothesis'],
+      ['Le codec hex est la transformation unique.','insight'],
+      ['Le nom ProviderPaths ne remplace pas la lecture de l’asset.','false-lead'],
+      ['Une livraison, un hash, un answer_id.','validation']
+    ],
+    'day_07/binary_reverse_engineering_day_07_kotlin_staging_logic':[
+      ['Je sépare d’abord le code du programme des milliers de classes de la bibliothèque','strategy'],
+      ['Les sept premiers membres sont ceux du Day 06.','observation'],
+      ['Une seule devient un en-tête HCFG, et son CRC est juste.','observation'],
+      ['La valeur 7 est un jeton d’étape','insight'],
+      ['Si la règle du CRC est solide, elle doit garder exactement une configuration malgré ce bruit.','hypothesis'],
+      ['Le bruit est énorme, mais il ne passe pas le contrôle.','validation'],
+      ['le jeton 7 est bien reçu à la reprise','validation'],
+      ['et lire « transfer » dans le nom de famille comme une preuve de téléchargement.','false-lead']
+    ],
+    'day_07/metadata_forensics_day_07_seven_zip_no_relation':[
+      ['Le nom du membre est la cible du contrat ; le ZIP externe sert seulement de conteneur.','hypothesis'],
+      ['Le membre extrait est lui-même un ZIP de 410 octets.','observation'],
+      ['Ici 02 00 se lit en little-endian comme 2.','insight'],
+      ['Le comptage externe ne répond donc pas à la question.','false-lead'],
+      ['Le RETRY conserve la règle mais apporte evidence-drop-005.zip.','strategy'],
+      ['C’est la convergence qui ferme la réponse, pas le nom Seven-Zip.','validation'],
+      ['La seule correction nécessaire est de suivre le nouveau membre quand le serveur livre une variante RETRY.','validation'],
+      ['Je considère le défi terminé quand chaque membre demandé possède son EOCD, sa valeur, son answer_id et son verdict.','observation']
+    ],
+    'day_07/mobile_android_day_07_webview_bridge':[
+      ['Je pars du contrat et des octets attribués, pas du nom du fichier.','observation'],
+      ['La bonne piste doit relier l’activité exportée et son URI au marqueur de bridge, puis relier ce chemin à l’asset consommé.','hypothesis'],
+      ['Le manifest indique donc une surface d’entrée ; il ne prouve pas encore la réponse.','insight'],
+      ['Le nom du challenge donne le thème ; il ne donne pas la valeur.','false-lead'],
+      ['Je ne remplace pas la lecture manuelle par un décodeur lancé en premier.','strategy'],
+      ['La clé ne s’applique pas à un alphabet : elle se soustrait à chaque caractère.','insight'],
+      ['Le Time Trial n’est pas une copie du Single : le cas, le paquet, l’empreinte, la clé et la chaîne encodée changent.','strategy'],
+      ['Les validations documentées sont toutes <code>CORRECT</code>.','validation']
+    ],
+    'day_08/binary_reverse_engineering_day_08_swift_network_configuration':[
+      ['je suis les symboles du module jusqu’à la fonction qui fabrique la configuration','strategy'],
+      ['Les huit premiers membres sont ceux du Day 07, octet pour octet.','observation'],
+      ['Douze lignes, et c’est tout le programme','observation'],
+      ['C’est un leurre construit pour que','insight'],
+      ['Le programme fait confiance à ses propres données. Moi, je vérifie le CRC.','insight'],
+      ['doit la trouver seule, sans connaître l’adresse donnée par','hypothesis'],
+      ['un seul donne un en-tête HCFG, et son CRC est juste','validation'],
+      ['et la v1 ne lisait pas la table COFF du PE.','false-lead']
+    ],
+    'day_09/binary_reverse_engineering_day_09_nim_generated_runtime':[
+      ['je cherche les empreintes du traducteur plutôt que celles d’un langage compilé directement','strategy'],
+      ['Les neuf premiers membres sont ceux du Day 08, octet pour octet.','observation'],
+      ['Le contrat l’écrit noir sur blanc au Day 09.','validation'],
+      ['Voilà tout le programme : quatre fonctions, un destructeur généré et une variable globale.','observation'],
+      ['Il donne le nom du fichier source, la ligne, la colonne et le test écrit par l’auteur.','insight'],
+      ['un script qui ne connaît ni l’adresse ni le nombre de leurres doit retrouver la même','hypothesis'],
+      ['La seconde est la configuration, au bon CRC, à l’offset 30696.','validation'],
+      ['rendre une adresse virtuelle là où le contrat demande une position dans le fichier','false-lead']
+    ],
+    'day_09/mobile_android_day_09_trust_everyone':[
+      ['Le manifest associe le jour à un gestionnaire X509 permissif, mais ce libellé ne prouve pas son implémentation.','observation'],
+      ['Je compare ce marqueur aux méthodes réellement décompilées.','hypothesis'],
+      ['La classe expose un descripteur statique, sans méthode de validation X509 visible dans la recherche capturée.','insight'],
+      ['Le nom Trust Everyone ne prouve pas un contournement de certificat.','false-lead'],
+      ['Je bascule vers la donnée effectivement résolue dans l’asset du puzzle.','strategy'],
+      ['Je confirme les 20 octets ASCII et le motif complet avant le champ answer.','validation']
+    ],
+    'day_10/mobile_android_day_10_network_config_split':[
+      ['Le manifest du Single fixe explicitement la politique cleartext à true.','observation'],
+      ['Je cherche le lien dans le manifest avant d’attribuer l’XML.','hypothesis'],
+      ['La ressource XML présente ne prouve pas qu’Android l’applique.','false-lead'],
+      ['ChallengeActivity transmet l’URL loopback à WebView.loadUrl.','insight'],
+      ['order[i] est le slot final du fragment parts[i].','strategy'],
+      ['Les trois slots concaténés donnent ANS-49D895356C4B5B0D.','validation']
+    ],
+    'day_11/mobile_android_day_11_local_secrets':[
+      ['Le candidat Single vient du JSON de puzzle.','observation'],
+      ['Le marqueur shared_preferences m’oriente vers un store Android, mais le contrôle statique ne montre pas de lecture par LocalSecrets.','hypothesis'],
+      ['cette classe nomme un mécanisme, elle ne prouve pas qu’elle lit un store.','false-lead'],
+      ['Base64 n’est ici qu’un encodage de transport : il restitue 20 octets.','insight'],
+      ['Le premier calcul se contrôle en binaire : 00010000 XOR 01010001 = 01000001.','strategy'],
+      ['Je ferme le candidat par la chaîne asset → Base64 → XOR → format ANS → answer.','validation']
+    ],
+    'day_10/binary_reverse_engineering_day_10_zig_cross_platform_services':[
+      ['Je repère Zig par la provenance de sa chaîne de compilation, pas par le nom d’une section','strategy'],
+      ['Les dix premiers membres sont ceux du Day 09, octet pour octet.','observation'],
+      ['Une section .hcfg de 0x17c octets (380), à l’offset 0x20440','observation'],
+      ['C’est la bannière du compilateur embarqué par Zig, pas celle d’un clang système.','insight'],
+      ['La promesse « un binaire par plateforme », vérifiée','validation'],
+      ['Le linker Zig porte le même nom dans les deux formats.','validation'],
+      ['Zig est classé par ses messages de runtime, pas par le nom d’une section partagée avec C++','insight'],
+      ['rendre has_hcfg_section en regardant seulement le contenu plutôt que la liste des noms','false-lead']
+    ],
+    'day_11/binary_reverse_engineering_day_11_d_collection_planner':[
+      ['Je reconnais D par ses symboles _D… et sa section __minfo','strategy'],
+      ['Les onze premiers membres sont ceux du Day 10, octet pour octet.','observation'],
+      ['3 246 symboles manglés en _D suivis d’une longueur, la convention D depuis 1999','observation'],
+      ['Aucun binaire C, C++, Rust, Go, Nim, Swift ou Zig ne les porte.','insight'],
+      ['La procédure publiée est identique au Day 09','validation'],
+      ['Une seule suite Base64 d’au moins 100 caractères donne un en-tête HCFG au CRC juste','validation'],
+      ['Trois preuves concordantes sont exigées','hypothesis'],
+      ['confondre le mangling _D du D avec les symboles _Z… du C++','false-lead']
+    ],
+    'day_12/binary_reverse_engineering_day_12_pascal_archive_stager':[
+      ['Je reconnais Pascal par sa section .fpcdata et la bannière FPC dans les chaînes','strategy'],
+      ['Les douze premiers membres sont ceux du Day 11, octet pour octet.','observation'],
+      ['FPC 3.2.2 [2021/05/16] for x86_64 - Linux','observation'],
+      ['Jusqu’au Day 11, la réponse était ELF en majuscules ; ici c’est elf','insight'],
+      ['La section .fpcdata n’est qu’une table RTTI : elle authentifie le langage, elle ne porte pas la donnée','insight'],
+      ['Une seule occurrence du magic HCFG dans tout le fichier','validation'],
+      ['Le changement de forme du champ format (minuscules au lieu de majuscules)','hypothesis'],
+      ['rendre ELF en majuscules au lieu de elf (nouvel enum)','false-lead']
+    ],
+    'day_13/binary_reverse_engineering_day_13_crystal_dns_configuration':[
+      ['Je reconnais Crystal par ses symboles Crystal:: et son exception runtime','strategy'],
+      ['Les treize premiers membres sont ceux du Day 12, octet pour octet.','observation'],
+      ['__crystal_personality est la signature la plus fiable','observation'],
+      ['Elle n’existe dans aucun autre langage','insight'],
+      ['La règle du Day 09 — chercher le premier Base64 au CRC juste — s’applique une fois de plus.','validation'],
+      ['Cinq campagnes différentes','validation'],
+      ['Un marqueur de runtime seul','hypothesis'],
+      ['lire DNS dans le nom de famille comme une preuve de résolution réelle','false-lead']
+    ],
+    'day_14/binary_reverse_engineering_day_14_objective_c_persistence_descriptor':[
+      ['Je reconnais Objective-C par ses sections __objc_*','strategy'],
+      ['Les quatorze premiers membres sont ceux du Day 13, octet pour octet.','observation'],
+      ['38 sections pour 15 Ko : beaucoup de petites sections de métadonnées.','observation'],
+      ['Objective-C et Zig partagent la même convention .hcfg','insight'],
+      ['Toutes les réponses se lisent dans les octets.','validation'],
+      ['Deux variantes différentes','validation'],
+      ['Le PoC exige trois preuves concordantes pour classer un binaire Objective-C','hypothesis'],
+      ['confondre la convention .hcfg avec un signe de langage','false-lead']
+    ],
+    'day_15/binary_reverse_engineering_day_15_assembly_and_symbol_loss':[
+      ['Je traite chaque paire comme une seule configuration','strategy'],
+      ['Les quinze anciens sont identiques au Day 14, octet pour octet.','observation'],
+      ['deux sections de plus (30 vs 28)','observation'],
+      ['c’est la définition de « strippé »','insight'],
+      ['deux détections sur deux fichiers du même ZIP suffisent pour signaler le pattern','validation'],
+      ['La paire est une variation du Day 02','validation'],
+      ['regroupement par signature est strict : trois champs doivent coïncider exactement','hypothesis'],
+      ['rendre 0x3e au lieu de 62 pour machine','false-lead']
+    ],
+    'day_16/binary_reverse_engineering_day_16_webassembly_optimization_equivalence':[
+      ['Je reconnais WebAssembly par son magic','strategy'],
+      ['Neuf octets de plus dans le direct','observation'],
+      ['les plus petits binaires de toute la lane','observation'],
+      ['L’équivalence d’optimisation tient à une discipline du compilateur','insight'],
+      ['la même règle classe les deux conteneurs WASM','validation'],
+      ['Cinq livraisons, cinq variantes différentes, chacune avec sa paire wasm','validation'],
+      ['Cette validation stricte évite de classer d16 un fichier qui aurait seulement','hypothesis'],
+      ['rendre x86-64 au lieu de wasm32 parce que la machine hôte est x86-64','false-lead']
+    ],
+    'day_17/binary_reverse_engineering_day_17_encoded_configuration_recovery':[
+      ['Je traite le d17 comme un Day 02','strategy'],
+      ['Les dix-sept premiers membres sont ceux du Day 16','observation'],
+      ['Un seul HCFG dans tout le fichier, à l’offset 207 432','observation'],
+      ['Ces 34 réponses mesurent la rigueur de ma méthode plus que de nouvelles connaissances','insight'],
+      ['La règle du Day 02 frappe aussi le d17 — rien d’étonnant','validation'],
+      ['Cinq livraisons, cinq variantes différentes, chacune avec son d17.','validation'],
+      ['Le Day 17 est un test de non-régression','hypothesis'],
+      ['rendre les méthodes dans l’ordre alphabétique','false-lead']
+    ],
+    'day_18/binary_reverse_engineering_day_18_control_flow_reconstruction':[
+      ['Je traite le d18 comme un Day 02','strategy'],
+      ['Les dix-huit premiers membres sont ceux du Day 17','observation'],
+      ['tout le flot d’appels tient dans une petite fonction main','observation'],
+      ['Pas d’injection possible dans un flux aussi court','insight'],
+      ['La règle du Day 02 frappe. Même modèle de stockage depuis dix-sept jours.','validation'],
+      ['Quatre livraisons, quatre variantes différentes','validation'],
+      ['Le d18 est volontairement le binaire le plus simple de la lane','hypothesis'],
+      ['croire que l’énoncé « reconstruct the call graph » impose une analyse dynamique','false-lead']
+    ],
+    'day_19/binary_reverse_engineering_day_19_static_unpacking':[
+      ['je laisse le PoC appliquer le décodeur statique','strategy'],
+      ['ELF strippé, 27 sections. Entrée 0x400c17.','observation'],
+      ['L’overlay est tout ce qui se trouve après la table des sections','observation'],
+      ['Un overlay est invisible au chargeur','insight'],
+      ['le contrôle du magic PK19 avant décodage est explicite','validation'],
+      ['Cinq livraisons par Mastery, cinq variantes différentes.','validation'],
+      ['L’overlay est une mécanique nouvelle, mais statique','hypothesis'],
+      ['croire que l’énoncé « statiquement » interdit d’utiliser un script de décodage','false-lead']
+    ],
+    'day_19/web_exploitation_day_01_backup_exposure':[
+      ['Je ne la transforme pas en action réalisée','hypothesis'],
+      ['Je montre la ligne utile qui est attestée par la résolution manuelle','observation'],
+      ['L’absence du corps HTTP propre à cette cible est une limite de preuve','insight'],
+      ['Le Single est validé.','validation'],
+      ['Je ne commence pas par le PoC.','strategy'],
+      ['Cette erreur m’a appris à ne pas choisir un PoC d’après un titre seul.','false-lead']
+    ],
+    'day_19/web_exploitation_day_02_idor':[
+      ["Je ne commence pas par /incidents/1 ni par une liste d’ID. Le principe IDOR exige d’abord une référence issue de la page ou de son API.","observation"],
+      ["La réponse archivée montre une API et une entrée owner=executive. Le nom du propriétaire me donne la ligne qui ne devrait pas être visible depuis mon contexte.","insight"],
+      ["Je ne confonds pas l’identifiant de l’objet avec la valeur finale. Le case_id sert uniquement à construire la seconde lecture.","strategy"],
+      ["La seconde réponse archivée associe la même cible à une route /incidents ou /tickets. C’est cette fiche qui porte la note de preuve.","validation"],
+      ["Certaines cibles Mastery ont aussi révélé un vecteur backup. Je garde chaque cible dans son answer_id et je ne laisse pas le titre choisir la technique.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_19/web_exploitation_day_03_sqli':[
+      ["Je ne lance pas sqlmap et je ne transforme pas le titre en preuve. Je cherche d’abord le formulaire, sa méthode, son action et le nom du champ.","observation"],
+      ["La trace du PoC conserve /lookup et q comme contrat observé. La requête SQL ne doit donc pas être envoyée sur une route inventée.","insight"],
+      ["Une entrée minimale permet de distinguer le résultat normal de la ligne ajoutée par la branche vulnérable. Je lis la réponse HTML, je ne lance pas le script de la cible.","strategy"],
+      ["Le Single conserve la valeur proof_cbc7fa744e57442f816feb6bd84d1fae sous proof-1. Cette valeur vient de la réponse observée et non du nom du challenge.","validation"],
+      ["Sur une cible Mastery, dix-huit lectures ont retrouvé le même accueil puis un 404 non final. Le solveur a arrêté avant SUBMIT au lieu de fabriquer une réponse.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_20/web_exploitation_day_04_lfi':[
+      ["Le contrat donne le fichier monté et la contrainte du répertoire pages. Je garde cette information comme destination à vérifier, pas comme preuve déjà récupérée.","observation"],
+      ["La trace montre des lecteurs comme /reader.php, /notes.php et /guide.php avec le paramètre doc. Les noms changent selon la cible et sont donc découverts.","insight"],
+      ["Je commence par un document local puis je remonte avec les segments nécessaires. La réponse utile est la présence du contenu attendu, pas le simple statut HTTP.","strategy"],
+      ["Le PoC conserve l’ouverture HTTP et traite la réponse 302 rencontrée lors d’un ancien essai. Une redirection ne devient pas une preuve de lecture.","validation"],
+      ["Une page peut porter un titre trompeur. Quand aucun vecteur robots, historique ou recherche n’est attesté, le moteur s’arrête sans SUBMIT.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_20/web_exploitation_day_05_administratively_speaking':[
+      ["Le texte staff-only peut n’être qu’une indication visuelle. Je cherche la route réellement appelée par l’interface et la réponse du serveur.","observation"],
+      ["La sortie archivée indique /api/clues comme source de notes. La note sert à découvrir la fonctionnalité, pas à remplacer la requête d’autorisation.","insight"],
+      ["Chaque cible possède une route dynamique comme /dispatch-fa3df6 ou /action-92ae26. Je réutilise seulement celle qui est liée à la même cible.","strategy"],
+      ["La preuve est la réponse de la fonctionnalité avec la session courante. Un statut 200 sans donnée attendue ne suffit pas.","validation"],
+      ["Le moteur partage des fonctions de lecture avec d’autres Web, mais il ne doit pas appeler LFI ou SQLi si la cible ne donne pas leur indice.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_21/web_exploitation_day_06_reflect_upon_this':[
+      ["Avant toute charge, je vérifie quel paramètre est repris dans le HTML. La sortie identifie q comme entrée démontrée par reflet.","observation"],
+      ["La page révèle /api/clues, la route de reflet et la route callback. Le nonce est lu depuis l’instance, jamais deviné.","insight"],
+      ["La trace indique une balise script non échappée. Cela montre la réflexion dangereuse, mais la requête Python ne peut pas prétendre exécuter un navigateur.","strategy"],
+      ["Le callback retourne la validation HTTP attendue et la réponse est envoyée sous proof-1. Le lien est fait par le nonce de la même cible.","validation"],
+      ["Le nom XSS décrit la classe et le HTML dangereux est observé. La preuve disponible reste une validation HTTP par callback.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_21/web_exploitation_day_07_stored_xss':[
+      ["Le contrat dit que la charge est lue quand le reviewer passe. Je ne cherche donc pas une preuve immédiate dans ma propre réponse.","observation"],
+      ["Le PoC sépare la découverte, le POST du message, la construction du témoin et la lecture du résultat. Chaque fonction correspond à une étape distincte.","insight"],
+      ["La sortie indique message=1 et JS conservé. Le serveur a gardé la donnée au lieu de la refléter une seule fois.","strategy"],
+      ["Le navigateur modérateur récupère une réponse proof_... liée au nonce. Je renvoie cette valeur sous l’answer_id concerné.","validation"],
+      ["La cible Archive Atlas présentait un formulaire q sans signal backup, IDOR ou SQLi. Elle a été arrêtée avant SUBMIT et n’est pas transformée en réussite.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_21/web_exploitation_day_08_session_impression':[
+      ["Le challenge parle de session, mais le cookie et le sid appartiennent à l’instance. Je lis d’abord la note et je n’affiche pas la valeur sensible.","observation"],
+      ["La sortie conserve une route de fonctionnalité avec ?sid=(hint dynamique), puis indique qu’un cookie a été reçu. Le lien entre les deux est l’objet de l’analyse.","insight"],
+      ["La session HTTP reste la même entre la découverte, l’appel de la fonctionnalité et la lecture de l’état. Changer de session détruirait précisément le test.","strategy"],
+      ["Les exemples archivés donnent /result-624b74, /internal-d27c70 et /account-d2dbd0. Le contenu de cette réponse porte la preuve, sans exposer le cookie.","validation"],
+      ["Le verdict du Single n’est pas disponible dans les fichiers owned. Je ne le remplace ni par le Time Trial ni par le Mastery.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_22/web_exploitation_day_09_forged_with_care':[
+      ["Une préférence affichée n’est pas encore une CSRF. Je distingue la page de lecture, le formulaire et la route qui sauvegarde.","observation"],
+      ["La sortie conserve /preferences et une action dynamique comme /submit-cab158. Le champ csrf_token est transmis s’il existe dans le formulaire.","insight"],
+      ["La requête forgée est intéressante parce qu’elle agit avec l’état de session courant. Je ne fabrique pas de cookie et je ne change pas d’identité.","strategy"],
+      ["GET /api/preferences retourne changed_across_sites=true et une preuve extraite. Ce changement d’état ferme la démonstration.","validation"],
+      ["Dans le Mastery, une cible a montré backup et une autre IDOR. Le routeur a attendu le signal preferences pour employer la méthode CSRF.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_22/web_exploitation_day_10_uploading_expectations':[
+      ["Le formulaire donne une extension et une variable attendues. Je ne commence pas par envoyer un fichier exécutable.","observation"],
+      ["La sortie conserve /api/clues, une route POST dynamique et une route de preview. Les trois valeurs changent selon l’instance.","insight"],
+      ["La réponse POST attendue est HTTP 201. Ce statut prouve la création de la ressource, mais pas encore qu’elle est servie au mauvais endroit.","strategy"],
+      ["La réponse HTML de preview est HTTP 200, le template est évalué et la preuve est extraite. C’est la seconde requête qui ferme la chaîne.","validation"],
+      ["Remote end closed connection without response est conservé comme incident de parcours. Il ne change ni la méthode ni les verdicts des passages terminés.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_23/web_exploitation_day_11_template_temper':[
+      ["La page est servie avant le test. Je lis ensuite /api/clues pour éviter de choisir un moteur ou une route au hasard.","observation"],
+      ["La trace donne une route dynamique comme /process-fbda5a et indique que le HTML de rendu est confirmé.","insight"],
+      ["Le PoC teste les noms candidats dans une recherche limitée. Le premier résultat 49 confirme l’évaluation d’une expression.","strategy"],
+      ["La preuve est extraite après l’évaluation côté serveur et rattachée à proof-1. Le code JavaScript de la page n’est pas exécuté pour obtenir ce résultat.","validation"],
+      ["Une valeur affichée telle quelle ne suffit pas. Je conserve le test d’expression et le changement de sortie comme critère.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_23/web_exploitation_day_12_ask_again_later':[
+      ["La note donne les champs candidats, la route POST, la route de résultat et le rôle analyst. Je ne remplis pas tous les champs à la fois.","observation"],
+      ["Le solveur conserve une condition booléenne et choisit un seul champ de question. Cette contrainte réduit les interprétations possibles de la réponse.","insight"],
+      ["La réponse POST est HTTP 201 avec ok:true et saved:true. Cela confirme l’enregistrement, pas encore la preuve.","strategy"],
+      ["La lecture affiche lecture=1/6, rows=2 et proofs=1. La valeur est alors extraite et envoyée sous le champ officiel.","validation"],
+      ["Le contrat exige un seul POST. Multiplier les messages modifierait la scène et rendrait la preuve ambiguë.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_23/web_exploitation_day_13_posted_too_much':[
+      ["Le formulaire ne demande qu’un display_name, tandis que l’API accepte davantage de champs. C’est cette différence que je vérifie.","observation"],
+      ["La note donne feature et audit. Je lis l’audit avant et après le POST pour distinguer permission refusée et état modifié.","insight"],
+      ["La première lecture retourne administrator_required. Ce n’est pas la preuve finale, mais cela confirme que l’audit est protégé avant la modification.","strategy"],
+      ["Le POST HTTP 201 confirme display_name, puis l’audit HTTP 200 retourne une preuve unique. Le champ supplémentaire a donc produit un changement métier observable.","validation"],
+      ["Le statut d’erreur ne porte pas la réponse. Je ne le remplace pas non plus par une valeur extraite du POST.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_24/web_exploitation_day_14_the_api_has_opinions':[
+      ["Je ne tente pas l’action protégée directement. /api/inventory décrit les endpoints et les champs que l’API expose.","observation"],
+      ["La note indique qu’une référence est lue mais non affichée dans l’archive. Je conserve son rôle sans publier sa valeur sensible.","insight"],
+      ["La route /execute-8fcc90 est révélée par l’inventaire. La réponse est évaluée sur ses champs ok, effect et evidence.","strategy"],
+      ["L’export confirme la preuve et le PoC la remet au Game Master. La mesure de performance reste une observation, pas un verdict.","validation"],
+      ["La trace sépare quatre appels instrumentés et la validation Game Master. Cette séparation évite de gonfler la chaîne technique.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_24/web_exploitation_day_15_fetch_quest':[
+      ["La fonctionnalité doit faire la requête à ma place. Une URL publique ou une réponse de mon propre navigateur ne démontre rien.","observation"],
+      ["Le PoC résume les réponses JSON et vérifie un contrat SSRF confirmé avant d’extraire le port interne.","insight"],
+      ["Le port et la route viennent du contrat observé. Je ne scanne pas la plage interne et je ne devine pas un service.","strategy"],
+      ["La preuve est lue dans le contenu ramené par le fetcher et rattachée au proof concerné.","validation"],
+      ["Sans contrat de fetch et réponse interne rapportée, la classe reste une hypothèse. Le PoC s’arrête alors avant soumission.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_25/web_exploitation_day_16_shell_company':[
+      ["Je ne lance pas une commande arbitraire. Je lis le lien et le contrat HTML pour connaître l’entrée réellement consommée.","observation"],
+      ["La fonction _shell_execute reçoit la session, la racine de la cible et l’entrée contrôlée. Cette signature explique la frontière serveur.","insight"],
+      ["La réponse doit contenir un marqueur déterministe. Je cherche ce marqueur dans la sortie plutôt qu’un texte général comme un titre.","strategy"],
+      ["Le routeur sélectionne la cible par answer_id avant d’appeler l’exécuteur. La sortie d’une autre cible n’est donc pas réutilisée.","validation"],
+      ["Le moteur possède un délégué pour d’autres familles Web. Le titre seul ne déclenche pas _shell_execute.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_25/web_exploitation_day_17_reset_expectations':[
+      ["La sortie donne les clés current_role, framework, feature_route et recovery_guide_route. Je n’invente pas une route de reset.","observation"],
+      ["La trace identifie Symfony Recovery puis /api/recovery. Le framework est un signal de sélection, pas la réponse.","insight"],
+      ["La branche de récupération est exécutée avec la session courante, puis la réponse est contrôlée par _valid_proof.","strategy"],
+      ["La preuve correspond à l’état obtenu après le flux. Elle est soumise sous le champ du contrat et non sous le nom de framework.","validation"],
+      ["Une route d’administration ou une seconde route ne remplace pas le chemin recovery qui explique la vulnérabilité.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_25/web_exploitation_day_18_resolver_revolt':[
+      ["Le challenge demande de découvrir le resolver. Je ne devine donc pas le nom du champ à partir du titre.","observation"],
+      ["_base_type et _names extraient le type, les champs et le champ de référence. Cette étape évite de confondre un alias avec la donnée utile.","insight"],
+      ["La seconde requête porte uniquement sur le resolver identifié. Je ne change pas le protocole d’autorisation en changeant la surface.","strategy"],
+      ["_extract suit la référence dans la réponse JSON et impose la valeur unique attendue avant le routage.","validation"],
+      ["Le schéma montre les possibilités. La preuve arrive seulement avec la réponse du champ ciblé.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_26/web_exploitation_day_19_trust_the_webhook':[
+      ["Je ne poste pas un JSON libre. Le contrat définit l’événement et la donnée que l’application accepte de croire.","observation"],
+      ["Le même moteur contient les deux chemins. _solve_webhook est choisi uniquement quand le signal de la cible confirme ce contrat.","insight"],
+      ["La réponse après le webhook doit montrer l’état modifié ou la preuve attendue. Un HTTP 200 sans effet ne clôt pas la chaîne.","strategy"],
+      ["_target_for associe la cible au champ officiel avant _solve_one. Chaque événement reste lié à sa question.","validation"],
+      ["Le Mastery conserve remaining et exige les réponses suivantes. Le journal montre la progression au lieu de la cacher.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_26/web_exploitation_day_20_serialized_offender':[
+      ["Le contrat parle d’un blob. Je commence par le format et les champs présents, pas par une valeur de rôle devinée.","observation"],
+      ["_serialized_clue confirme que la cible correspond à cette famille avant de modifier la représentation.","insight"],
+      ["Le scénario demande une session non signée. Je n’invente pas une clé et je ne présente pas une falsification cryptographique.","strategy"],
+      ["La réponse de l’application indique ce qu’elle croit désormais sur la session. C’est cette sortie qui fournit la preuve.","validation"],
+      ["Une session sérialisée est propre à l’instance. Le routeur sélectionne la cible avec son answer_id.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_27/web_exploitation_day_21_double_spent':[
+      ["Je dois connaître le solde initial pour distinguer une double dépense d’un simple achat autorisé.","observation"],
+      ["_double_spent_post envoie les deux opérations autour de la barrière prévue par le scénario. Une seule requête ne peut pas démontrer la course.","insight"],
+      ["Les deux POST retournent HTTP 200 et credit_redeemed. Le solde passe à 0 puis à -1, ce qui montre l’absence de verrouillage atomique.","strategy"],
+      ["_double_spent_proof exige les statuts et l’état du solde avant de retourner la preuve vers le proof correct.","validation"],
+      ["Les opérations doivent viser le même contexte et la même cible. Deux succès séparés ne suffiraient pas.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_27/web_exploitation_day_22_socket_to_me':[
+      ["Le contrat annonce un upgrade. Je cherche donc le contrat socket avant de construire une requête GET classique.","observation"],
+      ["_socket_clue valide les indices nécessaires au canal et à l’événement attendu.","insight"],
+      ["_solve_socket ouvre la session puis envoie le message dans le contexte qui a produit l’upgrade.","strategy"],
+      ["La réponse du flux porte la preuve, qui est ensuite rattachée au champ officiel.","validation"],
+      ["Les exports ne contiennent pas le contenu complet du socket. Je conserve cette limite plutôt qu’une trame inventée.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_27/web_exploitation_day_23_forwarded_misgivings':[
+      ["Je commence par la route sans en-tête pour connaître la réponse normale.","observation"],
+      ["_forwarded_proof construit l’en-tête et lit la réponse. Le cookie de session n’est pas remplacé.","insight"],
+      ["La réponse change seulement si l’application fait confiance à l’en-tête. Cette différence porte la démonstration.","strategy"],
+      ["_read_response conserve le statut et le corps, puis la preuve est extraite sous l’identifiant de la cible.","validation"],
+      ["Le premier statut peut être 403 ou une page normale. Seule la réponse de la branche interne ferme le challenge.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_28/web_exploitation_day_24_fail_open_friday':[
+      ["La policy publique sert de contrôle. Je ne peux pas appeler le cas invalide sans savoir à quoi le serveur répond normalement.","observation"],
+      ["_fail_open_proof construit la seconde requête depuis le contrat, sans scanner les formats de policy.","insight"],
+      ["L’accès accepté malgré l’échec montre que l’erreur devient une autorisation au lieu d’un refus.","strategy"],
+      ["La fonction extrait la valeur lorsque la branche fail-open est confirmée, puis la route vers le proof correct.","validation"],
+      ["Il faut comparer les deux décisions et leur contexte. Un statut isolé ne suffit pas.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_28/web_exploitation_day_25_if_a_breach_falls_in_a_log':[
+      ["Le challenge ne demande pas seulement une action réussie. Je vérifie les champs de l’audit avant de modifier la ressource.","observation"],
+      ["_is_slim_audit distingue la structure attendue d’un journal complet et évite d’appeler la mauvaise branche.","insight"],
+      ["_slim_audit_proof relie l’action effectuée à ce qui manque dans les logs. La preuve vient de cette divergence.","strategy"],
+      ["Le contrat de rapport et la sortie de l’audit sont conservés avant le routage.","validation"],
+      ["Le serveur peut avoir modifié l’état sans écrire l’événement. Je compare donc la ressource et l’audit.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_29/warmups_day_29':[
+      ["Le fichier est du texte ASCII sans retour à la ligne final, il fait 148 octets et son empreinte devient mon point de comparaison pour cette livraison.","observation"],
+      ["L’indice me donne « sixty-four » et « thirteen », donc je garde Base64 et ROT13 comme deux hypothèses, sans choisir l’ordre avant de regarder les octets.","hypothesis"],
+      ["Cette sortie ne donne pas une réponse : elle me montre seulement que le premier ordre consomme des octets sans produire le message attendu.","false-lead"],
+      ["Le rôle de treize est maintenant précis : ROT13 ne livre pas le message, il rend lisible la couche Base64.","insight"],
+      ["Je relance la même transformation sur le fichier effectivement livré.","strategy"],
+      ["La valeur à associer à message est jovial-comet-nugget-31.","validation"],
+      ["Le Mastery me force à conserver le lien entre le fichier, le set et la réponse.","strategy"]
+    ],
+    'day_29/web_exploitation_day_26_trust_the_build':[
+      ["Je ne considère pas le nom de package comme une preuve. Je cherche la route et la version que le serveur accepte.","observation"],
+      ["_is_stored_browser_clue confirme que la cible est bien la variante build avant d’utiliser le mécanisme de récupération.","insight"],
+      ["La dépendance fournie est évaluée par le processus de build, puis la sortie expose la version effectivement installée.","strategy"],
+      ["_fiber_update_proof rattache la sortie au proof officiel. Le timeout éventuel est traité à part.","validation"],
+      ["Une version plausible dans le contrat n’est pas la version servie. Je garde celle observée.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_29/web_exploitation_day_27_internal_affairs':[
+      ["La première requête ne fournit pas encore une IDOR. Elle ouvre seulement la porte vers le service interne.","observation"],
+      ["_ia26_declared_id lit la référence officielle avant de déléguer l’étape interne.","insight"],
+      ["Le moteur précédent est réutilisé uniquement après la preuve SSRF, avec le contexte de la cible courante.","strategy"],
+      ["La valeur finale vient de l’objet interne, pas de la première page publique.","validation"],
+      ["La fiche conserve la chaîne SSRF puis IDOR, car chaque frontière apporte une preuve différente.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_30/web_exploitation_day_28_pass_the_identity':[
+      ["Le PoC est présent, mais les journaux de soumission attendus ne sont pas réunis dans l’archive parcourue.","observation"],
+      ["_pti_checked_route refuse les chemins qui sortent de l’origine et _pti_get_json contrôle le type JSON.","insight"],
+      ["_pti_scope_number extrait le nombre de portée, tandis que _pti_refs conserve la référence associée.","strategy"],
+      ["Sans sortie owned lisible, je ne peux pas associer une valeur à proof-1 et la fiche reste une analyse du PoC.","validation"],
+      ["La présence d’une fonction solve ne remplace pas un verdict archivé.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_30/web_exploitation_day_29_queue_the_confusion':[
+      ["Une file peut contenir plusieurs objets et plusieurs scopes. Je ne prends pas l’ordre d’arrivée comme ordre de réponse.","observation"],
+      ["_qtc_checked_route et _qtc_request_json bornent les appels et contrôlent le JSON reçu.","insight"],
+      ["_qtc_target_for sélectionne la cible après lecture des références, puis seulement la réponse est construite.","strategy"],
+      ["La structure du solveur est lisible, mais aucun verdict complet ne permet de déclarer le challenge validé ici.","validation"],
+      ["Une référence déplacée d’une cible à l’autre donnerait une réponse plausible mais fausse.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_31/web_exploitation_day_30_framework_roulette':[
+      ["_origin et _route_url bornent les URLs avant toute sélection de famille.","observation"],
+      ["_question_spec associe le framework et l’answer_id courants, au lieu de réutiliser une route voisine.","insight"],
+      ["_target_for choisit la réponse correspondant à la cible et non au numéro apparent dans la liste.","strategy"],
+      ["Les réponses enregistrées dans les fichiers JSON sont une preuve de données, mais leur verdict doit rester associé au fichier du mode.","validation"],
+      ["Hall of Fame, Time Trial et Mastery ne sont pas fusionnés dans un seul résultat.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_31/web_exploitation_day_31_full_stack_incident':[
+      ["Une étape isolée ne suffit pas. Je garde le contrat, la famille et l’ordre de récupération.","observation"],
+      ["_historical_module ouvre la famille correspondant à la cible et _legacy_family_proof extrait la preuve associée.","insight"],
+      ["Les fichiers answers.partial et error sont des événements distincts. Ils ne deviennent pas une validation complète.","strategy"],
+      ["_recover reçoit aid et target ensemble. Une valeur extraite sans ce couple n’est pas publiable comme réponse.","validation"],
+      ["La présence d’un submit ou d’un status ne suffit pas lorsque des réponses partielles et une erreur existent aussi.","false-lead"],
+      ["Les routes, les méthodes logiques, les diagnostics et les verdicts sont attestés.","hypothesis"]
+    ],
+    'day_20/binary_reverse_engineering_day_20_resources_and_overlays':[
+      ['je laisse le PoC extraire les champs du HCFG qui est déjà en clair','strategy'],
+      ['Vingt-et-un membres. Le nouveau','observation'],
+      ['Deuxième type d’overlay en deux jours','insight'],
+      ['ELF64 x86-64, 33 sections, entry 0x408d30. Le binaire n’est pas strippé cette fois.','observation'],
+      ['le contrôle du SHA-256 scratch et du','validation'],
+      ['Cinq variantes dans un Mastery','validation'],
+      ['Le RS20 porte sa propre signature interne','hypothesis'],
+      ['oublier de vérifier le SHA-256 du scratch','false-lead']
+    ],
+    'day_21/binary_reverse_engineering_day_21_shared_library_boundaries':[
+      ['je laisse le PoC lier chaque réponse à la bonne pièce','strategy'],
+      ['Vingt-deux membres. Les deux nouveaux','observation'],
+      ['la poignée de main dynamique avec le plugin','observation'],
+      ['c’est la limite scorée que le contrat impose','insight'],
+      ['la configuration unique sert bien aux deux familles de réponses','validation'],
+      ['Cinq livraisons, cinq variantes BR21-000 à BR21-007','validation'],
+      ['Le piège probable du jour, qui ne s’est pas réalisé','hypothesis'],
+      ['inverser l’ordre des SHA-256','false-lead']
+    ],
+    'day_22/binary_reverse_engineering_day_22_managed_native_bridge':[
+      ['je laisse le PoC extraire la configuration HCFG de la seule pièce','strategy'],
+      ['Trois membres','observation'],
+      ['Tous les marqueurs attendus','observation'],
+      ['Le pont managé/natif n’est pas une structure de données','insight'],
+      ['tout a été calculé.','validation'],
+      ['Six livraisons, six variantes d22','validation'],
+      ['Le piège mécanique a été évité au départ','hypothesis'],
+      ['parce qu’elle est aussi .NET.','false-lead']
+    ],
+    'day_23/binary_reverse_engineering_day_23_anti_analysis_recognition':[
+      ['je laisse le PoC lire le HCFG octet par octet','strategy'],
+      ['Deux SHA-256, un par membre','observation'],
+      ['Deux marqueurs dans les','observation'],
+      ['L’anti-analyse promise par l’énoncé tient en deux chaînes','insight'],
+      ['tout a été calculé.','validation'],
+      ['sept clés XOR différentes','validation'],
+      ['la bascule 6 → 7 livraisons','hypothesis'],
+      ['le format demandé est','false-lead']
+    ],
+    'day_24/binary_reverse_engineering_day_24_patch_diffing':[
+      ['Je lis les deux JARs comme deux ZIPs','strategy'],
+      ['Deux membres','observation'],
+      ['Dans le constant pool de','observation'],
+      ['La paire est volontairement ambiguë sur le plan de l’analyse de code','insight'],
+      ['tout a été calculé.','validation'],
+      ['Huit livraisons, huit campaigns distinctes','validation'],
+      ['Le piège logique, lui, ne s’est pas réalisé','hypothesis'],
+      ['chercher le correctif dans le','false-lead']
+    ],
+    'day_25/binary_reverse_engineering_day_25_synthetic_vulnerability_root_cause':[
+      ['Je repère la mécanique','strategy'],
+      ['Deux membres','observation'],
+      ['Six classes dans','observation'],
+      ['Un JAR Clojure a beau porter 6 classes','insight'],
+      ['tout a été calculé.','validation'],
+      ['Les deux Mastery (9 livraisons chacun)','validation'],
+      ['Le piège logique : croire que la configuration','hypothesis'],
+      ['c’est une génération automatique de Clojure','false-lead']
+    ],
+    'day_26/binary_reverse_engineering_day_26_crash_triage':[
+      ['Je lis le JAR comme un ZIP','strategy'],
+      ['Quatre entrées','observation'],
+      ['Deux lignes utiles','observation'],
+      ['La classe principale compilée par Groovy embarque 10 méthodes','insight'],
+      ['312/312 pour les trois chronos','validation'],
+      ['Les deux Mastery (10 livraisons chacun)','validation'],
+      ['Le piège logique : confondre l’ordre des frames','hypothesis'],
+      ['il faut les méthodes Groovy aussi','false-lead']
+    ],
+    'day_27/binary_reverse_engineering_day_27_compiler_attribution':[
+      ['Je lis les deux ELF en parallèle','strategy'],
+      ['Deux SHA-256, un par membre','observation'],
+      ['Signatures gcc','observation'],
+      ['L’attribution d’un compilateur ne demande pas','insight'],
+      ['tout a été calculé','validation'],
+      ['Les deux Mastery (11 livraisons chacun)','validation'],
+      ['Le piège logique : s’appuyer sur la','hypothesis'],
+      ['croire qu’un ELF plus petit vient de TCC','false-lead']
+    ],
+    'day_28/binary_reverse_engineering_day_28_family_clustering':[
+      ['Je regarde d’abord les octets de surface','strategy'],
+      ['Trois membres','observation'],
+      ['Trois en-têtes jumeaux','observation'],
+      ['L’attribution à une famille se fait sur la configuration','insight'],
+      ['4 704/4 704','validation'],
+      ['Les trois Mastery (12 livraisons chacun)','validation'],
+      ['regarde le comportement','hypothesis'],
+      ['oublier les 56 answer_ids rétroactifs','false-lead']
+    ],
+    'day_29/binary_reverse_engineering_day_29_variant_diffing':[
+      ['Je vérifie les deux SHA-256','strategy'],
+      ['Deux membres','observation'],
+      ['Même entry 0x402390','observation'],
+      ['L’équivalence sémantique entre O0 et O3 se prouve','insight'],
+      ['5 278/5 278','validation'],
+      ['Les deux Mastery (13 livraisons chacun)','validation'],
+      ['attribuer O3 par taille','false-lead'],
+      ['penser que même taille implique même contenu','hypothesis']
+    ],
+    'day_30/binary_reverse_engineering_day_30_multi_binary_campaign':[
+      ['Je vérifie les trois SHA-256','strategy'],
+      ['Trois SHA-256 distincts','observation'],
+      ['Les 16 premiers octets','observation'],
+      ['Le format NekoVM est conçu pour Haxe','insight'],
+      ['14/14 réponses calculées','validation'],
+      ['validé CORRECT au premier envoi','validation'],
+      ['croire que les trois .n sont des copies','hypothesis'],
+      ['appliquer le parseur HCFG','false-lead']
+    ],
+    'day_31/binary_reverse_engineering_day_31_reversing_gauntlet':[
+      ['Je prouve les trois SHA-256 d30','strategy'],
+      ['Trois NekoVM bytecode','observation'],
+      ['parfaitement identiques en squelette VM','observation'],
+      ['deux challenges juxtaposés dans la même archive','insight'],
+      ['13:12:28 UTC le 31 octobre 2026','validation'],
+      ['Le mois est bouclé','validation'],
+      ['vouloir exécuter l’ELF d31','hypothesis'],
+      ['il n’est que dans config.n','false-lead']
     ],
     'day_03/metadata_forensics_day_03_bom_voyage':[
       ['Une propriété d’encodage se teste sur les bytes :','observation'],
@@ -160,6 +770,26 @@
       ['raw.startswith(b’\\xef\\xbb\\xbf’)','validation'],
       ['Ne pas : hasher le ZIP à la place du membre demandé.','false-lead']
     ],
+    'day_04/metadata_forensics_day_04_picture_this':[
+      ['l’affichage ne constitue pas la preuve','hypothesis'],
+      ['Les noms de membres se ressemblent d’un passage à l’autre','observation'],
+      ['C’est ce segment SOF qui porte la précision','insight'],
+      ['Je ne remplis pas cette étape avec une liste absente des archives.','false-lead'],
+      ['Le PoC calcule les réponses ; le Game Master décide du verdict.','strategy'],
+      ['La valeur finale est','validation'],
+      ['Les réponses finales sont','validation'],
+      ['Le Single a été validé le 18 octobre 2026 à 19:59:11 UTC.','validation']
+    ],
+    'day_05/metadata_forensics_day_05_chunk_norris':[
+      ['Le même nom d’archive revient dans les modes ; le SHA-256 est donc la frontière','observation'],
+      ['l’affichage ne constitue pas la preuve','hypothesis'],
+      ['Le nom du membre sert à la provenance','strategy'],
+      ['La lecture brute et','insight'],
+      ['Je ne remplis pas cette étape avec une liste de formats absente des artefacts concernés.','false-lead'],
+      ['La valeur finale du mode est','validation'],
+      ['Le set fait partie de la provenance.','strategy'],
+      ['Le Single a été validé le 18 octobre 2026 à 22:41:04 UTC.','validation']
+    ],
     'day_03/mobile_android_day_03_intent_injection':[
       ['Dans un deep link Android, suivre la source qui gagne en dernier.','insight'],
       ['Le code à soumettre vient de l’asset Base64','validation'],
@@ -167,16 +797,66 @@
       ['Je remonte la chaîne de traitement avant de décoder','strategy']
     ],
     'day_03/script_analysis_day_03_batch_expansion':[
-      ['Je ne lance jamais les scripts.','validation'],
-      ['Les champs de réponse sont namespacés par famille et doivent rester liés à leur fichier.','strategy'],
-      ['Je simule les expansions une passe à la fois','observation'],
-      ['distingue %VAR%','insight']
+      ['Le contrat ajoute Batch aux deux langages déjà présents au Day 02.','observation'],
+      ['Mon premier réflexe est de traiter Batch comme une suite de lignes indépendantes.','hypothesis'],
+      ['Je simule les expansions une passe à la fois, puis je recoupe le résultat avec le matériau déclaré.','strategy'],
+      ['La branche PLAN est une fausse piste utile : elle explique, mais elle ne fournit pas la réponse.','false-lead'],
+      ['Les deux chemins doivent donner le même descripteur octet par octet.','validation'],
+      ['Le rôle vient de la dernière transition du graphe, pas du premier mot lisible.','insight'],
+      ['Les marqueurs de la branche et du contrôle sont repérés directement dans le membre Batch attribué.','observation'],
+      ['Les octets donnent 159/159 réponses en Single, 159/159 en Time Trial et 318/318 en Mastery, dont 72, 72 et 144 réponses Batch recoupées par CODEC et MATERIAL.','validation']
+    ],
+    'day_04/script_analysis_day_04_shell_contrast':[
+      ['Dim and Dimmer répartit 231 questions entre PowerShell, JScript, Batch/CMD et VBScript.','observation'],
+      ['Une erreur de routage est plus dangereuse qu’une erreur de syntaxe isolée.','insight'],
+      ['Je garde l’empreinte avec le mode et le membre.','strategy'],
+      ['Le nom du fichier ne classe pas le comportement.','hypothesis'],
+      ['La ligne PLAN et le commentaire codec servent de comparaison, mais ne remplacent pas le chemin atteignable.','false-lead'],
+      ['Les trois verdicts archivés ferment les trois modes.','validation'],
+      ['Chaque arrêt revient aux octets, au contrôle et au champ exact du contrat.','validation'],
+      ['Je garde quatre lecteurs séparés : la représentation change, même lorsque le graphe final se ressemble.','strategy']
+    ],
+    'day_04/mobile_android_day_04_pending_intent_relay':[
+      ['Le manifest expose MainActivity et ChallengeActivity.','observation'],
+      ['La classe PendingIntentRelay ne lance rien : elle décrit le contrôle et le codec déclarés par cette variante.','hypothesis'],
+      ['La donnée claire respecte le motif, avec le préfixe ANS- et seize caractères hexadécimaux majuscules.','insight'],
+      ['Je garde chaque set Mastery attaché à son hash et à son answer_id ; le RETRY change la livraison, pas la preuve.','strategy'],
+      ['Une valeur seule ne franchit pas la frontière.','false-lead'],
+      ['Le serveur ferme les trois champs ensemble avec un verdict CORRECT.','validation'],
+      ['Le RETRY est un changement de livraison et de chrono, pas une permission de réutiliser une réponse sur un autre APK.','validation'],
+      ["La réponse n'est pas le nom PendingIntentRelay : elle est le texte clair produit par la donnée attribuée.",'insight']
+    ],
+    'day_05/mobile_android_day_05_backup_spill':[
+      ['Le manifest expose allowBackup=true et la mécanique backup-admitted SharedPreferences.','observation'],
+      ['ChallengeActivity lit answer et case_id avant de charger la vue Web.','observation'],
+      ['Le codec split place parts[i] au rang order[i] ; l’ordre visuel des fragments n’est pas la réponse.','insight'],
+      ['Je fais le Single manuellement, puis je contrôle les octets avec le script strict.','strategy'],
+      ['Le nom Backup Spill ou le nom du composant ne fournit jamais l’answer.','false-lead'],
+      ['Chaque set Mastery garde son APK, son hash et son answer_id.','strategy'],
+      ['Les trois modes ferment leurs champs avec un verdict CORRECT archivé.','validation'],
+      ['La réponse est la jointure des fragments après permutation, au format ANS-[0-9A-F]{16}.','insight']
     ],
     'day_03/warmups_day_03':[
       ['Je travaille toujours sur le blob attribué, jamais sur une chaîne recopiée.','observation'],
       ['Un slug ressemblant à la bonne forme n’est pas une preuve.','false-lead'],
       ['Je vérifie hash + taille','validation'],
       ['je décode toutes les couches','strategy']
+    ],
+    'day_04/warmups_day_04':[
+      ['Les 111 groupes ont tous huit bits et aucun caractère étranger.','observation'],
+      ['L’énoncé parle de « two sides », donc je teste d’abord l’alphabet','hypothesis'],
+      ['Le slug ne sort qu’après la conversion complète, pas après la lecture du premier motif.','insight'],
+      ['Je traite les quatre fragments comme quatre branches indépendantes du même blob.','strategy'],
+      ['Le fallback ROT13 produit une chaîne, mais il ne prouve pas que le fragment est du ROT13.','false-lead'],
+      ['La preuve finale est la même dans les trois modes : le hash, le slug dérivé et le verdict CORRECT.','validation']
+    ],
+    'day_05/warmups_day_05':[
+      ['Je vérifie d’abord l’artefact reçu.','observation'],
+      ['L’alphabet observé est décimal et chaque valeur tient dans un octet.','hypothesis'],
+      ['Le slug ne vient pas d’un motif aperçu dans les nombres.','insight'],
+      ['Le Mastery contient 23 blobs et cinq branches indépendantes dans chacun.','strategy'],
+      ['Une chaîne lisible obtenue avec le mauvais codec ne suffit pas.','false-lead'],
+      ['La couverture dérivée est 1/1 pour Single, 1/1 pour Time Trial et 23/23 pour Mastery.','validation']
     ],
     'day_30/binary_reverse_engineering_day_30_sha1_hulud':[
       ['Avant de chercher un flag, je vérifie l’archive, les deux exécutables et leurs empreintes SHA-256.','observation'],
@@ -186,6 +866,275 @@
       ['Je corrige donc la capture avant de modifier le solveur.','strategy'],
       ['La boucle qui ralentit l’analyse me donne envie de l’accélérer ou de la sauter.','false-lead'],
       ['Je relance le POC sur A puis sur B sans changer le code entre les deux.','validation']
+    ],
+    'day_05/script_analysis_day_05_python_carrier_lab':[
+      ['La chaîne statique part d’un module Python lu comme texte.','observation'],
+      ['Un nom comme pyc, wheel ou runtime est un contexte, pas une conclusion.','hypothesis'],
+      ['L’automatisation doit conserver les octets sous leur forme binaire, calculer le SHA-256 avant lecture, refuser les modules qui importent ou exécutent, et journaliser la représentation, l’opération et le champ.','strategy'],
+      ['Le décodeur lit la liste avec ast.literal_eval, inverse les octets, applique l’octet constant puis sépare les champs key=value.','insight'],
+      ['La liste inversée passe par une addition modulo 256.','observation'],
+      ['Comparaison N/N : set1 357/357 et set2 357/357 correspondent aux contrats, soit 714/714 au total.','validation'],
+      ['La première erreur venait de l’ancien constructeur : il publiait des labels de transformation dans la prose et ne démontrait pas chaque couche par une commande.','false-lead'],
+      ['Le piège reste de confondre le plan déclaré avec une action exécutée.','false-lead']
+    ],
+    'day_06/script_analysis_day_06_bash_behavior_graphs':[
+      ['Le nom evidence.zip ne suffit pas : le hash rattache les réponses à cette livraison précise.','hypothesis'],
+      ['Les six nouveaux membres sont les fichiers .sh.','observation'],
+      ['Je garde les lignes 4, 7, 13 et 21 : le littéral, Load, Decode et Recover sont liés au même tableau.','strategy'],
+      ['Le clair demande acquire_remote puis dispatch_pipe.','insight'],
+      ['Le graphe multi-étapes ressort entier après neutralisation, avec service et cron comme indicateurs seulement.','insight'],
+      ['J’ai envoyé les 399 réponses du Single au Game Master : la ligne CORRECT ferme cette livraison.','validation'],
+      ['Au début, le PoC ne reconnaissait pas toutes les formes Bash et s’arrêtait avant les réponses.','false-lead'],
+      ['Le verdict CORRECT décide de la fin, après la comparaison N/N.','validation']
+    ],
+    'day_07/script_analysis_day_07_node_operation_graphs':[
+      ['Je commence par l’empreinte, parce qu’un résultat exact sur une autre archive ne prouve rien pour cette attribution.','strategy'],
+      ['Je compare l’archive du jour à celle du Day 06 avant de lire le sens des fichiers.','observation'],
+      ['Le nom de Codec est un indice ; la ligne de la fonction fait foi.','false-lead'],
+      ['Je garde cette seconde lecture comme contrôle de famille : la même représentation n’implique pas la même intention terminale.','hypothesis'],
+      ['Le graphe finit par dispatch_process, donc le rôle est launcher.','insight'],
+      ['Les sorties précédentes donnent les champs du texte clair.','observation'],
+      ['Les verdicts CORRECT prouvent la validation des trois modes.','validation'],
+      ['Je ne lance ni les modules, ni les URLs, ni les opérations décrites par les fonctions plan.','strategy']
+    ],
+    'day_08/script_analysis_day_08_cross_language_iocs':[
+      ['Chaque mode garde son archive et son hash, donc je ne mélange pas leurs réponses.','strategy'],
+      ['Les 61 fichiers du socle précédent restent présents','observation'],
+      ['Je ne prends pas le commentaire comme réponse.','false-lead'],
+      ['Une fois FRAG déroulé, je retrouve downloader.','hypothesis'],
+      ['Le champ demandé reste indépendant des autres.','insight'],
+      ['Le positif YARA est un point de départ.','observation'],
+      ['Le résultat est 615/615 en Single, 615/615 en Time Trial et 3075/3075 en Mastery','validation'],
+      ['Je traite 3075 questions comme cinq séries de 615.','strategy']
+    ],
+    'day_09/script_analysis_day_09_stager_relationships':[
+      ['Le contrat porte 695 questions en Single Solve, 695 en Time Trial et 3475 en Mastery.','observation'],
+      ['Je ne lance pas Lua et je ne suis aucune URL.','strategy'],
+      ['Le nom d’archive ne suffit pas, puisque le chrono possède 6ff2c29b502533525721f4e6080dece1c2424dda48c9310368d7ff8660c01a28 et le bundle Mastery une autre livraison.','false-lead'],
+      ['Le début `dj0z` m’empêche de traiter HB64 comme un Base64 direct.','insight'],
+      ['Le point à vérifier est la ponctuation des fragments.','hypothesis'],
+      ['Le verdict CORRECT ferme le chrono.','validation'],
+      ['Les familles anciennes restent séparées et les 17 genres nouveaux sur Bash et les autres extensions ne deviennent pas une nouvelle démonstration Lua.','observation']
+    ],
+    'day_10/script_analysis_day_10_wmi_persistence_reconstruction':[
+      ['Le contrat porte 753 questions en Single Solve, 753 en Time Trial et 1506 en Mastery.','observation'],
+      ['Je ne compile pas le MOF et je n’enregistre aucune subscription.','strategy'],
+      ['Le namespace ne suffit pas à classer le rôle : le clair montre ici une acquisition suivie d’un dispatch.','false-lead'],
+      ['Le début `dj0z` me force à garder deux couches séparées.','insight'],
+      ['Le premier décodage doit donc produire un alphabet Base64, sinon la chaîne annoncée ne correspond pas aux octets.','hypothesis'],
+      ['Le verdict CORRECT ferme le chrono.','validation'],
+      ['Les familles anciennes restent distinctes et les sept genres nouveaux sur Bash ne deviennent pas une analyse MOF.','observation'],
+      ['Le namespace prouve le conteneur revendiqué, pas une persistance active.','insight']
+    ],
+    'day_12/script_analysis_day_12_autoit_workflow_pair':[
+      ['Le contrat contient 855 questions en Single Solve, 855 en Time Trial et 1710 en Mastery.','observation'],
+      ['Je ne lance aucun script et je ne laisse pas un nom de fichier décider à la place des étapes décodées.','strategy'],
+      ['Le rôle annoncé par le nom du fichier ne suffit pas.','false-lead'],
+      ['Le premier passage ouvre l’hexadécimal et le second seulement donne les champs v=3.','hypothesis'],
+      ['Je conserve cette coupure, car une sortie Base64 intermédiaire n’est pas encore une réponse.','insight'],
+      ['Le second envoi ferme le second set et donne le CORRECT réel du Mastery.','validation'],
+      ['Les quatre transports ne se lisent pas pareil : HEX arrive en un passage, B64 aussi avec son propre alphabet, HB64 garde une Base64 intermédiaire et FRAG demande de retirer les points.','observation'],
+      ['AutoIt se lit par la liaison entre le commentaire V3 et `Global Const descriptor`.','insight']
+    ],
+    'day_13/script_analysis_day_13_archive_delivery_chain':[
+      ['Zip Code me donne une archive de livraison avec des scripts imbriqués.','observation'],
+      ['Je sépare les livraisons avant le décodage.','strategy'],
+      ['Le nombre du Mastery n’est pas une répétition décorative : les answer_id sont préfixés par set1 à set5.','hypothesis'],
+      ['Le delta de 58 réponses vient de l’extension AppleScript et de quatorze réponses Bash.','insight'],
+      ['Le nom AppleScript ne donne pas le rôle.','false-lead'],
+      ['Le Bash avancé ajoute une autre vigilance : `subshell_pipeline` et `process_substitution` sont des primitives de syntaxe, pas des preuves de réseau ou de persistance.','observation'],
+      ['Les trois JSON réels donnent `CORRECT`, `mavi`, le nom `📜 Zip Code` et leur date.','validation'],
+      ['Je garde la propriété AppleScript liée au handler, je défais le codec annoncé sur les octets et je rattache le clair au graphe puis au champ demandé.','insight']
+    ],
+    'day_14/script_analysis_day_14_msbuild_trusted_project_abuse':[
+      ['Trust the Process me donne une archive qui mélange les familles déjà rencontrées et quatre projets MSBuild XML.','observation'],
+      ['Je garde une empreinte par mode avant de lire les propriétés XML.','strategy'],
+      ['Le delta Bash est de quatorze réponses, soit sept champs pour `getopts_state` et sept pour `brace_expansion`.','hypothesis'],
+      ['Le suffixe `.proj` ne prouve pas une exécution.','false-lead'],
+      ['Le projet bénin donne `decode_embedded,write_file,dispatch_process` mais conserve `attack=none` dans son descripteur.','insight'],
+      ['Le Bash avancé ajoute une autre vigilance','observation'],
+      ['Les trois JSON réels donnent CORRECT, mavi, le nom `📜 Trust the Process` et leur date.','validation'],
+      ['MSBuild se lit par la propriété XML liée au commentaire de transport, la racine Project et la cible nommée.','insight']
+    ],
+    'day_15/script_analysis_day_15_credential_store_clues':[
+      ['Crumb Trail porte 1026 questions par livraison simple et cinq lots de 1026 en Mastery.','observation'],
+      ['Je sépare les 55 réponses Perl des 971 réponses des langages déjà présents, puis je rattache chaque champ à son membre et à son mode.','strategy'],
+      ['Le cinquième fichier est un host Perl CGI qui reprend la forme HEX avec un profil d’hôte différent.','hypothesis'],
+      ['Le delta est exactement celui des cinq Perl à onze champs.','insight'],
+      ['Le nom Perl ne donne pas le rôle.','false-lead'],
+      ['Le JSON final donne mavi et `2026-10-21T02:44:58.778Z`.','validation'],
+      ['Les cinq wrappers Perl passent par les quatre familles de codec, tandis que les 110 anciens membres restent rattachés à leurs langages et à leurs answer_id.','observation'],
+      ['Je pars du wrapper Perl, de l’affectation du descripteur et du handler qui le retourne.','insight']
+    ],
+    'day_16/script_analysis_day_16_obfuscation_equivalence':[
+      ['Same Same, But Different porte 1095 réponses par livraison et cinq lots de 1095 en Mastery.','observation'],
+      ['Le titre promet l’équivalence ; je la teste dans les octets, pas dans les noms.','strategy'],
+      ['Ruby peut porter un handler, une lambda Rack et une constante `.freeze`.','hypothesis'],
+      ['Le delta est exactement l’arrivée des cinq wrappers Ruby.','insight'],
+      ['Le piège principal aurait été de considérer Base64 comme une preuve de downloader.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et leurs dates propres.','validation'],
+      ['Je pars de la constante Ruby, de son retour par build_plan et du commentaire qui annonce la couche.','insight'],
+      ['Ruby ajoute quatre familles de transformation et un host Rack qui ne doit pas être confondu avec les autres wrappers.','observation']
+    ],
+    'day_17/script_analysis_day_17_download_graph':[
+      ['Fetch Quest porte 1139 réponses par livraison et cinq lots de 1139 en Mastery.','observation'],
+      ['AutoHotkey ajoute quatre wrappers avec des rôles différents.','strategy'],
+      ['AutoHotkey porte une directive `#Requires`, une variable globale affectée par `:=` et une fonction `buildPlan_*` qui retourne une Map.','hypothesis'],
+      ['Le delta est exactement l’arrivée des quatre wrappers AutoHotkey.','insight'],
+      ['Le piège principal aurait été de considérer Base64 comme une preuve de downloader.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et leurs dates propres.','validation'],
+      ['Je pars de la variable AutoHotkey, de son retour par buildPlan et du commentaire qui annonce la couche.','insight'],
+      ['Le nom du défi est un indice ; je le confronte au clair et au graphe avant de retenir T1105.','strategy']
+    ],
+    'day_18/script_analysis_day_18_process_story':[
+      ['Orphan Process porte 1194 réponses par livraison et cinq lots de 1194 en Mastery.','observation'],
+      ['Google Apps Script ajoute cinq fichiers `.gs` et 55 réponses propres.','strategy'],
+      ['Chaque source SPLIT relie un tableau de fragments, une variable `encoded_` et un retour `buildAnalysisPlan_`.','hypothesis'],
+      ['Le delta est exactement l’arrivée des cinq wrappers Google Apps Script.','insight'],
+      ['Le piège principal aurait été de prendre le tableau SPLIT pour le clair final.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et leurs dates propres.','validation'],
+      ['Je pars de la signature SPLIT, de l’égalité des fragments et du codec annoncé avant de lire le graphe.','insight'],
+      ['Le host Google Docs ajoute `DocumentApp`, `HtmlService` et `showSidebar`, mais le clair reste la preuve du rôle.','observation']
+    ],
+    'day_19/script_analysis_day_19_managed_assembly_bridge':[
+      ['Sharp Practice porte 1249 réponses par livraison et cinq lots de 1249 en Mastery.','observation'],
+      ['C# Script ajoute quatre wrappers statiques et un host ASPX inline.','strategy'],
+      ['Le littéral `string descriptor_...` et le retour `BuildPlan_...` doivent porter la même valeur.','hypothesis'],
+      ['Le delta est exactement l’arrivée des cinq sources `.csx`.','insight'],
+      ['Le piège principal aurait été de prendre le host ASPX pour une exécution réelle.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et leurs dates propres.','validation'],
+      ['Je pars du commentaire, de la liaison C# et du dictionnaire retourné avant de lire le graphe.','insight'],
+      ['Le host `aspx_inline_csharp` ajoute une chaîne échappée, mais le clair reste la preuve du rôle.','observation']
+    ],
+    'day_20/script_analysis_day_20_jenkins_pipeline_intrusion':[
+      ['The Butler Did It porte 1329 réponses par livraison et cinq lots de 1329 en Mastery.','observation'],
+      ['Groovy ajoute quatre wrappers et un host Jenkins pipeline.','strategy'],
+      ['Le `final String descriptor_...` et le closure `buildPlan_...` doivent retourner la même valeur.','hypothesis'],
+      ['Le delta est exactement l’arrivée des cinq sources Groovy.','insight'],
+      ['Le piège principal aurait été de prendre `pipeline { ... }` pour une exécution réelle.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et leurs dates propres.','validation'],
+      ['Je pars du binding Groovy, du builder et du codec annoncé avant de lire le graphe.','insight'],
+      ['Le host `jenkins_pipeline` donne un contexte déclaré, pas un job exécuté.','observation']
+    ],
+    'day_21/script_analysis_day_21_github_actions_persistence':[
+      ['Actions Speak Louder porte 1373 réponses par livraison et cinq lots de 1373 en Mastery.','observation'],
+      ['GitHub Actions ajoute quatre workflows YAML et 44 réponses propres.','strategy'],
+      ['La valeur `HUNTRESS_DESCRIPTOR` relie le commentaire, env et les étapes du workflow.','hypothesis'],
+      ['Le delta est exactement l’arrivée des quatre workflows `.yml`.','insight'],
+      ['Le piège principal aurait été de prendre `workflow_dispatch` pour un runner utilisé.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et leurs dates propres.','validation'],
+      ['Je pars de la variable d’environnement, du codec annoncé et du clair avant de lire le graphe.','insight'],
+      ['Les `jobs` et `steps` décrivent un workflow déclaré, mais ne prouvent aucune exécution GitHub.','observation']
+    ],
+    'day_22/script_analysis_day_22_installer_script_chain':[
+      ['Next, Next, Finish porte 1417 réponses par livraison et cinq lots de 1417 en Mastery.','observation'],
+      ['NSIS ajoute quatre scripts `.nsi` et 88 questions ; les 1329 réponses restantes viennent des familles déjà présentes.','strategy'],
+      ['Chaque fichier contient `Unicode`, `Name`, `OutFile`, une `Section`, puis `StrCpy $0` avec une matière encodée.','hypothesis'],
+      ['Le delta est exactement l’arrivée des quatre fichiers NSIS.','insight'],
+      ['Le premier piège est de traiter `Name`, `OutFile` ou `Section` comme une installation réellement exécutée.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Je pars du commentaire NSIS, de la section et de `StrCpy $0`.','insight'],
+      ['Le conteneur est un ZIP AES-256.','observation']
+    ],
+    'day_23/script_analysis_day_23_game_resource_loader':[
+      ['Press Start to Decode porte 1461 réponses en Single, 1495 au Time Trial et 10465 en Mastery.','observation'],
+      ['GDScript ajoute 44 questions au Single, 52 au chrono et 364 dans les sept sets ; les autres réponses gardent leurs familles déjà présentes.','strategy'],
+      ['Chaque wrapper commence par `extends RefCounted`, affecte une constante `DESCRIPTOR_...: String` et retourne cette constante dans un `Dictionary` depuis `build_plan_...`.','hypothesis'],
+      ['La variante Time Trial et les lots Mastery ajoutent `LYR` : le commentaire porte un profil comme `hex_frag_hex`, `b32_b32` ou `rev_b64`, puis le littéral est déroulé en sens inverse.','insight'],
+      ['Le premier piège est de lancer Godot pour lire une constante qui est déjà corrélée statiquement.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Je pars du commentaire GDScript, de la constante `DESCRIPTOR_...: String` et du retour `Dictionary`.','insight'],
+      ['Le manifeste LYR est dans le commentaire, tandis que la constante contient le littéral attribué.','observation']
+    ],
+    'day_24/script_analysis_day_24_jsp_webshell_source':[
+      ['Web of Lies porte 1516 réponses en Single, 1560 au Time Trial et 12480 en Mastery.','observation'],
+      ['JSP ajoute 55 questions au Single, 65 au chrono et 520 dans les huit sets ; les autres réponses restent dans leurs familles précédentes.','strategy'],
+      ['Le commentaire, la directive, la déclaration et l’expression sont visibles séparément.','hypothesis'],
+      ['Le profil est un manifeste : je l’inverse pour appliquer les opérations jusqu’au schéma `v=3`.','insight'],
+      ['Le premier piège est de traiter l’extension `.jsp` comme une preuve de webshell.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Je pars du commentaire JSP fermé, de la directive `page`, de la déclaration `private static final String` et de l’expression inerte.','insight'],
+      ['Le Single possède quatre wrappers et un host JSP supplémentaire.','observation']
+    ],
+    'day_25/script_analysis_day_25_phoenix_stage_chain':[
+      ['Ashes to Assets porte 1571 réponses en Single, 1625 au Time Trial et 14625 en Mastery.','observation'],
+      ['Elixir ajoute 55 questions au Single, 65 au chrono et 585 dans les neuf sets ; les autres réponses restent dans leurs familles précédentes.','strategy'],
+      ['Le commentaire, le binding et le retour de la structure sont visibles séparément.','hypothesis'],
+      ['Le profil est un manifeste : je l’inverse pour appliquer les opérations jusqu’au schéma `v=3`.','insight'],
+      ['Le premier piège est de traiter l’extension `.exs` comme une preuve de webshell.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Je pars du commentaire Elixir fermé, de la binding `descriptor_...` et de l’expression inerte.','insight'],
+      ['Les trois modes ont leurs JSON propres.','observation']
+    ],
+    'day_26/script_analysis_day_26_beam_message_flow':[
+      ['Mixed Signals porte 1615 réponses en Single, 1677 au Time Trial et 16770 en Mastery.','observation'],
+      ['Erlang ajoute 44 questions au Single, 52 au chrono et 520 dans les dix sets ; les autres réponses restent dans leurs familles précédentes.','strategy'],
+      ['Le commentaire, le module, l’export et la fonction retournée sont visibles séparément.','hypothesis'],
+      ['Le profil est un manifeste : je l’inverse pour appliquer les opérations jusqu’au schéma `v=3`.','insight'],
+      ['Le premier piège est de traiter l’extension `.escript` comme une preuve d’exécution BEAM.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Je pars du commentaire Erlang fermé, de `-module(plan_HASH)`, de `-export([build_plan/0])` et de la valeur retournée par `build_plan/0`.','insight'],
+      ['Les trois modes ont leurs JSON propres.','observation']
+    ],
+    'day_27/script_analysis_day_27_docker_build_attribution':[
+      ['FROM Whence It Came porte 1659 réponses en Single, 1659 au Time Trial et 18249 en Mastery.','observation'],
+      ['Dockerfile ajoute 44 questions au Single, 44 au chrono et 484 dans les onze sets ; les autres réponses restent dans leurs familles précédentes.','strategy'],
+      ['Le commentaire, `FROM`, l’ARG et le LABEL sont visibles séparément.','hypothesis'],
+      ['Le profil est un manifeste : je l’inverse pour appliquer les opérations jusqu’au schéma `v=3`.','insight'],
+      ['Le premier piège est de traiter l’extension `.dockerfile` comme une preuve de build Docker.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Je pars du commentaire Dockerfile fermé, de `FROM scratch`, de l’ARG `HUNTRESS_DESCRIPTOR` et du LABEL `huntress.analysis.descriptor`.','insight'],
+      ['Les trois modes ont leurs JSON propres.','observation']
+    ],
+    'day_28/script_analysis_day_28_terraform_cloud_timeline':[
+      ['Out of Order porte 1703 réponses en Single, 1781 au Time Trial et 21372 en Mastery.','observation'],
+      ['Terraform HCL ajoute 44 questions au Single, 52 au chrono et 624 dans les douze sets ; les autres réponses restent dans leurs familles précédentes.','strategy'],
+      ['Le commentaire, le bloc `terraform`, le local et l’output sont visibles séparément. Cette relation est la preuve du transport ; elle ne prouve pas qu’un apply Terraform a été lancé.','hypothesis'],
+      ['Je garde leurs profils LYR, leurs valeurs et leurs champs supplémentaires sans recopier le Single.','insight'],
+      ['Le premier piège est de traiter l’extension `.tf` comme une preuve d’exécution Terraform apply.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Les sources établissent le commentaire fermé, la directive Terraform HCL, le binding Terraform HCL, l’expression inerte, les codecs, les profils LYR, le schéma, les rôles, les techniques, les étapes et les IOC.','insight'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','observation']
+    ],
+    'day_29/script_analysis_day_29_makefile_variant_diff':[
+      ['Make It Make Sense porte 1747 réponses en Single, 1833 au Time Trial et 23829 en Mastery.','observation'],
+      ['Makefile ajoute 44 questions au Single, 52 au chrono et 676 dans les treize sets ; les autres réponses restent dans leurs familles précédentes.','strategy'],
+      ['Le commentaire, la variable, la cible .PHONY et la recette vide sont visibles séparément. Cette relation est la preuve du transport ; elle ne prouve pas qu’une cible a été exécutée.','hypothesis'],
+      ['Je ne décode jamais le commentaire seul. Le PoC retrouve la valeur de HUNTRESS_DESCRIPTOR_<tag>, vérifie qu’elle correspond au commentaire et contrôle la corrélation variable / .PHONY / cible / recette.','insight'],
+      ['Le premier piège est de traiter l’extension .mk comme une preuve d’exécution make.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les dates propres.','validation'],
+      ['Les sources établissent le commentaire fermé, la variable, la cible, la recette vide, les codecs, les profils LYR, le schéma, les rôles, les techniques, les étapes et les IOC.','insight'],
+      ['Je retrouve 1747 réponses en Single, 1833 au chrono et 23829 dans le Mastery.','observation']
+    ],
+    'day_30/script_analysis_day_30_beanshell_jsp_graph':[
+      ['Spill the Beans porte 1802 réponses en Single, 1898 au Time Trial et 26572 en Mastery.','observation'],
+      ['BeanShell ajoute cinq fichiers `.bsh` et JSP cinq enveloppes ; les anciennes familles restent séparées.','strategy'],
+      ['Le commentaire, la chaîne `descriptor_...`, la Map retournée et l’enveloppe JSP sont contrôlés séparément. Cette relation prouve le transport statique ; elle ne prouve pas un interpréteur lancé.','hypothesis'],
+      ['Je défais HEX, Base64, les deux couches ou les fragments, puis je rattache le clair au rôle, au graphe, aux IOC et à l’answer_id courant.','insight'],
+      ['Le piège est de répondre depuis `bsh.Interpreter`, le nom downloader ou l’URL sans relire le champ `role` et le champ `attack`.','false-lead'],
+      ['Les JSON donnent CORRECT pour Single, Time Trial et Mastery, avec `mavi` et leurs heures propres.','validation'],
+      ['Les sources établissent BeanShell, JSP, les codecs, v=3, les profils, les techniques, les étapes et les IOC déclarés.','insight'],
+      ['Je retrouve 1802 réponses en Single, 1898 au chrono et 26572 dans le Mastery, avec les sets conservés.','observation']
+    ],
+    'day_31/script_analysis_day_31_xslt_final_gauntlet':[
+      ['The Full Transform porte 1846 réponses en Single, 1950 au Time Trial et 29250 en Mastery.','observation'],
+      ['XSLT ajoute quatre feuilles `.xsl` et conserve les quinze sets du Mastery ; les familles précédentes restent séparées.','strategy'],
+      ['La racine stylesheet, le template unique et le descriptor littéral sont contrôlés ensemble. Cette relation prouve la donnée XML statique ; elle ne prouve pas une transformation exécutée.','hypothesis'],
+      ['Je compare le commentaire au descriptor émis, je défais HEX, Base64, les deux couches ou les fragments, puis je rattache le clair au graphe et à l’answer_id.','insight'],
+      ['Le piège est de confondre `xsl:template` avec un transformateur lancé ou de prendre l’URL comme preuve de réseau.','false-lead'],
+      ['Les JSON donnent CORRECT pour les trois modes, avec `mavi` et les heures propres de chaque validation.','validation'],
+      ['Les sources établissent la racine XML, la version, les protections DTD/ENTITY, les codecs, v=3, les profils, les techniques et les IOC.','insight'],
+      ['Je retrouve 1846 réponses en Single, 1950 au chrono et 29250 dans le Mastery, sur quinze sets.','observation']
+    ],
+    'day_11/script_analysis_day_11_native_api_semantics':[
+      ['Le contrat porte 811 questions en Single Solve, 811 en Time Trial et 1622 en Mastery.','observation'],
+      ['Je ne transpile pas le TypeScript et je n’appelle aucune fonction native.','strategy'],
+      ['Le nom TypeScript ne donne pas le rôle : le champ `steps` et le verdict `attack` donnent la décision.','false-lead'],
+      ['Le premier décodage doit produire une valeur Base64 lisible, sinon HB64 n’est pas la chaîne annoncée.','hypothesis'],
+      ['Le début 37 36 33 64 me donne des octets ASCII hexadécimaux, pas le clair final.','insight'],
+      ['Le verdict CORRECT ferme le Mastery après les deux sets.','validation'],
+      ['Les quatre codec restent séparés : B64, HEX, HB64 et FRAG.','observation'],
+      ['Je pars du commentaire et de la liaison `const ...: string`, je défais chaque couche, puis je rattache le clair au graphe et au champ demandé.','insight']
     ]
   }};
   function applyHighlights(root,path,locale=lang()){
@@ -203,7 +1152,8 @@
       }
       return false;
     };
-    const explicit=highlightRules[locale]?.[path]||highlightRules.fr?.[path]||[];
+    const exactPath=String(path||'').replace(/\/$/,'');
+    const explicit=highlightRules[locale]?.[path]||highlightRules.fr?.[path]||highlightRules[locale]?.[exactPath]||highlightRules.fr?.[exactPath]||((exactPath.includes('day_11/script_analysis_day_11_native_api_semantics'))?highlightRules.fr['day_11/script_analysis_day_11_native_api_semantics']:[]);
     for(const [textValue,kind] of explicit)wrapExact(textValue,kind);
 
     // New write-ups do not need a hand-maintained list before they receive
@@ -440,6 +1390,10 @@
       const day05ByLane={'warmups':'day_05/warmups_day_05','metadata-forensics':'day_05/metadata_forensics_day_05_chunk_norris','script-analysis':'day_05/script_analysis_day_05_python_carrier_lab','mobile-android':'day_05/mobile_android_day_05_backup_spill','binary-reverse-engineering':'day_05/binary_reverse_engineering_day_05_rust_runtime_shapes'};
       const path=day05ByLane[item.lane];if(path&&day05StructuredFiles[path])return {path,day:5,lane:item.lane,name:item.title,type:'file',hasContent:true,writeup:{url:`./${path}/`}};
     }
+    if(Number(item?.day)===6){
+      const path='day_06/warmups_day_06';
+      if(item.lane==='warmups'&&structuredFiles[path])return {path,day:6,lane:item.lane,name:item.title,type:'file',hasContent:true,writeup:{url:structuredFiles[path]}};
+    }
     if(Number(item?.day)===7){
       const day07ByLane={
         'warmups':'day_07/warmups_day_07',
@@ -510,6 +1464,16 @@
     slot.replaceChildren(highlightLegend());
   }
   function dayChunkKey(day){const value=Number(day);return Number.isInteger(value)?`day_${String(value).padStart(2,'0')}`:String(day||'').toLowerCase()}
+  [2,3,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29].forEach(day=>{
+    const key=`day_${String(day).padStart(2,'0')}/mobile_android_day_${String(day).padStart(2,'0')}`;
+    highlightRules.fr[key]=[
+      ['Je pars de la livraison attribuée et de son empreinte.','strategy'],
+      ['Le Single est démontré manuellement avant le contrôle automatisé.','observation'],
+      ['Chaque set du Mastery conserve son propre answer_id et sa propre provenance.','insight'],
+      ['Le titre du challenge ne remplace jamais la preuve du chemin de données.','false-lead'],
+      ['Le champ est fermé seulement quand la transformation et la validation concordent.','validation']
+    ];
+  });
   const day02StructuredFiles={
     'day_02/warmups_day_02':'./content/2-warmups.json',
     'day_02/metadata_forensics_day_02_looks_can_be_deceiving':'./content/2-metadata-forensics-looks-can-be-deceiving.json',
@@ -527,9 +1491,9 @@
     'day_03/binary_reverse_engineering_day_03_managed_configuration':'./content/3-binary-reverse-engineering-managed-configuration.json',
     'day_04/warmups_day_04':'./content/4-warmups-twoofakind.json',
     'day_04/metadata_forensics_day_04_picture_this':'./content/4-metadata-forensics-picture-this.json',
-    'day_04/mobile_android_day_04_pending_intent_relay':'./content/4-mobile-android-pending-intent-relay.json',
     'day_04/script_analysis_day_04_shell_contrast':'./content/4-script-analysis-shellcontrast.json',
-    'day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints':'./content/4-binary-reverse-engineering-gofish.json'
+    'day_04/binary_reverse_engineering_day_04_go_runtime_fingerprints':'./content/4-binary-reverse-engineering-gofish.json',
+    'day_06/warmups_day_06':'./content/6-warmups-eightisenough.json'
   };
   const structuredPathForItem=item=>{
     if(Number(item?.day)===1&&item?.lane==='script-analysis')return 'day_01/script_analysis_day_01_native_signals';
@@ -565,7 +1529,7 @@
   const day05StructuredFiles={
     'day_05/binary_reverse_engineering_day_05_rust_runtime_shapes':'./content/5-binary-reverse-engineering-rust-runtime-shapes.json',
     'day_05/metadata_forensics_day_05_chunk_norris':'./content/5-metadata-forensics-chunk-norris.json',
-    'day_05/mobile_android_day_05_backup_spill':'./content/5-mobile-android-backup-spill.json',
+    'day_05/mobile_android_day_05_backup_spill':'./day_05/mobile_android_day_05_backup_spill/writeup/content.json',
     'day_05/script_analysis_day_05_python_carrier_lab':'./content/5-script-analysis-python-carrier-lab.json',
     'day_05/warmups_day_05':'./content/5-warmups-bythenumbers.json'
   };
@@ -578,6 +1542,42 @@
   };
   const day02StructuredPromises=new Map();
   const day05StructuredPromises=new Map();
+  const asciiGlyphRows={
+    A:'01110/10001/10001/11111/10001',B:'11110/10001/11110/10001/11110',C:'01111/10000/10000/10000/01111',D:'11110/10001/10001/10001/11110',E:'11111/10000/11110/10000/11111',F:'11111/10000/11110/10000/10000',G:'01111/10000/10111/10001/01111',H:'10001/10001/11111/10001/10001',I:'11111/00100/00100/00100/11111',J:'00111/00010/00010/10010/01100',K:'10001/10010/11100/10010/10001',L:'10000/10000/10000/10000/11111',M:'10001/11011/10101/10001/10001',N:'10001/11001/10101/10011/10001',O:'01110/10001/10001/10001/01110',P:'11110/10001/11110/10000/10000',Q:'01110/10001/10001/10011/01111',R:'11110/10001/11110/10010/10001',S:'01111/10000/01110/00001/11110',T:'11111/00100/00100/00100/00100',U:'10001/10001/10001/10001/01110',V:'10001/10001/10001/01010/00100',W:'10001/10001/10101/11011/10001',X:'10001/01010/00100/01010/10001',Y:'10001/01010/00100/00100/00100',Z:'11111/00010/00100/01000/11111'
+  };
+  const asciiBannerLabel=title=>{
+    const clean=String(title??'WRITEUP').replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim().toUpperCase()||'WRITEUP';
+    const words=clean.split(' ').filter(Boolean).filter(word=>!['A','AN','AND','BY','FOR','OF','THE','TO'].includes(word));
+    let label=(words.length?words:clean.split(' ')).join(' ');
+    if(label.length>16&&words.length>1)label=`${words[0]} ${words[words.length-1]}`;
+    return label.slice(0,16);
+  };
+  const asciiBannerMarkup=(title,day)=>{
+    const label=asciiBannerLabel(title),lines=Array.from({length:5},()=>[]);
+    for(const character of label){
+      if(character===' '){lines.forEach(line=>line.push('   '));continue}
+      const glyph=(asciiGlyphRows[character]||'11111/10001/00100/00000/00100').split('/');
+      glyph.forEach((row,index)=>lines[index].push(row.replace(/0/g,' ').replace(/1/g,'█')+' '));
+    }
+    const columns=label.split('').reduce((total,character)=>total+(character===' '?3:6),0);
+    return `<pre class="banniere ascii-compact ascii-generated" style="--ascii-cols:${columns}" aria-label="${day02Esc(`${day} ${label}`)}">${lines.map(line=>line.join('').replace(/\s+$/,'')).join('\n')}</pre>`;
+  };
+  const ensureGeneratedWriteupHeader=(header,treeNode,item)=>{
+    const path=String(treeNode?.path||''),match=path.match(/^day_(\d+)/),day=Number(match?.[1]||item?.day||0);
+    const normalizeBootSpacing=value=>String(value||'').replace(/(<span\b[^>]*\bclass=["'][^"']*\bligne\b[^"']*["'][^>]*>[\s\S]*?<\/span>)[\r\n\s]+(?=<span\b[^>]*\bclass=["'][^"']*\bligne\b[^"']*["'])/gi,'$1');
+    if(!day)return header;
+    if(day===1)return normalizeBootSpacing(header);
+    const title=String(item?.title||treeNode?.name||`DAY ${String(day).padStart(2,'0')}`),dayLabel=`DAY ${String(day).padStart(2,'0')}`;
+    let result=String(header||'').replace(/<(?:pre|div)\b[^>]*\bclass=["'][^"']*\bbanniere\b[^"']*["'][^>]*>[\s\S]*?<\/(?:pre|div)>/gi,'');
+    result=normalizeBootSpacing(result);
+    if(!/\bclass=["'][^"']*\bboot\b/i.test(result))result=`<pre class="boot" aria-label="Journal de démarrage"><span class="ligne">[    0.000000] vi-loader 2026.11 · ${dayLabel} · ${day02Esc(title)}</span><span class="ligne">[    0.004211] artefacts attribués · lecture statique · aucune exécution</span><span class="ligne">[    0.009872] méthode unique · observations → interprétation → conclusion</span><span class="ligne">[    0.010003] résolution documentée · données et validations rattachées</span></pre>`+result;
+    const banner=asciiBannerMarkup(title,dayLabel),subtitleStart=result.search(/<(?:p|div)\b[^>]*\bclass=["'][^"']*\bsous\b[^"']*["'][^>]*>/i);
+    result=subtitleStart>=0?result.slice(0,subtitleStart)+banner+result.slice(subtitleStart):result+banner;
+    const signature='<p class="signe">writeup par <b>mavi</b> · machine <b>m@vi</b></p>';
+    result=result.replace(/<p\b[^>]*\bclass=["'][^"']*\bsigne\b[^"']*["'][^>]*>[\s\S]*?<\/p>/i,signature);
+    if(!/\bclass=["'][^"']*\bsigne\b/i.test(result))result+=signature;
+    return result;
+  };
   const day02Esc=value=>String(value??'').replace(/\bWSL\b/gi,'Linux').replace(/\bWLS\b/gi,'Linux').replace(/(?:\\\\|\/\/)Linux\.localhost[\\/]kali-linux/gi,'/workspace').replace(/\/mnt\/c/g,'/workspace').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const day02Clean=value=>String(value??'').replace(/\bWSL\b/gi,'Linux').replace(/\bWLS\b/gi,'Linux').replace(/(?:\\\\|\/\/)Linux\.localhost[\\/]kali-linux/gi,'/workspace').replace(/\/mnt\/c/g,'/workspace');
   const day02Command=(command,shell)=>{
@@ -704,7 +1704,9 @@
   }).join('');
   const day02ModeProgressionHtml=data=>day02ModeKeys(data).map((mode,index)=>{const plan=data?.modePlan?.[mode]||{},label=mode==='single_solve'?'01 · SINGLE SOLVE':mode==='time_trial'?'02 · TIME TRIAL':'03 · MASTERY';return `<article class="etape mode-progress"><h3>${label}</h3><p><b>Objectif :</b> ${day02Esc(plan.objective||'Résoudre la variante attribuée à partir de ses octets.')}</p><p><b>Ce qui change :</b> ${day02Esc(plan.change||'Je conserve la méthode précédente et je l’adapte au nouveau contrat.')}</p><p><b>Réponse et validation :</b> ${day02Esc(plan.result||'La réponse calculée reste distincte du verdict historique.')}</p></article>`}).join('');
   const day02HighlightRows=data=>Array.isArray(data?.answerHighlights)?data.answerHighlights:[];
-  const day02HighlightsHtml=data=>{const rows=day02HighlightRows(data);if(!rows.length)return '<p>Les valeurs complètes restent dans les données canoniques ; aucune valeur non démontrée n’est ajoutée dans cette table.</p>';return `<div class="tbl"><table><thead><tr><th>answer_id</th><th>valeur démontrée</th><th>provenance</th></tr></thead><tbody>${rows.map(row=>`<tr><td><code>${day02Esc(row.answerId||row.id||'—')}</code></td><td><code>${day02Esc(row.value||'—')}</code></td><td>${day02Esc(row.source||'octets attribués')}</td></tr>`).join('')}</tbody></table></div>`};
+  const day02HighlightsHtml=data=>{const rows=day02HighlightRows(data);if(!rows.length)return '<p>Les valeurs complètes restent dans les données canoniques ; aucune valeur non démontrée n’est ajoutée.</p>';return `<details class="script answer-list"><summary>${rows.length} valeurs dérivées des octets</summary><ul>${rows.map(row=>`<li><code>${day02Esc(row.answerId||row.id||'—')}</code> = <code>${day02Esc(row.value||'—')}</code><br><span class="mut">${day02Esc(row.source||'octets attribués')}</span></li>`).join('')}</ul></details>`};
+  const day02ArtifactsHtml=data=>{const rows=Array.isArray(data?.artifacts)?data.artifacts:[];if(!rows.length)return '<p>Aucun inventaire d’artefact n’est conservé dans cette fiche.</p>';return `<details class="script"><summary>${rows.length} artefacts et empreintes</summary><ul>${rows.map(row=>`<li><code>${day02Esc(row.name||'—')}</code> · ${day02Esc(row.variant||'mode non précisé')} · ${day02Esc(row.bytes??'—')} octets · SHA-256 <code>${day02Esc(row.sha256||'—')}</code><br><span class="mut">${day02Esc(row.purpose||'artefact attribué')}</span></li>`).join('')}</ul></details>`};
+  const day02ValidationHtml=data=>{const rows=Array.isArray(data?.validation)?data.validation:[data?.validation].filter(Boolean);if(!rows.length)return '<p>Le verdict Game Master n’est pas présent dans les éléments archivés.</p>';return `<details class="script"><summary>${rows.length} validations archivées</summary><ul>${rows.map(row=>`<li><code>${day02Esc(row.mode||'—')}</code> · <strong>${day02Esc(row.result||row.verdict||'—')}</strong> · ${day02Esc(row.validated_at||row.validatedAt||'date non archivée')} · ${day02Esc(row.source||row.method||'verdict archivé')}</li>`).join('')}</ul></details>`};
   const structuredValidation=data=>{
     const rows=Array.isArray(data?.validation)?data.validation:[data?.validation].filter(Boolean);
     if(!rows.length)return '<p>Le verdict Game Master n’est pas présent dans les éléments archivés.</p>';
@@ -989,14 +1991,24 @@
   const day03AnswerHtml=data=>{
     const rows=day03AnswerRows(data);
     if(!rows.length)return '<p class="mut">Les valeurs complètes ne sont pas toutes archivées dans cette fiche. Je conserve donc le contrat des answer_id et je n’invente aucune valeur manquante.</p>';
-    const visible=rows.length>18?[...rows.slice(0,10),...rows.slice(-4)]:rows;
-    const omitted=rows.length-visible.length;
-    return `<div class="tbl"><table><thead><tr><th>answer_id</th><th>valeur extraite</th><th>provenance</th></tr></thead><tbody>${visible.map(row=>`<tr><td><code>${day03Esc(row.id)}</code></td><td><code>${day03Esc(row.value)}</code></td><td>${day03Esc(row.source||'reproduction locale')}</td></tr>`).join('')}</tbody></table></div>${omitted?`<p class="mut">${rows.length} associations sont conservées dans les données structurées ; ${omitted} lignes intermédiaires ne sont pas recopiées ici pour garder la lecture exploitable.</p>`:''}`;
+    const items=rows.map(row=>`<li><code>${day03Esc(row.id)}</code> = <code>${day03Esc(row.value)}</code><br><span class="mut">${day03Esc(row.source||'octets attribués')}</span></li>`).join('');
+    return `<details class="script answer-list"><summary>${rows.length} réponses dérivées des octets</summary><ul>${items}</ul></details>`;
+  };
+  const day03ArtifactsHtml=data=>{
+    const rows=Array.isArray(data?.artifacts)?data.artifacts:[];
+    if(!rows.length)return '<p class="mut">Aucun inventaire d’artefact n’est conservé dans cette fiche.</p>';
+    return `<details class="script"><summary>${rows.length} artefacts et empreintes</summary><ul>${rows.map(row=>`<li><code>${day03Esc(row.name||'—')}</code> · ${day03Esc(row.variant||'mode non précisé')} · ${day03Esc(row.bytes??'—')} octets · SHA-256 <code>${day03Esc(row.sha256||'—')}</code><br><span class="mut">${day03Esc(row.purpose||row.path||'')}</span></li>`).join('')}</ul></details>`;
+  };
+  const day03ValidationHtml=data=>{
+    const source=data?.validation||{};
+    const rows=Array.isArray(source)?source:Object.entries(source).map(([mode,row])=>({...row,mode}));
+    if(!rows.length)return '<p class="mut">Le verdict Game Master n’est pas présent dans les éléments archivés.</p>';
+    return `<details class="script"><summary>${rows.length} validations archivées</summary><ul>${rows.map(row=>`<li><code>${day03Esc(row.mode||'—')}</code> · <strong>${day03Esc(row.result||row.verdict||'—')}</strong> · ${day03Esc(row.validated_at||row.validatedAt||'date non archivée')} · ${day03Esc(row.source||row.method||'trace archivées')}</li>`).join('')}</ul></details>`;
   };
   const day03AnnotationHtml=data=>(Array.isArray(data?.annotations)?data.annotations:[]).slice(0,12).map(row=>`<div class="boite i"><span class="t">${day03Esc(row.title||row.type||'Observation')}</span><p>${day03Esc(row.text||'')}</p></div>`).join('');
   const buildDay03StructuredEntry=(data,path,baseStyle)=>{
     const challenge=data?.challenge||{},title=challenge.title||challenge.name||path.split('/').pop(),summary=challenge.summary||challenge.prompt||'Analyse statique des artefacts attribués.',expert=day03Plain(data?.expertNotes||'Le PoC lit les artefacts, vérifie les garde-fous, extrait les valeurs puis les rattache aux answer_id sans exécuter le contenu.'),personal=day03Plain(data?.personalNotes||'Je sépare l’observation, l’interprétation et la validation.');
-    const shared=`<h2>01 · Questions et contrat de réponse</h2>${day03ContractHtml(data)}<h2>02 · Progression Single Solve → Time Trial → Mastery</h2>${day03ModeProgressionHtml(data)}<h2>03 · Artefacts et premières observations</h2>${structuredArtifacts(data)}<h2>04 · Chaîne de résolution et sorties</h2><p>Avant l’automatisation, je suis la même chaîne : vérifier l’empreinte, identifier le conteneur et les membres utiles, lire les structures attendues, appliquer les contrôles du PoC, puis construire chaque réponse. Les scripts, APK, binaires et fichiers de commande contenus dans les artefacts restent des données ; je ne les exécute pas.</p><div class="boite i"><span class="t">Logique du PoC</span><p>${day03Esc(expert)}</p><p><b>Entrées :</b> artefact attribué et contrat du mode. <b>Lecture :</b> octets, archives et structures en mémoire. <b>Contrôles :</b> formats, tailles, chemins, codecs, doublons, empreintes et association livraison → answer_id. <b>Extraction :</b> décodage, parsing ou analyse des en-têtes. <b>Construction :</b> valeurs normalisées puis routées vers les identifiants exacts.</p></div>${day03CommandBlocks(data)}<h2>05 · Observations, hypothèses et fausses pistes</h2>${day03AnnotationHtml(data)||'<p class="mut">Les observations sont déjà intégrées directement dans les étapes ci-dessus.</p>'}<h2>06 · Valeurs extraites et association avec les answer_id</h2><p>Je ne confonds pas une valeur calculée localement avec un verdict. La valeur ci-dessous reste liée à son identifiant et à sa provenance ; les contrats complets sont conservés dans les données canoniques.</p>${day03AnswerHtml(data)}<h2>07 · Conclusion et validation disponible</h2><p>La réponse finale est construite après l’intégrité, la lecture de la structure, l’extraction et le routage vers le bon <code>answer_id</code>. Les validations historiques restent séparées de la reproduction locale.</p>${structuredValidation(data)}`;
+     const shared=`<h2>01 · Questions et contrat de réponse</h2>${day03ContractHtml(data)}<h2>02 · Progression Single Solve → Time Trial → Mastery</h2>${day03ModeProgressionHtml(data)}<h2>03 · Artefacts et premières observations</h2>${day03ArtifactsHtml(data)}<h2>04 · Chaîne de résolution et sorties</h2><p>Avant l’automatisation, je suis la même chaîne : vérifier l’empreinte, lire le blob, appliquer le codec réellement observé, puis construire chaque réponse sous l’identifiant du mode.</p><div class="boite i"><span class="t">Logique du PoC</span><p>${day03Esc(expert)}</p><p><b>Entrées :</b> artefact attribué et contrat du mode. <b>Lecture :</b> octets et fragments en mémoire. <b>Contrôles :</b> formats, tailles, codecs, empreintes et association livraison → answer_id. <b>Extraction :</b> décodage complet puis dernière ligne non vide. <b>Construction :</b> valeurs normalisées puis routées vers les identifiants exacts.</p></div>${day03CommandBlocks(data)}<h2>05 · Observations, hypothèses et fausses pistes</h2>${day03AnnotationHtml(data)||'<p class="mut">Les observations sont déjà intégrées directement dans les étapes ci-dessus.</p>'}<h2>06 · Valeurs extraites et association avec les answer_id</h2><p>Je ne confonds pas une valeur calculée localement avec un verdict. La valeur ci-dessous reste liée à son identifiant et à sa provenance ; les contrats complets sont conservés dans les données canoniques.</p>${day03AnswerHtml(data)}<h2>07 · Conclusion et validation disponible</h2><p>La réponse finale est construite après l’intégrité, la lecture de la structure, l’extraction et le routage vers le bon <code>answer_id</code>. Les validations historiques restent séparées de l’analyse des blobs.</p>${day03ValidationHtml(data)}`;
     const notes=`<div class="public"><b>[1] MES NOTES</b> · progression personnelle, commandes, sorties et résultat.</div><section class="personal-notes-sequence detailed-notes"><p class="personal-note-intro"><b>Point de départ :</b> ${day03Esc(personal)}</p><p>${day03Esc(summary)}</p>${shared}<div class="personal-note-close"><h5>À retenir</h5><p>Je vérifie d’abord les octets et le contrat, puis je rattache chaque sortie au bon mode et au bon <code>answer_id</code>. Une reproduction locale expliquée n’est pas automatiquement un verdict serveur.</p></div></section>`;
     const expertBody=`<div class="public"><b>[2] EXPERT</b> · méthode statique, données extraites, answer_id et validation.</div><section class="personal-notes-sequence detailed-notes"><p class="personal-note-intro"><b>Lecture experte :</b> ${day03Esc(expert)}</p>${shared}</section>`;
     const header=`<pre class="boot" aria-label="Journal de démarrage"><span class="ligne">[    0.000000] vi-loader 2026.11 · DAY 03 · ${day03Esc(title)}</span><span class="ligne">[    0.004211] artefacts attribués · analyse statique · aucune exécution du contenu</span><span class="ligne">[    0.009872] Single Solve → Time Trial → Mastery · answer_id conservés</span><span class="ligne">[    0.010003] commande → sortie obtenue → interprétation → conclusion</span></pre><pre class="banniere ascii-compact" aria-label="DAY 03">DAY 03 // ${day03Esc(title)}</pre><p class="sous">${day03Esc(summary)}<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up par <b>mavi</b> · Huntress CTF 2026 · archive locale vérifiée</p>`;
@@ -1043,11 +2055,11 @@
       return `<article class="etape"><h3>${day02Esc(String(index+1).padStart(2,'0'))} · étape vérifiable</h3><p><b>Pourquoi cette commande :</b> ${day02Esc(why)}</p><p><b>Ce que fait la commande et ses arguments :</b> elle lit ou analyse les octets sans exécuter le contenu suspect. Les arguments sélectionnent l’artefact, calculent son empreinte ou lancent le PoC d’analyse.</p><pre class="language-bash">${day02Esc(command)}</pre><p class="writeup-command-output-label">SORTIE OBTENUE :</p><pre class="writeup-command-output">${day02Esc(output)}</pre><p class="writeup-command-interpretation"><b>Ce que je retiens :</b> ${day02Esc(meaning)} Cette observation détermine la prochaine étape et reste attachée au même set ou artefact.</p></article>`;
     }).join('');
     const annotationBlocks=annotations.map(row=>`<div class="boite i"><b>${day02Esc(row.title||row.type||'Observation')}</b><p>${day02Esc(row.text||'')}</p></div>`).join('');
-    const answerTable=answers.length?`<h2>Valeurs extraites et association avec les answer_id</h2><p>Je ne mélange pas les livraisons : chaque valeur est affichée avec l’identifiant exact qui doit la recevoir.</p><div class="tbl"><table><thead><tr><th>answer_id</th><th>valeur</th><th>provenance</th></tr></thead><tbody>${answers.map(row=>`<tr><td><code>${day02Esc(row.id)}</code></td><td><code>${day02Esc(row.value)}</code></td><td>${day02Esc(row.source)}</td></tr>`).join('')}</tbody></table></div>`:'<h2>Valeurs extraites et association avec les answer_id</h2><p>Les valeurs complètes ne sont pas toutes archivées dans la fiche ; je garde donc uniquement les valeurs démontrées par les sorties et les éléments canoniques, sans compléter les trous par hypothèse.</p>';
+    const answerTable=answers.length?`<h2>Valeurs extraites et association avec les answer_id</h2><p>Je ne mélange pas les livraisons : chaque valeur reste affichée avec l’identifiant exact qui doit la recevoir.</p><details class="script answer-list"><summary>${answers.length} associations</summary><ul>${answers.map(row=>`<li><code>${day02Esc(row.id)}</code> = <code>${day02Esc(row.value)}</code><br><span class="mut">${day02Esc(row.source||'octets attribués')}</span></li>`).join('')}</ul></details>`:'<h2>Valeurs extraites et association avec les answer_id</h2><p>Les octets et les contrôles sont conservés, mais aucune valeur complète n’est archivée dans cette fiche.</p>';
     const logic=day02Esc(data?.expertNotes||'Le PoC lit les artefacts, vérifie les garde-fous, extrait les valeurs et les relie aux answer_id sans exécuter le contenu.');
     const personal=day02Esc(data?.personalNotes||'Je sépare l’observation, l’interprétation et la validation.');
-    const body=`<section class="personal-notes-sequence detailed-notes"><p class="personal-note-intro"><b>Point de départ :</b> ${day02Esc(challenge.description||challenge.summary||challenge.prompt||'Je pars des données réellement attribuées et je sépare observation, interprétation et conclusion.')}</p><h2>01 · Questions, formats et contrat de réponse</h2>${day02ContractHtml(data)||'<p>Le contrat détaillé n’est pas archivé pour cette variante.</p>'}<h2>02 · Progression Single Solve → Time Trial → Mastery</h2>${day02ModeProgressionHtml(data)||'<p>Les modes disponibles ne sont pas détaillés dans les données canoniques.</p>'}<h2>03 · Artefacts et premières observations</h2>${structuredArtifacts(data)}<h2>04 · Chaîne de résolution manuelle</h2><p>Avant l’automatisation, je vérifie le conteneur, les membres utiles, la représentation attendue et les garde-fous du PoC. Le script d’analyse est distingué des scripts, APK ou binaires contenus dans les artefacts.</p><div class="boite i"><b>Logique du script / PoC</b><p>${logic}</p><p><b>Entrées :</b> artefacts attribués et contrat du mode. <b>Lecture :</b> ouverture bornée des archives et lecture statique des octets. <b>Contrôles :</b> tailles, chemins, formats, doublons et correspondance artefact/answer_id lorsqu’elle est prévue. <b>Extraction :</b> décodage, parsing ou analyse des structures attendues. <b>Construction :</b> valeurs normalisées puis routées vers les identifiants exacts.</p></div>${commandBlocks||'<p>Aucune commande détaillée n’est archivée pour cette fiche.</p>'}<h2>05 · Observations, hypothèses et fausses pistes</h2>${annotationBlocks||'<p>Les annotations détaillées sont absentes de cette fiche structurée.</p>'}<h2>06 · Valeurs démontrées</h2>${day02HighlightsHtml(data)}${answerTable}<h2>07 · Conclusion et validation</h2><p>La réponse finale est construite après les contrôles précédents, sans exécuter les contenus suspects et sans mélanger les livraisons. Une valeur calculée localement n’est pas présentée comme un verdict : la validation archivée reste séparée.</p>${structuredValidation(data)}<div class="personal-note-close"><h5>À retenir</h5><p>${personal}</p></div></section>`;
-    const expert=`<section class="personal-notes-sequence detailed-notes"><p class="personal-note-intro"><b>Lecture experte :</b> ${day02Esc(challenge.summary||challenge.prompt||'Analyse statique des artefacts attribués.')}</p><h2>Contrat exact par mode</h2>${day02ContractHtml(data)}<h2>Progression de résolution</h2>${day02ModeProgressionHtml(data)}<h2>Inventaire des artefacts</h2>${structuredArtifacts(data)}<h2>Chaîne technique et garde-fous</h2><div class="boite i"><p>${logic}</p><p>Je distingue les données suspectes du code d’analyse : aucune installation ni exécution du contenu n’est nécessaire pour produire les valeurs démontrées.</p></div>${commandBlocks}<h2>Réponses démontrées</h2>${day02HighlightsHtml(data)}${structuredValidation(data)}</section>`;
+    const body=`<section class="personal-notes-sequence detailed-notes"><p class="personal-note-intro"><b>Point de départ :</b> ${day02Esc(challenge.description||challenge.summary||challenge.prompt||'Je pars des données réellement attribuées et je sépare observation, interprétation et conclusion.')}</p><h2>01 · Questions, formats et contrat de réponse</h2>${day02ContractHtml(data)||'<p>Le contrat détaillé n’est pas archivé pour cette variante.</p>'}<h2>02 · Progression Single Solve → Time Trial → Mastery</h2>${day02ModeProgressionHtml(data)||'<p>Les modes disponibles ne sont pas détaillés dans les données canoniques.</p>'}<h2>03 · Artefacts et premières observations</h2>${day02ArtifactsHtml(data)}<h2>04 · Chaîne de résolution manuelle</h2><p>Avant l’automatisation, je vérifie le conteneur, les membres utiles, la représentation attendue et les garde-fous du PoC. Le script d’analyse est distingué des données décodées.</p><div class="boite i"><b>Logique du script / PoC</b><p>${logic}</p><p><b>Entrées :</b> artefact attribué et contrat du mode. <b>Lecture :</b> octets et fragments. <b>Contrôles :</b> tailles, codecs, empreintes et correspondance livraison/answer_id. <b>Extraction :</b> décodage complet puis dernière ligne non vide. <b>Construction :</b> valeurs normalisées puis routées vers les identifiants exacts.</p></div>${commandBlocks||'<p>Aucune commande détaillée n’est archivée pour cette fiche.</p>'}<h2>05 · Observations, hypothèses et fausses pistes</h2>${annotationBlocks||'<p>Les annotations détaillées sont absentes de cette fiche structurée.</p>'}<h2>06 · Valeurs démontrées</h2>${day02HighlightsHtml(data)}${answerTable}<h2>07 · Conclusion et validation</h2><p>La réponse finale est construite après l’intégrité, la lecture de la structure, l’extraction et le routage. Une valeur calculée localement n’est pas présentée comme un verdict : la validation archivée reste séparée.</p>${day02ValidationHtml(data)}<div class="personal-note-close"><h5>À retenir</h5><p>${personal}</p></div></section>`;
+    const expert=`<section class="personal-notes-sequence detailed-notes"><p class="personal-note-intro"><b>Lecture experte :</b> ${day02Esc(challenge.summary||challenge.prompt||'Analyse des octets attribués.')}</p><h2>Contrat exact par mode</h2>${day02ContractHtml(data)}<h2>Progression de résolution</h2>${day02ModeProgressionHtml(data)}<h2>Inventaire des artefacts</h2>${day02ArtifactsHtml(data)}<h2>Chaîne technique et garde-fous</h2><div class="boite i"><p>${logic}</p><p>Je garde la transformation, le message complet, la ligne finale et le routage séparés.</p></div>${commandBlocks}<h2>Réponses démontrées</h2>${day02HighlightsHtml(data)}${day02ValidationHtml(data)}</section>`;
     const header=`<div class="boot"><span class="ligne">[DAY 02] ${day02Esc(title)}</span><span class="ligne">source: artefacts attribués · analyse statique · sorties conservées</span></div><pre class="banniere ascii-compact">DAY 02 // ${day02Esc(title)}</pre><div class="sous">${day02Esc(challenge.summary||'Write-up construit à partir des données attribuées et des sorties conservées.')}</div>`;
     return {source:'content-index-day02-structured',style:'',header,modes:{expert,notes:body},personalNotes:body,localized:{fr:{modes:{expert,notes:body},personalNotes:body},en:{modes:{expert,notes:body},personalNotes:body},pt:{modes:{expert,notes:body},personalNotes:body}}};
   };
@@ -1329,14 +2341,34 @@
     host.querySelectorAll('pre.code-highlighted').forEach(annotateCodeBlockSemantics);
     relabelScriptBlocks(host,context);
   }
+  const generatedBannerOnlyHeader=(treeNode,item)=>{
+    const day=Number(item?.day||String(treeNode?.path||'').match(/^day_(\d+)/)?.[1]||0),dayLabel=`DAY ${String(day).padStart(2,'0')}`;
+    const title=String(item?.title||treeNode?.name||dayLabel),laneText=lane(treeNode?.lane||item?.lane||'');
+    const boot=`<pre class="boot" aria-label="Journal de démarrage"><span class="ligne">[    0.000000] vi-loader 2026.11 · ${dayLabel} · ${day02Esc(title)}</span><span class="ligne">[    0.004211] catalogue · lane : ${day02Esc(laneText)}</span><span class="ligne">[    0.009872] template ASCII commun · challenge sélectionné</span><span class="ligne">[    0.010003] write-up détaillé · en préparation</span></pre>`;
+    const subtitle=`<p class="sous">Huntress CTF 2026 · ${dayLabel} · ${day02Esc(laneText)} · ${day02Esc(title)} · template visuel prêt, contenu détaillé à venir.</p>`;
+    return boot+asciiBannerMarkup(title,dayLabel)+subtitle+'<p class="signe">writeup par <b>mavi</b> · machine <b>m@vi</b></p>';
+  };
+  function attachWriteupMatrix(canvas,sourceHeader,host){
+    const ctx=canvas.getContext?.('2d');let frame=0,stopped=false;if(!ctx)return;
+    const chars='アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF#$%&*+<>=',size=14;let cols=[],width=0,height=0;
+    const resize=()=>{const rect=sourceHeader.getBoundingClientRect();width=canvas.width=Math.max(1,Math.floor(rect.width));height=canvas.height=Math.max(1,Math.floor(rect.height));cols=Array.from({length:Math.ceil(width/size)},()=>Math.random()*-height/size);ctx.fillStyle='#000';ctx.fillRect(0,0,width,height)};
+    const step=()=>{ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(0,0,width,height);ctx.font=`${size}px monospace`;cols.forEach((col,index)=>{const y=col*size;ctx.fillStyle=Math.random()<.04?'#d6ffe0':'#00ff41';ctx.fillText(chars.charAt(Math.floor(Math.random()*chars.length)),index*size,y);cols[index]=y>height&&Math.random()>.975?0:col+1})};
+    const reduced=window.matchMedia?.('(prefers-reduced-motion:reduce)').matches,start=()=>{if(stopped)return;resize();if(reduced){for(let i=0;i<60;i++)step()}else{let last=0;const loop=time=>{if(stopped)return;if(time-last>55){step();last=time}frame=requestAnimationFrame(loop)};frame=requestAnimationFrame(loop)}};requestAnimationFrame(start);window.addEventListener('resize',resize);host.__stopWriteupAnimation=()=>{stopped=true;cancelAnimationFrame(frame);window.removeEventListener('resize',resize)};
+  }
+  function renderGeneratedBannerOnly(treeNode,item){
+    const theme=laneColors[treeNode?.lane||item?.lane]||laneColors['binary-reverse-engineering'],host=document.createElement('div');host.className='writeup-embedded-host writeup-embedded writeup-banner-only';host.style.setProperty('--challenge-accent',theme.hex);host.style.setProperty('--challenge-accent-rgb',theme.rgb);
+    const canvas=document.createElement('canvas');canvas.id='pluie';canvas.setAttribute('aria-hidden','true');const sourceHeader=document.createElement('header');sourceHeader.className='writeup-source-header';sourceHeader.append(canvas);const tete=document.createElement('div');tete.className='tete';tete.innerHTML=generatedBannerOnlyHeader(treeNode,item);sourceHeader.append(tete);host.append(sourceHeader);attachWriteupMatrix(canvas,sourceHeader,host);return host;
+  }
   function renderEmbeddedWriteup(treeNode,item){
     const entry=writeupContent?.entries?.[treeNode?.path]||(window.MaviWriteupOverrides?.[treeNode?.path]?{source:'writeup-day07-override.js',style:'',modes:{notes:'',expert:''}}:null);if(!entry?.modes)return null;
     const localized=entry.localized?.[lang()]||{};
     const override=window.MaviWriteupOverrides?.[treeNode?.path]?.[lang()]||((entry?.source||'').includes('writeup_a_little_based')?window.MaviWriteupOverrides?.['day_01/warmups_day_01']?.[lang()]||{}:{});
-    const embeddedHeader=override.header||localized.header||entry.header;
+    const rawEmbeddedHeader=override.header||localized.header||entry.header;
+    const embeddedHeader=ensureGeneratedWriteupHeader(rawEmbeddedHeader,treeNode,item);
     const embeddedModes=override.modes||(Object.keys(localized.modes||{}).length?localized.modes:entry.modes)||{};const challengeSlug=safeId(item?.title||treeNode?.name||'writeup');
-    const theme=laneColors[treeNode?.lane]||laneColors['binary-reverse-engineering'];const host=document.createElement('div');host.className='writeup-embedded-host writeup-embedded';host.style.setProperty('--challenge-accent',theme.hex);host.style.setProperty('--challenge-accent-rgb',theme.rgb);const style=document.createElement('style');style.textContent=`${scopeWriteupCss(entry.style)}\n.writeup-embedded{--bg:#070c07;--bg2:#0a120a;--bg3:#101c10;--trait:#223729;--trait2:#355039;--fg:#e8f0e8;--fg2:#c7d5c9;--fg3:#a9beac;--acc:var(--challenge-accent,#a8f078);--neon:#00ff41;background:var(--bg);color:var(--fg);font:15.5px/1.62 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;color-scheme:dark;overflow:hidden}.writeup-embedded .writeup-source-header{background:#000}.writeup-embedded .writeup-source-header .tete{max-width:none;margin:0;padding:24px 16px 20px}.writeup-embedded .writeup-source-header .boot{margin:0 0 12px;font-size:12px;line-height:1.22;white-space:normal}.writeup-embedded .writeup-source-header .boot .ligne{display:block;white-space:pre;opacity:1;animation:none}.writeup-embedded .writeup-source-header .banniere.ascii-compact{font-size:clamp(5px,1.05vw,11px);line-height:1.08}.writeup-embedded .writeup-source-header .curseur{animation:none}.writeup-embedded pre,.writeup-embedded .win pre,.writeup-embedded .ligne-cmd,.writeup-embedded details.script pre{background:#000!important}.writeup-embedded .mode{display:none}.writeup-embedded .mode.on{display:block;animation:writeup-mode-in .2s ease-out both}.writeup-embedded main{width:100%;max-width:none;margin:0;padding:8px 16px 54px}.writeup-embedded .menu{position:sticky;top:0;z-index:3;background:rgba(7,12,7,.97);border-bottom:1px solid #355039;box-shadow:0 8px 18px rgba(0,0,0,.28)}.writeup-embedded .menu-in{width:100%;max-width:none;margin:0;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:12px 16px}.writeup-embedded .menu .invite{display:block;min-width:0;max-width:100%;flex:1 1 auto;padding:7px 10px;border:1px solid #304b36;background:#030803;color:#dce9de;font:12px/1.2 "IBM Plex Mono",ui-monospace,monospace;white-space:nowrap;overflow-x:auto;letter-spacing:.01em}.writeup-embedded .menu .invite .prompt-frame{color:#b8c8be}.writeup-embedded .menu .invite .prompt-user,.writeup-embedded .menu .invite .prompt-host{color:#a8f078}.writeup-embedded .menu .invite .prompt-at,.writeup-embedded .menu .invite .prompt-path{color:#7fdcff}.writeup-embedded .menu .invite .prompt-arrow{color:#ffb000}.writeup-embedded .menu .invite .prompt-command-exe{color:#f1f4ef}.writeup-embedded .menu .invite .prompt-command-challenge{color:#a8f078}.writeup-embedded .menu .invite .prompt-command-flag{color:#7fdcff}.writeup-embedded .menu .invite .prompt-command-mode{color:#ffb000;font-weight:600}.writeup-embedded .menu button{min-width:92px;min-height:44px;padding:7px 13px;border:1px solid #355039;border-radius:2px;background:#0a120a;color:#dce9de;font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.02em;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,box-shadow .18s,transform .18s}.writeup-embedded .menu button[data-mode=notes]{border-color:#126b68;color:#8efff2}.writeup-embedded .menu button[data-mode=medias]{border-color:#6e7d2a;color:#dfff73}.writeup-embedded .menu button[data-mode=cyber]{border-color:#2c7952;color:#9dffc5}.writeup-embedded .menu button:hover{border-color:var(--challenge-accent);background:#142514;color:#fff}.writeup-embedded .menu button:active{transform:translateY(1px)}.writeup-embedded .menu button:focus-visible{outline:2px solid #fff;outline-offset:3px}.writeup-embedded .menu button[aria-selected=true]{background:var(--challenge-accent);border-color:var(--challenge-accent);color:#071107;box-shadow:0 0 0 1px var(--challenge-accent),0 0 18px rgba(var(--challenge-accent-rgb),.32)}.writeup-embedded .menu button[data-mode=notes][aria-selected=true]{background:#00e5d4;border-color:#00e5d4;box-shadow:0 0 0 1px #00e5d4,0 0 18px rgba(0,229,212,.28)}.writeup-embedded .menu button[data-mode=medias][aria-selected=true]{background:#c8ff4d;border-color:#c8ff4d;box-shadow:0 0 0 1px #c8ff4d,0 0 18px rgba(200,255,77,.25)}.writeup-embedded .menu button[data-mode=cyber][aria-selected=true]{background:#78ff9d;border-color:#78ff9d;box-shadow:0 0 0 1px #78ff9d,0 0 18px rgba(120,255,157,.25)}@keyframes writeup-mode-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@media(max-width:650px){.writeup-embedded .menu .invite{font-size:11px}}@media(prefers-reduced-motion:reduce){.writeup-embedded .mode.on{animation:none}}`;
-    host.append(style);const shell=host;const canvas=document.createElement('canvas');canvas.id='pluie';canvas.setAttribute('aria-hidden','true');const sourceHeader=document.createElement('header');sourceHeader.className='writeup-source-header';sourceHeader.append(canvas);const tete=document.createElement('div');tete.className='tete';tete.innerHTML=embeddedHeader||'';sourceHeader.append(tete);shell.append(sourceHeader);const nav=document.createElement('nav');nav.className='menu';nav.setAttribute('aria-label',t('writeupTitle'));const navIn=document.createElement('div');navIn.className='menu-in';navIn.setAttribute('role','tablist');const invite=document.createElement('span');invite.className='invite';invite.innerHTML=`<span class="prompt-frame">┌──(</span><span class="prompt-user">root</span><span class="prompt-at">㉿</span><span class="prompt-host">vi</span><span class="prompt-frame">)-[</span><span class="prompt-path">~/huntress_2026/writeups/</span><span class="prompt-frame">]</span> <span class="prompt-arrow">└─#</span> <span class="prompt-command-exe">./read-writeup</span> <span class="prompt-command-challenge">${challengeSlug}</span> <span class="prompt-command-flag">--mode</span> <span class="prompt-command-mode">expert</span>`;navIn.append(invite);const updatePrompt=mode=>{const command=invite.querySelector('.prompt-command-mode');if(command)command.textContent=mode};
+    const theme=laneColors[treeNode?.lane]||laneColors['binary-reverse-engineering'];const host=document.createElement('div');host.className='writeup-embedded-host writeup-embedded';host.style.setProperty('--challenge-accent',theme.hex);host.style.setProperty('--challenge-accent-rgb',theme.rgb);const style=document.createElement('style');style.textContent=`${scopeWriteupCss(entry.style)}\n.writeup-embedded{--bg:#070c07;--bg2:#0a120a;--bg3:#101c10;--trait:#223729;--trait2:#355039;--fg:#e8f0e8;--fg2:#c7d5c9;--fg3:#a9beac;--acc:var(--challenge-accent,#a8f078);--neon:#00ff41;background:var(--bg);color:var(--fg);font:15.5px/1.62 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;color-scheme:dark;overflow:hidden}.writeup-embedded .writeup-source-header{background:#000}.writeup-embedded .writeup-source-header .tete{max-width:none;margin:0;padding:24px 16px 20px}.writeup-embedded .writeup-source-header .boot{margin:0 0 12px;font-size:12px;line-height:1.22;white-space:normal}.writeup-embedded .writeup-source-header .boot .ligne{display:block;white-space:pre;opacity:1;animation:none}.writeup-embedded .writeup-source-header .banniere.ascii-compact{font-size:clamp(5px,1.05vw,11px);line-height:1.08}.writeup-embedded .writeup-source-header .curseur{animation:none}.writeup-embedded pre,.writeup-embedded .win pre,.writeup-embedded .ligne-cmd,.writeup-embedded details.script pre{background:#000!important}.writeup-embedded .mode{display:none}.writeup-embedded .mode.on{display:block;animation:writeup-mode-in .2s ease-out both}.writeup-embedded main{width:100%;max-width:none;margin:0;padding:8px 16px 54px}.writeup-embedded .menu{position:sticky;top:0;z-index:3;background:rgba(7,12,7,.97);border-bottom:1px solid #355039;box-shadow:0 8px 18px rgba(0,0,0,.28)}.writeup-embedded .menu-in{width:100%;max-width:none;margin:0;display:flex;flex-wrap:nowrap;align-items:center;gap:10px;padding:12px 16px}.writeup-embedded .menu .invite{display:block;min-width:0;max-width:100%;flex:1 1 auto;padding:7px 10px;border:1px solid #304b36;background:#030803;color:#dce9de;font:12px/1.2 "IBM Plex Mono",ui-monospace,monospace;white-space:normal;overflow-x:hidden;overflow-wrap:anywhere;letter-spacing:.01em}.writeup-embedded .menu .invite .prompt-frame{color:#b8c8be}.writeup-embedded .menu .invite .prompt-user,.writeup-embedded .menu .invite .prompt-host{color:#a8f078}.writeup-embedded .menu .invite .prompt-at,.writeup-embedded .menu .invite .prompt-path{color:#7fdcff}.writeup-embedded .menu .invite .prompt-arrow{color:#ffb000}.writeup-embedded .menu .invite .prompt-command-exe{color:#f1f4ef}.writeup-embedded .menu .invite .prompt-command-challenge{color:#a8f078}.writeup-embedded .menu .invite .prompt-command-flag{color:#7fdcff}.writeup-embedded .menu .invite .prompt-command-mode{color:#ffb000;font-weight:600}.writeup-embedded .menu button{min-width:92px;min-height:44px;padding:7px 13px;border:1px solid #355039;border-radius:2px;background:#0a120a;color:#dce9de;font:600 12px/1.2 "IBM Plex Mono",monospace;letter-spacing:.02em;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,box-shadow .18s,transform .18s}.writeup-embedded .menu button[data-mode=notes]{border-color:#126b68;color:#8efff2}.writeup-embedded .menu button[data-mode=medias]{border-color:#6e7d2a;color:#dfff73}.writeup-embedded .menu button[data-mode=cyber]{border-color:#2c7952;color:#9dffc5}.writeup-embedded .menu button:hover{border-color:var(--challenge-accent);background:#142514;color:#fff}.writeup-embedded .menu button:active{transform:translateY(1px)}.writeup-embedded .menu button:focus-visible{outline:2px solid #fff;outline-offset:3px}.writeup-embedded .menu button[aria-selected=true]{background:var(--challenge-accent);border-color:var(--challenge-accent);color:#071107;box-shadow:0 0 0 1px var(--challenge-accent),0 0 18px rgba(var(--challenge-accent-rgb),.32)}.writeup-embedded .menu button[data-mode=notes][aria-selected=true]{background:#00e5d4;border-color:#00e5d4;box-shadow:0 0 0 1px #00e5d4,0 0 18px rgba(0,229,212,.28)}.writeup-embedded .menu button[data-mode=medias][aria-selected=true]{background:#c8ff4d;border-color:#c8ff4d;box-shadow:0 0 0 1px #c8ff4d,0 0 18px rgba(200,255,77,.25)}.writeup-embedded .menu button[data-mode=cyber][aria-selected=true]{background:#78ff9d;border-color:#78ff9d;box-shadow:0 0 0 1px #78ff9d,0 0 18px rgba(120,255,157,.25)}@keyframes writeup-mode-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}@media(max-width:650px){.writeup-embedded .menu .invite{font-size:11px}}@media(prefers-reduced-motion:reduce){.writeup-embedded .mode.on{animation:none}}`;
+    style.textContent+='\n.writeup-embedded .mode table{min-width:100%}.writeup-embedded .mode table th,.writeup-embedded .mode table td{min-width:80px}.writeup-embedded .mode .tbl,.writeup-embedded .mode .table-scroll,.writeup-embedded .mode details{max-width:100%;overflow-x:auto}.writeup-embedded .mode details>summary{color:#7fdcff!important}';
+    host.append(style);const shell=host;const canvas=document.createElement('canvas');canvas.id='pluie';canvas.setAttribute('aria-hidden','true');const sourceHeader=document.createElement('header');sourceHeader.className='writeup-source-header';sourceHeader.append(canvas);const tete=document.createElement('div');tete.className='tete';tete.innerHTML=embeddedHeader||'';sourceHeader.append(tete);shell.append(sourceHeader);const nav=document.createElement('nav');nav.className='menu';nav.setAttribute('aria-label',t('writeupTitle'));const navIn=document.createElement('div');navIn.className='menu-in';navIn.setAttribute('role','tablist');const invite=document.createElement('span');invite.className='invite';invite.innerHTML=`<span class="prompt-user">m@vi</span><span class="prompt-arrow">:$</span> <span class="prompt-command-exe">./read-writeup</span> <span class="prompt-command-challenge">${challengeSlug}</span> <span class="prompt-command-flag">--mode</span> <span class="prompt-command-mode">expert</span>`;navIn.append(invite);const updatePrompt=mode=>{const command=invite.querySelector('.prompt-command-mode');if(command)command.textContent=mode};
     const sha1Full=treeNode?.path==='day_30/binary_reverse_engineering_day_30_sha1_hulud';
     const availableModes=['expert','notes','medias','cyber'].filter(mode=>embeddedModes[mode]);
     const modes=sha1Full?['expert','notes','medias','cyber'].filter(mode=>embeddedModes[mode]):(availableModes.length?availableModes:['notes']);
@@ -1345,7 +2377,7 @@
     const activate=(mode,moveFocus=false)=>{const index=modes.indexOf(mode);if(index<0)return;buttons.forEach((button,i)=>{const active=i===index;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1});panels.forEach((panel,i)=>{const active=i===index;panel.classList.toggle('on',active);panel.setAttribute('aria-hidden',String(!active))});updatePrompt(mode);if(moveFocus)buttons[index].focus()};
     modes.forEach((mode,index)=>{const button=document.createElement('button');button.type='button';button.setAttribute('role','tab');button.id=`embedded-writeup-tab-${mode}`;button.dataset.mode=mode;button.setAttribute('aria-controls',`embedded-writeup-panel-${mode}`);button.innerHTML=`<span class="k">[${index+1}]</span> ${labels[index]}`;button.addEventListener('click',()=>activate(mode));button.addEventListener('keydown',event=>{const next=event.key==='ArrowRight'?((index+1)%modes.length):event.key==='ArrowLeft'?((index+modes.length-1)%modes.length):event.key==='Home'?0:event.key==='End'?modes.length-1:null;if(next===null)return;event.preventDefault();activate(modes[next],true)});buttons.push(button);navIn.append(button)});nav.append(navIn);shell.append(nav);
     const main=document.createElement('main');modes.forEach((mode,index)=>{const panel=document.createElement('section');panel.className=`mode${index===0?' on':''}`;panel.dataset.mode=mode;panel.id=`embedded-writeup-panel-${mode}`;panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',`embedded-writeup-tab-${mode}`);panel.setAttribute('aria-hidden',String(index!==0));const appendix=override.appendModes?.[mode]||override.appendModes?.all||'';panel.innerHTML=(embeddedModes[mode]||'')+appendix;window.MaviWriteupCommandOutputs?.[treeNode?.path]?.(panel,mode,lang());panels.push(panel);main.append(panel)});shell.append(main);highlightWriteup(main,`${challengeSlug} ${treeNode?.path||''}`);activate(modes.includes('expert')?'expert':modes[0]);
-    const ctx=canvas.getContext?.('2d');let frame=0,stopped=false;if(ctx){const chars='アイウエオカキクケコサシスセソタチツテトナニヌネノ0123456789ABCDEF#$%&*+<>=';const size=14;let cols=[],width=0,height=0;const resize=()=>{const rect=sourceHeader.getBoundingClientRect();width=canvas.width=Math.max(1,Math.floor(rect.width));height=canvas.height=Math.max(1,Math.floor(rect.height));cols=Array.from({length:Math.ceil(width/size)},()=>Math.random()*-height/size);ctx.fillStyle='#000';ctx.fillRect(0,0,width,height)};const step=()=>{ctx.fillStyle='rgba(0,0,0,.08)';ctx.fillRect(0,0,width,height);ctx.font=`${size}px monospace`;cols.forEach((col,index)=>{const y=col*size;ctx.fillStyle=Math.random()<.04?'#d6ffe0':'#00ff41';ctx.fillText(chars.charAt(Math.floor(Math.random()*chars.length)),index*size,y);cols[index]=y>height&&Math.random()>.975?0:col+1})};const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const start=()=>{if(stopped)return;resize();if(reduced){for(let i=0;i<60;i++)step()}else{let last=0;const loop=time=>{if(stopped)return;if(time-last>55){step();last=time}frame=requestAnimationFrame(loop)};frame=requestAnimationFrame(loop)}};requestAnimationFrame(start);window.addEventListener('resize',resize);host.__stopWriteupAnimation=()=>{stopped=true;cancelAnimationFrame(frame);window.removeEventListener('resize',resize)}}return host;
+     attachWriteupMatrix(canvas,sourceHeader,host);return host;
   }
   function renderWriteupToc(host,nav){
     if(!host||!nav)return;normalizeEmbeddedChrome(host);nav.replaceChildren();const full=Boolean(host.querySelector('.mode[data-mode="medias"]'));const labels=lang()==='fr'?{expert:'Expert',notes:'Mes notes',medias:'Médias',cyber:'Site cyber'}:lang()==='pt'?{expert:'Expert',notes:'As minhas notas',medias:'Media',cyber:'Site cyber'}:{expert:'Expert',notes:'My notes',medias:'Media',cyber:'Cyber site'};let count=0;
@@ -1371,8 +2403,8 @@
     const modeLabels={single_solve:lang()==='fr'?'Single Solve':lang()==='pt'?'Single Solve':'Single Solve',time_trial:t('timeTrial'),mastery:t('mastery')};
     const resultTitle=lang()==='fr'?'Résultats du défi':lang()==='pt'?'Resultados do desafio':'Challenge results';const resultSection=sectionHeading(resultTitle,t('source'),'detail-hof');const resultTable=document.createElement('table');resultTable.className='field-data-table';resultTable.innerHTML=`<thead><tr><th>${lang()==='fr'?'Mode':lang()==='pt'?'Modo':'Mode'}</th><th>${lang()==='fr'?'Points':lang()==='pt'?'Pontos':'Points'}</th><th>${lang()==='fr'?'Temps':lang()==='pt'?'Tempo':'Time'}</th><th>${lang()==='fr'?'Rang':lang()==='pt'?'Classificação':'Rank'}</th></tr></thead>`;const resultBody=document.createElement('tbody');for(const mode of ['single_solve','time_trial','mastery']){const solves=item.records.filter(record=>record.mode===mode),timeRecord=mode==='single_solve'?null:item.personalTimes.find(record=>record.mode===mode),pointRank=solves.find(record=>record.rank!=null),score=solves.reduce((sum,record)=>sum+record.points,0),rankText=mode==='single_solve'?(pointRank?`#${fmt(pointRank.rank)} · ${fmt(pointRank.rankTotal)}`:'—'):timeRecord?`#${fmt(timeRecord.rank)}${pointRank?` · #${fmt(pointRank.rank)} · ${fmt(pointRank.rankTotal)}`:''}`:pointRank?`#${fmt(pointRank.rank)} · ${fmt(pointRank.rankTotal)}`:'—',tr=document.createElement('tr');for(const value of [modeLabels[mode],solves.length?`${fmt(score)} pts`:'—',timeRecord?duration(timeRecord.elapsed_ms):'—',rankText]){const td=document.createElement('td');td.textContent=value;tr.append(td)}resultBody.append(tr)}resultTable.append(resultBody);resultSection.append(resultTable);const rankLegend=document.createElement('p');rankLegend.className='detail-rank-legend';rankLegend.textContent=lang()==='fr'?'Rang simple : place lors de la validation · premier rang : Hall of Fame du chrono, second : rang de validation.':lang()==='pt'?'Primeiro lugar: Hall of Fame do tempo; segundo: posição no momento da validação.':'First rank: time Hall of Fame; second: placement when the solve was recorded.';resultSection.append(rankLegend);root.append(resultSection);
     const solveSection=sectionHeading(lang()==='fr'?'Solve records':lang()==='pt'?'Registos de validação':'Solve records',`${fmt(item.records.length)} ${t('total')}`,'detail-solves');const list=document.createElement('ol');list.className='detail-solves';for(const solve of item.records){const li=document.createElement('li'),date=document.createElement('time');date.dateTime=solve.at||'';date.textContent=localizedDate(solve.at);const points=document.createElement('strong');points.textContent=`+${fmt(solve.points)} pts`;const total=document.createElement('small');total.textContent=`${modeLabels[solve.mode]||''} · ${fmt(solve.cumulative)} ${t('pointsTitle')}${solve.rank!=null?` · #${fmt(solve.rank)} · ${fmt(solve.rankTotal)}`:''}`;li.append(date,points,total);list.append(li)}solveSection.append(list);root.append(solveSection);
-    const walkthrough=sectionHeading(lang()==='fr'?'Comment je l’ai résolu':lang()==='pt'?'Como resolvi':'How we solved it',treeNode?.writeup?.url?'HTML · Mavi':t('pending'),'detail-walkthrough');if(treeNode?.writeup?.url){const embedded=renderEmbeddedWriteup(treeNode,item);if(embedded){walkthrough.classList.add('detail-writeup-section');walkthrough.append(embedded);root.append(walkthrough);renderWriteupToc(embedded,writeupSectionToc)}else{const loading=document.createElement('p');loading.className='detail-loading';loading.textContent=lang()==='fr'?'Chargement du writeup…':lang()==='pt'?'A carregar o writeup…':'Loading write-up…';walkthrough.append(loading);root.append(walkthrough)}}else{const walk=document.createElement('div');walk.className='detail-notes';walk.textContent=unavailable;walkthrough.append(walk);root.append(walkthrough)}
-    const notesEntry=writeupContent?.entries?.[treeNode?.path]||{};const personalOverride=window.MaviWriteupOverrides?.[treeNode?.path]?.[lang()]||{};const personalNotes=personalOverride.personalNotes||notesEntry.localized?.[lang()]?.personalNotes||notesEntry.personalNotes||'';const notesDetail=personalNotes?(lang()==='fr'?'Journal de résolution · ordre réel':lang()==='pt'?'Diário da resolução · ordem real':'Resolution journal · actual order'):t('pending');const notes=sectionHeading(t('notes'),notesDetail,'detail-notes');const note=document.createElement('div');note.className='detail-notes';if(personalNotes){note.classList.add('detail-notes-rich');const body=document.createElement('div');body.className='mavi-highlight-body';body.innerHTML=personalNotes;note.append(body)}else{note.textContent=lang()==='fr'?'À compléter dans cet ordre : point de départ, observations, blocages, vérifications, déblocages et leçon réutilisable.':lang()==='pt'?'A completar por esta ordem: ponto de partida, observações, bloqueios, verificações, desbloqueos e lição reutilizável.':'Complete in this order: starting point, observations, blockers, checks, unlocks, and reusable lesson.'}notes.append(note);root.append(notes);
+     const walkthrough=sectionHeading(lang()==='fr'?'Comment je l’ai résolu':lang()==='pt'?'Como resolvi':'How we solved it',treeNode?.writeup?.url?'HTML · Mavi':t('pending'),'detail-walkthrough');if(treeNode?.writeup?.url){const embedded=renderEmbeddedWriteup(treeNode,item);if(embedded){walkthrough.classList.add('detail-writeup-section');walkthrough.append(embedded);root.append(walkthrough);renderWriteupToc(embedded,writeupSectionToc)}else{const loading=document.createElement('p');loading.className='detail-loading';loading.textContent=lang()==='fr'?'Chargement du writeup…':lang()==='pt'?'A carregar o writeup…':'Loading write-up…';walkthrough.append(loading);root.append(walkthrough)}}else{walkthrough.classList.add('detail-writeup-section');walkthrough.append(renderGeneratedBannerOnly(treeNode,item));root.append(walkthrough)}
+    const notesEntry=writeupContent?.entries?.[treeNode?.path]||{};const personalOverride=window.MaviWriteupOverrides?.[treeNode?.path]?.[lang()]||{};const canonicalNotes=notesEntry.localized?.[lang()]?.personalNotes||notesEntry.personalNotes||notesEntry.modes?.notes||'';const personalNotes=notesEntry.preferCanonicalNotes?(canonicalNotes||personalOverride.personalNotes||''):(personalOverride.personalNotes||canonicalNotes);const notesDetail=personalNotes?(lang()==='fr'?'Journal de résolution · ordre réel':lang()==='pt'?'Diário da resolução · ordem real':'Resolution journal · actual order'):t('pending');const notes=sectionHeading(t('notes'),notesDetail,'detail-notes');const note=document.createElement('div');note.className='detail-notes';if(personalNotes){note.classList.add('detail-notes-rich');const body=document.createElement('div');body.className='mavi-highlight-body';body.innerHTML=personalNotes;note.append(body)}else{note.textContent=lang()==='fr'?'À compléter dans cet ordre : point de départ, observations, blocages, vérifications, déblocages et leçon réutilisable.':lang()==='pt'?'A completar por esta ordem: ponto de partida, observações, bloqueios, verificações, desbloqueos e lição reutilizável.':'Complete in this order: starting point, observations, blockers, checks, unlocks, and reusable lesson.'}notes.append(note);root.append(notes);
     normalizeStructuredPersonalNotes(root);
     normalizeAnnotationSemantics(root);
     root.querySelectorAll('.personal-notes-sequence>.nt h1,.personal-notes-sequence>.nt h2,.personal-notes-sequence>.nt h3,.personal-notes-sequence>.nt h4,.personal-notes-sequence>.nt h5').forEach(heading=>{if(/cheatsheet/i.test(heading.textContent||''))heading.textContent='CHEATSHEET'});

@@ -1,0 +1,10 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="boite" data-annotation-kind="observation"><span class="t">À retenir</span><p>Je fige l’APK attribué par SHA-256 et test ZIP, puis je lis manifest, smali et asset dans cet ordre.</p><p>Le manifest montre la surface, le code montre le mécanisme et le JSON porte la donnée réellement transformée.</p><p>Je déroule chaque hexadécimal jusqu’aux caractères ASCII avant de rattacher la valeur à son <code>answer_id</code>.</p><p>Une livraison, un hash, un champ et un verdict gardent le Mastery séparé du Single et du Time Trial.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre class="language-bash">sha256sum &lt;apk&gt;
+unzip -t &lt;apk&gt;
+unzip -l &lt;apk&gt;
+aapt2 dump badging &lt;apk&gt;
+apktool d -f -o decoded &lt;apk&gt;
+grep -E 'provider|huntress.mechanic|data android:scheme' decoded/AndroidManifest.xml
+unzip -p &lt;apk&gt; assets/huntress_puzzle.json | jq .
+python3 manual_decode_day06.py &lt;apk&gt;
+python3 analyser_apk_day06.py &lt;apk&gt;
+# manifest → smali → donnée → hex → ANS- → answer_id → verdict</pre></div></div>

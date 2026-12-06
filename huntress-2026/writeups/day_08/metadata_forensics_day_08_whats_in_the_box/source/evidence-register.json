@@ -1,0 +1,54 @@
+{
+  "challenge": "metadata-forensics-day-08-whats-in-the-box",
+  "artifacts": [
+    {
+      "name": "metadata-day-08-evidence.zip",
+      "purpose": "Single · cinq membres",
+      "sha256": "12f42a7fcd717ee6105698873b38b6144ac698b7a6a145dbb2c0a5af7110c9c6"
+    },
+    {
+      "name": "metadata-forensics-day-08-whats-in-the-box-mastery.zip",
+      "purpose": "Mastery · cinq enfants",
+      "sha256": "9e293f86aca6dcc872e214e1a0fb0a10d807ba9d7ced1b0a6bb164cedbf3c529"
+    },
+    {
+      "name": "metadata-day-08-evidence-01.zip … -05.zip",
+      "purpose": "enfants Mastery",
+      "sha256": "979100e5ddd6858139ec8ed8a67ac3908cead6516e3dfec5234cfb3fa7ec8931 / 3b9097d7c969a4d4328f778d5e2af8e7c602a2ee141ec0fa018170edfd49eff0 / f9aefe6bcdc0663b1d30e1b6c28d1779abb6ff3896bcd960878aac7bfe3534f3 / 862b708026f9c4cb388b98288a7882ed80e42750c488204a21e118324bb31714 / b3df82e550b2e0f77b7ad614c97c6ac792d4aa56f784bee96c558273a47bf69c"
+    }
+  ],
+  "modes": [
+    {
+      "label": "single_solve",
+      "contract": "12 questions",
+      "artifact": "metadata-day-08-evidence.zip · 3308 octets · SHA-256 12f42a7f…10c9c6",
+      "coverage": "12/12 local",
+      "verdict": "non archivé"
+    },
+    {
+      "label": "time_trial",
+      "contract": "absent",
+      "artifact": "aucun artefact local",
+      "coverage": "non démontré",
+      "verdict": "non archivé"
+    },
+    {
+      "label": "mastery",
+      "contract": "60 questions · 5 sets",
+      "deadline": "non conservée",
+      "artifact": "mastery.zip · 17252 octets · SHA-256 9e293f86…3c529",
+      "coverage": "60/60 local",
+      "verdict": "non archivé"
+    }
+  ],
+  "validation": {
+    "single": "12/12 local",
+    "timeTrial": "not demonstrated",
+    "mastery": "60/60 local",
+    "serverVerdict": "not present"
+  },
+  "evidenceGaps": [
+    "time_trial_contract_and_artifact_unavailable",
+    "official_server_verdict_not_present_in_local_evidence"
+  ]
+}

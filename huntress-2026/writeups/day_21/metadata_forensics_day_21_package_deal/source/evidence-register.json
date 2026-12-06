@@ -1,0 +1,56 @@
+{
+  "day": 21,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-21-evidence.zip · 4436 octets · SHA-256 98c16652870620b94a0cdc96f69026848a527d500817c6c4503aea6431f5df87",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 26,
+      "sets": [],
+      "deadline": "2026-10-22T17:43:38.136Z",
+      "artifact": "01_evidence.zip · 633332 octets · SHA-256 f4f8fec49a8570c4149d7666d8ad2fc5eba689ed85f0baece9db247ba665d411",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 26
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 130,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "deadline": "2026-10-22T17:46:39.575Z",
+      "artifact": "01_metadata-forensics-day-21-package-deal-mastery.zip · 3166417 octets · SHA-256 367586b08ac3e7361bbea8453cac31655009534ae69ece7268b6f0fe0bcc89c0",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 130
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-21-evidence.zip",
+  "selected_sha256": "98c16652870620b94a0cdc96f69026848a527d500817c6c4503aea6431f5df87",
+  "poc_sha256": "86d722f044cc62d8a2702cf4ff6b0a4e3e876401bb5511fed1f48556523dc507",
+  "poc_error": null
+}

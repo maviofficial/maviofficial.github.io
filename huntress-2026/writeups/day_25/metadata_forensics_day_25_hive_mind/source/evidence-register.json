@@ -1,0 +1,92 @@
+{
+  "day": 25,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-25-evidence.zip · 657 octets · SHA-256 4f27b3dc62638d4ceca4c42ad5b90329083349f38188995421b809c8bbfb190a",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 30,
+      "sets": [],
+      "deadline": "2026-10-28T04:10:54.579Z",
+      "artifact": "01_evidence.zip · 650443 octets · SHA-256 c965bc1885e10a0990f738dc4d54898fa1c852027f11a7fc80c1878aca9050b5",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 30
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 270,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "deadline": "2026-10-28T04:15:29.395Z",
+      "artifact": "01_metadata-forensics-day-25-hive-mind-mastery.zip · 5822490 octets · SHA-256 cc0530a0bab7c3fe49e8476768f292335174e40cd92932db6f3718feb925a237",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "accepted",
+          "answer_count": 30
+        },
+        {
+          "result": "CORRECT",
+          "answer_count": 30
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-25-evidence.zip",
+  "selected_sha256": "4f27b3dc62638d4ceca4c42ad5b90329083349f38188995421b809c8bbfb190a",
+  "poc_sha256": "82481ffc89f7e4df265ad1bf39a226182e5d1f4f25552964872315c2c9945418",
+  "poc_error": null
+}

@@ -1,0 +1,56 @@
+{
+  "day": 19,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-19-evidence.zip · 1849 octets · SHA-256 f0d3930a139e5a1de770a34b2fb278422caf64110757ab339a073df7f749b86c",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 24,
+      "sets": [],
+      "deadline": "2026-10-22T00:22:43.285Z",
+      "artifact": "01_evidence.zip · 628586 octets · SHA-256 1bd68a612f0aeb3c9ba88e7173e5e74fdeb19662581f43903b6b4e034bd079b4",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 24
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 120,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "deadline": "2026-10-22T00:26:31.242Z",
+      "artifact": "01_metadata-forensics-day-19-little-endian-on-the-prairie-mastery.zip · 3142951 octets · SHA-256 6a5fa44e6f6e0dfe88aa9c2d2bbf490312b2cff0de7877117cb56ae57f95fbfa",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 120
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-19-evidence.zip",
+  "selected_sha256": "f0d3930a139e5a1de770a34b2fb278422caf64110757ab339a073df7f749b86c",
+  "poc_sha256": "8df67616e3862f98fd949b245db9d004d836a0dec8be6aa38e3eb894a367dc70",
+  "poc_error": null
+}

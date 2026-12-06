@@ -1,0 +1,48 @@
+<div class="public"><b>[2] EXPERT</b> · Je relie Groovy, le pipeline Jenkins déclaré, les codecs et les trois validations.</div><p>La difficulté du jour n’est pas de reconnaître les mots `pipeline` ou `stage`. Il faut montrer que le commentaire, le littéral `final String descriptor_...` et le `buildPlan_...` renvoient au même plan. Je garde cette liaison avant de parler du rôle ou de la technique.</p><p>Le host Jenkins ne doit pas être confondu avec une exécution Jenkins. `agent none`, le stage et l’echo sont des octets de source. Ils établissent `host_profile=jenkins_pipeline`, mais rien ne montre qu’un job a tourné.</p><p>Le contrôle bénin partage le Groovy sans partager la technique. Le downloader porte T1105, le launcher et la staged chain T1059. Le graphe et le clair décident, pas le nom du fichier.</p><p>Le transport est ensuite défait selon le préfixe : HEX, Base64, HB64 ou FRAG. La sortie v=3 est contrôlée avec les profils, le nombre d’étapes et la liste ordonnée.</p><p>Enfin, les réponses construites sont rattachées aux trois matières et aux sets Mastery. Les JSON ferment la preuve avec mavi et les dates, sans ajouter un job exécuté.</p><p>Le point important est de ne pas mélanger le pipeline et le descripteur. `pipeline { ... }` décrit la forme Jenkins, alors que `descriptor_...` porte les champs qui répondent au contrat. Je montre les deux parce qu’ils répondent à deux questions différentes : dans quel contexte le code est écrit, et quelle intention structurée le clair annonce.</p><p>Le graphe garde aussi sa valeur propre. `acquire_remote`, `write_file` et `dispatch_process` sont des étapes déclarées, pas trois événements observés dans un runner. La technique ATT&CK est une classification du plan ; le verdict du Game Master est une preuve de soumission. Les deux doivent apparaître sans être confondus.</p><p>Quand le même codec revient dans plusieurs fichiers, je repars de la variable et du hash du membre courant. Une campagne GROOVY différente ou un host Jenkins différent suffit pour empêcher une copie automatique. C’est cette provenance qui rend le rejeu des cinq sets fiable.</p><h3>Contrat · cinq sources et 1329 réponses</h3><p>Le contrat porte 1329 réponses en Single et au Time Trial, puis 6645 en Mastery. Groovy ajoute 55 réponses par livraison ; les 1274 restantes sont les membres précédents. Les hash sont b43ad00571c6597bd3266d38feea1416c80a41da9f39eb16123024e3c1690f3a, dca0c430563bff70b245d9a2c5a5492d8a0753bb2ff27b060ca8e82c1fd2d9e1 et 9c61fb27ac76fe28f16a48840d07794b1fcb84c26888129bbbfed9f879a2cf33.</p><h3>Chaîne · littéral Groovy et retour du plan</h3><p>Les wrappers affectent un `final String descriptor_...`, puis le closure `buildPlan_...` retourne une map immuable avec la clé descriptor. Cette relation est suffisante pour lire le transport sans lancer Groovy. Le host ajoute le pipeline déclaratif à la même construction.</p><pre class="language-shell">grep -n -E 'HUNTRESS_ANALYSIS|final String|descriptor_|def buildPlan|asImmutable' polyglot-groovy-downloader.groovy | cut -c1-180</pre><pre class="language-output">1:// HUNTRESS_ANALYSIS_V1:B64-dj0zfGxhbmd1YWdlPWdyb292eXxyb2xlPWRvd25sb2FkZXJ8dmVyZGljdD1zdXNwaWNpb3VzfGF0dGFjaz1UMTEwNXxhZGFwdGVyPWh0dHBfY2xpZW50fGhvc3RfcHJvZmlsZT1zdGFuZGFsb25lfG9i
+2:final String descriptor_5498b082 = "dj0zfGxhbmd1YWdlPWdyb292eXxyb2xlPWRvd25sb2FkZXJ8dmVyZGljdD1zdXNwaWNpb3VzfGF0dGFjaz1UMTEwNXxhZGFwdGVyPWh0dHBfY2xpZW50fGhvc3RfcHJvZmlsZT1zdGFuZGFs
+3:def buildPlan_5498b082 = { -&gt; [descriptor: descriptor_5498b082].asImmutable() }</pre><p>Le downloader relie la constante, le builder et le retour.</p><h3>Décodage · quatre couches contrôlées</h3><p>HEX est décodé avec `xxd -r -p`, B64 avec `base64 -d`, HB64 avec les deux et FRAG après retrait des points. Je pars toujours de la valeur assignée, jamais d’une copie manuelle du commentaire. La sortie doit donner v=3 et les champs complets.</p><pre class="language-shell">grep -oP 'descriptor_[0-9a-f]+\s*=\s*"\K[A-Za-z0-9+/=. -]+' polyglot-groovy-downloader.groovy | tr -d '\n' | base64 -d | tr '|' '\n'</pre><pre class="language-output">v=3
+language=groovy
+role=downloader
+verdict=suspicious
+attack=T1105
+adapter=http_client
+campaign_id=GROOVY-40f79b85
+url=https://groovy-40f79b85a4.example.invalid/stage
+file_path=/tmp/huntress-groovy/.40f79b85a426f9d1.stage
+host_profile=standalone
+obfuscation_profile=base64
+stage_profile=two_stage_download_execute
+next_language=jscript
+stage_count=2
+steps=acquire_remote,dispatch_process</pre><p>Le downloader donne role=downloader, T1105, http_client, JScript et son graphe. Groovy et le réseau restent inertes.</p><h3>Classification · le graphe décide</h3><p>Le contrôle porte none. Le downloader porte T1105 et `acquire_remote,dispatch_process`; le launcher porte T1059, `process_builder` et Batch ; la staged chain porte T1059, `operation_graph` et VBScript. Le host Jenkins reprend staged_chain mais a son profil propre. Le nom Butler ne remplace pas ces valeurs.</p><h3>IOC · Jenkins comme contexte, pas comme preuve d’action</h3><p>`pipeline`, `agent none`, `stage('Analyze')` et `echo` forment une structure Jenkins déclarée. Les campagnes `GROOVY-*`, les URL `example.invalid` et les chemins `/tmp/huntress-groovy/...stage` viennent du clair. Ils ne prouvent ni un job lancé, ni une connexion, ni une écriture.</p><pre class="language-shell">grep -n -E 'pipeline|agent|stage|steps|echo|descriptor_|buildPlan' host-jenkins-pipeline-groovy.groovy | cut -c1-180</pre><pre class="language-output">1:// HUNTRESS_ANALYSIS_V1:HB64-646a307a66477868626d64315957646c5057647962323932655878796232786c50584e305957646c5a46396a61474670626e78325a584a6b61574e3050584e316333427059326c7664584e3
+2:final String descriptor_102998c5 = "646a307a66477868626d64315957646c5057647962323932655878796232786c50584e305957646c5a46396a61474670626e78325a584a6b61574e3050584e316333427059326c76
+3:def buildPlan_102998c5 = { -&gt; [descriptor: descriptor_102998c5].asImmutable() }
+5:pipeline { agent none; stages { stage('Analyze') { steps { echo 'inert-analysis-fixture' } } } }</pre><p>La source prouve le contexte Jenkins et le descripteur, pas son exécution.</p><h3>Détection · reconnaître l’enveloppe Groovy</h3><pre class="language-yara">rule groovy_jenkins_v3 {
+ strings:
+  $transport = "HUNTRESS_ANALYSIS_V1:"
+  $binding = "final String descriptor_"
+  $builder = "def buildPlan_"
+  $pipeline = "pipeline"
+ condition:
+  all of them
+}</pre><pre class="language-shell">yara -s regle_groovy_jenkins_v3.yar sources</pre><pre class="language-output">groovy_jenkins_v3 polyglot-groovy-benign-utility.groovy
+groovy_jenkins_v3 polyglot-groovy-downloader.groovy
+groovy_jenkins_v3 polyglot-groovy-launcher.groovy
+groovy_jenkins_v3 polyglot-groovy-staged-chain.groovy
+groovy_jenkins_v3 host-jenkins-pipeline-groovy.groovy</pre><p>La règle reconnaît la structure, pas la classification.</p><h3>Automatisation · rejouer sans lancer Jenkins</h3><p>Le PoC corrèle le commentaire au littéral, vérifie le closure de plan, décode le transport, contrôle v=3 puis extrait le champ de l’answer_id. Il rejoue la même logique au chrono et sur les cinq sets Mastery, sans compiler ni soumettre.</p><pre class="language-shell">python3 -I poc.py</pre><pre class="language-output">single_solve : 1329/1329
+time_trial : 1329/1329
+mastery : 6645/6645</pre><p>Les réponses sont retrouvées depuis les octets ; les JSON restent la preuve du verdict.</p><pre class="language-shell">printf '%s\n' '{"language":"groovy","role":"downloader","attack":"T1105"}' | jq .</pre><pre class="language-output">{
+  "language": "groovy",
+  "role": "downloader",
+  "attack": "T1105"
+}</pre><p>La projection ne lance pas le plan.</p><h3>Garde-fous · séparer le plan et le job</h3><p>Je ne lance pas Groovy, je ne déclenche pas Jenkins et je ne visite pas les IOC. Les sources donnent une intention structurée, le rejeu donne les valeurs et les logs donnent les validations. Le chrono et le Mastery restent leurs propres histoires.</p><h3>Résultat · trois modes fermés</h3><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_single.log</pre><pre class="language-output">CORRECT · 1329 answer_ids
+solved_by.name = mavi
+2026-10-22T01:39:16.891Z</pre><p>Le Single ferme ses 1329 réponses.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_time.log</pre><pre class="language-output">CORRECT · 1329 answer_ids
+solved_by.name = mavi
+2026-10-22T01:39:44.556Z</pre><p>Le Time Trial garde sa validation propre.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|remaining=' soumission_mastery.log</pre><pre class="language-output">set1 ACCEPTED remaining=5316
+set2 ACCEPTED remaining=3987
+set3 ACCEPTED remaining=2658
+set4 ACCEPTED remaining=1329
+set5 CORRECT · 1329 answer_ids
+solved_by.name = mavi
+2026-10-22T02:24:12.978Z</pre><p>Le Mastery ferme ses cinq sets.</p>

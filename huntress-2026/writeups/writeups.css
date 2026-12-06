@@ -117,6 +117,8 @@ html:has(.writeups-standalone-shell .field-report),body:has(.writeups-standalone
 .detail-writeup-link{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:9px 12px;border:1px solid #6ba64c;background:#102211;color:#c5ff9c;font:600 12px 'Fira Code',monospace;text-decoration:none}
 .detail-writeup-link:hover{border-color:#c1ff9b;background:#163417;color:#fff}
 .detail-writeup-section{scroll-margin-top:20px}.writeup-embedded-host{display:block;overflow:visible;background:#000}
+.field-report .detail-writeup-section .writeup-embedded.writeup-banner-only{background:#070c07;color:#e8f0e8;font:15.5px/1.62 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;color-scheme:dark;overflow:hidden}
+.field-report .detail-writeup-section .writeup-embedded.writeup-banner-only .writeup-source-header{background:#000}
 .field-report .writeup-lane-heading{min-height:27px;padding:6px 12px 6px 24px;background:#0a140b;color:#9eaf9f;font-size:9px}
 .field-report .writeup-row[data-tree-status="ready"]{background:#0c180d}
 
@@ -860,4 +862,80 @@ body.theme-light .field-report .detail-writeup-section .writeup-embedded .mode p
   border-bottom-color:#29432c;
   background:#071208;
   color:var(--code-accent,#a5f272);
+}
+
+/* One banner contract for every embedded write-up.  DAY01 is the visual
+   reference; challenge data supplies only the title and the ASCII glyphs. */
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header{
+  position:relative;
+  overflow:hidden;
+  border-bottom:1px solid #1b3d25;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header #pluie{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  pointer-events:none!important;
+  opacity:.14!important;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header .tete{
+  max-width:1080px!important;
+  margin:0 auto!important;
+  padding:34px 16px 30px!important;
+  container-type:inline-size;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header .boot{
+  position:relative;
+  margin:0 0 18px!important;
+  padding-top:22px!important;
+  font-size:12.5px!important;
+  line-height:1.6!important;
+  color:#86c79a!important;
+  white-space:pre-wrap!important;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header .boot .ligne{
+  display:block!important;
+  white-space:pre-wrap!important;
+  opacity:1!important;
+  animation:none!important;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header .banniere{
+  display:block!important;
+  width:max-content!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  color:#00ff41!important;
+  text-shadow:0 0 8px rgba(0,255,65,.35)!important;
+  font:400 max(5.2px,min(14px,calc(100cqw / var(--ascii-cols,96) / .62))) / 1.08 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace!important;
+  white-space:pre!important;
+  overflow:hidden!important;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header .sous{
+  margin:16px 0 0!important;
+  font-size:16px!important;
+  line-height:1.6!important;
+  color:#fff!important;
+  max-width:74ch!important;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header .signe{
+  margin:14px 0 0!important;
+  font-size:12.5px!important;
+  line-height:1.5!important;
+  color:#86c79a!important;
+}
+.field-report .detail-writeup-section .writeup-embedded .writeup-source-header .signe b{
+  color:var(--challenge-accent,#4dff7c)!important;
+  font-weight:400!important;
+}
+@media(max-width:760px){
+  .field-report .detail-writeup-section .writeup-embedded .writeup-source-header .tete{padding:34px 14px 30px!important}
+  .field-report .detail-writeup-section .writeup-embedded .writeup-source-header .boot{font-size:12px!important;line-height:1.5!important}
+  .field-report .detail-writeup-section .writeup-embedded .writeup-source-header .sous{font-size:15px!important}
+  .field-report .detail-writeup-section .writeup-embedded .writeup-source-header .banniere{overflow-x:auto!important;overflow-y:hidden!important}
 }

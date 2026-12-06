@@ -133,7 +133,7 @@
     const current=node.nodeValue,record=records.get(node);
     const source=record&&current===record.rendered?record.source:current;
     const leading=source.match(/^\s*/)?.[0]||'',trailing=source.match(/\s*$/)?.[0]||'',core=source.slice(leading.length,source.length-trailing.length);
-    const output=leading+translate(core)+trailing;
+    const output=core?leading+translate(core)+trailing:source;
     if(output!==current){records.set(node,{source,rendered:output});node.nodeValue=output}
     else if(!record||record.source!==source)records.set(node,{source,rendered:output});
   }

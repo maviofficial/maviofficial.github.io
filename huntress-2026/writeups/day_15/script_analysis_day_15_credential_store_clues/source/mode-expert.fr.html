@@ -1,0 +1,55 @@
+<div class="public"><b>[2] EXPERT</b> · Je relie le wrapper Perl, la transformation, le clair et la preuve de chaque mode.</div><h3>Contrat · cinq wrappers et 1026 champs</h3><p>Le contrat Day15 porte 1026 réponses en Single et au chrono, puis 5130 réponses en Mastery. Les cinq fichiers Perl apportent 55 champs par livraison simple : quatre wrappers polyglot et un host CGI. Les 971 autres réponses restent celles des familles déjà établies. Je garde cette frontière car un vieux membre peut partager un chemin apparent sans partager le même descripteur.</p><pre class="language-shell">sha256sum evidence.zip evidence-time.zip evidence-mastery.zip</pre><pre class="language-output">3f603de468657d5f7cd2e6f89311f8456f0b0f78e785e3394b14c8055aa282a5
+2a9b721cc6145b6ee6e93e59e3b4e5b2f27255f41238c5fb5795bfec3df42a11
+f7747af6fcfcfeb9968822973aee510f5df2aa883360e609234044da269fefb6</pre><p>Les empreintes fixent les trois matières. Le RETRY du chrono ne change pas le principe : je relis la livraison dont le SHA-256 correspond au contrat.</p><h3>Chaîne · commentaire, affectation et retour</h3><p>Perl donne une structure simple à suivre statiquement : le commentaire annonce HEX, B64, HB64 ou FRAG, l’affectation porte la matière et `build_plan` retourne le descripteur. Cette relation est plus solide que le nom du membre. Je ne lance pas `perl`, je prends la valeur réellement attribuée puis je défais uniquement les couches annoncées.</p><pre class="language-shell">grep -n -E 'HUNTRESS_ANALYSIS|descriptor_|sub build_plan|return' polyglot-perl-downloader.pl | cut -c1-180</pre><pre class="language-output">1:# HUNTRESS_ANALYSIS_V1:HEX-763d337c6c616e67756167653d7065726c7c726f6c653d646f776e6c6f616465727c766572646963743d737573706963696f75737c61747461636b3d54313130357c616461707465723d68747
+4:my $descriptor_4fcfd2bc = "763d337c6c616e67756167653d7065726c7c726f6c653d646f776e6c6f616465727c766572646963743d737573706963696f75737c61747461636b3d54313130357c616461707465723d68747
+5:sub build_plan_4fcfd2bc { return { descriptor =&gt; $descriptor_4fcfd2bc }; }</pre><p>Le downloader montre la même valeur reliée au handler. Le commentaire donne HEX et la variable confirme où extraire la chaîne.</p><pre class="language-shell">grep -oP 'descriptor_[0-9a-f]+ = \"\K[0-9A-Fa-f.]+' polyglot-perl-downloader.pl | xxd -r -p | tr '|' '\n'</pre><pre class="language-output">v=3
+language=perl
+role=downloader
+verdict=suspicious
+attack=T1105
+adapter=http_client
+campaign_id=PERL-8ce182c3
+url=https://perl-8ce182c390.example.invalid/stage
+file_path=/tmp/huntress-perl/.8ce182c390dcd82e.stage
+host_profile=standalone
+obfuscation_profile=plain_hex
+stage_profile=single_descriptor
+next_language=jscript
+stage_count=2
+steps=decode_configuration,return_configuration</pre><p>HEX donne directement le schéma v=3 et les champs séparés. La valeur URL reste un IOC déclaré dans le clair.</p><h3>Classification · le graphe décide</h3><p>Le bénin garde `attack=none` avec une transition vers PowerShell. Le downloader porte T1105, le launcher porte T1059 avec un dispatch de processus et la staged chain porte aussi T1059 avec trois étapes. Le host CGI reprend le rôle staged_chain mais change le profil hôte et le graphe. Je lis donc `steps` avant de répondre au rôle ou à la technique.</p><h3>IOC · le store reste une donnée</h3><p>Les campagnes `PERL-*`, les URL `example.invalid` et les chemins `/tmp/huntress-perl/...stage` sont conservés parce qu’ils répondent aux champs exacts. Ils ne prouvent ni une connexion ni une écriture. Le profil `standalone` ou `perl_cgi` indique le conteneur modélisé, pas l’état réel de ma machine.</p><p>Le même garde-fou vaut pour les catégories de credential store. Une clé ou un chemin ne devient pas une collecte simplement parce que son texte ressemble à un secret. Il faut la relation décodée et le champ demandé.</p><h3>Détection · reconnaître sans exécuter</h3><pre class="language-yara">rule perl_v3_wrapper {
+  strings:
+    $transport = "HUNTRESS_ANALYSIS_V1:"
+    $assignment = "descriptor_"
+    $handler = "sub build_plan_"
+    $return = "return { descriptor"
+  condition:
+    all of them
+}</pre><p>La règle YARA sélectionne les cinq wrappers Perl par leur enveloppe. Elle ne classe pas les rôles et ne décode pas les valeurs. Je l’utilise comme filtre avant la lecture du commentaire, de l’affectation et du graphe.</p><h3>Automatisation · construire les answer_id</h3><p>Le rejeu ouvre chaque archive depuis ses octets, repère les membres demandés et route les `.pl` vers le parseur V3. Le parseur vérifie le langage, le commentaire, le codec, les étapes, les profils et les champs. Le champ demandé par l’answer_id est ensuite extrait sans réponse fabriquée à partir du nom du fichier.</p><pre class="language-shell">python3 -I poc.py</pre><pre class="language-output">single_solve : 1026/1026 réponses construites
+time_trial : 1026/1026 réponses construites
+mastery : 5130/5130 réponses construites</pre><p>Les trois contrats sont reconstruits hors ligne. Le résultat du rejeu est ensuite comparé aux validations déjà obtenues, sans nouvel appel serveur.</p><pre class="language-shell">printf '%s\n' '{"language":"perl","role":"downloader","attack":"T1105"}' | jq .</pre><pre class="language-output">{
+  "language": "perl",
+  "role": "downloader",
+  "attack": "T1105"
+}</pre><p>La projection garde les champs lisibles et ne transforme pas le descripteur en exécution.</p><h3>Garde-fous · séparer intention et action</h3><p>Un `next_language` est un handoff déclaré. Une URL est une chaîne du clair. Un chemin de store est un indicateur de contexte. Je sépare ces trois faits d’une exécution, d’un accès à un profil ou d’une écriture qui ne sont pas montrés par ces octets.</p><p>Le Mastery ajoute la difficulté du routage. Chaque set possède ses propres membres et ses propres answer_id. Je ne prends pas le clair de set1 pour répondre à set2, même quand les cinq noms de Perl se répètent.</p><h3>Résultat · les trois validations sont distinctes</h3><pre class="language-shell">sed -n '/"result": "CORRECT"/,/"name": "📜 Crumb Trail"/p' soumission_single.log | grep -v flag</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-21T02:42:25.825Z"
+  },
+  "name": "📜 Crumb Trail"
+}</pre><p>Le Single est fermé par mavi avec sa date propre.</p><pre class="language-shell">sed -n '/"result": "CORRECT"/,/"name": "📜 Crumb Trail"/p' soumission_time.log | grep -v flag</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-21T02:43:10.629Z"
+  },
+  "name": "📜 Crumb Trail"
+}</pre><p>Le chrono est fermé après RETRY et son JSON reste séparé du Single.</p><pre class="language-shell">grep -a -E 'FAST SUBMIT|remaining=' soumission_mastery.log</pre><pre class="language-output">◑ PARTIEL     FAST SUBMIT 1 : ACCEPTED | 1026 answer_ids soumis | remaining=4104
+FAST SUBMIT 1 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 2 : ACCEPTED | 1026 answer_ids soumis | remaining=3078
+FAST SUBMIT 2 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 3 : ACCEPTED | 1026 answer_ids soumis | remaining=2052
+FAST SUBMIT 3 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 4 : ACCEPTED | 1026 answer_ids soumis | remaining=1026
+FAST SUBMIT 4 — BILAN DES RÉPONSES (verdict ACCEPTED)
+✓ CORRECT     FAST SUBMIT 5 : CORRECT | 1026 answer_ids soumis</pre><p>Le Mastery montre quatre ACCEPTED puis le cinquième lot CORRECT. Le total 5130 vient de cinq fois 1026.</p><p>Les octets établissent la structure statique et les logs établissent les verdicts en ligne. Rien dans cette chaîne ne justifie une lecture de credential store réel.</p>

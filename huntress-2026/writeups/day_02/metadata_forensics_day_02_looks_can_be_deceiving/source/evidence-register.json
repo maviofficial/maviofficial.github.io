@@ -1,0 +1,49 @@
+{
+  "challenge": "metadata-forensics-day-02-looks-can-be-deceiving",
+  "artifacts": [
+    {
+      "name": "01_metadata-forensics-day-02-looks-can-be-deceiving-mastery.zip",
+      "purpose": "set1",
+      "sha256": "b440817993a8b1dfa992205092e62b3a99806b756bfc357cbf2f4f7865a34dd4"
+    },
+    {
+      "name": "02_metadata-forensics-day-02-looks-can-be-deceiving-mastery.zip",
+      "purpose": "set2",
+      "sha256": "b440817993a8b1dfa992205092e62b3a99806b756bfc357cbf2f4f7865a34dd4"
+    }
+  ],
+  "modes": [
+    {
+      "label": "single_solve",
+      "contract": "absent",
+      "artifact": "aucun artefact local",
+      "coverage": "non démontré",
+      "verdict": "non archivé"
+    },
+    {
+      "label": "time_trial",
+      "contract": "absent",
+      "artifact": "aucun artefact local",
+      "coverage": "non démontré",
+      "verdict": "non archivé"
+    },
+    {
+      "label": "mastery",
+      "contract": "12 questions · 2 sets",
+      "deadline": "2026-11-01T02:03:18.063Z",
+      "artifact": "2 livraisons de 871 octets · SHA-256 b4408179…34dd4",
+      "coverage": "12/12 · 6/6 + 6/6",
+      "verdict": "accepted puis CORRECT"
+    }
+  ],
+  "validation": {
+    "single": "not demonstrated",
+    "timeTrial": "not demonstrated",
+    "mastery": "12/12",
+    "serverVerdict": "CORRECT archived"
+  },
+  "evidenceGaps": [
+    "single_solve_contract_artifact_and_verdict_unavailable",
+    "time_trial_contract_artifact_and_verdict_unavailable"
+  ]
+}

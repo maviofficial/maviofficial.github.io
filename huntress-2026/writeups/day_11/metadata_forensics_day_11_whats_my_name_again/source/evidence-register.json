@@ -1,0 +1,42 @@
+{
+  "day": 11,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-11-evidence.zip · 595471 octets · SHA-256 aadf2e31e4b4f6ef17927e90c9a46ba01e13468f99a4fd8a46706ae1b6055031",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "absent"
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 2,
+      "sets": [
+        1,
+        2
+      ],
+      "deadline": "2026-11-01T02:32:52.646Z",
+      "artifact": "01_metadata-forensics-day-11-whats-my-name-again-mastery.zip · 1166792 octets · SHA-256 e546430201bbd2de88b8d6ceaa89b70a56361d5e3c924acf7db477355ad42c99",
+      "verdict_at_archiving": "CORRECT",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 2
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-11-evidence.zip",
+  "selected_sha256": "aadf2e31e4b4f6ef17927e90c9a46ba01e13468f99a4fd8a46706ae1b6055031",
+  "poc_sha256": "de640b9f00f796de689b644aeedafcb3db63d2477ec442bf2db1e606bfdbf687",
+  "poc_error": null
+}

@@ -1,0 +1,14 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Je pars du commentaire et de HUNTRESS_DESCRIPTOR, puis je vérifie env, jobs et steps. Je défais HEX, B64, HB64 ou FRAG, je lis le clair et je rattache le rôle, le graphe et l’answer_id. `workflow_dispatch` ne prouve pas un runner utilisé. Les trois modes ont leurs JSON propres.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre class="language-text">1. sha256sum evidence.zip evidence-time.zip evidence-mastery.zip
+2. 7z l -slt evidence.zip | grep -E 'Path =|Method =|Size = '
+3. grep -n -E 'HUNTRESS_ANALYSIS|HUNTRESS_DESCRIPTOR|workflow_dispatch|jobs:|runs-on|steps:|env:|run:' fichier.yml
+4. HEX : grep -oP 'HUNTRESS_DESCRIPTOR:\s*"\K[A-Za-z0-9+/=. -]+' fichier.yml | tr -d '\n' | xxd -r -p
+5. B64 : ... | tr -d '\n' | base64 -d
+6. HB64 : ... | tr -d '\n' | xxd -r -p | base64 -d
+7. FRAG : ... | tr -d '\n' | tr -d . | xxd -r -p
+8. tr '|' '\n' puis rattacher champ, valeur et answer_id
+9. python3 -I poc.py pour le rejeu des trois modes
+10. yara -s regle_github_actions_v3.yar sources
+11. grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_&lt;mode&gt;.log
+12. conserver result, solved_by.name, solved_by.at et name, sans flag
+13. Mastery : garder set1 à set5 et remaining
+14. Fin : Single CORRECT, chrono CORRECT, Mastery ACCEPTED puis CORRECT</pre></div></div>

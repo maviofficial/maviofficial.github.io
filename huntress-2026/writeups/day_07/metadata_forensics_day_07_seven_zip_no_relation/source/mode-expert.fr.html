@@ -1,0 +1,75 @@
+<div class="public"><b>[2] EXPERT</b> · ZIP imbriqués, EOCD et champ little-endian.</div><div class="chiffres"><div><b>MAGIC</b><span>PK 05 06</span></div><div><b>OFFSET</b><span>+10</span></div><div><b>ENDIAN</b><span>little</span></div><div><b>MODES</b><span>1 · 1 · 2</span></div></div><h3>Contrat exact</h3><div class="tbl"><table><thead><tr><th>Mode</th><th>Membre demandé</th><th>answer_id</th><th>Valeur</th></tr></thead><tbody><tr><td>Single Solve</td><td>evidence-drop-001.zip</td><td>d07-zip-001-zip-eocd-total-entries</td><td>2</td></tr><tr><td>Time initial</td><td>evidence-drop-002.zip</td><td>d07-zip-002-zip-eocd-total-entries</td><td>3</td></tr><tr><td>Time après RETRY</td><td>evidence-drop-005.zip</td><td>d07-zip-005-zip-eocd-total-entries</td><td>1</td></tr><tr><td>Mastery set 1 final</td><td>evidence-drop-006.zip</td><td>set1.d07-zip-006-zip-eocd-total-entries</td><td>2</td></tr><tr><td>Mastery set 2 final</td><td>evidence-drop-007.zip</td><td>set2.d07-zip-007-zip-eocd-total-entries</td><td>3</td></tr></tbody></table></div><h3>Record EOCD</h3><div class="tbl"><table><thead><tr><th>Champ</th><th>Offset relatif</th><th>Taille</th><th>Lecture</th></tr></thead><tbody><tr><td>Signature</td><td>0</td><td>4 octets</td><td>PK 05 06</td></tr><tr><td>Entries on this disk</td><td>+8</td><td>2 octets</td><td>contrôle local</td></tr><tr><td>Total entries</td><td>+10</td><td>2 octets</td><td>champ demandé</td></tr><tr><td>Central directory size</td><td>+12</td><td>4 octets</td><td>contrôle de cohérence</td></tr><tr><td>Central directory offset</td><td>+16</td><td>4 octets</td><td>position du répertoire</td></tr></tbody></table></div><h3>Parseur utilisé pendant les runs</h3><pre class="language-python">pos = data.rfind(b'PK\x05\x06')\nrequire(pos &gt;= 0, 'EOCD absent')\ntotal_entries = int.from_bytes(data[pos + 10:pos + 12], 'little')\nanswer = str(total_entries)</pre><h3>Résultats finaux</h3><div class="tbl"><table><thead><tr><th>Mode</th><th>ZIP ciblé</th><th>Valeur</th><th>Validation</th></tr></thead><tbody><tr><td>Single Solve</td><td>evidence-drop-001.zip</td><td>2</td><td>CORRECT · 2026-10-19 16:46:34 UTC</td></tr><tr><td>Time Trial</td><td>evidence-drop-005.zip</td><td>1</td><td>CORRECT après RETRY · 16:47:10 UTC</td></tr><tr><td>Mastery set 1</td><td>evidence-drop-006.zip</td><td>2</td><td>ACCEPTED puis CORRECT après RETRY</td></tr><tr><td>Mastery set 2</td><td>evidence-drop-007.zip</td><td>3</td><td>ACCEPTED puis CORRECT après RETRY</td></tr></tbody></table></div><details class="script"><summary>PoC utilisé pendant les soumissions</summary><pre class="language-python">"""Huntress CTF — Day 07 / Seven-Zip, No Relation — SINGLE + TIME TRIAL.
+
+solve(context) -&gt; {answer_id GM exact: valeur calculee}. Aucun HTTP, token,
+SUBMIT, START, RETRY ou extraction sur disque : ces operations restent dans GM.py.
+Le ZIP attribue (fichier ou RAM) est analyse par ses octets, sans noms fixes.
+Le module est egalement reutilise par poc_mastery.py pour Mastery.
+
+NB : le compteur EOCD est une declaration structurelle ; ne JAMAIS le
+remplacer par len(zipfile.infolist()), car les deux peuvent differer.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import re
+import stat
+import struct
+import zlib
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-07-seven-zip-no-relation"
+SUPPORTED_MODES = {"single_solve", "time_trial"}
+NEEDS_ARTIFACT = True
+POC_VERSION = "seven-zip-2026-10-19-v1"
+
+MAX_ARTIFACT = 32 * 1024 * 1024
+MAX_MEMBER = 32 * 1024 * 1024
+MAX_TOTAL = 96 * 1024 * 1024
+MAX_ENTRIES = 2048
+MAX_DEPTH = 6
+MAX_ARCHIVES = 128
+
+# EOCD (22 o) : signature, disk, disk_cd, entries</pre><pre class="language-python">"""Seven-Zip, No Relation — MASTERY.
+
+Reutilise le meme parseur ZIP statique que poc.py. Le GM reste responsable
+START/RETRY/GET artifact/SUBMIT, y compris des livraisons sequentielles.
+Aucun jeton, reseau ou fichier ZIP extrait par ce module.
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-07-seven-zip-no-relation/mastery"
+SUPPORTED_MODES = {"mastery"}
+NEEDS_ARTIFACT = True
+POC_VERSION = "seven-zip-2026-10-19-v1"
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    if not isinstance(context, dict) or context.get("challenge_id") != CHALLENGE_ID:
+        raise ValueError("Mastery : challenge_id invalide")
+    if (context.get("challenge") or {}).get("mode") != "mastery":
+        raise ValueError("Mastery : mode invalide")
+    source = Path(__file__).with_name("poc.py")
+    if not source.is_file():
+        raise FileNotFoundError("Placer poc.py dans le meme dossier que poc_mastery.py")
+    module_name = "huntress_seven_zip_shared_solver"
+    module = sys.modules.get(module_name)
+    if module is None or Path(module.__file__).resolve() != source.resolve():
+        spec = importlib.util.spec_from_file_location(module_name, source)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Impossible de charger poc.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = module
+        try:
+            spec.loader.exec_module(module)
+        except BaseException:
+            sys.modules.pop(module_name, None)
+            raise
+    return module._solve(context, modes=SUPPORTED_MODES)</pre></details>

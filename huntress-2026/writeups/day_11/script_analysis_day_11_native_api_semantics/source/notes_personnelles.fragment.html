@@ -1,0 +1,32 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>TypeScript se lit avec le commentaire, la liaison `const ...: string`, le codec puis les champs v=3. B64, HEX, HB64 et FRAG restent quatre chemins séparés. Je retrouve 811/811 en Single, 811/811 au chrono et 1622/1622 en Mastery, avec les trois verdicts CORRECT.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre class="language-text">1. Figer chaque archive
+   sha256sum archives/*.zip
+   7z l -slt archives/single.zip | grep -E '^(Path|Size|Method) = '
+   7z t -pinfected archives/single.zip
+
+2. Repérer le TypeScript
+   grep -n -E 'HUNTRESS_ANALYSIS|const descriptor|function buildPlan|Readonly' fichier.ts
+   sed -n '2p' fichier.ts | cut -d'"' -f2
+   garder le binding const descriptor: string et le commentaire codec
+
+3. Décoder les quatre couches
+   B64 : sed -n '2p' fichier.ts | cut -d'"' -f2 | base64 -d
+   HEX : sed -n '2p' fichier.ts | cut -d'"' -f2 | xxd -r -p
+   HB64 : xxd -r -p | base64 -d
+   FRAG : tr -d . | xxd -r -p
+   HB64 : la sortie hexadécimale est encore Base64, pas le clair final
+
+4. Lire la sémantique
+   grep -n 'role\|attack\|adapter\|steps' clair.txt
+   v=3|language=typescript|role=...|attack=...
+   étapes → fonction → adapter → technique
+   le nom du fichier ne décide pas du rôle
+
+5. Contrôler
+   python3 -I decode_typescript_day11.py fichier.ts
+   yara -s regle_typescript_v3.yar typescript_sources
+   source → codec → transformations → champs → answer_id
+
+6. Fermer les modes
+   garder la Base64 intermédiaire à part pour HB64
+   Single 811/811 · Time 811/811 · Mastery 1622/1622
+   hash, membre et answer_id exacts ; trois verdicts CORRECT</pre></div></div>

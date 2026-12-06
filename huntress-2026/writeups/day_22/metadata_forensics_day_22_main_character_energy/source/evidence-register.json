@@ -1,0 +1,57 @@
+{
+  "day": 22,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-22-evidence.zip · 741 octets · SHA-256 8cbaee5dd7800c8afd80ae9030b3fc419b965dd3b9f63ce2489cd4e96f64343a",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 27,
+      "sets": [],
+      "deadline": "2026-10-23T19:28:15.974Z",
+      "artifact": "01_evidence.zip · 633985 octets · SHA-256 0e600cceecbebf995b0916b1afe838bb6689bc0a61d25e1704c761060ee847e1",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 27
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 162,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "deadline": "2026-10-23T19:31:28.804Z",
+      "artifact": "01_metadata-forensics-day-22-main-character-energy-mastery.zip · 3804061 octets · SHA-256 56afd79296b35455aa6e16676dc1bb866698b51e421c8697bee535bc4dcae847",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 162
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-22-evidence.zip",
+  "selected_sha256": "8cbaee5dd7800c8afd80ae9030b3fc419b965dd3b9f63ce2489cd4e96f64343a",
+  "poc_sha256": "388734b00c762323d16e8e7dff83bfce51d4d223660445679208dbb7227b45e7",
+  "poc_error": null
+}

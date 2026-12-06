@@ -1,0 +1,15 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Je pars du commentaire Terraform HCL fermé, du bloc `terraform`, du local `huntress_descriptor_HASH` et de l’output `inert_analysis_HASH`. Je défais HEX, B64, HB64 ou FRAG ; pour LYR, je lis le profil et je déroule les opérations à l’envers. Ensuite je rattache le clair au rôle, aux IOC et aux `answer_id`. Je ne lance pas `terraform apply`. Les trois modes gardent leurs JSON propres.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre class="language-text">1. sha256sum evidence.zip evidence-time.zip evidence-mastery.zip
+2. 7z l -slt evidence.zip | grep -E 'Path =|Method =|Size = '
+3. grep -n -E 'HUNTRESS_ANALYSIS|^terraform|^locals|^output|huntress_descriptor_|inert_analysis_' fichier.tf
+4. vérifier que le local huntress_descriptor_HASH correspond au commentaire et que l’output le référence
+5. HEX : valeur | tr -d '\n' | xxd -r -p
+6. B64 : valeur | tr -d '\n' | base64 -d
+7. HB64 : valeur | tr -d '\n' | xxd -r -p | base64 -d
+8. FRAG : valeur | tr -d '\n' | tr -d . | xxd -r -p
+9. LYR : lire le profil, inverser les opérations, appliquer hex/b64/b32/rev/frag
+10. tr '|' '\n' puis rattacher champ, valeur et answer_id
+11. python3 -I poc.py pour rejouer Single, Time Trial et Mastery
+12. grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_&lt;mode&gt;.log
+13. conserver result, solved_by.name, solved_by.at et name
+14. Mastery : garder set1 à set12 et chaque remaining
+15. Fin : Single CORRECT, Time Trial CORRECT, Mastery ACCEPTED puis CORRECT</pre></div></div>

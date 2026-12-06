@@ -1,0 +1,31 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Lua V3 se lit comme un commentaire corrélé à une affectation, puis comme une chaîne HEX, B64, hex puis Base64 ou fragments hexadécimaux. Je retrouve 695/695 réponses depuis les octets en Single, 695/695 au chrono et 3475/3475 en Mastery, avec les cinq ZIP internes conservés. Les familles anciennes restent séparées et les 17 genres nouveaux sur Bash et les autres extensions ne deviennent pas une nouvelle démonstration Lua. Le piège principal est le candidat identique dans plusieurs conteneurs ; je garde donc le ZIP interne et l’answer_id ensemble.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre>1. Vérifier la livraison Lua
+   sha256sum evidence.zip
+   file evidence.zip
+   7z l -slt evidence.zip | grep -E '^(Path|Size|Method) = '
+   7z t -pinfected evidence.zip
+
+2. Trouver le descripteur
+   grep -n 'HUNTRESS_ANALYSIS_V1' source.lua
+   grep -m1 -E '^local descriptor_' source.lua | sed 's/^.*= "//;s/"$//'
+   commentaire → descriptor_ → codec → clair
+
+3. Décoder chaque famille
+   HEX → xxd -r -p
+   B64 → base64 -d
+   HEX → xxd -r -p → Base64 → base64 -d
+   FRAG → tr -d '.' → xxd -r -p
+   clair → tr '|' '\n' → key=value
+
+4. Rejouer et détecter
+   python3 -I decode_lua_day09.py source.lua
+   yara -s regle_lua_v3.yar lua_sources | sort
+   YARA donne les candidats ; le codec et le graphe donnent la réponse
+
+5. Router le Mastery
+   set → evidence-0N.zip → membre → champ → answer_id
+   ne pas réutiliser une valeur parce que le nom du membre se ressemble
+
+6. Fermer
+   source exact + clair lisible + champ unique
+   Single 695/695 · Time 695/695 · Mastery 3475/3475
+   trois verdicts CORRECT, sinon reprendre le membre concerné</pre></div></div>

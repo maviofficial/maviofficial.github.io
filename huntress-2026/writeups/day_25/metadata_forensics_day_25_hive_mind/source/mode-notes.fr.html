@@ -1,0 +1,195 @@
+<div class="public"><b>[1] MES NOTES</b> · Je suis l’offset de la ruche jusqu’au nom de sa NK racine.</div>
+<section><h2>Je pars de la question, puis je fixe l’archive</h2><p>Le Single demande <code>registry.hive_root_name</code> dans <code>hive-001.hiv</code>. Je garde l’<code>answer_id</code> exact avec la cible : <code>d25-registry-001-registry-hive-root-name</code>. Mon chemin de preuve reste archive → membre → structure → champ → réponse. Le nom « Hive Mind » ne me dit pas ce que contient la ruche ; le contrat désigne le fichier et la propriété à lire.</p>
+<pre class="language-bash">m@vi:$ sha256sum metadata-day-25-evidence.zip</pre><pre class="language-output">4f27b3dc62638d4ceca4c42ad5b90329083349f38188995421b809c8bbfb190a  metadata-day-25-evidence.zip</pre><p>Je fixe d’abord l’identité du conteneur. Le hash de l’archive ne sera pas celui du membre.</p>
+<pre class="language-bash">m@vi:$ unzip -l metadata-day-25-evidence.zip</pre><pre class="language-output">Archive:  metadata-day-25-evidence.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     8192  2026-01-01 01:00   hive-001.hiv
+---------                     -------
+     8192                     1 file</pre><p>Le répertoire central confirme un seul membre de 8&nbsp;192 octets. Je le passe à <code>file</code> sans l’écrire dans un fichier intermédiaire :</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | file -</pre><pre class="language-output">/dev/stdin: MS Windows registry file, NT/2000 or above</pre>
+<p>La signature <code>regf</code> ouvre une ruche Windows. Les entiers de son base block sont little-endian. Avant de suivre les offsets visuellement, je les lis avec <code>od</code> : ce contrôle évite de confondre l’octet affiché en premier avec la valeur numérique.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | sha256sum</pre><pre class="language-output">35c12c6f81615510a12fd4e4552e459f85123ee9bd2e50553cfa2b9ae643d6ee  -</pre>
+<p>Le hash du membre est différent de celui du ZIP (<code>4f27…190a</code>). Je peux donc relier la suite des lectures au fichier extrait, sans oublier que le conteneur et son contenu sont deux preuves différentes.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tu4 -j 36 -N 8</pre><pre class="language-output">         32       4096</pre>
+<p><code>-j 36</code> saute jusqu’à <code>0x24</code>, <code>-N 8</code> lit deux champs de quatre octets et <code>-tu4</code> les affiche en entiers non signés. Les valeurs sont donc <code>root_rel=32=0x20</code> et <code>hive_bins_size=4096=0x1000</code>. L’addition importante est <code>0x1000 + 0x20 = 0x1020</code> : l’offset de racine indiqué par le base block est relatif au début des HBIN.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -td4 -j 0x1020 -N 4</pre><pre class="language-output">        -112</pre>
+<p>Je demande ici <code>-td4</code>, et non <code>-tu4</code> : le préfixe de cellule est une taille signée. <code>90 ff ff ff</code> vaut <code>-112</code> en little-endian ; une taille négative signifie que la cellule est allouée. Une lecture non signée donnerait <code>4294967184</code>, valeur mathématiquement correcte pour les bits mais inutile pour la sémantique REGF.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tu4 -j 0x1020 -N 4</pre><pre class="language-output"> 4294967184</pre>
+<div class="mavi-highlight mavi-highlight--decision"><b>Fausse piste fermée.</b> Cette lecture est le contre-exemple que je voulais garder : si je laisse <code>od</code> interpréter la taille en non signé, je peux croire à une cellule gigantesque et perdre la racine hors du fichier. Les bits n’ont pas changé ; c’est le type signé du champ qui porte le sens « allouée/libre ».</div>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tx2 -j 0x1026 -N 2</pre><pre class="language-output"> 002c</pre>
+<p>La cellule commence par quatre octets de taille ; <code>nk</code> est donc à <code>0x1024</code>. Les deux octets lus à <code>0x1026</code> sont ses flags : <code>0x002c = 0x04 + 0x08 + 0x20</code>. Pour cette réponse, les bits utiles sont <code>0x04</code> (clé racine) et <code>0x20</code> (<code>NK_COMP_NAME</code>, nom encodé en octets simples).</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tu2 -j 0x106c -N 2</pre><pre class="language-output">    28</pre>
+<p>À <code>0x106c</code>, <code>od</code> lit la longueur du nom : <code>28</code> octets. Ce nombre borne exactement la lecture à <code>0x1070..0x108b</code> ; je ne prends donc pas tout le texte imprimable qui suit dans la cellule. Cette longueur explique aussi pourquoi le champ ne doit pas être traité comme une chaîne terminée par zéro.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -l 64</pre><pre class="language-output">00000000: 72 65 67 66 02 00 00 00 02 00 00 00 18 eb 1a 9d  regf............
+00000010: 7a 2b dd 01 01 00 00 00 03 00 00 00 00 00 00 00  z+..............
+00000020: 01 00 00 00 20 00 00 00 00 10 00 00 01 00 00 00  .... ...........
+00000030: 72 00 65 00 73 00 73 00 2d 00 61 00 72 00 74 00  r.e.s.s.-.a.r.t.</pre>
+<p>À l’offset <code>0x24</code>, <code>20 00 00 00</code> donne <code>root_rel=0x20</code>. À <code>0x28</code>, <code>00 10 00 00</code> donne <code>hive_bins_size=0x1000=4096</code>. Les HBIN commencent à <code>0x1000</code> ; la cellule racine est donc à <code>0x1000+0x20=0x1020</code>.</p>
+<p>À <code>0x1020</code>, <code>90 ff ff ff</code> est <code>-112</code> comme entier signé. Une taille négative marque une cellule allouée. La cellule NK commence quatre octets après ce préfixe :</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x1020 -l 96</pre><pre class="language-output">00001020: 90 ff ff ff 6e 6b 2c 00 fd 8b 18 9d 7a 2b dd 01  ....nk,.....z+..
+00001030: 02 00 00 00 e8 15 00 00 00 00 00 00 00 00 00 00  ................
+00001040: ff ff ff ff ff ff ff ff 02 00 00 00 08 02 00 00  ................
+00001050: 90 00 00 00 ff ff ff ff 00 00 00 00 00 00 00 00  ................
+00001060: 0e 00 00 00 26 00 00 00 00 00 00 00 1c 00 00 00  ....&...........
+00001070: 48 75 6e 74 72 65 73 73 41 72 74 69 66 61 63 74  HuntressArtifact</pre>
+<p><code>nk</code> identifie une key node. Ses flags valent <code>0x002c</code> : <code>0x04</code> marque la clé racine et <code>0x20</code> signale <code>NK_COMP_NAME</code>, le nom en octets simples. La longueur est à <code>NK+0x48</code>, les bytes à <code>NK+0x4c</code>. Le champ commence à l’offset absolu <code>0x106c</code> :</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x106c -l 36</pre><pre class="language-output">0000106c: 1c 00 00 00 48 75 6e 74 72 65 73 73 41 72 74 69  ....HuntressArti
+0000107c: 66 61 63 74 41 73 73 65 6d 62 6c 79 4c 69 6e 65  factAssemblyLine
+0000108c: 00 00 00 00                                      ....</pre>
+<p><code>1c 00</code> vaut <code>0x001c=28</code>. Les 28 octets suivants donnent le nom. Le PoC les décode en Latin-1 selon <code>NK_COMP_NAME</code> ; ici chaque octet est ASCII, donc la lecture est sans ambiguïté. Je vérifie que la chaîne est visible, tout en gardant en tête que <code>strings</code> seul ne prouve pas sa position ni sa sémantique :</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | strings -a -n 8 | grep -Fx HuntressArtifactAssemblyLine</pre><pre class="language-output">HuntressArtifactAssemblyLine</pre>
+<p>La cellule racine, son flag et la longueur bornée établissent le champ ; <code>strings</code> n’est qu’un contrôle secondaire.</p>
+<figure class="mavi-figure" style="margin:1rem 0"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="auto" viewBox="0 0 500 510" role="img" aria-labelledby="d25-regf-title d25-regf-desc"><title id="d25-regf-title">De la ruche REGF au nom de la cellule racine NK</title><desc id="d25-regf-desc">Une ruche de 8192 octets. L’offset racine relatif 0x20 s’ajoute à la base HBIN 0x1000 et localise une cellule allouée à 0x1020. Sa cellule NK déclare un nom de 28 octets NK_COMP_NAME : HuntressArtifactAssemblyLine.</desc><g font-family="monospace"><text x="22" y="27" fill="#b8cdbf" font-size="18">HIVE-001.HIV · 8192 OCTETS · REGF v1.3</text><rect x="20" y="42" width="460" height="56" rx="6" fill="#7dd3fc" fill-opacity=".12" stroke="#7dd3fc"/><text x="250" y="66" text-anchor="middle" fill="#7dd3fc" font-size="16">BASE BLOCK · offsets 0x24 / 0x28</text><text x="250" y="88" text-anchor="middle" fill="#e6eee8" font-size="16">root_rel = 0x20 · hive_bins_size = 4096</text><path d="M250 98v16m-6-6 6 8 6-8" stroke="#94a3b8" stroke-width="2"/><rect x="20" y="120" width="460" height="58" rx="6" fill="#c4b5fd" fill-opacity=".12" stroke="#c4b5fd"/><text x="250" y="145" text-anchor="middle" fill="#c4b5fd" font-size="18">HBIN base = 0x1000</text><text x="250" y="168" text-anchor="middle" fill="#e6eee8" font-size="16">0x1000 + root_rel 0x20 = cellule @ 0x1020</text><path d="M250 178v16m-6-6 6 8 6-8" stroke="#94a3b8" stroke-width="2"/><rect x="20" y="200" width="460" height="58" rx="6" fill="#fbbf24" fill-opacity=".12" stroke="#fbbf24"/><text x="250" y="225" text-anchor="middle" fill="#fbbf24" font-size="18">CELLULE ALLOUÉE · taille signée = −112</text><text x="250" y="248" text-anchor="middle" fill="#e6eee8" font-size="16">NK @ 0x1024 · flags 0x002c · racine + nom compact</text><text x="22" y="291" fill="#b8cdbf" font-size="16">CELLULE NK · offsets relatifs au début de NK · pas à l’échelle</text><rect x="20" y="305" width="460" height="46" rx="4" fill="#7dd3fc" fill-opacity=".1" stroke="#7dd3fc"/><text x="250" y="334" text-anchor="middle" fill="#7dd3fc" font-size="17">+0x00 nk · +0x02 flags · bit 0x04 = root</text><rect x="20" y="358" width="460" height="46" rx="4" fill="#fbbf24" fill-opacity=".1" stroke="#fbbf24"/><text x="250" y="387" text-anchor="middle" fill="#fbbf24" font-size="17">+0x48 taille 28 · fichier @ 0x106c</text><rect x="20" y="411" width="460" height="54" rx="4" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="2"/><text x="250" y="435" text-anchor="middle" fill="#4ade80" font-size="16">+0x4c · NK_COMP_NAME (0x20) · octets simples</text><text x="250" y="457" text-anchor="middle" fill="#e6eee8" font-size="17">@ 0x1070 · HuntressArtifactAssemblyLine</text><text x="22" y="495" fill="#b8cdbf" font-size="15">Le champ est isolé par structure et longueur, pas seulement par strings.</text></g></svg><figcaption>Les offsets proviennent du membre lu. Le schéma distingue l’offset relatif à la ruche de l’offset absolu dans le fichier.</figcaption></figure>
+<h2>Je refais la lecture en Python sur le même membre</h2><p>Le script refuse les membres inattendus, extrait en mémoire, lit les entiers avec <code>struct.unpack_from</code> et borne le nom par sa longueur déclarée. <code>&lt;I</code> est un entier non signé little-endian ; <code>&lt;i</code> est signé pour la taille de cellule. Le bitmask <code>flags &amp; 0x20</code> choisit l’encodage déclaré par la structure, au lieu de supposer UTF-16LE.</p>
+<pre class="language-bash">m@vi:$ python3 registry_root_manual.py metadata-day-25-evidence.zip</pre><pre class="language-output">member_size=8192 member_sha256=35c12c6f81615510a12fd4e4552e459f85123ee9bd2e50553cfa2b9ae643d6ee
+signature=regf sequence=2/2 version=1.3
+root_rel=0x00000020 root_abs=0x00001020 cell_size=-112
+flags=0x002c root=True compressed_name=True
+name_size=28 encoding=latin-1 / NK_COMP_NAME bytes=48756e74726573734172746966616374417373656d626c794c696e65
+registry.hive_root_name=HuntressArtifactAssemblyLine</pre>
+<details class="script"><summary>Afficher le script Python de lecture manuelle</summary><pre class="language-python"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Read the REGF root NK name from an assigned ZIP member, without mounting it.&quot;&quot;&quot;
+import hashlib
+import struct
+import sys
+import zipfile
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    names = [item.filename for item in archive.infolist() if not item.is_dir()]
+    require(names == [&quot;hive-001.hiv&quot;], f&quot;membres inattendus: {names!r}&quot;)
+    raw = archive.read(&quot;hive-001.hiv&quot;)
+
+require(raw[:4] == b&quot;regf&quot; and len(raw) &gt;= 0x2000, &quot;REGF absent ou tronque&quot;)
+seq_a, seq_b = struct.unpack_from(&quot;&lt;II&quot;, raw, 4)
+major, minor = struct.unpack_from(&quot;&lt;II&quot;, raw, 0x14)
+root_rel = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x24)[0]
+bins_size = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x28)[0]
+require(seq_a &gt; 0 and seq_b &gt; 0, &quot;sequence REGF invalide&quot;)
+require(major == 1 and 0 &lt;= minor &lt;= 6, &quot;version REGF non prise en charge&quot;)
+require(0x1000 + bins_size &lt;= len(raw) and root_rel &lt; bins_size,
+        &quot;taille HBIN ou offset racine hors limites&quot;)
+
+root_abs = 0x1000 + root_rel
+cell_size = struct.unpack_from(&quot;&lt;i&quot;, raw, root_abs)[0]
+nk = root_abs + 4
+require(cell_size &lt; 0 and raw[nk:nk + 2] == b&quot;nk&quot;, &quot;cellule racine NK libre ou invalide&quot;)
+flags = struct.unpack_from(&quot;&lt;H&quot;, raw, nk + 2)[0]
+name_size = struct.unpack_from(&quot;&lt;H&quot;, raw, nk + 0x48)[0]
+require(flags &amp; 0x04, &quot;NK non marque comme racine&quot;)
+require(name_size &gt; 0 and 4 + 0x4C + name_size &lt;= -cell_size,
+        &quot;nom absent ou hors cellule&quot;)
+name_bytes = raw[nk + 0x4C:nk + 0x4C + name_size]
+require(len(name_bytes) == name_size, &quot;nom NK tronque&quot;)
+if flags &amp; 0x20:
+    encoding = &quot;latin-1 / NK_COMP_NAME&quot;
+    name = name_bytes.decode(&quot;latin-1&quot;)
+else:
+    require(name_size % 2 == 0, &quot;nom UTF-16LE de taille impaire&quot;)
+    encoding = &quot;UTF-16LE&quot;
+    name = name_bytes.decode(&quot;utf-16-le&quot;, errors=&quot;strict&quot;)
+
+print(f&quot;member_size={len(raw)} member_sha256={hashlib.sha256(raw).hexdigest()}&quot;)
+print(f&quot;signature=regf sequence={seq_a}/{seq_b} version={major}.{minor}&quot;)
+print(f&quot;root_rel=0x{root_rel:08x} root_abs=0x{root_abs:08x} cell_size={cell_size}&quot;)
+print(f&quot;flags=0x{flags:04x} root={bool(flags &amp; 0x04)} compressed_name={bool(flags &amp; 0x20)}&quot;)
+print(f&quot;name_size={name_size} encoding={encoding} bytes={name_bytes.hex()}&quot;)
+print(f&quot;registry.hive_root_name={name}&quot;)</code></pre></details>
+<p>La lecture manuelle et <code>_registry_value</code> du PoC canonique donnent la même chaîne. Le journal détenu du Single relie la sortie PoC à l’<code>answer_id</code> et archive le verdict <code>CORRECT</code>.</p><details class="script"><summary>Afficher le parseur REGF du PoC réellement utilisé</summary><p>Le parseur ajoute les contrôles de séquence, checksum du base block, version, tailles HBIN, position exacte de la racine dans son bin et bornes de cellule.</p><pre class="language-python"><code>def _registry_value(field: str, raw: bytes) -&gt; str:
+    &quot;&quot;&quot;Read a genuine Windows registry hive root NK cell from physical bytes.
+
+    Offset 0x24 is relative to the hive bins at offset 0x1000.  Do not
+    confuse the UTF-16 source-file path in the REGF header with the NK root
+    name.  No registry API, hive mounting, or specimen execution is needed.
+    &quot;&quot;&quot;
+    require(raw[:4] == b&quot;regf&quot; and len(raw) &gt;= 0x2000,
+            &quot;REGF : signature ou taille d&#x27;en-tete invalide&quot;)
+    seq_a, seq_b = struct.unpack_from(&quot;&lt;II&quot;, raw, 4)
+    require(seq_a &gt; 0 and seq_b &gt; 0,
+            &quot;REGF : numeros de sequence invalides&quot;)
+    major, minor = struct.unpack_from(&quot;&lt;II&quot;, raw, 0x14)
+    require(major == 1 and 0 &lt;= minor &lt;= 6,
+            &quot;REGF : version du format non prise en charge&quot;)
+    expected_checksum = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x1fc)[0]
+    checksum = 0
+    for position in range(0, 0x1fc, 4):
+        checksum ^= struct.unpack_from(&quot;&lt;I&quot;, raw, position)[0]
+    if checksum == 0:
+        checksum = 1
+    elif checksum == 0xffffffff:
+        checksum = 0xfffffffe
+    require(checksum == expected_checksum, &quot;REGF : checksum de l&#x27;en-tete incorrect&quot;)
+
+    hive_size = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x28)[0]
+    require(hive_size &gt;= 4096 and hive_size % 4096 == 0 and
+            0x1000 + hive_size &lt;= len(raw),
+            &quot;REGF : taille physique des HBIN incorrecte&quot;)
+    root_rel = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x24)[0]
+    require(root_rel != 0xffffffff and root_rel &lt; hive_size,
+            &quot;REGF : offset de la cle racine absent ou invalide&quot;)
+    # Resolve the exact HBIN containing this cell, not an arbitrary `nk` byte
+    # sequence elsewhere in the hive.
+    bin_start = 0x1000
+    root_abs = 0x1000 + root_rel
+    bin_end = None
+    while bin_start &lt; 0x1000 + hive_size:
+        require(raw[bin_start:bin_start + 4] == b&quot;hbin&quot;,
+                &quot;REGF : en-tete HBIN manquant&quot;)
+        logical_start, bin_size = struct.unpack_from(&quot;&lt;II&quot;, raw, bin_start + 4)
+        require(logical_start == bin_start - 0x1000 and
+                bin_size &gt;= 4096 and bin_size % 4096 == 0 and
+                bin_start + bin_size &lt;= 0x1000 + hive_size,
+                &quot;REGF : disposition HBIN corrompue&quot;)
+        if bin_start + 0x20 &lt;= root_abs &lt; bin_start + bin_size:
+            bin_end = bin_start + bin_size
+        bin_start += bin_size
+    require(bin_end is not None and root_abs + 4 + 0x4c &lt;= bin_end,
+            &quot;REGF : cellule racine hors d&#x27;un HBIN&quot;)
+    cell_size = struct.unpack_from(&quot;&lt;i&quot;, raw, root_abs)[0]
+    require(cell_size &lt; 0 and -cell_size &gt;= 4 + 0x4c and
+            -cell_size % 8 == 0 and root_abs - cell_size &lt;= bin_end,
+            &quot;REGF : cellule racine non allouee ou tronquee&quot;)
+    nk = root_abs + 4
+    require(raw[nk:nk + 2] == b&quot;nk&quot;, &quot;REGF : cellule racine n&#x27;est pas un NK&quot;)
+    flags = struct.unpack_from(&quot;&lt;H&quot;, raw, nk + 2)[0]
+    require(flags &amp; 0x04, &quot;REGF : NK cible non marque comme racine&quot;)
+    name_size = struct.unpack_from(&quot;&lt;H&quot;, raw, nk + 0x48)[0]
+    require(name_size &gt; 0 and
+            4 + 0x4c + name_size &lt;= -cell_size,
+            &quot;REGF : nom de NK absent ou hors de la cellule&quot;)
+    name_bytes = raw[nk + 0x4c:nk + 0x4c + name_size]
+    # NK_COMP_NAME 0x20: single-byte Latin-1; otherwise UTF-16LE.
+    if flags &amp; 0x20:
+        root_name = name_bytes.decode(&quot;latin-1&quot;)
+    else:
+        require(name_size % 2 == 0, &quot;REGF : nom UTF-16LE de taille impaire&quot;)
+        try:
+            root_name = name_bytes.decode(&quot;utf-16-le&quot;, errors=&quot;strict&quot;)
+        except UnicodeError as exc:
+            raise ValueError(&quot;REGF : nom NK UTF-16LE corrompu&quot;) from exc
+    require(root_name and &quot;\x00&quot; not in root_name and
+            all(c.isprintable() for c in root_name),
+            &quot;REGF : nom NK vide, avec NUL ou caracteres de controle&quot;)
+    if field == &quot;hive_root_name&quot;:
+        return root_name
+    raise ValueError(f&quot;REGF : champ non documente registry.{field}&quot;)</code></pre></details>
+<div class="mavi-highlight mavi-highlight--decision"><b>Déclic.</b> La chaîne apparaît dans <code>strings</code>, mais seule la cellule racine prouve qu’elle répond à <code>registry.hive_root_name</code>. Le flag évite aussi de décoder automatiquement le nom en UTF-16LE.</div></section>
+<section><h2>Je garde les modes et leurs preuves séparés</h2><p>Le même champ D25 n’a pas la même valeur dans chaque livraison. Je conserve chaque résultat avec son contrat et sa trace ; je ne réutilise pas le Single pour les lots.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Mode / portée</th><th>Contrat</th><th>Valeur D25</th><th>Validation archivée</th><th>Portée de vérification</th></tr></thead><tbody><tr><td>Single Solve</td><td>1 · <code>d25-registry-001-registry-hive-root-name</code></td><td><code>HuntressArtifactAssemblyLine</code></td><td><code>CORRECT</code> · 1 réponse</td><td>ZIP et membre relus, PoC comparé.</td></tr><tr><td>Time Trial</td><td>30 réponses</td><td><code>RncNoHighYj</code></td><td><code>CORRECT</code> · 30 answer_id</td><td>Sortie et verdict du journal détenu ; ZIP non rejoué ici.</td></tr><tr><td>Mastery · set 1/9</td><td>30 réponses · réponse D25 préfixée <code>set1.</code></td><td><code>KplN2Lmh3Y1X81kKmva</code></td><td><code>ACCEPTED</code> · 30 réponses</td><td>Diagnostic conservé ; ZIP du set non rejoué.</td></tr><tr><td>Mastery · 9 sets</td><td>270 réponses · 9 × 30</td><td>Huit autres valeurs D25 absentes des diagnostics conservés.</td><td>8 × <code>ACCEPTED</code>, puis <code>CORRECT</code> ; bilan <code>solved</code></td><td>Je n’extrapole pas les valeurs manquantes.</td></tr></tbody></table></div><p>Le Single archive le verdict <code>CORRECT</code> le 28 octobre 2026. Time Trial et Mastery conservent leurs validations et une partie des diagnostics PoC. Leurs ZIP ne figurent pas dans les artefacts vérifiés ici ; leurs valeurs restent donc des sorties consignées, pas un rejeu local.</p></section>
+<section><h2>Cheatsheet · REGF et cellule racine</h2><pre class="language-text">sha256sum metadata-day-25-evidence.zip
+unzip -l metadata-day-25-evidence.zip
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | file -
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -l 64
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x1020 -l 96
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x106c -l 36
+python3 registry_root_manual.py metadata-day-25-evidence.zip
+
+base HBIN = 0x1000 · root_rel @ 0x24 · root_abs = base + root_rel
+cell size signé < 0 : allouée
+NK flags & 0x04 : racine · flags & 0x20 : NK_COMP_NAME
+name_size @ NK+0x48 · bytes @ NK+0x4c</pre><p><span class="mavi-highlight mavi-highlight--decision">Je décode selon les flags et la longueur du champ. Une chaîne imprimable seule ne prouve ni structure, ni provenance, ni le bon <code>answer_id</code>.</span></p></section>

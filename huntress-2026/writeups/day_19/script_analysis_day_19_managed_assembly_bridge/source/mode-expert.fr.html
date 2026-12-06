@@ -1,0 +1,51 @@
+<div class="public"><b>[2] EXPERT</b> · Je relie le littéral C#, le pont ASPX, les codecs, le graphe et les trois verdicts.</div><p>La difficulté du jour n’est pas de reconnaître `using System.Collections.Generic`. Elle est de montrer que le commentaire, le littéral `string descriptor_...` et le dictionnaire retourné portent exactement la même matière. Le host ASPX ajoute une chaîne échappée, mais il ne change pas la règle : le payload doit être extrait puis corrélé.</p><p>Le nom Managed Assembly Bridge est un indice de structure, pas une réponse. Les octets donnent un langage, un rôle, une technique, un adaptateur, un profil hôte et un graphe. Je ne transforme pas ces champs en exécution C# ou en requête ASP.NET.</p><p>Les quatre wrappers partagent la construction C#, mais pas la décision. Le contrôle bénin porte attack=none, le downloader porte T1105, le launcher et la staged chain portent T1059, tandis que le host reprend staged_chain avec `aspx_inline_csharp`. Cette séparation protège les answer_id qui se ressemblent.</p><p>Le transport reste indépendant du langage. HEX, B64, HB64 et FRAG sont annoncés par le commentaire et confirmés par les transformations qui produisent v=3. HB64 demande la conversion intermédiaire ; FRAG impose le retrait des points ; aucune de ces opérations ne nécessite de compiler le code.</p><p>Les verdicts arrivent ensuite. Le rejeu statique construit les réponses depuis les archives ; les JSON relient les réponses au Single, au chrono après RETRY et aux cinq sets Mastery, avec `mavi` et la date de chaque fermeture.</p><h3>Contrat · cinq sources et 1249 réponses</h3><p>Le contrat porte 1249 réponses en Single et au Time Trial, puis 6245 en Mastery. Les cinq `.csx` représentent 55 réponses par livraison ; les 1194 autres appartiennent aux familles précédentes. Les hash fixés sont e1d310a9c5b739906fb0a4ad347b5cdcfc5ae1721689f0667aad7eedbace0471, 5addcf328bf5274672893e80d67026ea4e77b26381a840b1a0606fce832eaec7 et 17b7081a933fdaaa121ae6a7b553c3f0a0dcd2ebf18026f491a8ee915ea87842.</p><h3>Chaîne · littéral, builder et host</h3><p>Dans un wrapper ordinaire, `string descriptor_...` reçoit le littéral encodé et `BuildPlan_...` retourne un `IReadOnlyDictionary` dont la clé `descriptor` pointe vers cette variable. Dans le host ASPX, `_csharp_embedded_script` récupère d’abord la chaîne JSON-compatible, vérifie l’enveloppe `Language=C#` et `runat=server`, puis la même analyse est appliquée. Le commentaire ne vaut donc qu’avec la liaison source et le retour du plan.</p><pre class="language-shell">grep -n -E 'HUNTRESS_ANALYSIS|descriptor_|BuildPlan|IReadOnlyDictionary|#nullable|using ' polyglot-csharp_script-downloader.csx | cut -c1-180</pre><pre class="language-output">1:// HUNTRESS_ANALYSIS_V1:HEX-763d337c6c616e67756167653d6373686172705f7363726970747c726f6c653d646f776e6c6f616465727c766572646963743d737573706963696f75737c61747461636b3d54313130357c61
+2:#nullable enable
+3:using System.Collections.Generic;
+4:string descriptor_cc0092f3 = "763d337c6c616e67756167653d6373686172705f7363726970747c726f6c653d646f776e6c6f616465727c766572646963743d737573706963696f75737c61747461636b3d54313130357c
+5:IReadOnlyDictionary&lt;string,string&gt; BuildPlan_cc0092f3() =&gt; new Dictionary&lt;string,string&gt; { ["descriptor"] = descriptor_cc0092f3 };</pre><p>La structure C# est visible dans les lignes source. Elle donne le point de départ du décodage, pas le rôle final.</p><h3>Décodage · le codec produit le schéma</h3><p>La valeur extraite après `descriptor_... =` est passée à `xxd -r -p`, `base64 -d`, aux deux successivement ou au retrait des points puis HEX selon le préfixe. La sortie doit commencer par v=3 et rester cohérente avec `obfuscation_profile`, `stage_count` et `steps`. Je sépare cette couche de la syntaxe C# : le même builder peut porter quatre transports différents.</p><pre class="language-shell">grep -oP 'descriptor_[0-9a-f]+\s*=\s*"\K[A-Za-z0-9+/=. -]+' polyglot-csharp_script-downloader.csx | tr -d '\n' | xxd -r -p | tr '|' '\n'</pre><pre class="language-output">v=3
+language=csharp_script
+role=downloader
+verdict=suspicious
+attack=T1105
+adapter=http_client
+campaign_id=CSHARP_SCRIPT-228aa02e
+url=https://csharp_script-228aa02e3d.example.invalid/stage
+file_path=/tmp/huntress-csharp_script/.228aa02e3dbd5828.stage
+host_profile=standalone
+obfuscation_profile=plain_hex
+stage_profile=single_descriptor
+next_language=jscript
+stage_count=2
+steps=decode_configuration,return_configuration</pre><p>Le downloader produit le clair C# Script avec role=downloader, attack=T1105, http_client, sa transition JScript et son graphe. La commande ne compile pas C# et ne touche pas l’URL.</p><h3>Classification · le clair avant le nom</h3><p>Le contrôle bénin porte `none` et `local_parser`. Le downloader porte T1105 avec `http_client` et `decode_configuration,return_configuration`. Le launcher porte T1059 avec `process_builder` et Batch. La staged chain porte T1059 avec `operation_graph`, `decode_embedded,write_file,dispatch_process` et VBScript. Le host ASPX porte staged_chain mais remplace le profil par `aspx_inline_csharp`. Les réponses viennent de ces champs, pas du mot bridge.</p><h3>IOC · ce que l’ASPX ajoute réellement</h3><p>Le host donne un profil `aspx_inline_csharp`, une chaîne C# échappée et un descripteur HEX. Cela établit le conteneur et la corrélation statique. Les URL `example.invalid` et les chemins `/tmp/huntress-csharp_script/...stage` sont des valeurs du clair ; ils ne prouvent ni une requête, ni un fichier écrit, ni un processus lancé.</p><pre class="language-shell">grep -n -E '&lt;%@ Page|runat=|EmbeddedCsx_|HUNTRESS_ANALYSIS|descriptor_|BuildPlan|return' host-aspx-inline-csharp-csharp-script.csx | cut -c1-180</pre><pre class="language-output">1:&lt;%@ Page Language="C#" %&gt;
+2:&lt;script runat="server"&gt;
+3:private static readonly string EmbeddedCsx_4e8084fd = "// HUNTRESS_ANALYSIS_V1:HEX-763d337c6c616e67756167653d6373686172705f7363726970747c726f6c653d7374616765645f636861696e7c7665726
+4:protected string InertRequest_4e8084fd(string action) { return "modeled:" + action; }</pre><p>Le host est bien distingué des quatre wrappers, sans ajouter une action qui n’est pas observée.</p><h3>Détection · reconnaître la liaison C#</h3><pre class="language-yara">rule csharp_script_v3_bridge {
+  strings:
+    $nullable = "#nullable enable"
+    $binding = "string descriptor_"
+    $dictionary = "IReadOnlyDictionary"
+    $builder = "BuildPlan_"
+    $descriptor = "[\"descriptor\"]"
+  condition:
+    all of them
+}</pre><pre class="language-shell">yara -s regle_csharp_script_v3.yar sources</pre><pre class="language-output">csharp_script_v3_bridge polyglot-csharp_script-benign-utility.csx
+csharp_script_v3_bridge polyglot-csharp_script-downloader.csx
+csharp_script_v3_bridge polyglot-csharp_script-launcher.csx
+csharp_script_v3_bridge polyglot-csharp_script-staged-chain.csx
+csharp_script_v3_bridge host-aspx-inline-csharp-csharp-script.csx</pre><p>La règle reconnaît la construction statique C# et son dictionnaire de plan. Elle ne décide ni du codec ni de la classification ; les étapes précédentes restent obligatoires.</p><h3>Automatisation · rejouer sans compiler ni soumettre</h3><p>Le PoC ouvre les archives, extrait le payload ASPX si nécessaire, exige un unique littéral C# corrélé au commentaire, vérifie le builder et le champ descriptor, décode le transport et extrait la valeur demandée par l’answer_id. Il rejoue la même chaîne sur le chrono et chaque set Mastery, sans appeler le compilateur ni le réseau.</p><pre class="language-shell">python3 -I poc.py</pre><pre class="language-output">single_solve : 1249/1249
+time_trial : 1249/1249
+mastery : 6245/6245</pre><p>Le rejeu retrouve tous les champs depuis les octets. Les verdicts officiels restent dans les JSON des soumissions.</p><pre class="language-shell">printf '%s\n' '{"language":"csharp_script","role":"downloader","attack":"T1105"}' | jq .</pre><pre class="language-output">{
+  "language": "csharp_script",
+  "role": "downloader",
+  "attack": "T1105"
+}</pre><p>La projection montre le rattachement final sans lancer le plan C#.</p><h3>Garde-fous · séparer l’intention et l’observation</h3><p>Je ne compile pas les `.csx`, je ne rends pas l’ASPX et je ne visite pas les IOC. Les sources établissent une intention structurée ; le rejeu établit des réponses dérivées ; les logs et JSON établissent les validations. Le RETRY du chrono et les ACCEPTED du Mastery restent dans leur propre chronologie.</p><h3>Résultat · trois modes fermés</h3><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_single.log</pre><pre class="language-output">CORRECT · 1249 answer_ids
+solved_by.name = mavi
+2026-10-21T23:44:14.442Z</pre><p>Le Single ferme les 1249 réponses.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_time.log</pre><pre class="language-output">RETRY → CORRECT · 1249 answer_ids
+solved_by.name = mavi
+2026-10-21T23:44:48.854Z</pre><p>Le chrono possède sa reprise et son verdict propres.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|remaining=' soumission_mastery.log</pre><pre class="language-output">set1 ACCEPTED remaining=4996
+set2 ACCEPTED remaining=3747
+set3 ACCEPTED remaining=2498
+set4 ACCEPTED remaining=1249
+set5 CORRECT · 1249 answer_ids
+solved_by.name = mavi
+2026-10-22T00:21:35.137Z</pre><p>Le Mastery ferme les cinq lots. Les remaining montrent les étapes, et le JSON final donne la validation complète.</p>

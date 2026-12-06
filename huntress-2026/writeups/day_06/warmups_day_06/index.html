@@ -1,13 +1,8 @@
-<!doctype html><html lang="fr"><head>
-<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="mavi"><title>Eight Is Enough · Huntress CTF Day 06</title><meta name="description" content="Write-up détaillé de Eight Is Enough par mavi, Huntress CTF 2026, Day 06."><style>
-/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="mavi"><title>Eight Is Enough · Huntress CTF Day 06</title><meta name="description" content="Write-up de Eight Is Enough par mavi, Huntress CTF 2026, Day 06."><style>
+/* ---------------------------------------------------------------- jetons */
 :root{
   --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
-  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
-  --fg2:#b3e3c1;       /* texte secondaire */
-  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
-  --acc:#4dff7c;       /* titres, liens, accents */
-  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --fg:#dcf7e3; --fg2:#b3e3c1; --fg3:#86c79a; --acc:#4dff7c; --neon:#00ff41;
   --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
   --halo:0 0 8px rgba(0,255,65,.35);
   color-scheme:dark;
@@ -21,7 +16,7 @@ a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
 a:hover{color:#fff}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
-/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+/* ---------------------------------------------------------------- en-tête */
 header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
 #pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
 .tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
@@ -31,13 +26,14 @@ header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
 .boot .ligne{opacity:0;animation:apparait .01s forwards}
 @keyframes apparait{to{opacity:1}}
 .banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.banniere.ascii-compact{font-size:clamp(4px,1.05vw,10.5px)}
 .sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
 .curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
 @keyframes clign{50%{opacity:0}}
 .signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
 @media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
 
-/* ---------------------------------------------------------------- menu des 4 publics */
+/* ---------------------------------------------------------------- menu */
 .menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
 .menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
 .menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
@@ -51,10 +47,7 @@ main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
 .js .mode{display:none} .js .mode.on{display:block}
 .public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
 .public b{color:var(--acc);font-weight:600}
-.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
-.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
 h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
-h2 .n{color:var(--fg3);text-shadow:none}
 h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
 h3::before{content:"## ";color:var(--fg3)}
 p,li{max-width:80ch}
@@ -66,32 +59,20 @@ ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
 .flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
 .ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
 
-/* fenêtres, sorties, scripts */
+/* fenêtres */
 .win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
 .win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
 .win .barre b{color:var(--acc);font-weight:400}
-.win img{display:block;width:100%;height:auto}
-.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
 pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
 .win pre{margin:0;border:0;background:transparent}
 pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
 .ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
-.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
-details.script{border-top:1px dashed var(--trait)}
-details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
-details.script summary::-webkit-details-marker{display:none}
-details.script summary::before{content:"[+] ";color:var(--fg3)}
-details.script[open] summary::before{content:"[-] "}
-details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
-.defile{overflow-x:auto}
-.defile svg{display:block;min-width:640px;width:100%;height:auto}
 
 /* encadrés */
 .boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
 .boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
 .boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
 .boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
-.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
 .boite p{margin:.35em 0}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
 .chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
@@ -99,7 +80,7 @@ details.script pre{border:0;border-top:1px solid var(--trait);margin:0;backgroun
 .chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
 .chiffres span{font-size:12.5px;color:var(--fg2)}
 
-/* étapes des notes */
+/* étapes */
 .etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
 .etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
 .etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
@@ -114,98 +95,1667 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}
 th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
 td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
 
-/* article (site cyber) */
-.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
-.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
-.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
-.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
-
-/* invite Kali sur deux lignes */
-.k1{display:block}
-.cmd .k1{margin-bottom:1px}
-/* notes façon CherryTree de mavi */
-.nt{margin-top:18px}
-.nt p{margin:.6em 0}
+/* notes */
+.nt{margin-top:18px} .nt p{margin:.6em 0}
 .nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
 .nt h3.h1::before{content:""}
 .nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
-.nt ul.pts{list-style:none;padding-left:.2em}
-.nt ul.pts li::marker{content:""}
-.nt ul.pts li::before{content:"• ";color:var(--acc)}
-.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
-.nt pre.vert,.vert-t{color:#3ad900}
-.nt pre.code{color:#e9ffef}
 
 footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
 
-/* svg */
-svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
-svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
-svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
-svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
-svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
-svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
-svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
-
 @media (max-width:760px){
   body{font-size:14.5px}
-  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
-  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .duo{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px}
   .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
 }
-</style></head><body><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Journal de démarrage"><span class="ligne" style="animation-delay:0.10s">[    0.000000] vi-loader 2026.11 · Day 06 · warmups-day-06</span>
-<span class="ligne" style="animation-delay:0.35s">[    0.004211] artefacts attribués · lecture statique uniquement</span>
-<span class="ligne" style="animation-delay:0.60s">[    0.009872] Single · Time Trial · Mastery · états archivés</span>
-<span class="ligne" style="animation-delay:0.85s">[    0.010003] octets → PoC → valeurs → answer_id</span>
-<span class="ligne" style="animation-delay:1.10s">[    1.784412] analyse terminée · aucune soumission effectuée</span></pre><pre class="banniere" aria-label="EIGHT IS ENOUGH">EIGHT IS ENOUGH</pre><p class="sous">Huntress CTF 2026 · jour 06 · Warmups. Eight Is Enough · analyse depuis les octets attribués.<span class="curseur" aria-hidden="true"></span></p><p class="signe">writeup par <b>mavi</b> · machine <b>m@vi</b></p></div></header><nav class="menu" aria-label="Public"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">warmups-day-06-eight-is-enough</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> EXPERT</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MES NOTES</button></div></nav><main><section class="mode on" data-mode="expert" id="expert"><div class="public"><b>[1] EXPERT</b> · analyse statique, artefacts exacts et réponses rattachées aux champs officiels.</div><div class="chiffres"><div><b>29</b><span>artefacts décrits</span></div><div><b>28</b><span>answer_id reconstruits</span></div><div><b>4</b><span>validations conservées</span></div><div><b>0</b><span>exécution native</span></div></div><div class="boite"><span class="t">[+] CONTRAT</span><p><strong>Eight Is Enough</strong> · Warmups · Day 06</p><p>Someone counted on eight fingers. Again.</p><p>Je dois décoder chaque blob attribué, conserver tout le texte décodé, puis prendre le slug exact placé sur sa dernière ligne non vide. Le format attendu est trois mots minuscules, des tirets, puis deux chiffres.</p><p>La question officielle est : <em>Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?</em></p><p>En Single Solve et Time Trial, le champ est <code>message</code>. En Mastery, les 28 champs sont <code>set1.message</code> à <code>set28.message</code>. La normalisation est <code>trim</code> et la réponse doit rester le slug seul.</p><p>Le catalogue contient les trois modes, mais les octets conservés ne comprennent pas le blob Single ni une tentative Time Trial. Le Mastery possède 28 livraisons et un manifeste historique <code>CORRECT</code>.</p></div><h2>Artefacts et intégrité</h2><p>Le Mastery canonique contient 28 fichiers <code>NN_blob.txt</code>. Le nom numéroté est essentiel : il relie <code>01_blob.txt</code> à <code>set1.message</code>, etc. Je vérifie le hash de chaque fichier avant de laisser le décodeur lire les octets.</p><div class="tbl"><table class=""><thead><tr><th>fichier</th><th>answer_id</th><th>SHA-256</th><th>taille</th></tr></thead><tbody><tr><td>blob.txt</td><td>single_solve</td><td><code>92a7c6b43d3adb6ad2f517a9efdbeabdb540af8b72a2dc4a83c3056e313b2248</code></td><td>435 octets</td></tr><tr><td>01_blob.txt</td><td>mastery</td><td><code>65675bc29555ff826baa3a1cb3a214b5f8501029a37fe1fd8c245ab173b45e75</code></td><td>402 octets</td></tr><tr><td>02_blob.txt</td><td>mastery</td><td><code>f842029f6053df6136945ce8d08aa1b52a4c7d20f6ff68f6fdb92f9f0b0f06a1</code></td><td>399 octets</td></tr><tr><td>03_blob.txt</td><td>mastery</td><td><code>495798fb5d230185d33956fc193c5fc7b913f1421a35b5c48f7455fe4265c57a</code></td><td>399 octets</td></tr><tr><td>04_blob.txt</td><td>mastery</td><td><code>ac029d5984651dfc773341afb16644b00d6a3b08aa5cf52500d4307257237e40</code></td><td>395 octets</td></tr><tr><td>05_blob.txt</td><td>mastery</td><td><code>e2b29087a6064176c0f3da1d1ae871389f4b3dc074e94fed6d531db9629a3938</code></td><td>410 octets</td></tr><tr><td>06_blob.txt</td><td>mastery</td><td><code>f45c7d8084a2b57714059d1767d45710f0e3e8bb68f6f0c79e1738c1c8a7acc6</code></td><td>396 octets</td></tr><tr><td>07_blob.txt</td><td>mastery</td><td><code>8c20fcc00b4e9c1a1d2ba68c6ec465dc1f4a346860a7045dcfb95f2cec2a42ce</code></td><td>396 octets</td></tr><tr><td>08_blob.txt</td><td>mastery</td><td><code>d68e9c86c61c4ebb7ae149767edc47608ebc8f32b4a59117efe76abfd15dd192</code></td><td>399 octets</td></tr><tr><td>09_blob.txt</td><td>mastery</td><td><code>ae3be0150a5d84f6f9dc17f09eaaaf1f60cbdecbc006944e5e4d975c445c2670</code></td><td>387 octets</td></tr><tr><td>10_blob.txt</td><td>mastery</td><td><code>e80808190bbe67bcbf84c59bd9567219ce4dc6d94bd0ed82a8dd265d41e5f57b</code></td><td>410 octets</td></tr><tr><td>11_blob.txt</td><td>mastery</td><td><code>3cba493f33d1fe45a5a6dcbe40d273f01f3e0972f8f15893eaa67ab99130631f</code></td><td>396 octets</td></tr><tr><td>12_blob.txt</td><td>mastery</td><td><code>d136478607a8b17b8fb4d49903e63c1f30c970495d201ef68ad4d90f2bec0487</code></td><td>401 octets</td></tr><tr><td>13_blob.txt</td><td>mastery</td><td><code>e34ebae48e0bbccf8db1a67ebe0eac00c4dc81859ca05667fb9d02c37065b492</code></td><td>402 octets</td></tr><tr><td>14_blob.txt</td><td>mastery</td><td><code>b84c71e1cd0c1720f3d5ebf46882987ee43e0757eae864cbefe9ab2b9650bad0</code></td><td>394 octets</td></tr><tr><td>15_blob.txt</td><td>mastery</td><td><code>e327fff29eb1df745706eeb193c901a01e54c2a7d590ce460a33302e10df03eb</code></td><td>396 octets</td></tr><tr><td>16_blob.txt</td><td>mastery</td><td><code>5d124a1bf1c9ec253d4116915b5b352310c16937d38bd49d1c1d95c715d4551f</code></td><td>400 octets</td></tr><tr><td>17_blob.txt</td><td>mastery</td><td><code>de5273a5d592d37d11ece72ff30827d7e5a111a62b07e8f8fb2b9bfd0be108ef</code></td><td>395 octets</td></tr><tr><td>18_blob.txt</td><td>mastery</td><td><code>fafd7a56c34128169e762659a1c63a5a021393fe446a3d973dcebc928e55add8</code></td><td>396 octets</td></tr><tr><td>19_blob.txt</td><td>mastery</td><td><code>062b964cc808f0f68dd8fc2c1c917bcf59ba2a62f61532509f41c330c28cd964</code></td><td>387 octets</td></tr><tr><td>20_blob.txt</td><td>mastery</td><td><code>43db5ff3b671a96ac5855afe70f81ab9de55a13bff10d2afc78e51a33bb5bb80</code></td><td>396 octets</td></tr><tr><td>21_blob.txt</td><td>mastery</td><td><code>086b6657ff98043e1855e12e24c99f2e1b108edc1e1ecd79032a3b398362acb1</code></td><td>400 octets</td></tr><tr><td>22_blob.txt</td><td>mastery</td><td><code>581e01835828cfb0ecebd7e77f1688e36051431c5d4256908fff7052ea785b29</code></td><td>399 octets</td></tr><tr><td>23_blob.txt</td><td>mastery</td><td><code>9f26a2112f5c899ad0d649b77c7f7f9a9df16f7e555c36aa012bb1debcda90ae</code></td><td>396 octets</td></tr><tr><td>24_blob.txt</td><td>mastery</td><td><code>d393c47fde40317b2d19245bfa13a1450f4b8e343ed50f74488162bbb99d879d</code></td><td>396 octets</td></tr><tr><td>25_blob.txt</td><td>mastery</td><td><code>232c7409796b1d4f039caa82237aac1d6538343e9dd7928b1e6a2338ccaaae78</code></td><td>387 octets</td></tr><tr><td>26_blob.txt</td><td>mastery</td><td><code>31545037f67c631d1778c745e21c36462a5ff8a1c34eb98bfa1967ed22e72450</code></td><td>399 octets</td></tr><tr><td>27_blob.txt</td><td>mastery</td><td><code>c28e684f38640e521ef800daf1698544eafdf5e41e6b28c497bfa8c0403e1d74</code></td><td>387 octets</td></tr><tr><td>28_blob.txt</td><td>mastery</td><td><code>dbe2cdb7c5e2f3608cf28168d6fdda72fe883c39b260b140f6f8109d3e46bd0b</code></td><td>401 octets</td></tr></tbody></table></div><h2>Logique du script d’analyse</h2><div class="boite i"><span class="t">[+] MÉTHODE STATIQUE</span><p>Le moteur reçoit un contexte Mastery, les fichiers attribués et les answer_id officiels. Il lit chaque blob en octets, vérifie le SHA-256 attendu, détecte la représentation par son contenu, puis essaie les décodeurs binaire 8 bits, ASCII décimal, ASCII octal, fragments numérotés et ROT13. Chaque candidat doit produire du texte UTF-8 imprimable et un slug final qui respecte le motif attendu. Le moteur conserve le fichier source, empêche qu’un même fichier soit affecté à deux questions et retourne un dictionnaire <code>answer_id -&gt; slug</code>.</p></div><h2>Hypothèses et fausses pistes</h2><div class="boite w"><span class="t">[!] POINT D’ATTENTION</span><p>Un texte partiellement lisible ne suffit pas : je ne prends pas la première ligne qui ressemble à une phrase et je ne choisis pas octal ou décimal uniquement parce que les nombres sont compatibles avec les deux bases. La dernière ligne non vide et le motif du slug servent de garde-fous.</p></div><h2>Résolution pas à pas</h2><section class="etape">
-    <div class="tt"><b>ÉTAPE</b><span>1. Vérifier les 28 livraisons avant de décoder</span></div>
-    <div class="cp">
-      <p>Je commence par l’intégrité, car une seule faute d’octet peut produire un texte lisible mais un mauvais slug. La commande parcourt les blobs numérotés et compare les empreintes au manifeste Mastery.</p>
-      <div class="win">
-        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
-        <pre class="ligne-cmd">sha256sum day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/*_blob.txt</pre>
-        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
-        <pre>28/28 SHA-256 locaux conformes aux 28 entrées artifacts du manifeste Mastery.</pre>
-      </div>
-      <p>La sortie confirme que les 28 fichiers utilisés ensuite sont bien ceux de la livraison archivée. Je peux maintenant raisonner sur le contenu, pas sur une retranscription.</p>
-    </div>
-  </section><section class="etape">
-    <div class="tt"><b>ÉTAPE</b><span>2. Rejouer le décodeur sur les octets exacts</span></div>
-    <div class="cp">
-      <p>Je passe ensuite au PoC, qui prend chaque fichier en octets, reconnaît la représentation sans se fier au nom, décode le contenu complet et ne conserve que la dernière ligne non vide qui respecte le motif du slug.</p>
-      <div class="win">
-        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
-        <pre class="ligne-cmd">python3 -c &#39;import importlib.util; from pathlib import Path; s=importlib.util.spec_from_file_location(&quot;poc&quot;,&quot;day_06/warmups_day_06/poc.py&quot;); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); r=Path(&quot;day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f&quot;); v=[m._decode(f.read_bytes(),f.name,detailed=False) for f in sorted(r.glob(&quot;*_blob.txt&quot;))]; print(f&quot;{len(v)}/{len(v)} slugs extraits&quot;)&#39;</pre>
-        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
-        <pre>28/28 slugs extraits</pre>
-      </div>
-      <p>Le résultat prouve que le décodage est reproductible. La logique essaie notamment ROT13, binaire ASCII sur 8 bits, ASCII décimal et ASCII octal ; pour un fragment ambigu, elle compare la lisibilité et la présence d’un slug final au lieu de choisir arbitrairement.</p>
-    </div>
-  </section><section class="etape">
-    <div class="tt"><b>ÉTAPE</b><span>3. Laisser le wrapper Mastery construire les réponses</span></div>
-    <div class="cp">
-      <p>Le wrapper ne contient pas une seconde logique de décodage. Il charge le moteur partagé, vérifie le contexte Mastery, parcourt les 28 assignments et associe chaque valeur au bon champ.</p>
-      <div class="win">
-        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
-        <pre class="ligne-cmd">python3 -c &#39;import contextlib,hashlib,importlib.util,io; from pathlib import Path; r=Path(&quot;day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f&quot;); s=importlib.util.spec_from_file_location(&quot;mastery&quot;,&quot;day_06/warmups_day_06/poc_mastery.py&quot;); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); fs=sorted(r.glob(&quot;*_blob.txt&quot;)); a=[{&quot;kind&quot;:&quot;file&quot;,&quot;path&quot;:str(f),&quot;filename&quot;:f.name,&quot;sha256&quot;:hashlib.sha256(f.read_bytes()).hexdigest(),&quot;delivery&quot;:i} for i,f in enumerate(fs)]; ids=[f&quot;set{i}.message&quot; for i in range(1,29)]; c={&quot;challenge_id&quot;:&quot;warmups-day-06/mastery&quot;,&quot;challenge&quot;:{&quot;mode&quot;:&quot;mastery&quot;},&quot;answer_ids&quot;:ids,&quot;answer_specs&quot;:{},&quot;artifacts&quot;:a}; o=io.StringIO();
-with contextlib.redirect_stdout(o): ans=m.solve(c); print(f&quot;Association : {len(ans)} message(s) décodé(s) pour {len(ids)} question(s)&quot;); print(f&quot;TERMINÉ | {len(ans)}/{len(ids)} réponse(s) préparée(s)&quot;)&#39;</pre>
-        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
-        <pre>Association : 28 message(s) décodé(s) pour 28 question(s)
-TERMINÉ | 28/28 réponse(s) préparée(s)</pre>
-      </div>
-      <p>Cette étape est importante : la réponse n’est pas seulement un texte décodé, elle devient une paire answer_id/valeur prête à être lue. Je ne l’envoie pas au Game Master pendant cette revue.</p>
-    </div>
-  </section><section class="etape">
-    <div class="tt"><b>ÉTAPE</b><span>4. Contrôler le verdict archivé sans le réécrire</span></div>
-    <div class="cp">
-      <p>Enfin, je lis le manifeste local pour distinguer ma reproduction des octets et le verdict historique du serveur.</p>
-      <div class="win">
-        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
-        <pre class="ligne-cmd">cat day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/manifest.json | grep -E &quot;verdict_at_archiving|result&quot;</pre>
-        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
-        <pre>&quot;verdict_at_archiving&quot;: &quot;CORRECT&quot;,
-      &quot;result&quot;: &quot;CORRECT&quot;,</pre>
-      </div>
-      <p>Le Mastery est donc attesté CORRECT. Pour Single et Time Trial, je conserve explicitement l’absence de blob ou de tentative archivée au lieu d’inventer une valeur.</p>
-    </div>
-  </section><h2>Réponses construites et answer_id</h2><p>Je ne mets pas seulement la valeur finale : je conserve le lien entre la livraison, la question et le champ exact demandé par le Game Master. Les lignes ci-dessous sont des reproductions locales et ne constituent pas une nouvelle soumission.</p><div class="tbl"><table class="answers"><thead><tr><th>answer_id</th><th>valeur reconstruite</th><th>contexte</th><th>source des octets</th></tr></thead><tbody><tr><td><code>set1.message</code></td><td><code>sturdy-banner-clover-66</code></td><td>—</td><td>01_blob.txt</td></tr><tr><td><code>set2.message</code></td><td><code>eager-forest-marble-72</code></td><td>—</td><td>02_blob.txt</td></tr><tr><td><code>set3.message</code></td><td><code>crisp-daisy-boulder-14</code></td><td>—</td><td>03_blob.txt</td></tr><tr><td><code>set4.message</code></td><td><code>jazzy-castle-glade-66</code></td><td>—</td><td>04_blob.txt</td></tr><tr><td><code>set5.message</code></td><td><code>dashing-cactus-copper-31</code></td><td>—</td><td>05_blob.txt</td></tr><tr><td><code>set6.message</code></td><td><code>nimble-cloud-dune-46</code></td><td>—</td><td>06_blob.txt</td></tr><tr><td><code>set7.message</code></td><td><code>tidy-river-nugget-90</code></td><td>—</td><td>07_blob.txt</td></tr><tr><td><code>set8.message</code></td><td><code>bright-chimney-onyx-18</code></td><td>—</td><td>08_blob.txt</td></tr><tr><td><code>set9.message</code></td><td><code>spry-quilt-maple-96</code></td><td>—</td><td>09_blob.txt</td></tr><tr><td><code>set10.message</code></td><td><code>dashing-canyon-bridge-17</code></td><td>—</td><td>10_blob.txt</td></tr><tr><td><code>set11.message</code></td><td><code>funky-puzzle-dune-99</code></td><td>—</td><td>11_blob.txt</td></tr><tr><td><code>set12.message</code></td><td><code>quick-beacon-boulder-45</code></td><td>—</td><td>12_blob.txt</td></tr><tr><td><code>set13.message</code></td><td><code>sturdy-stream-mosaic-92</code></td><td>—</td><td>13_blob.txt</td></tr><tr><td><code>set14.message</code></td><td><code>calm-harbor-clover-49</code></td><td>—</td><td>14_blob.txt</td></tr><tr><td><code>set15.message</code></td><td><code>witty-river-bison-13</code></td><td>—</td><td>15_blob.txt</td></tr><tr><td><code>set16.message</code></td><td><code>kind-sparrow-willow-11</code></td><td>—</td><td>16_blob.txt</td></tr><tr><td><code>set17.message</code></td><td><code>dashing-quilt-onyx-71</code></td><td>—</td><td>17_blob.txt</td></tr><tr><td><code>set18.message</code></td><td><code>silly-piano-copper-71</code></td><td>—</td><td>18_blob.txt</td></tr><tr><td><code>set19.message</code></td><td><code>silly-comet-opal-35</code></td><td>—</td><td>19_blob.txt</td></tr><tr><td><code>set20.message</code></td><td><code>zesty-storm-ripple-92</code></td><td>—</td><td>20_blob.txt</td></tr><tr><td><code>set21.message</code></td><td><code>funky-sparrow-coral-90</code></td><td>—</td><td>21_blob.txt</td></tr><tr><td><code>set22.message</code></td><td><code>eager-meadow-laurel-99</code></td><td>—</td><td>22_blob.txt</td></tr><tr><td><code>set23.message</code></td><td><code>perky-piano-mosaic-37</code></td><td>—</td><td>23_blob.txt</td></tr><tr><td><code>set24.message</code></td><td><code>witty-compass-dune-36</code></td><td>—</td><td>24_blob.txt</td></tr><tr><td><code>set25.message</code></td><td><code>merry-cloud-opal-90</code></td><td>—</td><td>25_blob.txt</td></tr><tr><td><code>set26.message</code></td><td><code>brisk-banner-pepper-85</code></td><td>—</td><td>26_blob.txt</td></tr><tr><td><code>set27.message</code></td><td><code>kind-candle-opal-70</code></td><td>—</td><td>27_blob.txt</td></tr><tr><td><code>set28.message</code></td><td><code>snappy-anchor-laurel-93</code></td><td>—</td><td>28_blob.txt</td></tr></tbody></table></div><h2>Validation finale disponible</h2><div class="tbl"><table class=""><thead><tr><th>mode</th><th>attempt</th><th>résultat</th><th>validation disponible</th></tr></thead><tbody><tr><td>mastery</td><td>699de618-672e-46f0-879e-03d0db72bc0f</td><td><strong>CORRECT</strong></td><td>day_06/warmups_day_06/artifacts/mastery/attempts/699de618-672e-46f0-879e-03d0db72bc0f/manifest.json</td></tr><tr><td>mastery</td><td>699de618-672e-46f0-879e-03d0db72bc0f</td><td><strong>28/28 locally reproduced</strong></td><td>day_06/warmups_day_06/poc.py + 28 octets locaux ; aucun réseau</td></tr><tr><td>single_solve</td><td>ccb93306-07ac-4eb5-8a04-0597b4ef400c</td><td><strong>assignment_only</strong></td><td>huntress_2026.ctb node_id=95 codebox offset=3 ; artefact exact non disponible pour replay</td></tr><tr><td>time_trial</td><td>—</td><td><strong>not_archived</strong></td><td>route présente dans day_06/gm_live_list.json ; aucune preuve d&#39;assignation ou de résultat retrouvée</td></tr></tbody></table></div><div class="boite i"><span class="t">[+] CONCLUSION</span><p><strong>Le Mastery est rejouable 28/28 et son manifeste conserve CORRECT. Les deux autres modes restent documentés comme non archivés : aucune réponse n’est fabriquée pour eux.</strong></p></div><div class="boite w"><span class="t">[!] CE QUE JE NE TRANSFORME PAS EN CERTITUDE</span><ul><li>Aucun source narrative exact pour warmups-day-06 / Eight Is Enough n&#39;est disponible ; les entrées non probant sont exclues.</li><li>Le blob Single de 435 octets est référencé par index d’archive avec SHA-256, mais absent des copies locales inspectées ; aucune valeur Single n&#39;est inventée.</li><li>Aucune assignment, deadline, livraison ou verdict Time Trial n&#39;a été retrouvé dans le workspace ou archive locale ; aucune valeur Time n&#39;est inventée.</li><li>Le manifeste Mastery atteste CORRECT mais ne contient pas de flag de scoring publiable ; aucun flag n&#39;est déduit.</li><li>Le index de suivi, index de suivi et les styles n&#39;ont pas été modifiés par cette fiche.</li></ul></div></section><section class="mode" data-mode="notes" id="notes"><div class="public"><b>[2] MES NOTES</b> · résolution, blocages, vérifications et résultat.</div><div class="boite"><span class="t">À RETENIR</span><p><strong>Ma règle de lecture :</strong> je sépare toujours l’observation issue des octets, l’interprétation du PoC et le verdict conservé par le Game Master.</p><p>Eight Is Enough est une chaîne de décodage déterministe par fragments. Les octets exacts sont vérifiés par SHA-256, les transformations reconnues par le PoC sont appliquées et chaque résultat est lié au set officiel avant extraction du slug final. Pour ce lot, le moteur observe ROT13 sur les trois premiers fragments, binaire 8 bits sur le quatrième, ASCII décimal sur le cinquième et ASCII octal sur le sixième. Le Mastery est reproductible et son manifeste Game Master est CORRECT ; l&#39;absence des octets Single et Time empêche de transformer ces deux modes en verdicts inventés.</p></div><h2>Ce que je retiens</h2><p>La réponse finale n’est jamais choisie à partir du titre ou d’une hypothèse. Elle est calculée depuis l’artefact, validée par les contrôles du PoC, puis placée sous l’<code>answer_id</code> exact. Quand une donnée manque, je la laisse manquante.</p></section></main><footer>Huntress CTF 2026 · Day 06 · Eight Is Enough · source locale mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(button=>button.setAttribute('aria-selected',String(button.dataset.go===id)));modes.forEach(mode=>mode.classList.toggle('on',mode.dataset.mode===id));const command=document.querySelector('.writeup-command-mode');if(command)command.textContent=id;history.replaceState(null,'','#'+id)}buttons.forEach(button=>button.addEventListener('click',()=>go(button.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c&&c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script></body></html>
+</style></head><body><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Journal de démarrage"><span class="ligne">[    0.000000] vi-loader 2026.11 · DAY 06 · Eight Is Enough</span><span class="ligne">[    0.004211] lane · warmups · octal · provenance</span><span class="ligne">[    0.009872] six couches · 28 livraisons · verdict</span><span class="ligne">[    0.010003] manuel → automatisation → Mastery</span></pre><pre class="banniere ascii-compact" aria-label="DAY 06">DAY 06 // EIGHT IS ENOUGH</pre><p class="sous">Huntress CTF 2026 · warmups · ASCII octal en Single/Time, six fragments en Mastery, 28 réponses rattachées aux bytes.<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up par <b>mavi</b> · preuves réelles · aucune soumission depuis la page</p></div></header><nav class="menu"><div class="menu-in"><span class="invite">lecture : <span class="writeup-command-mode">notes</span></span><button data-go="notes" aria-selected="true">MES NOTES</button><button data-go="expert" aria-selected="false">EXPERT</button><button data-go="personal" aria-selected="false">NOTES PERSONNELLES</button></div></nav><main><section class="mode on" data-mode="notes"><div class="public"><b>[1] MES NOTES</b> · résolution manuelle, six couches et validations réelles.</div><article class="etape"><div class="tt"><b>01 ·</b><span>Je lis l’indice sans sauter aux réponses</span></div><div class="cp"><div class="mut">Le huit du titre donne une hypothèse, pas encore une preuve</div><p>Le défi s’appelle <strong>Eight Is Enough</strong> et son prompt est <em>Someone counted on eight fingers. Again.</em>. Le huit oriente vers l’octal. Je vérifie cette hypothèse sur les octets attribués avant d’extraire le slug.</p><p>La question est la même dans les trois modes : décoder complètement le blob, puis soumettre le slug exact de sa dernière ligne non vide. Single et Time utilisent <code>message</code> ; Mastery utilise <code>set1.message</code> à <code>set28.message</code>.</p><div class="boite " data-annotation-kind="observation"><span class="t">Contrat</span><p>Le format demandé est trois mots minuscules séparés par des tirets, suivis d’un tiret et de deux chiffres. Le format sert à contrôler la sortie ; il ne choisit pas la réponse.</p></div></div></article><article class="etape"><div class="tt"><b>02 ·</b><span>Je fige le blob Single</span></div><div class="cp"><div class="mut">Taille, type et SHA-256 avant la conversion</div><p>Le fichier est un texte ASCII composé de nombres séparés par des espaces. Le nom <code>blob.txt</code> ne suffit pas à définir le codec : l’empreinte et la forme des nombres fixent la livraison réellement analysée.</p><div class="win"><div class="barre"><b>IDENTITÉ SINGLE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ file blob.txt; wc -c blob.txt; sha256sum blob.txt</pre><pre class="language-output">blob.txt: ASCII text, with very long lines (435), with no line terminators
+435 blob.txt
+92a7c6b43d3adb6ad2f517a9efdbeabdb540af8b72a2dc4a83c3056e313b2248  blob.txt</pre></div><div class="win"><div class="barre"><b>CONTENU BRUT DU BLOB</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ cat blob.txt</pre><pre class="language-output">116 151 143 145 040 167 157 162 153 040 144 145 143 157 144 151 156 147 040 164 150 151 163 040 167 141 162 155 165 160 041 040 124 157 040 163 157 154 166 145 054 040 163 165 142 155 151 164 040 164 150 151 163 040 145 170 141 143 164 040 141 156 163 167 145 162 040 164 157 040 164 150 145 040 107 141 155 145 040 115 141 163 164 145 162 072 040 150 145 141 162 164 171 055 162 141 166 145 156 055 143 154 157 166 145 162 055 063 071</pre></div><p>Le blob fait <code>435</code> octets et son SHA-256 est <code>92a7c6b43d3adb6ad2f517a9efdbeabdb540af8b72a2dc4a83c3056e313b2248</code>. Je conserve cette empreinte comme ancrage de toute la suite.</p></div></article><article class="etape"><div class="tt"><b>03 ·</b><span>Je reconnais l’octal</span></div><div class="cp"><div class="mut">Trois chiffres, bornes d’un octet et premiers tokens</div><div class="win"><div class="barre"><b>LECTURE DE LA STRUCTURE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+raw = Path('blob.txt').read_text()
+tokens = raw.split()
+values = [int(token, 8) for token in tokens]
+print(f'tokens = {len(tokens)}')
+print(f'min_octal = {min(values):03o} ({min(values)})')
+print(f'max_octal = {max(values):03o} ({max(values)})')
+print('first = ' + ' '.join(tokens[:8]))
+PY</pre><pre class="language-output">tokens = 109
+min_octal = 040 (32)
+max_octal = 171 (121)
+first = 116 151 143 145 040 167 157 162</pre></div><p>Les tokens sont des nombres octaux sur trois chiffres : <code>116 151 143 145</code> deviennent les octets décimaux 78, 105, 99, 101, soit <code>Nice</code>. Le zéro initial n’est pas décoratif : il fait partie de la représentation octale de l’octet.</p><div class="boite w" data-annotation-kind="hypothesis"><span class="t">Hypothèse confirmée</span><p>Le titre suggère la base 8 et les octets valident cette lecture. Je n’applique ni décimal ni binaire à cette suite.</p></div></div></article><article class="etape"><div class="tt"><b>04 ·</b><span>Je convertis sans perdre le message</span></div><div class="cp"><div class="mut">Base 8 → octets → UTF-8</div><div class="win"><div class="barre"><b>DÉCODAGE SINGLE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+values = [int(token, 8) for token in Path('blob.txt').read_text().split()]
+print(bytes(values).decode('utf-8'))
+PY</pre><pre class="language-output">Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: hearty-raven-clover-39</pre></div><p>La dernière ligne non vide donne <code>hearty-raven-clover-39</code>. C’est la valeur à rattacher à <code>message</code> pour le Single ; elle vient du texte clair complet, pas d’une devinette sur le motif.</p></div></article><article class="etape"><div class="tt"><b>05 ·</b><span>J’automatise le Single après l’avoir compris</span></div><div class="cp"><div class="mut">Le harnais reprend exactement le décodage montré</div><div class="win"><div class="barre"><b>SOLVEUR SINGLE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 -B - &lt;&lt;'PY'
+import contextlib, hashlib, importlib.util, io
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("poc", "/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/poc.py")
+poc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(poc)
+path = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/single/blob.txt")
+artifact = {"kind": "file", "path": str(path), "filename": "blob.txt", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size}
+context = {"challenge_id": "warmups-day-06", "challenge": {"mode": "single_solve"}, "answer_ids": ["message"], "artifact": artifact}
+with contextlib.redirect_stdout(io.StringIO()):
+    result = poc.solve(context)
+print(result)
+PY</pre><pre class="language-output">{'message': 'hearty-raven-clover-39'}</pre></div><p>Le solveur relit le même blob, vérifie son SHA-256, applique int(token, 8), reconstruit les octets puis retourne la réponse sous message. Je l’automatise seulement après avoir vérifié la chaîne à la main.</p></div></article><article class="etape"><div class="tt"><b>06 ·</b><span>Je contrôle le Time Trial séparément</span></div><div class="cp"><div class="mut">Même règle octale, autre livraison et autre valeur</div><div class="win"><div class="barre"><b>IDENTITÉ TIME</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ file 01_blob.txt; wc -c 01_blob.txt; sha256sum 01_blob.txt</pre><pre class="language-output">01_blob.txt: ASCII text, with very long lines (423), with no line terminators
+423 01_blob.txt
+7f061e384672d995b49f9891df6456d013db35478bd77ee93796431fc725b0d6  01_blob.txt</pre></div><div class="win"><div class="barre"><b>DÉCODAGE TIME</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+values = [int(token, 8) for token in Path('01_blob.txt').read_text().split()]
+print(bytes(values).decode('utf-8'))
+PY</pre><pre class="language-output">Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: jovial-cloud-ivy-78</pre></div><p>Le Time Trial possède <code>423</code> octets, son SHA-256 est <code>7f061e384672d995b49f9891df6456d013db35478bd77ee93796431fc725b0d6</code>, et sa dernière ligne donne <code>jovial-cloud-ivy-78</code> sous <code>message</code>. Le délai archivé était de 20 secondes : début <code>2026-10-19T00:24:54.230Z</code>, échéance <code>2026-10-19T00:25:14.230Z</code>.</p></div></article><article class="etape"><div class="tt"><b>07 ·</b><span>Je traite le Mastery comme six branches</span></div><div class="cp"><div class="mut">Une livraison, six labels, six codecs, puis un assemblage</div><div class="boite " data-annotation-kind="observation"><span class="t">Carte exacte des couches</span><pre>01 · Base64 → texte
+02 · ROT13 → texte
+03 · hexadécimal → octets → texte
+04 · binaire ASCII 8 bits → octets → texte
+05 · ASCII décimal → octets → texte
+06 · ASCII octal → octets → texte</pre></div><div class="win"><div class="barre"><b>JSON ASSIGNMENT + VALIDATION TIME</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+import json
+import re
+from pathlib import Path
+
+root = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06")
+attempts = root / "attempts"
+owned = root / "owned"
+
+def assignment(filename):
+    document = json.loads((attempts / filename).read_text())
+    data = document["assignment"]
+    artifact = document.get("artifact") or {}
+    questions = data.get("questions", [])
+    artifacts = document.get("artifacts") or ([] if not artifact else [artifact])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "question_count": len(questions),
+        "questions": [{"id": q["id"], "question": q["question"], "artifact": q.get("artifact"), "answer_format": q.get("answer_format"), "normalization": q.get("normalization")} for q in questions],
+        "answer_ids": data["answer_ids"],
+        "sha256": data.get("sha256") or artifact.get("sha256"),
+        "size": artifact.get("size"),
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("size") or item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "deadline": data.get("deadline"),
+    }
+
+def archived_verdict(filename):
+    pattern = re.compile(r"^\[([^]]+)\] (CORRECT|ACCEPTED|RETRY|INCORRECT) (\S+)")
+    for line in (owned / filename).read_text(errors="replace").splitlines():
+        match = pattern.match(line)
+        if match:
+            return {"validated_at": match.group(1), "result": match.group(2), "challenge_id": match.group(3)}
+    raise RuntimeError(filename)
+
+def manifest(path):
+    document = json.loads(path.read_text())
+    submit = document["submits"][-1]
+    artifacts = document.get("artifacts", [])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "verdict_at_archiving": document["verdict_at_archiving"],
+        "result": submit["result"],
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "answer_ids": submit["answer_ids"],
+    }
+
+single = assignment("single_solve.json")
+time = assignment("time_trial.json")
+mastery = assignment("mastery.json")
+single["validation"] = archived_verdict("single")
+time_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/time/attempts/d3d40da1-7752-41c2-b2a4-5d7d0a7cb036/manifest.json"))
+mastery_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/mastery/attempts/6f66fdeb-6ba6-450e-94e5-1193e3246b83/manifest.json"))
+time["size"] = time_validation["artifact_bytes"][0]
+time["validation"] = {**time_validation, **{"validated_at": archived_verdict("time")["validated_at"]}}
+mastery["validation"] = {**mastery_validation, **{"validated_at": archived_verdict("mastery")["validated_at"]}}
+print(json.dumps(time, indent=2))
+PY</pre><pre class="language-output">{
+  "challenge_id": "warmups-day-06/time_trial",
+  "mode": "time_trial",
+  "question_count": 1,
+  "questions": [
+    {
+      "id": "message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    }
+  ],
+  "answer_ids": [
+    "message"
+  ],
+  "sha256": "7f061e384672d995b49f9891df6456d013db35478bd77ee93796431fc725b0d6",
+  "size": 423,
+  "artifact_count": 0,
+  "artifact_bytes": [],
+  "artifact_sha256": [],
+  "deadline": "2026-10-19T00:25:14.230Z",
+  "validation": {
+    "challenge_id": "warmups-day-06/time_trial",
+    "mode": "time",
+    "verdict_at_archiving": "solved",
+    "result": "CORRECT",
+    "artifact_count": 1,
+    "artifact_bytes": [
+      423
+    ],
+    "artifact_sha256": [
+      "7f061e384672d995b49f9891df6456d013db35478bd77ee93796431fc725b0d6"
+    ],
+    "answer_ids": [
+      "message"
+    ],
+    "validated_at": "2026-10-19T00:24:37+00:00"
+  }
+}</pre></div><p>Le Mastery contient 28 fichiers, et chacun possède les labels <code>01</code> à <code>06</code>. Les cinq premières lignes reprennent les encodages des jours précédents ; la sixième ajoute l’ASCII octal du Day06. Le label est la preuve du codec. Le numéro du fichier porte le set : <code>01_blob.txt</code> devient <code>set1.message</code>, et ainsi de suite.</p><div class="win"><div class="barre"><b>JSON ASSIGNMENT + VALIDATION MASTERY</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+import json
+import re
+from pathlib import Path
+
+root = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06")
+attempts = root / "attempts"
+owned = root / "owned"
+
+def assignment(filename):
+    document = json.loads((attempts / filename).read_text())
+    data = document["assignment"]
+    artifact = document.get("artifact") or {}
+    questions = data.get("questions", [])
+    artifacts = document.get("artifacts") or ([] if not artifact else [artifact])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "question_count": len(questions),
+        "questions": [{"id": q["id"], "question": q["question"], "artifact": q.get("artifact"), "answer_format": q.get("answer_format"), "normalization": q.get("normalization")} for q in questions],
+        "answer_ids": data["answer_ids"],
+        "sha256": data.get("sha256") or artifact.get("sha256"),
+        "size": artifact.get("size"),
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("size") or item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "deadline": data.get("deadline"),
+    }
+
+def archived_verdict(filename):
+    pattern = re.compile(r"^\[([^]]+)\] (CORRECT|ACCEPTED|RETRY|INCORRECT) (\S+)")
+    for line in (owned / filename).read_text(errors="replace").splitlines():
+        match = pattern.match(line)
+        if match:
+            return {"validated_at": match.group(1), "result": match.group(2), "challenge_id": match.group(3)}
+    raise RuntimeError(filename)
+
+def manifest(path):
+    document = json.loads(path.read_text())
+    submit = document["submits"][-1]
+    artifacts = document.get("artifacts", [])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "verdict_at_archiving": document["verdict_at_archiving"],
+        "result": submit["result"],
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "answer_ids": submit["answer_ids"],
+    }
+
+single = assignment("single_solve.json")
+time = assignment("time_trial.json")
+mastery = assignment("mastery.json")
+single["validation"] = archived_verdict("single")
+time_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/time/attempts/d3d40da1-7752-41c2-b2a4-5d7d0a7cb036/manifest.json"))
+mastery_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/mastery/attempts/6f66fdeb-6ba6-450e-94e5-1193e3246b83/manifest.json"))
+time["size"] = time_validation["artifact_bytes"][0]
+time["validation"] = {**time_validation, **{"validated_at": archived_verdict("time")["validated_at"]}}
+mastery["validation"] = {**mastery_validation, **{"validated_at": archived_verdict("mastery")["validated_at"]}}
+print(json.dumps(mastery, indent=2))
+PY</pre><pre class="language-output">{
+  "challenge_id": "warmups-day-06/mastery",
+  "mode": "mastery",
+  "question_count": 28,
+  "questions": [
+    {
+      "id": "set1.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 1: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set2.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 2: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set3.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 3: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set4.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 4: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set5.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 5: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set6.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 6: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set7.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 7: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set8.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 8: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set9.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 9: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set10.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 10: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set11.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 11: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set12.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 12: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set13.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 13: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set14.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 14: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set15.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 15: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set16.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 16: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set17.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 17: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set18.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 18: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set19.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 19: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set20.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 20: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set21.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 21: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set22.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 22: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set23.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 23: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set24.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 24: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set25.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 25: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set26.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 26: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set27.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 27: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set28.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 28: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    }
+  ],
+  "answer_ids": [
+    "set1.message",
+    "set2.message",
+    "set3.message",
+    "set4.message",
+    "set5.message",
+    "set6.message",
+    "set7.message",
+    "set8.message",
+    "set9.message",
+    "set10.message",
+    "set11.message",
+    "set12.message",
+    "set13.message",
+    "set14.message",
+    "set15.message",
+    "set16.message",
+    "set17.message",
+    "set18.message",
+    "set19.message",
+    "set20.message",
+    "set21.message",
+    "set22.message",
+    "set23.message",
+    "set24.message",
+    "set25.message",
+    "set26.message",
+    "set27.message",
+    "set28.message"
+  ],
+  "sha256": null,
+  "size": null,
+  "artifact_count": 0,
+  "artifact_bytes": [],
+  "artifact_sha256": [],
+  "deadline": "2026-10-19T00:27:37.249Z",
+  "validation": {
+    "challenge_id": "warmups-day-06/mastery",
+    "mode": "mastery",
+    "verdict_at_archiving": "solved",
+    "result": "CORRECT",
+    "artifact_count": 28,
+    "artifact_bytes": [
+      396,
+      399,
+      395,
+      387,
+      400,
+      396,
+      394,
+      396,
+      396,
+      402,
+      396,
+      396,
+      401,
+      396,
+      400,
+      400,
+      396,
+      400,
+      395,
+      395,
+      396,
+      396,
+      396,
+      395,
+      395,
+      402,
+      396,
+      401
+    ],
+    "artifact_sha256": [
+      "1f4179bf37d8273a861adcb5f9443cc8ff47f1f9af7545bbb878d6e0215d6495",
+      "f5b09ab03a3f7f819b0cc3108ebedae4ec62c2cfb39fa6d91f21c7ecb46da497",
+      "5ced9110be1909fd2fd26568dc8753d6ae73c27e8b733d35b7a5813b4e09c4d4",
+      "3d5a3352ec355920e20f6d5cf43d904a3843e8261af2ffeec0b879617f7708d4",
+      "523d4df65fae267ef618358bc7eff5009acc6f42ef55bbc5c0a835e84462577f",
+      "f587a15ac45598cce814a25b57a4f9d76d9dfc687fb546ecb8d29ce228769daf",
+      "912f8052ab54df08985232f8fe9c70c6e14bc5378cca6376f93ba129c3614e3c",
+      "98b829c9f71e0853e95d31b1cbc6bf30b63b9bdd18506b11fa87313db665db9e",
+      "8a0751f13677cf4a7b6581de49b26845256b56fd12b517736cb61279f2c100bf",
+      "71c88d52977ab819f87297d19832cbaf6c8c265998dcd131fd05e1540dab7dcd",
+      "0d0633f83545b4b3d751ac2a8076fe224ff7f3ddd943bba11787d25a88b99fa9",
+      "deeb1bdb59eb19b2fe197c77625a15c6aa0e1e99c7543776c4ccf298bdca0d09",
+      "c600ddc44bdbc4ccb43bc1719a841c6fa19daa9319ec64b00d2d208d7a45b015",
+      "916ca680fa2caaa7f585db50d3bdaf3146314373ed4d44d6a79559e2f7d03e4c",
+      "1d14366fc3d59895e70f9452ab4d260ae94b7b09ac206f5f2e498097b02ec400",
+      "0dc228657b0d721fc6bd9e20c3afb63acc947a324539a8cd6ecd9f377658e632",
+      "3289030fdd3d44bf297d1c8011a0949e9f0a66e12810168a07aec3e1c0ea259e",
+      "67b653dd4ebe7299ec80a65fd9f477772eb3aebdd27cb6033238301e21e13f90",
+      "038f8a3fd3ee791ab55799c471cf675a2ed25d3808e21b1e6646e3f92f519920",
+      "30303f42fef32c6ce3dc7d26b62152ee650bc3ac7d2e4a63f29fbd94556a3cd3",
+      "bdec4e234eea10770b3153da781b13dc193c2bdd6f3edc6e3f2851b3563b23e1",
+      "39c89e88f078fe2f6bbb6aaa499e89e81685aa19bb08541fbf48aeb38c01086c",
+      "e78cfa91ac8f76c6114c8b69008c3b67287c49a0730c5d632555ea482fdef071",
+      "28766592726c65ce130195b95d57f6b88c4eae738437d3c0bd7c3641f9dae570",
+      "ccfa9ae45ae62a1c964699d42a74f07dee5e378dd8cafa7c9bc9026670d119a4",
+      "3b07a72f8adc9feda4f3e6121abc74775a7817070d7a4ead0868971acedc4b76",
+      "c48258fc080b1a9698a8c167d53640c3f11709aef4f6b0f783fb0c23d6a078ed",
+      "b050fdfcc499db9e351004f65704f1fbe7168f3b05b18f86e780563bdd5ac17a"
+    ],
+    "answer_ids": [
+      "set1.message",
+      "set2.message",
+      "set3.message",
+      "set4.message",
+      "set5.message",
+      "set6.message",
+      "set7.message",
+      "set8.message",
+      "set9.message",
+      "set10.message",
+      "set11.message",
+      "set12.message",
+      "set13.message",
+      "set14.message",
+      "set15.message",
+      "set16.message",
+      "set17.message",
+      "set18.message",
+      "set19.message",
+      "set20.message",
+      "set21.message",
+      "set22.message",
+      "set23.message",
+      "set24.message",
+      "set25.message",
+      "set26.message",
+      "set27.message",
+      "set28.message"
+    ],
+    "validated_at": "2026-10-19T00:26:38+00:00"
+  }
+}</pre></div><div class="win"><div class="barre"><b>STRUCTURE MASTERY</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+files = sorted(Path('.').glob('*_blob.txt'))
+labels = sorted({line.split('\t', 1)[0] for path in files for line in path.read_text().splitlines()})
+counts = [sum(1 for path in files for line in path.read_text().splitlines() if line.split('\t', 1)[0] == label) for label in labels]
+print(f'blobs = {len(files)}')
+print(f'labels = {labels}')
+print(f'counts = {counts}')
+PY</pre><pre class="language-output">blobs = 28
+labels = ['01', '02', '03', '04', '05', '06']
+counts = [28, 28, 28, 28, 28, 28]</pre></div><div class="win"><div class="barre"><b>SET 01, LIGNE PAR LIGNE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+import base64
+import codecs
+from pathlib import Path
+parts = dict(line.split('\t', 1) for line in Path('01_blob.txt').read_text().splitlines())
+print('01 Base64 -&gt; ' + base64.b64decode(parts['01']).decode())
+print('02 ROT13 -&gt; ' + codecs.decode(parts['02'], 'rot_13'))
+print('03 hex -&gt; ' + bytes.fromhex(parts['03']).decode())
+print('04 binary -&gt; ' + bytes(int(value, 2) for value in parts['04'].split()).decode())
+print('05 decimal -&gt; ' + bytes(int(value, 10) for value in parts['05'].split()).decode())
+print('06 octal -&gt; ' + bytes(int(value, 8) for value in parts['06'].split()).decode())
+PY</pre><pre class="language-output">01 Base64 -&gt; Nice work decoding
+02 ROT13 -&gt;  this warmup! To s
+03 hex -&gt; olve, submit this 
+04 binary -&gt; exact answer to th
+05 decimal -&gt; e Game Master: qui
+06 octal -&gt; ck-signal-trail-17</pre></div><p>Le set 01 montre la mécanique : les morceaux ne sont pas six messages indépendants. Ils se recollent dans l’ordre des labels ; certaines coupures tombent au milieu de <code>solve</code>, <code>answer</code> ou du slug. C’est l’assemblage complet qui produit la ligne finale.</p><pre>01 Base64 → texte_01
+02 ROT13 → texte_02
+03 hexadécimal → texte_03
+04 binaire → texte_04
+05 décimal → texte_05
+06 octal → texte_06
+texte_01 + texte_02 + texte_03 + texte_04 + texte_05 + texte_06 → dernière ligne → setN.message</pre><details class="script" data-annotation-kind="source"><summary>Afficher les 28 assemblages complets</summary><details class="script" data-annotation-kind="source"><summary>01_blob.txt · set1.message · 396 octets · SHA-256 1f4179bf37d8273a861adcb5f9443cc8ff47f1f9af7545bbb878d6e0215d6495</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: qui
+06 · ASCII octal → ck-signal-trail-17
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: quick-signal-trail-17
+slug = quick-signal-trail-17</pre></details><details class="script" data-annotation-kind="source"><summary>02_blob.txt · set2.message · 399 octets · SHA-256 f5b09ab03a3f7f819b0cc3108ebedae4ec62c2cfb39fa6d91f21c7ecb46da497</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: dap
+06 · ASCII octal → per-button-grove-94
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: dapper-button-grove-94
+slug = dapper-button-grove-94</pre></details><details class="script" data-annotation-kind="source"><summary>03_blob.txt · set3.message · 395 octets · SHA-256 5ced9110be1909fd2fd26568dc8753d6ae73c27e8b733d35b7a5813b4e09c4d4</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: fan
+06 · ASCII octal → cy-button-maple-72
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: fancy-button-maple-72
+slug = fancy-button-maple-72</pre></details><details class="script" data-annotation-kind="source"><summary>04_blob.txt · set4.message · 387 octets · SHA-256 3d5a3352ec355920e20f6d5cf43d904a3843e8261af2ffeec0b879617f7708d4</summary><pre>01 · Base64 → Nice work decodin
+02 · ROT13 → g this warmup! To 
+03 · hexadécimal → solve, submit this
+04 · binaire ASCII 8 bits →  exact answer to 
+05 · ASCII décimal → the Game Master: k
+06 · ASCII octal → ind-daisy-maple-45
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: kind-daisy-maple-45
+slug = kind-daisy-maple-45</pre></details><details class="script" data-annotation-kind="source"><summary>05_blob.txt · set5.message · 400 octets · SHA-256 523d4df65fae267ef618358bc7eff5009acc6f42ef55bbc5c0a835e84462577f</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: sil
+06 · ASCII octal → ly-sailor-quartz-74
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: silly-sailor-quartz-74
+slug = silly-sailor-quartz-74</pre></details><details class="script" data-annotation-kind="source"><summary>06_blob.txt · set6.message · 396 octets · SHA-256 f587a15ac45598cce814a25b57a4f9d76d9dfc687fb546ecb8d29ce228769daf</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: zes
+06 · ASCII octal → ty-castle-glade-32
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: zesty-castle-glade-32
+slug = zesty-castle-glade-32</pre></details><details class="script" data-annotation-kind="source"><summary>07_blob.txt · set7.message · 394 octets · SHA-256 912f8052ab54df08985232f8fe9c70c6e14bc5378cca6376f93ba129c3614e3c</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: cal
+06 · ASCII octal → m-sunset-bridge-80
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: calm-sunset-bridge-80
+slug = calm-sunset-bridge-80</pre></details><details class="script" data-annotation-kind="source"><summary>08_blob.txt · set8.message · 396 octets · SHA-256 98b829c9f71e0853e95d31b1cbc6bf30b63b9bdd18506b11fa87313db665db9e</summary><pre>01 · Base64 → Nice work decodin
+02 · ROT13 → g this warmup! To 
+03 · hexadécimal → solve, submit this
+04 · binaire ASCII 8 bits →  exact answer to t
+05 · ASCII décimal → he Game Master: ti
+06 · ASCII octal → dy-canyon-quill-62
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: tidy-canyon-quill-62
+slug = tidy-canyon-quill-62</pre></details><details class="script" data-annotation-kind="source"><summary>09_blob.txt · set9.message · 396 octets · SHA-256 8a0751f13677cf4a7b6581de49b26845256b56fd12b517736cb61279f2c100bf</summary><pre>01 · Base64 → Nice work decodin
+02 · ROT13 → g this warmup! To 
+03 · hexadécimal → solve, submit this
+04 · binaire ASCII 8 bits →  exact answer to t
+05 · ASCII décimal → he Game Master: sp
+06 · ASCII octal → ry-garden-flint-88
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: spry-garden-flint-88
+slug = spry-garden-flint-88</pre></details><details class="script" data-annotation-kind="source"><summary>10_blob.txt · set10.message · 402 octets · SHA-256 71c88d52977ab819f87297d19832cbaf6c8c265998dcd131fd05e1540dab7dcd</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this e
+04 · binaire ASCII 8 bits → xact answer to the
+05 · ASCII décimal →  Game Master: spif
+06 · ASCII octal → fy-raven-blossom-18
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: spiffy-raven-blossom-18
+slug = spiffy-raven-blossom-18</pre></details><details class="script" data-annotation-kind="source"><summary>11_blob.txt · set11.message · 396 octets · SHA-256 0d0633f83545b4b3d751ac2a8076fe224ff7f3ddd943bba11787d25a88b99fa9</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: sun
+06 · ASCII octal → ny-daisy-bridge-66
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: sunny-daisy-bridge-66
+slug = sunny-daisy-bridge-66</pre></details><details class="script" data-annotation-kind="source"><summary>12_blob.txt · set12.message · 396 octets · SHA-256 deeb1bdb59eb19b2fe197c77625a15c6aa0e1e99c7543776c4ccf298bdca0d09</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: pro
+06 · ASCII octal → ud-raven-laurel-91
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: proud-raven-laurel-91
+slug = proud-raven-laurel-91</pre></details><details class="script" data-annotation-kind="source"><summary>13_blob.txt · set13.message · 401 octets · SHA-256 c600ddc44bdbc4ccb43bc1719a841c6fa19daa9319ec64b00d2d208d7a45b015</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this e
+04 · binaire ASCII 8 bits → xact answer to the
+05 · ASCII décimal →  Game Master: happ
+06 · ASCII octal → y-harbor-boulder-89
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: happy-harbor-boulder-89
+slug = happy-harbor-boulder-89</pre></details><details class="script" data-annotation-kind="source"><summary>14_blob.txt · set14.message · 396 octets · SHA-256 916ca680fa2caaa7f585db50d3bdaf3146314373ed4d44d6a79559e2f7d03e4c</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: sun
+06 · ASCII octal → ny-button-grove-54
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: sunny-button-grove-54
+slug = sunny-button-grove-54</pre></details><details class="script" data-annotation-kind="source"><summary>15_blob.txt · set15.message · 400 octets · SHA-256 1d14366fc3d59895e70f9452ab4d260ae94b7b09ac206f5f2e498097b02ec400</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: tid
+06 · ASCII octal → y-puzzle-blossom-79
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: tidy-puzzle-blossom-79
+slug = tidy-puzzle-blossom-79</pre></details><details class="script" data-annotation-kind="source"><summary>16_blob.txt · set16.message · 400 octets · SHA-256 0dc228657b0d721fc6bd9e20c3afb63acc947a324539a8cd6ecd9f377658e632</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: stu
+06 · ASCII octal → rdy-compass-fern-83
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: sturdy-compass-fern-83
+slug = sturdy-compass-fern-83</pre></details><details class="script" data-annotation-kind="source"><summary>17_blob.txt · set17.message · 396 octets · SHA-256 3289030fdd3d44bf297d1c8011a0949e9f0a66e12810168a07aec3e1c0ea259e</summary><pre>01 · Base64 → Nice work decodin
+02 · ROT13 → g this warmup! To 
+03 · hexadécimal → solve, submit this
+04 · binaire ASCII 8 bits →  exact answer to t
+05 · ASCII décimal → he Game Master: jo
+06 · ASCII octal → lly-canoe-ridge-49
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: jolly-canoe-ridge-49
+slug = jolly-canoe-ridge-49</pre></details><details class="script" data-annotation-kind="source"><summary>18_blob.txt · set18.message · 400 octets · SHA-256 67b653dd4ebe7299ec80a65fd9f477772eb3aebdd27cb6033238301e21e13f90</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: spi
+06 · ASCII octal → ffy-storm-badger-13
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: spiffy-storm-badger-13
+slug = spiffy-storm-badger-13</pre></details><details class="script" data-annotation-kind="source"><summary>19_blob.txt · set19.message · 395 octets · SHA-256 038f8a3fd3ee791ab55799c471cf675a2ed25d3808e21b1e6646e3f92f519920</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: sna
+06 · ASCII octal → ppy-quilt-glade-46
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: snappy-quilt-glade-46
+slug = snappy-quilt-glade-46</pre></details><details class="script" data-annotation-kind="source"><summary>20_blob.txt · set20.message · 395 octets · SHA-256 30303f42fef32c6ce3dc7d26b62152ee650bc3ac7d2e4a63f29fbd94556a3cd3</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: cri
+06 · ASCII octal → sp-storm-laurel-22
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: crisp-storm-laurel-22
+slug = crisp-storm-laurel-22</pre></details><details class="script" data-annotation-kind="source"><summary>21_blob.txt · set21.message · 396 octets · SHA-256 bdec4e234eea10770b3153da781b13dc193c2bdd6f3edc6e3f2851b3563b23e1</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: zip
+06 · ASCII octal → py-castle-grove-41
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: zippy-castle-grove-41
+slug = zippy-castle-grove-41</pre></details><details class="script" data-annotation-kind="source"><summary>22_blob.txt · set22.message · 396 octets · SHA-256 39c89e88f078fe2f6bbb6aaa499e89e81685aa19bb08541fbf48aeb38c01086c</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: tid
+06 · ASCII octal → y-chimney-tulip-47
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: tidy-chimney-tulip-47
+slug = tidy-chimney-tulip-47</pre></details><details class="script" data-annotation-kind="source"><summary>23_blob.txt · set23.message · 396 octets · SHA-256 e78cfa91ac8f76c6114c8b69008c3b67287c49a0730c5d632555ea482fdef071</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this 
+04 · binaire ASCII 8 bits → exact answer to th
+05 · ASCII décimal → e Game Master: sun
+06 · ASCII octal → ny-valley-petal-58
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: sunny-valley-petal-58
+slug = sunny-valley-petal-58</pre></details><details class="script" data-annotation-kind="source"><summary>24_blob.txt · set24.message · 395 octets · SHA-256 28766592726c65ce130195b95d57f6b88c4eae738437d3c0bd7c3641f9dae570</summary><pre>01 · Base64 → Nice work decodin
+02 · ROT13 → g this warmup! To 
+03 · hexadécimal → solve, submit this
+04 · binaire ASCII 8 bits →  exact answer to t
+05 · ASCII décimal → he Game Master: ha
+06 · ASCII octal → ndy-raven-maple-12
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: handy-raven-maple-12
+slug = handy-raven-maple-12</pre></details><details class="script" data-annotation-kind="source"><summary>25_blob.txt · set25.message · 395 octets · SHA-256 ccfa9ae45ae62a1c964699d42a74f07dee5e378dd8cafa7c9bc9026670d119a4</summary><pre>01 · Base64 → Nice work decodin
+02 · ROT13 → g this warmup! To 
+03 · hexadécimal → solve, submit this
+04 · binaire ASCII 8 bits →  exact answer to t
+05 · ASCII décimal → he Game Master: da
+06 · ASCII octal → inty-cactus-ivy-35
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: dainty-cactus-ivy-35
+slug = dainty-cactus-ivy-35</pre></details><details class="script" data-annotation-kind="source"><summary>26_blob.txt · set26.message · 402 octets · SHA-256 3b07a72f8adc9feda4f3e6121abc74775a7817070d7a4ead0868971acedc4b76</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this e
+04 · binaire ASCII 8 bits → xact answer to the
+05 · ASCII décimal →  Game Master: groo
+06 · ASCII octal → vy-forest-marble-17
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: groovy-forest-marble-17
+slug = groovy-forest-marble-17</pre></details><details class="script" data-annotation-kind="source"><summary>27_blob.txt · set27.message · 396 octets · SHA-256 c48258fc080b1a9698a8c167d53640c3f11709aef4f6b0f783fb0c23d6a078ed</summary><pre>01 · Base64 → Nice work decodin
+02 · ROT13 → g this warmup! To 
+03 · hexadécimal → solve, submit this
+04 · binaire ASCII 8 bits →  exact answer to t
+05 · ASCII décimal → he Game Master: ge
+06 · ASCII octal → ntle-tent-glade-75
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: gentle-tent-glade-75
+slug = gentle-tent-glade-75</pre></details><details class="script" data-annotation-kind="source"><summary>28_blob.txt · set28.message · 401 octets · SHA-256 b050fdfcc499db9e351004f65704f1fbe7168f3b05b18f86e780563bdd5ac17a</summary><pre>01 · Base64 → Nice work decoding
+02 · ROT13 →  this warmup! To s
+03 · hexadécimal → olve, submit this e
+04 · binaire ASCII 8 bits → xact answer to the
+05 · ASCII décimal →  Game Master: brig
+06 · ASCII octal → ht-sunset-pebble-40
+ASSEMBLAGE : Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: bright-sunset-pebble-40
+slug = bright-sunset-pebble-40</pre></details></details></div></article><article class="etape"><div class="tt"><b>08 ·</b><span>Je ferme la série des 28 réponses</span></div><div class="cp"><div class="mut">Chaque fichier garde son hash, son numéro et son champ</div><div class="win"><div class="barre"><b>INDEX DES CHAMPS MASTERY</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+import base64
+import codecs
+import re
+from pathlib import Path
+pattern = re.compile(r'[a-z]+-[a-z]+-[a-z]+-[0-9]{2}$')
+def decode(path):
+    parts = dict(line.split('\t', 1) for line in path.read_text().splitlines())
+    return ''.join((base64.b64decode(parts['01']).decode(), codecs.decode(parts['02'], 'rot_13'), bytes.fromhex(parts['03']).decode(), bytes(int(value, 2) for value in parts['04'].split()).decode(), bytes(int(value, 10) for value in parts['05'].split()).decode(), bytes(int(value, 8) for value in parts['06'].split()).decode()))
+for path in sorted(Path('.').glob('*_blob.txt')):
+    clear = decode(path)
+    number = path.stem.split('_', 1)[0]
+    print(f'set{int(number)}.message = {pattern.search(clear).group(0)}')
+PY</pre><pre class="language-output">set1.message = quick-signal-trail-17
+set2.message = dapper-button-grove-94
+set3.message = fancy-button-maple-72
+set4.message = kind-daisy-maple-45
+set5.message = silly-sailor-quartz-74
+set6.message = zesty-castle-glade-32
+set7.message = calm-sunset-bridge-80
+set8.message = tidy-canyon-quill-62
+set9.message = spry-garden-flint-88
+set10.message = spiffy-raven-blossom-18
+set11.message = sunny-daisy-bridge-66
+set12.message = proud-raven-laurel-91
+set13.message = happy-harbor-boulder-89
+set14.message = sunny-button-grove-54
+set15.message = tidy-puzzle-blossom-79
+set16.message = sturdy-compass-fern-83
+set17.message = jolly-canoe-ridge-49
+set18.message = spiffy-storm-badger-13
+set19.message = snappy-quilt-glade-46
+set20.message = crisp-storm-laurel-22
+set21.message = zippy-castle-grove-41
+set22.message = tidy-chimney-tulip-47
+set23.message = sunny-valley-petal-58
+set24.message = handy-raven-maple-12
+set25.message = dainty-cactus-ivy-35
+set26.message = groovy-forest-marble-17
+set27.message = gentle-tent-glade-75
+set28.message = bright-sunset-pebble-40</pre></div><p>La sortie couvre <code>set1.message</code> à <code>set28.message</code>, sans réutiliser le résultat d’un autre set. Les 28 hashes sont conservés dans l’index de la fiche pour pouvoir remonter de chaque answer_id à ses bytes.</p></div></article><article class="etape"><div class="tt"><b>09 ·</b><span>J’automatise les livraisons Time et Mastery</span></div><div class="cp"><div class="mut">Même contrat, nouveaux artefacts et plusieurs answer_id</div><div class="win"><div class="barre"><b>SOLVEUR TIME</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 -B - &lt;&lt;'PY'
+import contextlib, hashlib, importlib.util, io
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("poc", "/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/poc.py")
+poc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(poc)
+path = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/time/attempts/d3d40da1-7752-41c2-b2a4-5d7d0a7cb036/01_blob.txt")
+artifact = {"kind": "file", "path": str(path), "filename": "blob.txt", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size}
+context = {"challenge_id": "warmups-day-06/time_trial", "challenge": {"mode": "time_trial"}, "answer_ids": ["message"], "artifact": artifact}
+with contextlib.redirect_stdout(io.StringIO()):
+    result = poc.solve(context)
+print(result)
+PY</pre><pre class="language-output">{'message': 'jovial-cloud-ivy-78'}</pre></div><div class="win"><div class="barre"><b>SOLVEUR MASTERY</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 -B - &lt;&lt;'PY'
+import hashlib, importlib.util, io
+from pathlib import Path
+import contextlib
+spec = importlib.util.spec_from_file_location("poc", "/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/poc_mastery.py")
+poc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(poc)
+root = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/mastery/attempts/6f66fdeb-6ba6-450e-94e5-1193e3246b83")
+ids = [f"set{i}.message" for i in range(1, 29)]
+artifacts = []
+by_answer = {}
+for i, answer_id in enumerate(ids, 1):
+    path = root / f"{i:02d}_blob.txt"
+    artifact = {"kind": "file", "path": str(path), "filename": "blob.txt", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size}
+    artifacts.append(artifact)
+    by_answer[answer_id] = artifact
+context = {"challenge_id": "warmups-day-06/mastery", "challenge": {"mode": "mastery"}, "answer_ids": ids, "artifacts": artifacts, "artifact_by_answer_id": by_answer}
+with contextlib.redirect_stdout(io.StringIO()):
+    result = poc.solve(context)
+print(f"answers={len(result)}/28")
+print("set1=" + result["set1.message"])
+print("set28=" + result["set28.message"])
+PY</pre><pre class="language-output">answers=28/28
+set1=quick-signal-trail-17
+set28=bright-sunset-pebble-40</pre></div><p>Le Time reprend la conversion octale sur son propre blob. Le Mastery utilise le point d’entrée <code>poc_mastery.py</code> ; ce wrapper délègue au cœur commun de <code>poc.py</code>, ce n’est pas un second algorithme. Les sorties retournent <code>message</code> pour le Time et <code>setN.message</code> pour les 28 sets ; aucune commande de cette page ne soumet quoi que ce soit.</p></div></article><article class="etape"><div class="tt"><b>10 ·</b><span>Je lis les verdicts archivés</span></div><div class="cp"><div class="mut">La preuve finale vient des validations datées</div><div class="win"><div class="barre"><b>VERDICTS</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ grep -a -h -E '^\[[^]]+\] (CORRECT|ACCEPTED|RETRY|INCORRECT)' single time mastery | sed -E 's/ \[owned:[^]]+\]$//'</pre><pre class="language-output">[2026-10-19T00:18:55+00:00] CORRECT warmups-day-06
+[2026-10-19T00:24:37+00:00] CORRECT warmups-day-06/time_trial
+[2026-10-19T00:26:38+00:00] CORRECT warmups-day-06/mastery</pre></div><div class="boite i" data-annotation-kind="insight"><span class="t">Couverture</span><p>Les traces donnent <code>CORRECT</code> pour le Single, le Time Trial et le Mastery. La couverture est donc 1/1, 1/1 et 28/28. Les dates sont celles des validations enregistrées, pas des dates reconstruites.</p></div></div></article></section><section class="mode" data-mode="expert"><div class="public"><b>[1] EXPERT</b> · lecture des octets, preuve des six codecs et routage exact du Mastery.</div><div class="chiffres"><div><b>OCT</b><span>Single / Time</span></div><div><b>06</b><span>couches Mastery</span></div><div><b>28</b><span>sets</span></div><div><b>1/1 · 1/1 · 28/28</b><span>couverture</span></div></div><div class="boite " data-annotation-kind="observation"><span class="t">Contrat</span><p>Single et Time soumettent <code>message</code>. Mastery soumet <code>set1.message</code> à <code>set28.message</code>. La réponse est extraite de la dernière ligne non vide après assemblage complet.</p></div><h3>01 · Le codec du jour est démontré sur les bytes</h3><p><b>Objectif :</b> distinguer l’indice « eight fingers » de la preuve technique. Les tokens du Single sont des codes octaux à trois chiffres et chaque valeur décodée tient dans un octet.</p><div class="win"><div class="barre"><b>STRUCTURE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+tokens = Path('blob.txt').read_text().split()
+values = [int(token, 8) for token in tokens]
+print(f'tokens = {len(tokens)}')
+print(f'min_octal = {min(values):03o} ({min(values)})')
+print(f'max_octal = {max(values):03o} ({max(values)})')
+print('first = ' + ' '.join(tokens[:8]))
+PY</pre><pre class="language-output">tokens = 109
+min_octal = 040 (32)
+max_octal = 171 (121)
+first = 116 151 143 145 040 167 157 162</pre></div><div class="win"><div class="barre"><b>TRANSFORMATION</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+values = [int(token, 8) for token in Path('blob.txt').read_text().split()]
+print(bytes(values).decode('utf-8'))
+PY</pre><pre class="language-output">Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: hearty-raven-clover-39</pre></div><p>La chaîne démontrée est <code>token octal → int(token, 8) → octet → UTF-8 → dernière ligne → hearty-raven-clover-39</code>. Le SHA-256 qui précède est celui du blob réellement lu.</p><h3>02 · Le Time Trial ne réutilise pas la réponse Single</h3><p><b>Objectif :</b> conserver la règle et changer la livraison. Le Time a sa propre empreinte, sa propre taille et sa propre sortie.</p><div class="win"><div class="barre"><b>EMPREINTE TIME</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ file 01_blob.txt; wc -c 01_blob.txt; sha256sum 01_blob.txt</pre><pre class="language-output">01_blob.txt: ASCII text, with very long lines (423), with no line terminators
+423 01_blob.txt
+7f061e384672d995b49f9891df6456d013db35478bd77ee93796431fc725b0d6  01_blob.txt</pre></div><div class="win"><div class="barre"><b>SORTIE TIME</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+values = [int(token, 8) for token in Path('01_blob.txt').read_text().split()]
+print(bytes(values).decode('utf-8'))
+PY</pre><pre class="language-output">Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: jovial-cloud-ivy-78</pre></div><p>Le champ reste <code>message</code>, mais la valeur est <code>jovial-cloud-ivy-78</code>. Réutiliser la valeur Single aurait cassé la provenance même si le format était correct.</p><h3>03 · Le Mastery compose six transformations différentes</h3><p><b>Objectif :</b> expliquer les couches dans l’ordre au lieu de présenter Mastery comme un simple lot de répétitions. Le numéro de ligne est l’aiguillage codec ; le numéro de fichier est l’aiguillage answer_id.</p><div class="win"><div class="barre"><b>INVENTAIRE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+from pathlib import Path
+files = sorted(Path('.').glob('*_blob.txt'))
+labels = sorted({line.split('\t', 1)[0] for path in files for line in path.read_text().splitlines()})
+counts = [sum(1 for path in files for line in path.read_text().splitlines() if line.split('\t', 1)[0] == label) for label in labels]
+print(f'blobs = {len(files)}')
+print(f'labels = {labels}')
+print(f'counts = {counts}')
+PY</pre><pre class="language-output">blobs = 28
+labels = ['01', '02', '03', '04', '05', '06']
+counts = [28, 28, 28, 28, 28, 28]</pre></div><div class="win"><div class="barre"><b>PREUVE SUR SET 01</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+import base64
+import codecs
+from pathlib import Path
+parts = dict(line.split('\t', 1) for line in Path('01_blob.txt').read_text().splitlines())
+print('01 Base64 -&gt; ' + base64.b64decode(parts['01']).decode())
+print('02 ROT13 -&gt; ' + codecs.decode(parts['02'], 'rot_13'))
+print('03 hex -&gt; ' + bytes.fromhex(parts['03']).decode())
+print('04 binary -&gt; ' + bytes(int(value, 2) for value in parts['04'].split()).decode())
+print('05 decimal -&gt; ' + bytes(int(value, 10) for value in parts['05'].split()).decode())
+print('06 octal -&gt; ' + bytes(int(value, 8) for value in parts['06'].split()).decode())
+PY</pre><pre class="language-output">01 Base64 -&gt; Nice work decoding
+02 ROT13 -&gt;  this warmup! To s
+03 hex -&gt; olve, submit this 
+04 binary -&gt; exact answer to th
+05 decimal -&gt; e Game Master: qui
+06 octal -&gt; ck-signal-trail-17</pre></div><pre>01 → Base64 → Nice work decoding
+02 → ROT13 →  this warmup! To s
+03 → hexadécimal → olve, submit this 
+04 → binaire ASCII 8 bits → exact answer to th
+05 → ASCII décimal → e Game Master: qui
+06 → ASCII octal → ck-signal-trail-17</pre><p>Dans le premier set, la ligne 01 produit le début du message, la ligne 02 poursuit le texte via ROT13, les lignes 03 et 04 recollent la phrase, puis les lignes 05 et 06 forment le préfixe et la fin du slug. La lecture doit donc préserver les séparateurs de ligne et l’ordre des labels jusqu’à la concaténation.</p><h3>04 · Le routage est une partie de la preuve</h3><div class="tbl"><table><thead><tr><th>Observation</th><th>Décision</th><th>Erreur évitée</th></tr></thead><tbody><tr><td>Six labels constants dans les 28 blobs</td><td>label → codec précis</td><td>appliquer l’octal à tout le fichier</td></tr><tr><td>Les sorties sont des fragments</td><td>concaténer 01→06</td><td>extraire un slug fragmentaire</td></tr><tr><td>Le nom commence par 01…28</td><td>fichier N → setN.message</td><td>router par ordre arbitraire de listing</td></tr><tr><td>Chaque hash est distinct</td><td>conserver la provenance</td><td>réutiliser un autre set</td></tr></tbody></table></div><h3>05 · L’automatisation est testée après l’analyse</h3><p>Le solveur local relit les octets, applique les codecs prouvés, extrait le motif de la dernière ligne et retourne les champs officiels. Les commandes publiées ci-dessous ont été exécutées sur les fichiers archivés ; leur sortie est capturée, pas inventée.</p><div class="win"><div class="barre"><b>SOLVEUR SINGLE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 -B - &lt;&lt;'PY'
+import contextlib, hashlib, importlib.util, io
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("poc", "/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/poc.py")
+poc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(poc)
+path = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/single/blob.txt")
+artifact = {"kind": "file", "path": str(path), "filename": "blob.txt", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size}
+context = {"challenge_id": "warmups-day-06", "challenge": {"mode": "single_solve"}, "answer_ids": ["message"], "artifact": artifact}
+with contextlib.redirect_stdout(io.StringIO()):
+    result = poc.solve(context)
+print(result)
+PY</pre><pre class="language-output">{'message': 'hearty-raven-clover-39'}</pre></div><div class="win"><div class="barre"><b>SOLVEUR TIME</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 -B - &lt;&lt;'PY'
+import contextlib, hashlib, importlib.util, io
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("poc", "/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/poc.py")
+poc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(poc)
+path = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/time/attempts/d3d40da1-7752-41c2-b2a4-5d7d0a7cb036/01_blob.txt")
+artifact = {"kind": "file", "path": str(path), "filename": "blob.txt", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size}
+context = {"challenge_id": "warmups-day-06/time_trial", "challenge": {"mode": "time_trial"}, "answer_ids": ["message"], "artifact": artifact}
+with contextlib.redirect_stdout(io.StringIO()):
+    result = poc.solve(context)
+print(result)
+PY</pre><pre class="language-output">{'message': 'jovial-cloud-ivy-78'}</pre></div><div class="win"><div class="barre"><b>SOLVEUR MASTERY</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 -B - &lt;&lt;'PY'
+import hashlib, importlib.util, io
+from pathlib import Path
+import contextlib
+spec = importlib.util.spec_from_file_location("poc", "/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/poc_mastery.py")
+poc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(poc)
+root = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/mastery/attempts/6f66fdeb-6ba6-450e-94e5-1193e3246b83")
+ids = [f"set{i}.message" for i in range(1, 29)]
+artifacts = []
+by_answer = {}
+for i, answer_id in enumerate(ids, 1):
+    path = root / f"{i:02d}_blob.txt"
+    artifact = {"kind": "file", "path": str(path), "filename": "blob.txt", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size}
+    artifacts.append(artifact)
+    by_answer[answer_id] = artifact
+context = {"challenge_id": "warmups-day-06/mastery", "challenge": {"mode": "mastery"}, "answer_ids": ids, "artifacts": artifacts, "artifact_by_answer_id": by_answer}
+with contextlib.redirect_stdout(io.StringIO()):
+    result = poc.solve(context)
+print(f"answers={len(result)}/28")
+print("set1=" + result["set1.message"])
+print("set28=" + result["set28.message"])
+PY</pre><pre class="language-output">answers=28/28
+set1=quick-signal-trail-17
+set28=bright-sunset-pebble-40</pre></div><p>Les sorties attendues ferment respectivement <code>message</code>, <code>message</code> et <code>28/28</code>. La validation finale reste celle du service archivé, pas le simple retour local du solveur.</p><h3>06 · Verdicts et couverture</h3><div class="win"><div class="barre"><b>CONTRAT ET VALIDATION JSON SINGLE</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+import json
+import re
+from pathlib import Path
+
+root = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06")
+attempts = root / "attempts"
+owned = root / "owned"
+
+def assignment(filename):
+    document = json.loads((attempts / filename).read_text())
+    data = document["assignment"]
+    artifact = document.get("artifact") or {}
+    questions = data.get("questions", [])
+    artifacts = document.get("artifacts") or ([] if not artifact else [artifact])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "question_count": len(questions),
+        "questions": [{"id": q["id"], "question": q["question"], "artifact": q.get("artifact"), "answer_format": q.get("answer_format"), "normalization": q.get("normalization")} for q in questions],
+        "answer_ids": data["answer_ids"],
+        "sha256": data.get("sha256") or artifact.get("sha256"),
+        "size": artifact.get("size"),
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("size") or item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "deadline": data.get("deadline"),
+    }
+
+def archived_verdict(filename):
+    pattern = re.compile(r"^\[([^]]+)\] (CORRECT|ACCEPTED|RETRY|INCORRECT) (\S+)")
+    for line in (owned / filename).read_text(errors="replace").splitlines():
+        match = pattern.match(line)
+        if match:
+            return {"validated_at": match.group(1), "result": match.group(2), "challenge_id": match.group(3)}
+    raise RuntimeError(filename)
+
+def manifest(path):
+    document = json.loads(path.read_text())
+    submit = document["submits"][-1]
+    artifacts = document.get("artifacts", [])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "verdict_at_archiving": document["verdict_at_archiving"],
+        "result": submit["result"],
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "answer_ids": submit["answer_ids"],
+    }
+
+single = assignment("single_solve.json")
+time = assignment("time_trial.json")
+mastery = assignment("mastery.json")
+single["validation"] = archived_verdict("single")
+time_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/time/attempts/d3d40da1-7752-41c2-b2a4-5d7d0a7cb036/manifest.json"))
+mastery_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/mastery/attempts/6f66fdeb-6ba6-450e-94e5-1193e3246b83/manifest.json"))
+time["size"] = time_validation["artifact_bytes"][0]
+time["validation"] = {**time_validation, **{"validated_at": archived_verdict("time")["validated_at"]}}
+mastery["validation"] = {**mastery_validation, **{"validated_at": archived_verdict("mastery")["validated_at"]}}
+print(json.dumps(single, indent=2))
+PY</pre><pre class="language-output">{
+  "challenge_id": "warmups-day-06",
+  "mode": "single_solve",
+  "question_count": 1,
+  "questions": [
+    {
+      "id": "message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    }
+  ],
+  "answer_ids": [
+    "message"
+  ],
+  "sha256": "92a7c6b43d3adb6ad2f517a9efdbeabdb540af8b72a2dc4a83c3056e313b2248",
+  "size": 435,
+  "artifact_count": 1,
+  "artifact_bytes": [
+    435
+  ],
+  "artifact_sha256": [
+    "92a7c6b43d3adb6ad2f517a9efdbeabdb540af8b72a2dc4a83c3056e313b2248"
+  ],
+  "deadline": null,
+  "validation": {
+    "validated_at": "2026-10-19T00:18:55+00:00",
+    "result": "CORRECT",
+    "challenge_id": "warmups-day-06"
+  }
+}</pre></div><div class="win"><div class="barre"><b>JSON ASSIGNATIONS + VALIDATIONS</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ python3 - &lt;&lt;'PY'
+import json
+import re
+from pathlib import Path
+
+root = Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06")
+attempts = root / "attempts"
+owned = root / "owned"
+
+def assignment(filename):
+    document = json.loads((attempts / filename).read_text())
+    data = document["assignment"]
+    artifact = document.get("artifact") or {}
+    questions = data.get("questions", [])
+    artifacts = document.get("artifacts") or ([] if not artifact else [artifact])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "question_count": len(questions),
+        "questions": [{"id": q["id"], "question": q["question"], "artifact": q.get("artifact"), "answer_format": q.get("answer_format"), "normalization": q.get("normalization")} for q in questions],
+        "answer_ids": data["answer_ids"],
+        "sha256": data.get("sha256") or artifact.get("sha256"),
+        "size": artifact.get("size"),
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("size") or item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "deadline": data.get("deadline"),
+    }
+
+def archived_verdict(filename):
+    pattern = re.compile(r"^\[([^]]+)\] (CORRECT|ACCEPTED|RETRY|INCORRECT) (\S+)")
+    for line in (owned / filename).read_text(errors="replace").splitlines():
+        match = pattern.match(line)
+        if match:
+            return {"validated_at": match.group(1), "result": match.group(2), "challenge_id": match.group(3)}
+    raise RuntimeError(filename)
+
+def manifest(path):
+    document = json.loads(path.read_text())
+    submit = document["submits"][-1]
+    artifacts = document.get("artifacts", [])
+    return {
+        "challenge_id": document["challenge_id"],
+        "mode": document["mode"],
+        "verdict_at_archiving": document["verdict_at_archiving"],
+        "result": submit["result"],
+        "artifact_count": len(artifacts),
+        "artifact_bytes": [item.get("bytes") for item in artifacts],
+        "artifact_sha256": [item.get("sha256") for item in artifacts],
+        "answer_ids": submit["answer_ids"],
+    }
+
+single = assignment("single_solve.json")
+time = assignment("time_trial.json")
+mastery = assignment("mastery.json")
+single["validation"] = archived_verdict("single")
+time_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/time/attempts/d3d40da1-7752-41c2-b2a4-5d7d0a7cb036/manifest.json"))
+mastery_validation = manifest(Path("/mnt/c/Users/mva/Desktop/Programmation/python/huntress_2027/day_06/warmups_day_06/artifacts/mastery/attempts/6f66fdeb-6ba6-450e-94e5-1193e3246b83/manifest.json"))
+time["size"] = time_validation["artifact_bytes"][0]
+time["validation"] = {**time_validation, **{"validated_at": archived_verdict("time")["validated_at"]}}
+mastery["validation"] = {**mastery_validation, **{"validated_at": archived_verdict("mastery")["validated_at"]}}
+print(json.dumps(mastery, indent=2))
+PY</pre><pre class="language-output">{
+  "challenge_id": "warmups-day-06/mastery",
+  "mode": "mastery",
+  "question_count": 28,
+  "questions": [
+    {
+      "id": "set1.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 1: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set2.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 2: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set3.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 3: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set4.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 4: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set5.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 5: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set6.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 6: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set7.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 7: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set8.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 8: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set9.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 9: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set10.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 10: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set11.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 11: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set12.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 12: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set13.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 13: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set14.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 14: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set15.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 15: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set16.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 16: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set17.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 17: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set18.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 18: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set19.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 19: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set20.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 20: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set21.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 21: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set22.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 22: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set23.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 23: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set24.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 24: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set25.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 25: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set26.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 26: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set27.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 27: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    },
+    {
+      "id": "set28.message",
+      "question": "Decode the assigned blob completely. What exact answer slug does its final non-empty decoded line instruct you to submit?",
+      "artifact": "delivery 28: blob.txt",
+      "answer_format": {
+        "kind": "pattern",
+        "syntax": "three lowercase words separated by hyphens, followed by a hyphen and a two-digit number; submit the slug only"
+      },
+      "normalization": "trim"
+    }
+  ],
+  "answer_ids": [
+    "set1.message",
+    "set2.message",
+    "set3.message",
+    "set4.message",
+    "set5.message",
+    "set6.message",
+    "set7.message",
+    "set8.message",
+    "set9.message",
+    "set10.message",
+    "set11.message",
+    "set12.message",
+    "set13.message",
+    "set14.message",
+    "set15.message",
+    "set16.message",
+    "set17.message",
+    "set18.message",
+    "set19.message",
+    "set20.message",
+    "set21.message",
+    "set22.message",
+    "set23.message",
+    "set24.message",
+    "set25.message",
+    "set26.message",
+    "set27.message",
+    "set28.message"
+  ],
+  "sha256": null,
+  "size": null,
+  "artifact_count": 0,
+  "artifact_bytes": [],
+  "artifact_sha256": [],
+  "deadline": "2026-10-19T00:27:37.249Z",
+  "validation": {
+    "challenge_id": "warmups-day-06/mastery",
+    "mode": "mastery",
+    "verdict_at_archiving": "solved",
+    "result": "CORRECT",
+    "artifact_count": 28,
+    "artifact_bytes": [
+      396,
+      399,
+      395,
+      387,
+      400,
+      396,
+      394,
+      396,
+      396,
+      402,
+      396,
+      396,
+      401,
+      396,
+      400,
+      400,
+      396,
+      400,
+      395,
+      395,
+      396,
+      396,
+      396,
+      395,
+      395,
+      402,
+      396,
+      401
+    ],
+    "artifact_sha256": [
+      "1f4179bf37d8273a861adcb5f9443cc8ff47f1f9af7545bbb878d6e0215d6495",
+      "f5b09ab03a3f7f819b0cc3108ebedae4ec62c2cfb39fa6d91f21c7ecb46da497",
+      "5ced9110be1909fd2fd26568dc8753d6ae73c27e8b733d35b7a5813b4e09c4d4",
+      "3d5a3352ec355920e20f6d5cf43d904a3843e8261af2ffeec0b879617f7708d4",
+      "523d4df65fae267ef618358bc7eff5009acc6f42ef55bbc5c0a835e84462577f",
+      "f587a15ac45598cce814a25b57a4f9d76d9dfc687fb546ecb8d29ce228769daf",
+      "912f8052ab54df08985232f8fe9c70c6e14bc5378cca6376f93ba129c3614e3c",
+      "98b829c9f71e0853e95d31b1cbc6bf30b63b9bdd18506b11fa87313db665db9e",
+      "8a0751f13677cf4a7b6581de49b26845256b56fd12b517736cb61279f2c100bf",
+      "71c88d52977ab819f87297d19832cbaf6c8c265998dcd131fd05e1540dab7dcd",
+      "0d0633f83545b4b3d751ac2a8076fe224ff7f3ddd943bba11787d25a88b99fa9",
+      "deeb1bdb59eb19b2fe197c77625a15c6aa0e1e99c7543776c4ccf298bdca0d09",
+      "c600ddc44bdbc4ccb43bc1719a841c6fa19daa9319ec64b00d2d208d7a45b015",
+      "916ca680fa2caaa7f585db50d3bdaf3146314373ed4d44d6a79559e2f7d03e4c",
+      "1d14366fc3d59895e70f9452ab4d260ae94b7b09ac206f5f2e498097b02ec400",
+      "0dc228657b0d721fc6bd9e20c3afb63acc947a324539a8cd6ecd9f377658e632",
+      "3289030fdd3d44bf297d1c8011a0949e9f0a66e12810168a07aec3e1c0ea259e",
+      "67b653dd4ebe7299ec80a65fd9f477772eb3aebdd27cb6033238301e21e13f90",
+      "038f8a3fd3ee791ab55799c471cf675a2ed25d3808e21b1e6646e3f92f519920",
+      "30303f42fef32c6ce3dc7d26b62152ee650bc3ac7d2e4a63f29fbd94556a3cd3",
+      "bdec4e234eea10770b3153da781b13dc193c2bdd6f3edc6e3f2851b3563b23e1",
+      "39c89e88f078fe2f6bbb6aaa499e89e81685aa19bb08541fbf48aeb38c01086c",
+      "e78cfa91ac8f76c6114c8b69008c3b67287c49a0730c5d632555ea482fdef071",
+      "28766592726c65ce130195b95d57f6b88c4eae738437d3c0bd7c3641f9dae570",
+      "ccfa9ae45ae62a1c964699d42a74f07dee5e378dd8cafa7c9bc9026670d119a4",
+      "3b07a72f8adc9feda4f3e6121abc74775a7817070d7a4ead0868971acedc4b76",
+      "c48258fc080b1a9698a8c167d53640c3f11709aef4f6b0f783fb0c23d6a078ed",
+      "b050fdfcc499db9e351004f65704f1fbe7168f3b05b18f86e780563bdd5ac17a"
+    ],
+    "answer_ids": [
+      "set1.message",
+      "set2.message",
+      "set3.message",
+      "set4.message",
+      "set5.message",
+      "set6.message",
+      "set7.message",
+      "set8.message",
+      "set9.message",
+      "set10.message",
+      "set11.message",
+      "set12.message",
+      "set13.message",
+      "set14.message",
+      "set15.message",
+      "set16.message",
+      "set17.message",
+      "set18.message",
+      "set19.message",
+      "set20.message",
+      "set21.message",
+      "set22.message",
+      "set23.message",
+      "set24.message",
+      "set25.message",
+      "set26.message",
+      "set27.message",
+      "set28.message"
+    ],
+    "validated_at": "2026-10-19T00:26:38+00:00"
+  }
+}</pre></div><div class="win"><div class="barre"><b>VERDICTS DATÉS</b><span>commande → sortie → lecture</span></div><pre class="ligne-cmd">$ grep -a -h -E '^\[[^]]+\] (CORRECT|ACCEPTED|RETRY|INCORRECT)' single time mastery | sed -E 's/ \[owned:[^]]+\]$//'</pre><pre class="language-output">[2026-10-19T00:18:55+00:00] CORRECT warmups-day-06
+[2026-10-19T00:24:37+00:00] CORRECT warmups-day-06/time_trial
+[2026-10-19T00:26:38+00:00] CORRECT warmups-day-06/mastery</pre></div><h3>Index Mastery</h3><details class="script" data-annotation-kind="source"><summary>Afficher les 28 answer_id, slugs et SHA-256</summary><pre>set1.message = quick-signal-trail-17 · 1f4179bf37d8273a861adcb5f9443cc8ff47f1f9af7545bbb878d6e0215d6495
+set2.message = dapper-button-grove-94 · f5b09ab03a3f7f819b0cc3108ebedae4ec62c2cfb39fa6d91f21c7ecb46da497
+set3.message = fancy-button-maple-72 · 5ced9110be1909fd2fd26568dc8753d6ae73c27e8b733d35b7a5813b4e09c4d4
+set4.message = kind-daisy-maple-45 · 3d5a3352ec355920e20f6d5cf43d904a3843e8261af2ffeec0b879617f7708d4
+set5.message = silly-sailor-quartz-74 · 523d4df65fae267ef618358bc7eff5009acc6f42ef55bbc5c0a835e84462577f
+set6.message = zesty-castle-glade-32 · f587a15ac45598cce814a25b57a4f9d76d9dfc687fb546ecb8d29ce228769daf
+set7.message = calm-sunset-bridge-80 · 912f8052ab54df08985232f8fe9c70c6e14bc5378cca6376f93ba129c3614e3c
+set8.message = tidy-canyon-quill-62 · 98b829c9f71e0853e95d31b1cbc6bf30b63b9bdd18506b11fa87313db665db9e
+set9.message = spry-garden-flint-88 · 8a0751f13677cf4a7b6581de49b26845256b56fd12b517736cb61279f2c100bf
+set10.message = spiffy-raven-blossom-18 · 71c88d52977ab819f87297d19832cbaf6c8c265998dcd131fd05e1540dab7dcd
+set11.message = sunny-daisy-bridge-66 · 0d0633f83545b4b3d751ac2a8076fe224ff7f3ddd943bba11787d25a88b99fa9
+set12.message = proud-raven-laurel-91 · deeb1bdb59eb19b2fe197c77625a15c6aa0e1e99c7543776c4ccf298bdca0d09
+set13.message = happy-harbor-boulder-89 · c600ddc44bdbc4ccb43bc1719a841c6fa19daa9319ec64b00d2d208d7a45b015
+set14.message = sunny-button-grove-54 · 916ca680fa2caaa7f585db50d3bdaf3146314373ed4d44d6a79559e2f7d03e4c
+set15.message = tidy-puzzle-blossom-79 · 1d14366fc3d59895e70f9452ab4d260ae94b7b09ac206f5f2e498097b02ec400
+set16.message = sturdy-compass-fern-83 · 0dc228657b0d721fc6bd9e20c3afb63acc947a324539a8cd6ecd9f377658e632
+set17.message = jolly-canoe-ridge-49 · 3289030fdd3d44bf297d1c8011a0949e9f0a66e12810168a07aec3e1c0ea259e
+set18.message = spiffy-storm-badger-13 · 67b653dd4ebe7299ec80a65fd9f477772eb3aebdd27cb6033238301e21e13f90
+set19.message = snappy-quilt-glade-46 · 038f8a3fd3ee791ab55799c471cf675a2ed25d3808e21b1e6646e3f92f519920
+set20.message = crisp-storm-laurel-22 · 30303f42fef32c6ce3dc7d26b62152ee650bc3ac7d2e4a63f29fbd94556a3cd3
+set21.message = zippy-castle-grove-41 · bdec4e234eea10770b3153da781b13dc193c2bdd6f3edc6e3f2851b3563b23e1
+set22.message = tidy-chimney-tulip-47 · 39c89e88f078fe2f6bbb6aaa499e89e81685aa19bb08541fbf48aeb38c01086c
+set23.message = sunny-valley-petal-58 · e78cfa91ac8f76c6114c8b69008c3b67287c49a0730c5d632555ea482fdef071
+set24.message = handy-raven-maple-12 · 28766592726c65ce130195b95d57f6b88c4eae738437d3c0bd7c3641f9dae570
+set25.message = dainty-cactus-ivy-35 · ccfa9ae45ae62a1c964699d42a74f07dee5e378dd8cafa7c9bc9026670d119a4
+set26.message = groovy-forest-marble-17 · 3b07a72f8adc9feda4f3e6121abc74775a7817070d7a4ead0868971acedc4b76
+set27.message = gentle-tent-glade-75 · c48258fc080b1a9698a8c167d53640c3f11709aef4f6b0f783fb0c23d6a078ed
+set28.message = bright-sunset-pebble-40 · b050fdfcc499db9e351004f65704f1fbe7168f3b05b18f86e780563bdd5ac17a</pre></details></section><section class="mode" data-mode="personal"><div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Le titre m’oriente vers la base 8, mais je confirme l’octal sur les tokens et les bornes d’octet.</p><p>Single et Time : octal → octets → UTF-8 → dernière ligne non vide.</p><p>Mastery : six lignes, six codecs, assemblage 01→06, puis fichier N → setN.message.</p><p>Je garde les 28 hashes et les trois validations datées attachés à la preuve.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre>file blob.txt
+wc -c blob.txt
+sha256sum blob.txt
+python3 - &lt;&lt;'PY'
+from pathlib import Path
+values = [int(token, 8) for token in Path('blob.txt').read_text().split()]
+print(bytes(values).decode('utf-8'))
+PY
+
+Mastery : lire la tabulation, décoder 01 Base64 / 02 ROT13 / 03 hex / 04 binaire / 05 décimal / 06 octal, concaténer, puis contrôler setN.message.</pre></div></div></section></main><footer>Huntress CTF 2026 · Day 06 · Eight Is Enough · source locale mavi</footer><script>document.documentElement.classList.add("js");const b=[...document.querySelectorAll("[data-go]")],m=[...document.querySelectorAll(".mode")];function go(id){b.forEach(x=>x.setAttribute("aria-selected",String(x.dataset.go===id)));m.forEach(x=>x.classList.toggle("on",x.dataset.mode===id));const c=document.querySelector(".writeup-command-mode");if(c)c.textContent=id;history.replaceState(null,"","#"+id)}b.forEach(x=>x.addEventListener("click",()=>go(x.dataset.go)));if(location.hash)go(location.hash.slice(1));</script></body></html>

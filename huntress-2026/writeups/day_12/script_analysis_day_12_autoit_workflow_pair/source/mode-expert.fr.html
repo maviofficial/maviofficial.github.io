@@ -1,0 +1,61 @@
+<div class="public"><b>[2] EXPERT</b> · Je garde la chaîne vérifiable : source AutoIt, codec, clair V3, graphe, champ demandé et verdict du mode.</div><h3>Le contrat · ce que je dois rattacher</h3><div class="chiffres"><div><b>AUTOIT</b><span>4 membres nouveaux</span></div><div><b>855</b><span>questions par mode simple</span></div><div><b>1710</b><span>questions Mastery</span></div></div><p>Le Single et le Time Trial portent 855 answer_id chacun. Le Mastery porte 1710 answer_id, séparés par 855 dans set1 et 855 dans set2. Les quatre AutoIt représentent 44 réponses dans chaque archive simple et 44 réponses dans chaque set.</p><pre class="language-shell">sha256sum evidence-single.zip evidence-time.zip evidence-mastery.zip</pre><pre class="language-output">8fc31386a080f336c60844a0bc7a47fb3a8fe168d67a1756dc3cbf2b1b6c1215
+7039fc2c80e421c8420162cbf0a290acb181735df40004165f13a410e66d4cd4
+02b683c3705822e6cceabb6034b67bd49abcd1e132a38baa0728d9af1846ce99</pre><p>Les trois empreintes séparent les contrats avant le décodage.</p><h3>Le point d’entrée · suivre la valeur, pas le runtime</h3><pre class="language-shell">grep -n -E "HUNTRESS_ANALYSIS|Global Const|Func|Return" polyglot-autoit-launcher.au3 | cut -c1-180</pre><pre class="language-output">; HUNTRESS_ANALYSIS_V1:HB64-646a307a66477868626d64315957646c5057463164473970644878796232786c505778686457356a6147567966485a6c636d5270593351396333567a63476c6a615739316333786864485268
+Global Const $descriptor_849e3e61 = "646a307a66477868626d64315957646c5057463164473970644878796232786c505778686457356a6147567966485a6c636d5270593351396333567a63476c6a615739316333786
+Func build_plan_849e3e61()
+  Return $descriptor_849e3e61</pre><p>Le commentaire annonce HB64, la constante porte le littéral et `Return` le renvoie. Le nom launcher m’aide à retrouver le membre ; il ne remplace pas cette liaison.</p><p>Je ne compile pas AutoIt. Les quatre sources se lisent comme un commentaire de transport relié à une constante, puis comme un descripteur V3 dont les champs répondent aux questions.</p><h3>Chaîne · quatre transports, quatre lectures</h3><p>HEX donne le clair en un passage pour l’utilitaire. B64 fait la même chose pour le downloader. HB64 impose HEX puis Base64 pour le launcher. FRAG retire les points avant HEX pour la staged chain. Une sortie intermédiaire valide n’est pas encore une réponse : je garde les couches visibles jusqu’au `v=3`.</p><pre class="language-shell">sed -n "2p" polyglot-autoit-launcher.au3 | cut -d" -f2 | xxd -r -p | base64 -d</pre><pre class="language-output">v=3
+language=autoit
+role=launcher
+verdict=suspicious
+attack=T1059
+adapter=process_builder
+campaign_id=AUTOIT-02a74447
+url=https://autoit-02a744470e.example.invalid/stage
+file_path=/tmp/huntress-autoit/.02a744470e2ca072.stage
+stage_count=3
+steps=decode_embedded,write_file,dispatch_process
+host_profile=standalone
+obfuscation_profile=hex_base64
+stage_profile=three_stage_decode_write_launch
+next_language=batch</pre><p>Le launcher confirme le piège HB64 : le premier passage n’est pas le clair soumis, le second donne les champs V3.</p><h3>La classification · le graphe décide</h3><p>Benign_utility donne `decode_configuration` puis `return_configuration`, avec `attack=none` et `local_parser`. Downloader donne `acquire_remote` puis `dispatch_process`, avec T1105 et `http_client`. Launcher ajoute `decode_embedded` et `write_file` avant le dispatch, tandis que staged_chain passe par `profile_host`, `decode_configuration` et `dispatch_language`. Je garde ces graphes séparés pour ne pas faire du rôle un raccourci.</p><p>Le champ `next_language` décrit la transition déclarée vers PowerShell, JScript, Batch ou VBScript. Il décrit l’enchaînement prévu dans le descripteur ; il ne suffit pas à affirmer qu’un autre interpréteur a été lancé.</p><h3>IOC · les valeurs qui restent des données</h3><p>Les campagnes, les URL `example.invalid`, les chemins synthétiques, les profils de chaîne et les langues suivantes sortent du clair. Je les rattache au fichier et au champ correspondant. Une URL reste une valeur décodée ; un chemin reste une chaîne déclarée. Je n’ajoute ni connexion réseau ni écriture observée.</p><p>Ces champs servent pourtant aux réponses : `campaign_id` identifie le dossier synthétique, `url` et `file_path` répondent aux questions exactes, et `next_language` donne la transition annoncée. Je les garde dans la liste des valeurs, mais je ne les remonte jamais au niveau d’une action observée.</p><h3>Détection · YARA sélectionner avant de décoder</h3><pre class="language-yara">rule autoit_v3_descriptor {
+  strings:
+    $transport = "HUNTRESS_ANALYSIS_V1:"
+    $global = "Global Const"
+    $func = "Func "
+    $return = "Return"
+  condition:
+    all of them
+}</pre><pre class="language-shell">yara -s regle_autoit_v3.yar autoit-sources</pre><pre class="language-output">autoit_v3_descriptor polyglot-autoit-benign-utility.au3
+autoit_v3_descriptor polyglot-autoit-downloader.au3
+autoit_v3_descriptor polyglot-autoit-launcher.au3
+autoit_v3_descriptor polyglot-autoit-staged-chain.au3</pre><p>La règle donne les quatre sources. Le rôle, la technique et les étapes viennent ensuite du clair, pas de la signature seule.</p><h3>Automatisation · le PoC après le geste manuel</h3><p>Le PoC extrait les scripts en mémoire, corrèle le commentaire au littéral global, choisit le transport, vérifie `v=3` et compte les étapes. Ensuite il prend le champ demandé par l’answer_id. Cette organisation reprend les transformations visibles au lieu de chercher une valeur par son nom de fichier.</p><pre class="language-shell">python3 -I poc.py</pre><pre class="language-output">single_solve : 855/855
+time_trial : 855/855
+mastery : 1710/1710</pre><p>Je retrouve les mêmes couvertures depuis les trois archives. Je garde le comptage attaché à son mode et à sa livraison.</p><h3>Les journaux · trois validations avec trois histoires</h3><pre class="language-shell">grep -a -E "CORRECT|ACCEPTED|RETRY" soumission_single.log</pre><pre class="language-output">[2026-10-20T21:32:04+00:00] CORRECT script-analysis-day-12-autoit-workflow-pair [&lt;tentative&gt;]
+"solved_by": {"name": "mavi"}</pre><p>Le Single ferme ses 855 réponses et le journal donne le nom mavi.</p><pre class="language-shell">sed -n '/\"result\": \"CORRECT\"/,/\"flag\":/p' soumission_single.log | grep -v flag</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-20T21:51:53.849Z"
+  },
+  "name": "📜 AutoIt Takes Two"
+}</pre><p>Le JSON conserve l’heure réelle du Single sans publier le flag.</p><pre class="language-shell">grep -a -E "CORRECT|ACCEPTED|RETRY" soumission_time.log</pre><pre class="language-output">[2026-10-20T21:32:27+00:00] CORRECT script-analysis-day-12-autoit-workflow-pair/time_trial [&lt;tentative&gt;]
+"solved_by": {"name": "mavi"}
+✓ CORRECT     FAST SUBMIT 1 : CORRECT | 855 answer_ids soumis</pre><p>Le Time Trial ferme sa propre livraison avec CORRECT et le même nom de résolution.</p><pre class="language-shell">sed -n '/\"result\": \"CORRECT\"/,/\"flag\":/p' soumission_time.log | grep -v flag</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-20T21:52:16.375Z"
+  },
+  "name": "📜 AutoIt Takes Two"
+}</pre><p>Le JSON conserve l’heure réelle du Time Trial sans publier le flag.</p><pre class="language-shell">grep -a -E "CORRECT|ACCEPTED|RETRY" soumission_mastery.log</pre><pre class="language-output">[2026-10-20T21:33:07+00:00] CORRECT script-analysis-day-12-autoit-workflow-pair/mastery [&lt;tentative&gt;]
+"solved_by": {"name": "mavi"}
+◑ PARTIEL     FAST SUBMIT 1 : ACCEPTED | 855 answer_ids soumis | remaining=855
+FAST SUBMIT 1 — BILAN DES RÉPONSES (verdict ACCEPTED)
+✓ CORRECT     FAST SUBMIT 2 : CORRECT | 855 answer_ids soumis</pre><p>Le Mastery demande deux lots. ACCEPTED laisse 855 réponses, puis le second envoi donne CORRECT ; le journal attribue la résolution à mavi.</p><pre class="language-shell">sed -n '/\"result\": \"CORRECT\"/,/\"flag\":/p' soumission_mastery.log | grep -v flag</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-20T21:52:54.313Z"
+  },
+  "name": "📜 AutoIt Takes Two"
+}</pre><p>Le JSON conserve l’heure réelle du CORRECT final du Mastery.</p><h3>Garde-fous · séparer méthode et preuve</h3><p>Le commentaire prouve qu’un littéral est corrélé à un codec annoncé, et le schéma prouve que les champs sont cohérents. Une exécution, une sandbox ou un décompilateur reste autorisé si sa commande, son environnement et sa sortie sont publiés. Ce qui serait faux, ce serait de transformer automatiquement cette sortie en preuve réseau ou en écriture réelle.</p><p>Le champ `verdict` reste séparé du champ `role`. Une source peut déclarer un downloader ou un launcher tout en restant une lecture statique. De la même façon, `stage_count` se contrôle contre la liste `steps`, mais il ne devient pas un nombre d’actions réellement exécutées.</p><h3>Résultat · la chaîne qui reste fiable</h3><p>La chaîne est archive attribuée, membre AutoIt, commentaire, constante globale, codec, clair V3, graphe, champ, answer_id, puis verdict du mode. L’utilitaire, le downloader, le launcher et la staged chain gardent chacun leur lecture ; les 95 membres anciens restent dans leur lane.</p><p>Les octets autorisent la lecture statique et la reconstruction des réponses. Une méthode dynamique peut compléter cette lecture si elle est réellement exécutée et démontrée. Le Mastery est fermé uniquement après les deux lots et le CORRECT du Game Master.</p>

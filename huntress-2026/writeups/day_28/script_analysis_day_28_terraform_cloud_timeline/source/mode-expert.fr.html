@@ -1,0 +1,824 @@
+<div class="public"><b>[2] EXPERT</b> · Je relie le Terraform HCL, le local, l’output, les couches LYR, le clair et les trois validations.</div><h3>Contrat · preuves et comptes des trois modes</h3><p>Single 1703, Time Trial 1781, Mastery 21372 sur douze sets ; les archives, les answer_id et les JSON restent séparés.</p><h3>Classification · codecs, rôles et champs</h3><p>Je rattache chaque réponse au codec, au rôle, à la technique et au graphe du clair, puis à son fichier Terraform HCL.</p><h3>IOC · valeur déclarée, événement non observé</h3><p>Les URL, chemins et campagnes restent des IOC du descripteur ; ils ne deviennent pas des requêtes ou des écritures observées.</p><h3>Automatisation · rejeu des réponses</h3><p>Le PoC ouvre les archives, défait les codecs et les profils LYR et reconstruit les réponses sans lancer Terraform.</p><p>Je commence par figer les trois archives et leurs contrats. Le Single contient 1703 réponses, dont 44 propres aux quatre fichiers Terraform HCL. Le Time Trial contient 1781 réponses, dont 52 propres à sa variante. Le Mastery contient 21372 réponses sur douze sets, dont 624 Terraform HCL.</p><h3>Chaîne de preuve · commentaire, local et output</h3><p>Le commentaire `% HUNTRESS_ANALYSIS_V1` annonce le transport. Le bloc `terraform` donne la contrainte, `locals` porte `huntress_descriptor_HASH` et `output "inert_analysis_HASH"` le référence. Cette chaîne me permet de relier les octets attribués au clair ; elle ne prouve jamais qu’un `terraform apply` a été lancé.</p><pre class="language-shell">grep -n -E 'HUNTRESS_ANALYSIS|^terraform|^locals|^output|huntress_descriptor_|inert_analysis_' polyglot-terraform_hcl-downloader.tf | cut -c1-180</pre><pre class="language-output">1:# HUNTRESS_ANALYSIS_V1:B64-dj0zfGxhbmd1YWdlPXRlcnJhZm9ybV9oY2x8cm9sZT1kb3dubG9hZGVyfHZlcmRpY3Q9c3VzcGljaW91c3xhdHRhY2s9VDExMDV8YWRhcHRlcj1odHRwX2NsaWVudHxob3N0X3Byb2ZpbGU9c3RhbmRhb
+2:terraform { required_version = "&gt;= 1.0" }
+3:locals { huntress_descriptor_1f0563bf = "dj0zfGxhbmd1YWdlPXRlcnJhZm9ybV9oY2x8cm9sZT1kb3dubG9hZGVyfHZlcmRpY3Q9c3VzcGljaW91c3xhdHRhY2s9VDExMDV8YWRhcHRlcj1odHRwX2NsaWVudHxob3N0X3Byb2Z
+4:output "inert_analysis_1f0563bf" { value = local.huntress_descriptor_1f0563bf }</pre><p>Le commentaire, le bloc Terraform, le local et l’output sont présents dans le même fichier.</p><h3>Décodage · quatre codecs et les profils LYR</h3><p>Je lis le codec dans le commentaire, je récupère la valeur du local, puis je défais uniquement les couches annoncées. HEX passe par `xxd -r -p`, B64 par `base64 -d`, HB64 par HEX puis Base64, FRAG retire les points avant HEX. Pour LYR, je lis le profil, j’inverse l’ordre et je contrôle la sortie `v=3`.</p><pre class="language-shell">grep -oP 'huntress_descriptor_[0-9a-f]+\\s*=\\s*\"\\K[A-Za-z0-9+/=._-]+' polyglot-terraform_hcl-downloader.tf | tr -d '\n' | base64 -d | tr '|' '\n'</pre><pre class="language-output">v=3
+language=terraform_hcl
+role=downloader
+verdict=suspicious
+attack=T1105
+adapter=http_client
+campaign_id=TERRAFORM_HCL-10a06eec
+url=https://terraform_hcl-10a06eec69.example.invalid/stage
+file_path=/tmp/huntress-terraform_hcl/.10a06eec699da8b2.stage
+host_profile=standalone
+obfuscation_profile=base64
+stage_profile=two_stage_download_execute
+next_language=jscript
+stage_count=2
+steps=acquire_remote,dispatch_process</pre><p>Le downloader produit le clair avec `language=terraform_hcl`, `role=downloader`, `attack=T1105`, son adaptateur, ses étapes et ses IOC. La commande lit les octets ; elle ne lance ni module ni URL.</p><h3>Branches · les réponses viennent des champs du clair</h3><p>Le bénin porte `attack=none`, le downloader `T1105`, le launcher et la staged chain `T1059`. Les autres branches apportent leurs rôles, profils, étapes et transitions. Je rattache chaque champ à son fichier Terraform HCL et à son `answer_id`; je ne déduis pas la réponse du nom `.tf`.</p><details class="answers"><summary>Terraform HCL · Single · 44 réponses propres</summary><pre class="language-text">polyglot-terraform_hcl-benign-utility-role | polyglot-terraform_hcl-benign-utility.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+polyglot-terraform_hcl-benign-utility-attack | polyglot-terraform_hcl-benign-utility.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+polyglot-terraform_hcl-benign-utility-adapter | polyglot-terraform_hcl-benign-utility.tf | quel adaptateur est déclaré | texte exact | local_parser | champ adapter
+polyglot-terraform_hcl-benign-utility-campaign | polyglot-terraform_hcl-benign-utility.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-f919da2b | champ campaign
+polyglot-terraform_hcl-benign-utility-file-path | polyglot-terraform_hcl-benign-utility.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.f919da2bec5299d6.stage | champ file-path
+polyglot-terraform_hcl-benign-utility-stage-count | polyglot-terraform_hcl-benign-utility.tf | quelle valeur donne stage-count | entier | 2 | champ stage-count
+polyglot-terraform_hcl-benign-utility-steps | polyglot-terraform_hcl-benign-utility.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;return_configuration | champ steps
+polyglot-terraform_hcl-benign-utility-host-profile | polyglot-terraform_hcl-benign-utility.tf | quelle valeur donne host-profile | texte exact | standalone | champ host-profile
+polyglot-terraform_hcl-benign-utility-obfuscation | polyglot-terraform_hcl-benign-utility.tf | quelle valeur donne l’obfuscation | texte exact | plain_hex | champ obfuscation
+polyglot-terraform_hcl-benign-utility-stage-profile | polyglot-terraform_hcl-benign-utility.tf | quelle valeur donne stage-profile | texte exact | single_descriptor | champ stage-profile
+polyglot-terraform_hcl-benign-utility-next-language | polyglot-terraform_hcl-benign-utility.tf | quelle valeur donne next-language | texte exact | powershell | champ next-language
+polyglot-terraform_hcl-downloader-role | polyglot-terraform_hcl-downloader.tf | quel rôle décrit le fichier | énumération | downloader | champ role
+polyglot-terraform_hcl-downloader-attack | polyglot-terraform_hcl-downloader.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+polyglot-terraform_hcl-downloader-adapter | polyglot-terraform_hcl-downloader.tf | quel adaptateur est déclaré | texte exact | http_client | champ adapter
+polyglot-terraform_hcl-downloader-campaign | polyglot-terraform_hcl-downloader.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-10a06eec | champ campaign
+polyglot-terraform_hcl-downloader-url | polyglot-terraform_hcl-downloader.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-10a06eec69.example.invalid/stage | champ url
+polyglot-terraform_hcl-downloader-stage-count | polyglot-terraform_hcl-downloader.tf | quelle valeur donne stage-count | entier | 2 | champ stage-count
+polyglot-terraform_hcl-downloader-steps | polyglot-terraform_hcl-downloader.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | acquire_remote&gt;dispatch_process | champ steps
+polyglot-terraform_hcl-downloader-host-profile | polyglot-terraform_hcl-downloader.tf | quelle valeur donne host-profile | texte exact | standalone | champ host-profile
+polyglot-terraform_hcl-downloader-obfuscation | polyglot-terraform_hcl-downloader.tf | quelle valeur donne l’obfuscation | texte exact | base64 | champ obfuscation
+polyglot-terraform_hcl-downloader-stage-profile | polyglot-terraform_hcl-downloader.tf | quelle valeur donne stage-profile | texte exact | two_stage_download_execute | champ stage-profile
+polyglot-terraform_hcl-downloader-next-language | polyglot-terraform_hcl-downloader.tf | quelle valeur donne next-language | texte exact | jscript | champ next-language
+polyglot-terraform_hcl-launcher-role | polyglot-terraform_hcl-launcher.tf | quel rôle décrit le fichier | énumération | launcher | champ role
+polyglot-terraform_hcl-launcher-attack | polyglot-terraform_hcl-launcher.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+polyglot-terraform_hcl-launcher-adapter | polyglot-terraform_hcl-launcher.tf | quel adaptateur est déclaré | texte exact | process_builder | champ adapter
+polyglot-terraform_hcl-launcher-campaign | polyglot-terraform_hcl-launcher.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-0b558365 | champ campaign
+polyglot-terraform_hcl-launcher-url | polyglot-terraform_hcl-launcher.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-0b558365f6.example.invalid/stage | champ url
+polyglot-terraform_hcl-launcher-stage-count | polyglot-terraform_hcl-launcher.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+polyglot-terraform_hcl-launcher-steps | polyglot-terraform_hcl-launcher.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;write_file&gt;dispatch_process | champ steps
+polyglot-terraform_hcl-launcher-host-profile | polyglot-terraform_hcl-launcher.tf | quelle valeur donne host-profile | texte exact | standalone | champ host-profile
+polyglot-terraform_hcl-launcher-obfuscation | polyglot-terraform_hcl-launcher.tf | quelle valeur donne l’obfuscation | texte exact | hex_base64 | champ obfuscation
+polyglot-terraform_hcl-launcher-stage-profile | polyglot-terraform_hcl-launcher.tf | quelle valeur donne stage-profile | texte exact | three_stage_decode_write_launch | champ stage-profile
+polyglot-terraform_hcl-launcher-next-language | polyglot-terraform_hcl-launcher.tf | quelle valeur donne next-language | texte exact | batch | champ next-language
+polyglot-terraform_hcl-staged-chain-role | polyglot-terraform_hcl-staged-chain.tf | quel rôle décrit le fichier | énumération | staged_chain | champ role
+polyglot-terraform_hcl-staged-chain-attack | polyglot-terraform_hcl-staged-chain.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+polyglot-terraform_hcl-staged-chain-adapter | polyglot-terraform_hcl-staged-chain.tf | quel adaptateur est déclaré | texte exact | operation_graph | champ adapter
+polyglot-terraform_hcl-staged-chain-campaign | polyglot-terraform_hcl-staged-chain.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-3d7199b3 | champ campaign
+polyglot-terraform_hcl-staged-chain-url | polyglot-terraform_hcl-staged-chain.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-3d7199b315.example.invalid/stage | champ url
+polyglot-terraform_hcl-staged-chain-stage-count | polyglot-terraform_hcl-staged-chain.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+polyglot-terraform_hcl-staged-chain-steps | polyglot-terraform_hcl-staged-chain.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;decode_configuration&gt;dispatch_language | champ steps
+polyglot-terraform_hcl-staged-chain-host-profile | polyglot-terraform_hcl-staged-chain.tf | quelle valeur donne host-profile | texte exact | standalone | champ host-profile
+polyglot-terraform_hcl-staged-chain-obfuscation | polyglot-terraform_hcl-staged-chain.tf | quelle valeur donne l’obfuscation | texte exact | fragmented_hex | champ obfuscation
+polyglot-terraform_hcl-staged-chain-stage-profile | polyglot-terraform_hcl-staged-chain.tf | quelle valeur donne stage-profile | texte exact | cross_language_handoff | champ stage-profile
+polyglot-terraform_hcl-staged-chain-next-language | polyglot-terraform_hcl-staged-chain.tf | quelle valeur donne next-language | texte exact | vbscript | champ next-language</pre></details><h3>Time Trial · variante et résultat propre</h3><div class="codec-family" data-annotation-kind="validation"><h4>LYR · Time Trial</h4><pre class="language-shell">grep -oP 'huntress_descriptor_[0-9a-f]+\\s*=\\s*\"\\K[A-Za-z0-9+/=._-]+' 445d82.tf | tr -d '\n' | python3 -I -c "import base64,sys; x=sys.stdin.buffer.read().strip(); p='hex_hex_hex'; ops={'hex':lambda y:bytes.fromhex(y.decode()),'b64':lambda y:base64.b64decode(y),'b32':lambda y:base64.b32decode(y),'rev':lambda y:y[::-1],'frag':lambda y:y.replace(b'.',b'')}; x=__import__('functools').reduce(lambda y,op:ops[op](y),p.split('_')[::-1],x); print(x.decode().replace('|','\n'))"</pre><pre class="language-output">v=3
+language=terraform_hcl
+role=uploader
+verdict=suspicious
+attack=T1041
+adapter=http_client
+campaign_id=TERRAFORM_HCL-375a0db7
+url=https://terraform_hcl-375a0db714.example.invalid/stage
+file_path=/tmp/huntress-terraform_hcl/.375a0db714ab8711.stage
+host_profile=standalone
+obfuscation_profile=hex_hex_hex
+stage_profile=onyx_pivot
+next_language=fish
+stage_count=2
+steps=build_schedule,dispatch_memory</pre><p>Je relis le profil de la variante depuis son module attribué et je garde son propre clair.</p></div><details class="answers"><summary>Terraform HCL · Time Trial · 52 réponses propres</summary><pre class="language-text">polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | enumerate_targets&gt;acquire_remote&gt;build_schedule&gt;dispatch_language | champ steps
+polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | slate_braid | champ stage-profile
+polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | hex_b64 | champ obfuscation
+polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | makefile | champ next-language
+polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-b1716122 | champ campaign
+polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-b171612227.example.invalid/stage | champ url
+polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.b171612227bcd908.stage | champ file-path
+polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-b171612227.example.invalid | champ url-host
+polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .b171612227bcd908.stage | champ path-leaf
+polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | b1716122 | champ campaign-token
+polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | launcher | champ role
+polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;enumerate_targets&gt;acquire_remote&gt;decode_configuration&gt;write_file&gt;dispatch_language | champ steps
+polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | ruby_lattice | champ stage-profile
+polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_hex_b64 | champ obfuscation
+polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | fish | champ next-language
+polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-b0e99fca | champ campaign
+polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-b0e99fcaec.example.invalid/stage | champ url
+polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.b0e99fcaec4cffc5.stage | champ file-path
+polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-b0e99fcaec.example.invalid | champ url-host
+polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .b0e99fcaec4cffc5.stage | champ path-leaf
+polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | b0e99fca | champ campaign-token
+polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | build_schedule&gt;dispatch_memory | champ steps
+polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 2 | champ stage-count
+polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | onyx_pivot | champ stage-profile
+polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | hex_hex_hex | champ obfuscation
+polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | fish | champ next-language
+polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-375a0db7 | champ campaign
+polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-375a0db714.example.invalid/stage | champ url
+polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.375a0db714ab8711.stage | champ file-path
+polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-375a0db714.example.invalid | champ url-host
+polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .375a0db714ab8711.stage | champ path-leaf
+polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 375a0db7 | champ campaign-token
+polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;acquire_remote&gt;transmit_remote&gt;dispatch_language | champ steps
+polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | cobalt_pivot | champ stage-profile
+polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | b32_b32_b64 | champ obfuscation
+polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | xslt | champ next-language
+polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-4ee2b773 | champ campaign
+polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-4ee2b7736e.example.invalid/stage | champ url
+polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.4ee2b7736ecca28b.stage | champ file-path
+polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-4ee2b7736e.example.invalid | champ url-host
+polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .4ee2b7736ecca28b.stage | champ path-leaf
+polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | 4ee2b773 | champ campaign-token</pre></details><pre class="language-shell">cat owned_time.json | jq '{result,solved_by,name}'</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-29T07:03:23.223Z"
+  },
+  "name": "📜 Out of Order"
+}</pre><p>Le JSON exact ferme les 1781 réponses avec `result=CORRECT`, `solved_by.name=mavi` et la date retournée par le service.</p><h3>Mastery · douze sets et progression</h3><div class="codec-family" data-annotation-kind="validation"><h4>LYR · Mastery set1</h4><pre class="language-shell">grep -oP 'huntress_descriptor_[0-9a-f]+\\s*=\\s*\"\\K[A-Za-z0-9+/=._-]+' 445d82.tf | tr -d '\n' | python3 -I -c "import base64,sys; x=sys.stdin.buffer.read().strip(); p='frag_b64_b64'; ops={'hex':lambda y:bytes.fromhex(y.decode()),'b64':lambda y:base64.b64decode(y),'b32':lambda y:base64.b32decode(y),'rev':lambda y:y[::-1],'frag':lambda y:y.replace(b'.',b'')}; x=__import__('functools').reduce(lambda y,op:ops[op](y),p.split('_')[::-1],x); print(x.decode().replace('|','\n'))"</pre><pre class="language-output">v=3
+language=terraform_hcl
+role=persistence_descriptor
+verdict=suspicious
+attack=T1053
+adapter=schedule_builder
+campaign_id=TERRAFORM_HCL-b2fc4c34
+url=https://terraform_hcl-b2fc4c34b8.example.invalid/stage
+file_path=/tmp/huntress-terraform_hcl/.b2fc4c34b8616071.stage
+host_profile=standalone
+obfuscation_profile=b64_b64_frag
+stage_profile=ruby_braid
+next_language=zsh
+stage_count=5
+steps=read_file,decode_embedded,decode_configuration,build_schedule,dispatch_process</pre><p>Set1 a sa propre archive interne et son propre profil. Je conserve le préfixe du set avant le décodage.</p></div><div class="codec-family" data-annotation-kind="validation"><h4>LYR · Mastery set2</h4><pre class="language-shell">grep -oP 'huntress_descriptor_[0-9a-f]+\\s*=\\s*\"\\K[A-Za-z0-9+/=._-]+' 445d82.tf | tr -d '\n' | python3 -I -c "import base64,sys; x=sys.stdin.buffer.read().strip(); p='b64_frag_hex'; ops={'hex':lambda y:bytes.fromhex(y.decode()),'b64':lambda y:base64.b64decode(y),'b32':lambda y:base64.b32decode(y),'rev':lambda y:y[::-1],'frag':lambda y:y.replace(b'.',b'')}; x=__import__('functools').reduce(lambda y,op:ops[op](y),p.split('_')[::-1],x); print(x.decode().replace('|','\n'))"</pre><pre class="language-output">v=3
+language=terraform_hcl
+role=persistence_descriptor
+verdict=suspicious
+attack=T1053
+adapter=schedule_builder
+campaign_id=TERRAFORM_HCL-0d782f05
+url=https://terraform_hcl-0d782f0528.example.invalid/stage
+file_path=/tmp/huntress-terraform_hcl/.0d782f0528babe25.stage
+host_profile=standalone
+obfuscation_profile=hex_frag_b64
+stage_profile=cobalt_braid
+next_language=swift
+stage_count=8
+steps=decode_configuration,locate_local,decode_embedded,read_file,write_file,transform_content,transmit_remote,dispatch_language</pre><p>Set2 est une matière attribuée différente ; je repars de son module et de son profil, sans recopier set1.</p></div><pre class="language-shell">grep -a -E 'FAST SUBMIT|remaining=' soumission_mastery.log</pre><pre class="language-output">◑ PARTIEL     FAST SUBMIT 1 : ACCEPTED | 1781 answer_ids soumis | remaining=19591
+FAST SUBMIT 1 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 2 : ACCEPTED | 1781 answer_ids soumis | remaining=17810
+FAST SUBMIT 2 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 3 : ACCEPTED | 1781 answer_ids soumis | remaining=16029
+FAST SUBMIT 3 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 4 : ACCEPTED | 1781 answer_ids soumis | remaining=14248
+FAST SUBMIT 4 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 5 : ACCEPTED | 1781 answer_ids soumis | remaining=12467
+FAST SUBMIT 5 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 6 : ACCEPTED | 1781 answer_ids soumis | remaining=10686
+FAST SUBMIT 6 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 7 : ACCEPTED | 1781 answer_ids soumis | remaining=8905
+FAST SUBMIT 7 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 8 : ACCEPTED | 1781 answer_ids soumis | remaining=7124
+FAST SUBMIT 8 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 9 : ACCEPTED | 1781 answer_ids soumis | remaining=5343
+FAST SUBMIT 9 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 10 : ACCEPTED | 1781 answer_ids soumis | remaining=3562
+FAST SUBMIT 10 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 11 : ACCEPTED | 1781 answer_ids soumis | remaining=1781
+FAST SUBMIT 11 — BILAN DES RÉPONSES (verdict ACCEPTED)
+✓ CORRECT     FAST SUBMIT 12 : CORRECT | 1781 answer_ids soumis</pre><p>Les onze ACCEPTED intermédiaires descendent jusqu’à `remaining=1781`, puis set12 passe à CORRECT. Les 624 réponses Terraform HCL sont replacées dans leurs sets et leurs `answer_id`.</p><details class="answers"><summary>Terraform HCL · Mastery · 624 réponses propres</summary><pre class="language-text">set1.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | dropper | champ role
+set1.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1140 | champ attack
+set1.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;decode_configuration&gt;acquire_remote&gt;read_file&gt;write_file&gt;dispatch_language | champ steps
+set1.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set1.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | amber_spindle | champ stage-profile
+set1.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | b64_b32_hex | champ obfuscation
+set1.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | makefile | champ next-language
+set1.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-99dd4734 | champ campaign
+set1.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-99dd4734ad.example.invalid/stage | champ url
+set1.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.99dd4734ad8d378d.stage | champ file-path
+set1.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-99dd4734ad.example.invalid | champ url-host
+set1.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .99dd4734ad8d378d.stage | champ path-leaf
+set1.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 99dd4734 | champ campaign-token
+set1.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | staged_chain | champ role
+set1.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+set1.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;enumerate_targets&gt;acquire_remote&gt;decode_configuration&gt;write_file&gt;dispatch_language | champ steps
+set1.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set1.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | ruby_lattice | champ stage-profile
+set1.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b64_rev_b64 | champ obfuscation
+set1.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | makefile | champ next-language
+set1.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-8598601c | champ campaign
+set1.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-8598601cad.example.invalid/stage | champ url
+set1.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.8598601cada08f53.stage | champ file-path
+set1.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-8598601cad.example.invalid | champ url-host
+set1.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .8598601cada08f53.stage | champ path-leaf
+set1.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 8598601c | champ campaign-token
+set1.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set1.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set1.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;decode_embedded&gt;decode_configuration&gt;build_schedule&gt;dispatch_process | champ steps
+set1.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 5 | champ stage-count
+set1.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | ruby_braid | champ stage-profile
+set1.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | b64_b64_frag | champ obfuscation
+set1.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | zsh | champ next-language
+set1.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-b2fc4c34 | champ campaign
+set1.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-b2fc4c34b8.example.invalid/stage | champ url
+set1.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.b2fc4c34b8616071.stage | champ file-path
+set1.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-b2fc4c34b8.example.invalid | champ url-host
+set1.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .b2fc4c34b8616071.stage | champ path-leaf
+set1.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | b2fc4c34 | champ campaign-token
+set1.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | stager | champ role
+set1.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set1.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;enumerate_targets&gt;decode_embedded&gt;read_file&gt;write_file&gt;build_schedule&gt;dispatch_process | champ steps
+set1.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 7 | champ stage-count
+set1.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | onyx_lattice | champ stage-profile
+set1.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | b32_frag_b64 | champ obfuscation
+set1.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | sed | champ next-language
+set1.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-d7ab492f | champ campaign
+set1.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-d7ab492f68.example.invalid/stage | champ url
+set1.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.d7ab492f684a5572.stage | champ file-path
+set1.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-d7ab492f68.example.invalid | champ url-host
+set1.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .d7ab492f684a5572.stage | champ path-leaf
+set1.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | d7ab492f | champ campaign-token
+set2.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set2.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set2.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;profile_host&gt;decode_embedded&gt;read_file&gt;change_mode&gt;transform_content&gt;register_descriptor&gt;dispatch_language | champ steps
+set2.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set2.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | onyx_ladder | champ stage-profile
+set2.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | hex_rev_b32 | champ obfuscation
+set2.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | nim | champ next-language
+set2.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-e460d696 | champ campaign
+set2.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-e460d69645.example.invalid/stage | champ url
+set2.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.e460d6964514aaf3.stage | champ file-path
+set2.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-e460d69645.example.invalid | champ url-host
+set2.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .e460d6964514aaf3.stage | champ path-leaf
+set2.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | e460d696 | champ campaign-token
+set2.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set2.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set2.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | enumerate_targets&gt;decode_embedded&gt;change_mode&gt;register_descriptor&gt;dispatch_process | champ steps
+set2.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 5 | champ stage-count
+set2.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | umber_pivot | champ stage-profile
+set2.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_b32_hex | champ obfuscation
+set2.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | tcl | champ next-language
+set2.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-edba95b5 | champ campaign
+set2.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-edba95b534.example.invalid/stage | champ url
+set2.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.edba95b5344335aa.stage | champ file-path
+set2.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-edba95b534.example.invalid | champ url-host
+set2.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .edba95b5344335aa.stage | champ path-leaf
+set2.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | edba95b5 | champ campaign-token
+set2.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set2.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set2.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;locate_local&gt;decode_embedded&gt;read_file&gt;write_file&gt;transform_content&gt;transmit_remote&gt;dispatch_language | champ steps
+set2.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set2.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | cobalt_braid | champ stage-profile
+set2.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | hex_frag_b64 | champ obfuscation
+set2.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | swift | champ next-language
+set2.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-0d782f05 | champ campaign
+set2.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-0d782f0528.example.invalid/stage | champ url
+set2.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.0d782f0528babe25.stage | champ file-path
+set2.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-0d782f0528.example.invalid | champ url-host
+set2.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .0d782f0528babe25.stage | champ path-leaf
+set2.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 0d782f05 | champ campaign-token
+set2.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | stager | champ role
+set2.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set2.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;locate_local&gt;decode_embedded&gt;read_file&gt;write_file&gt;transform_content&gt;transmit_remote&gt;dispatch_language | champ steps
+set2.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set2.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | cobalt_braid | champ stage-profile
+set2.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | b64_b32 | champ obfuscation
+set2.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | makefile | champ next-language
+set2.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-d8d5d3b2 | champ campaign
+set2.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-d8d5d3b24e.example.invalid/stage | champ url
+set2.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.d8d5d3b24e76c6a4.stage | champ file-path
+set2.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-d8d5d3b24e.example.invalid | champ url-host
+set2.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .d8d5d3b24e76c6a4.stage | champ path-leaf
+set2.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | d8d5d3b2 | champ campaign-token
+set3.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+set3.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+set3.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;locate_local&gt;acquire_remote&gt;transform_content&gt;write_file&gt;build_schedule&gt;return_configuration | champ steps
+set3.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 7 | champ stage-count
+set3.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | ivory_braid | champ stage-profile
+set3.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | b32_frag | champ obfuscation
+set3.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | sed | champ next-language
+set3.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-5bc0cb30 | champ campaign
+set3.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-5bc0cb303a.example.invalid/stage | champ url
+set3.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.5bc0cb303a6b20f5.stage | champ file-path
+set3.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-5bc0cb303a.example.invalid | champ url-host
+set3.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .5bc0cb303a6b20f5.stage | champ path-leaf
+set3.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 5bc0cb30 | champ campaign-token
+set3.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+set3.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+set3.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | locate_local&gt;decode_embedded&gt;register_descriptor&gt;dispatch_process | champ steps
+set3.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set3.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | teal_lattice | champ stage-profile
+set3.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_b64_rev | champ obfuscation
+set3.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | fish | champ next-language
+set3.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-1bf39ea0 | champ campaign
+set3.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-1bf39ea012.example.invalid/stage | champ url
+set3.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.1bf39ea012d079df.stage | champ file-path
+set3.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-1bf39ea012.example.invalid | champ url-host
+set3.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .1bf39ea012d079df.stage | champ path-leaf
+set3.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 1bf39ea0 | champ campaign-token
+set3.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | stager | champ role
+set3.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set3.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;write_file&gt;dispatch_process | champ steps
+set3.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set3.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | ivory_pivot | champ stage-profile
+set3.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | hex_hex_b64 | champ obfuscation
+set3.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | beanshell | champ next-language
+set3.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-1109bb70 | champ campaign
+set3.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-1109bb70c3.example.invalid/stage | champ url
+set3.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.1109bb70c328767a.stage | champ file-path
+set3.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-1109bb70c3.example.invalid | champ url-host
+set3.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .1109bb70c328767a.stage | champ path-leaf
+set3.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 1109bb70 | champ campaign-token
+set3.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+set3.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+set3.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;acquire_remote&gt;transform_content&gt;register_descriptor&gt;dispatch_memory | champ steps
+set3.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 5 | champ stage-count
+set3.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | slate_lattice | champ stage-profile
+set3.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | b32_b64_rev | champ obfuscation
+set3.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | nim | champ next-language
+set3.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-ed621921 | champ campaign
+set3.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-ed621921f1.example.invalid/stage | champ url
+set3.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.ed621921f193ecc6.stage | champ file-path
+set3.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-ed621921f1.example.invalid | champ url-host
+set3.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .ed621921f193ecc6.stage | champ path-leaf
+set3.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | ed621921 | champ campaign-token
+set4.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | downloader | champ role
+set4.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set4.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;enumerate_targets&gt;decode_embedded&gt;decode_configuration&gt;register_descriptor&gt;dispatch_language | champ steps
+set4.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set4.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | umber_spindle | champ stage-profile
+set4.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | hex_b32_b64 | champ obfuscation
+set4.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | nim | champ next-language
+set4.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-c054145f | champ campaign
+set4.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-c054145f13.example.invalid/stage | champ url
+set4.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.c054145f13aa6017.stage | champ file-path
+set4.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-c054145f13.example.invalid | champ url-host
+set4.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .c054145f13aa6017.stage | champ path-leaf
+set4.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | c054145f | champ campaign-token
+set4.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | dropper | champ role
+set4.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1140 | champ attack
+set4.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;build_schedule&gt;return_configuration | champ steps
+set4.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set4.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | cobalt_ladder | champ stage-profile
+set4.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_b32 | champ obfuscation
+set4.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | tcl | champ next-language
+set4.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-751b31ca | champ campaign
+set4.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-751b31ca39.example.invalid/stage | champ url
+set4.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.751b31ca3937f98b.stage | champ file-path
+set4.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-751b31ca39.example.invalid | champ url-host
+set4.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .751b31ca3937f98b.stage | champ path-leaf
+set4.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 751b31ca | champ campaign-token
+set4.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | stager | champ role
+set4.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set4.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;profile_host&gt;decode_embedded&gt;transform_content&gt;read_file&gt;change_mode&gt;register_descriptor&gt;dispatch_process | champ steps
+set4.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set4.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | teal_weave | champ stage-profile
+set4.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | hex_rev_b32 | champ obfuscation
+set4.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | makefile | champ next-language
+set4.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-17f30d03 | champ campaign
+set4.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-17f30d03e0.example.invalid/stage | champ url
+set4.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.17f30d03e0fd78d3.stage | champ file-path
+set4.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-17f30d03e0.example.invalid | champ url-host
+set4.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .17f30d03e0fd78d3.stage | champ path-leaf
+set4.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 17f30d03 | champ campaign-token
+set4.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set4.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set4.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;read_file&gt;acquire_remote&gt;change_mode&gt;write_file&gt;transform_content&gt;transmit_remote&gt;dispatch_process | champ steps
+set4.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set4.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | ivory_lattice | champ stage-profile
+set4.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | hex_frag | champ obfuscation
+set4.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | makefile | champ next-language
+set4.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-5da3f0ca | champ campaign
+set4.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-5da3f0cae3.example.invalid/stage | champ url
+set4.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.5da3f0cae36efea2.stage | champ file-path
+set4.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-5da3f0cae3.example.invalid | champ url-host
+set4.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .5da3f0cae36efea2.stage | champ path-leaf
+set4.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | 5da3f0ca | champ campaign-token
+set5.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | staged_chain | champ role
+set5.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+set5.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;build_schedule&gt;dispatch_process | champ steps
+set5.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set5.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | amber_lattice | champ stage-profile
+set5.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | hex_hex_b32 | champ obfuscation
+set5.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | tcl | champ next-language
+set5.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-9d942b58 | champ campaign
+set5.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-9d942b585b.example.invalid/stage | champ url
+set5.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.9d942b585b79450c.stage | champ file-path
+set5.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-9d942b585b.example.invalid | champ url-host
+set5.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .9d942b585b79450c.stage | champ path-leaf
+set5.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 9d942b58 | champ campaign-token
+set5.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | dropper | champ role
+set5.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1140 | champ attack
+set5.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;locate_local&gt;acquire_remote&gt;decode_configuration&gt;write_file&gt;change_mode&gt;transmit_remote&gt;dispatch_process | champ steps
+set5.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set5.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | slate_spindle | champ stage-profile
+set5.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_hex_hex | champ obfuscation
+set5.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | awk | champ next-language
+set5.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-8e56db30 | champ campaign
+set5.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-8e56db3094.example.invalid/stage | champ url
+set5.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.8e56db3094ff1221.stage | champ file-path
+set5.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-8e56db3094.example.invalid | champ url-host
+set5.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .8e56db3094ff1221.stage | champ path-leaf
+set5.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 8e56db30 | champ campaign-token
+set5.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | stager | champ role
+set5.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set5.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | locate_local&gt;decode_embedded&gt;register_descriptor&gt;dispatch_process | champ steps
+set5.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set5.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | teal_lattice | champ stage-profile
+set5.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | b64_hex_frag | champ obfuscation
+set5.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | rust | champ next-language
+set5.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-ccd8362c | champ campaign
+set5.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-ccd8362c2b.example.invalid/stage | champ url
+set5.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.ccd8362c2bfdff12.stage | champ file-path
+set5.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-ccd8362c2b.example.invalid | champ url-host
+set5.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .ccd8362c2bfdff12.stage | champ path-leaf
+set5.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | ccd8362c | champ campaign-token
+set5.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set5.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set5.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | locate_local&gt;decode_embedded&gt;register_descriptor&gt;dispatch_process | champ steps
+set5.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set5.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | teal_lattice | champ stage-profile
+set5.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | hex_hex | champ obfuscation
+set5.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | xslt | champ next-language
+set5.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-0d691f72 | champ campaign
+set5.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-0d691f72b3.example.invalid/stage | champ url
+set5.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.0d691f72b3446553.stage | champ file-path
+set5.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-0d691f72b3.example.invalid | champ url-host
+set5.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .0d691f72b3446553.stage | champ path-leaf
+set5.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | 0d691f72 | champ campaign-token
+set6.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set6.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set6.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | acquire_remote&gt;write_file&gt;return_configuration | champ steps
+set6.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set6.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | teal_braid | champ stage-profile
+set6.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | b32_b32_b32 | champ obfuscation
+set6.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | xslt | champ next-language
+set6.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-4acb1e84 | champ campaign
+set6.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-4acb1e84fe.example.invalid/stage | champ url
+set6.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.4acb1e84fe0a36de.stage | champ file-path
+set6.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-4acb1e84fe.example.invalid | champ url-host
+set6.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .4acb1e84fe0a36de.stage | champ path-leaf
+set6.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 4acb1e84 | champ campaign-token
+set6.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | staged_chain | champ role
+set6.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+set6.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;acquire_remote&gt;write_file&gt;dispatch_memory | champ steps
+set6.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set6.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | ivory_spindle | champ stage-profile
+set6.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_b64_frag | champ obfuscation
+set6.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | swift | champ next-language
+set6.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-6f454fd6 | champ campaign
+set6.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-6f454fd635.example.invalid/stage | champ url
+set6.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.6f454fd6359b5971.stage | champ file-path
+set6.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-6f454fd635.example.invalid | champ url-host
+set6.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .6f454fd6359b5971.stage | champ path-leaf
+set6.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 6f454fd6 | champ campaign-token
+set6.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set6.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set6.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;acquire_remote&gt;write_file&gt;dispatch_memory | champ steps
+set6.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set6.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | ivory_spindle | champ stage-profile
+set6.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | b64 | champ obfuscation
+set6.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | zsh | champ next-language
+set6.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-665bfe55 | champ campaign
+set6.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-665bfe557a.example.invalid/stage | champ url
+set6.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.665bfe557a47a286.stage | champ file-path
+set6.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-665bfe557a.example.invalid | champ url-host
+set6.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .665bfe557a47a286.stage | champ path-leaf
+set6.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 665bfe55 | champ campaign-token
+set6.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | stager | champ role
+set6.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set6.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;build_schedule&gt;dispatch_process | champ steps
+set6.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set6.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | amber_lattice | champ stage-profile
+set6.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | hex_frag_hex | champ obfuscation
+set6.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | kotlin | champ next-language
+set6.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-ff7ae1bf | champ campaign
+set6.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-ff7ae1bffb.example.invalid/stage | champ url
+set6.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.ff7ae1bffb2760b9.stage | champ file-path
+set6.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-ff7ae1bffb.example.invalid | champ url-host
+set6.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .ff7ae1bffb2760b9.stage | champ path-leaf
+set6.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | ff7ae1bf | champ campaign-token
+set7.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | downloader | champ role
+set7.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set7.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;decode_configuration&gt;acquire_remote&gt;read_file&gt;write_file&gt;dispatch_language | champ steps
+set7.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set7.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | amber_spindle | champ stage-profile
+set7.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | b64_frag_rev | champ obfuscation
+set7.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | awk | champ next-language
+set7.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-25ee7a55 | champ campaign
+set7.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-25ee7a55d1.example.invalid/stage | champ url
+set7.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.25ee7a55d1b3ac1b.stage | champ file-path
+set7.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-25ee7a55d1.example.invalid | champ url-host
+set7.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .25ee7a55d1b3ac1b.stage | champ path-leaf
+set7.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 25ee7a55 | champ campaign-token
+set7.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set7.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set7.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | locate_local&gt;decode_embedded&gt;register_descriptor&gt;dispatch_process | champ steps
+set7.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set7.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | teal_lattice | champ stage-profile
+set7.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b64_rev_b64 | champ obfuscation
+set7.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | awk | champ next-language
+set7.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-0c26e174 | champ campaign
+set7.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-0c26e1743d.example.invalid/stage | champ url
+set7.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.0c26e1743d5dd8fe.stage | champ file-path
+set7.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-0c26e1743d.example.invalid | champ url-host
+set7.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .0c26e1743d5dd8fe.stage | champ path-leaf
+set7.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 0c26e174 | champ campaign-token
+set7.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | staged_chain | champ role
+set7.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+set7.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | build_schedule&gt;dispatch_memory | champ steps
+set7.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 2 | champ stage-count
+set7.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | onyx_pivot | champ stage-profile
+set7.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | hex_hex_b64 | champ obfuscation
+set7.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | awk | champ next-language
+set7.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-d9cc4ab3 | champ campaign
+set7.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-d9cc4ab37f.example.invalid/stage | champ url
+set7.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.d9cc4ab37f2c322b.stage | champ file-path
+set7.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-d9cc4ab37f.example.invalid | champ url-host
+set7.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .d9cc4ab37f2c322b.stage | champ path-leaf
+set7.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | d9cc4ab3 | champ campaign-token
+set7.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set7.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set7.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;profile_host&gt;decode_embedded&gt;read_file&gt;change_mode&gt;transform_content&gt;register_descriptor&gt;dispatch_language | champ steps
+set7.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set7.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | onyx_ladder | champ stage-profile
+set7.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | hex_hex_rev | champ obfuscation
+set7.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | sed | champ next-language
+set7.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-7565e0dd | champ campaign
+set7.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-7565e0dd46.example.invalid/stage | champ url
+set7.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.7565e0dd468a10a7.stage | champ file-path
+set7.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-7565e0dd46.example.invalid | champ url-host
+set7.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .7565e0dd468a10a7.stage | champ path-leaf
+set7.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | 7565e0dd | champ campaign-token
+set8.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | dropper | champ role
+set8.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1140 | champ attack
+set8.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;decode_configuration&gt;acquire_remote&gt;read_file&gt;write_file&gt;dispatch_language | champ steps
+set8.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set8.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | amber_spindle | champ stage-profile
+set8.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | hex_hex_rev | champ obfuscation
+set8.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | kotlin | champ next-language
+set8.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-0081ddac | champ campaign
+set8.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-0081ddac70.example.invalid/stage | champ url
+set8.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.0081ddac7085dfbd.stage | champ file-path
+set8.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-0081ddac70.example.invalid | champ url-host
+set8.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .0081ddac7085dfbd.stage | champ path-leaf
+set8.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 0081ddac | champ campaign-token
+set8.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set8.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set8.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;locate_local&gt;acquire_remote&gt;transform_content&gt;write_file&gt;build_schedule&gt;return_configuration | champ steps
+set8.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 7 | champ stage-count
+set8.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | ivory_braid | champ stage-profile
+set8.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b64_b32 | champ obfuscation
+set8.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | nim | champ next-language
+set8.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-5394ee1f | champ campaign
+set8.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-5394ee1f4d.example.invalid/stage | champ url
+set8.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.5394ee1f4df317a1.stage | champ file-path
+set8.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-5394ee1f4d.example.invalid | champ url-host
+set8.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .5394ee1f4df317a1.stage | champ path-leaf
+set8.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 5394ee1f | champ campaign-token
+set8.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set8.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set8.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | build_schedule&gt;dispatch_memory | champ steps
+set8.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 2 | champ stage-count
+set8.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | ivory_ladder | champ stage-profile
+set8.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | b64_frag_rev | champ obfuscation
+set8.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | beanshell | champ next-language
+set8.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-00017a37 | champ campaign
+set8.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-00017a37c2.example.invalid/stage | champ url
+set8.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.00017a37c214cc09.stage | champ file-path
+set8.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-00017a37c2.example.invalid | champ url-host
+set8.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .00017a37c214cc09.stage | champ path-leaf
+set8.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 00017a37 | champ campaign-token
+set8.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set8.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set8.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;build_schedule&gt;dispatch_process | champ steps
+set8.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set8.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | amber_lattice | champ stage-profile
+set8.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | b64 | champ obfuscation
+set8.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | kotlin | champ next-language
+set8.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-047b620f | champ campaign
+set8.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-047b620f05.example.invalid/stage | champ url
+set8.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.047b620f0593f02c.stage | champ file-path
+set8.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-047b620f05.example.invalid | champ url-host
+set8.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .047b620f0593f02c.stage | champ path-leaf
+set8.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | 047b620f | champ campaign-token
+set9.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | dropper | champ role
+set9.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1140 | champ attack
+set9.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;enumerate_targets&gt;decode_embedded&gt;write_file&gt;transmit_remote&gt;dispatch_memory | champ steps
+set9.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set9.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | slate_ladder | champ stage-profile
+set9.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | hex_frag_hex | champ obfuscation
+set9.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | zsh | champ next-language
+set9.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-16ddc74d | champ campaign
+set9.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-16ddc74dd6.example.invalid/stage | champ url
+set9.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.16ddc74dd6ae48b4.stage | champ file-path
+set9.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-16ddc74dd6.example.invalid | champ url-host
+set9.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .16ddc74dd6ae48b4.stage | champ path-leaf
+set9.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 16ddc74d | champ campaign-token
+set9.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set9.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set9.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;decode_configuration&gt;acquire_remote&gt;read_file&gt;write_file&gt;dispatch_language | champ steps
+set9.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set9.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | amber_spindle | champ stage-profile
+set9.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b64_b32_b64 | champ obfuscation
+set9.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | tcl | champ next-language
+set9.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-9e3fef21 | champ campaign
+set9.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-9e3fef217d.example.invalid/stage | champ url
+set9.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.9e3fef217d4bbd12.stage | champ file-path
+set9.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-9e3fef217d.example.invalid | champ url-host
+set9.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .9e3fef217d4bbd12.stage | champ path-leaf
+set9.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 9e3fef21 | champ campaign-token
+set9.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set9.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set9.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;acquire_remote&gt;write_file&gt;dispatch_process | champ steps
+set9.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set9.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | onyx_weave | champ stage-profile
+set9.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | hex_frag_rev | champ obfuscation
+set9.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | nim | champ next-language
+set9.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-d5f822ec | champ campaign
+set9.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-d5f822ec95.example.invalid/stage | champ url
+set9.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.d5f822ec959d40a9.stage | champ file-path
+set9.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-d5f822ec95.example.invalid | champ url-host
+set9.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .d5f822ec959d40a9.stage | champ path-leaf
+set9.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | d5f822ec | champ campaign-token
+set9.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+set9.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+set9.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;write_file&gt;dispatch_process | champ steps
+set9.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set9.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | ivory_pivot | champ stage-profile
+set9.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | b64_hex_frag | champ obfuscation
+set9.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | fish | champ next-language
+set9.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-e225e249 | champ campaign
+set9.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-e225e249d6.example.invalid/stage | champ url
+set9.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.e225e249d6e0414a.stage | champ file-path
+set9.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-e225e249d6.example.invalid | champ url-host
+set9.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .e225e249d6e0414a.stage | champ path-leaf
+set9.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | e225e249 | champ campaign-token
+set10.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set10.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set10.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_embedded&gt;build_schedule&gt;dispatch_process | champ steps
+set10.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set10.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | amber_lattice | champ stage-profile
+set10.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | hex_b32 | champ obfuscation
+set10.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | nim | champ next-language
+set10.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-9b1a8dd7 | champ campaign
+set10.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-9b1a8dd70e.example.invalid/stage | champ url
+set10.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.9b1a8dd70ed4581a.stage | champ file-path
+set10.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-9b1a8dd70e.example.invalid | champ url-host
+set10.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .9b1a8dd70ed4581a.stage | champ path-leaf
+set10.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 9b1a8dd7 | champ campaign-token
+set10.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set10.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set10.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | enumerate_targets&gt;locate_local&gt;acquire_remote&gt;decode_configuration&gt;write_file&gt;transmit_remote&gt;dispatch_memory | champ steps
+set10.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 7 | champ stage-count
+set10.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | teal_spindle | champ stage-profile
+set10.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_b64_rev | champ obfuscation
+set10.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | rust | champ next-language
+set10.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-29b10798 | champ campaign
+set10.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-29b10798d3.example.invalid/stage | champ url
+set10.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.29b10798d3a90db5.stage | champ file-path
+set10.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-29b10798d3.example.invalid | champ url-host
+set10.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .29b10798d3a90db5.stage | champ path-leaf
+set10.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 29b10798 | champ campaign-token
+set10.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | downloader | champ role
+set10.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1105 | champ attack
+set10.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;acquire_remote&gt;decode_configuration&gt;register_descriptor&gt;dispatch_process | champ steps
+set10.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 5 | champ stage-count
+set10.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | teal_ladder | champ stage-profile
+set10.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | b64_rev_frag | champ obfuscation
+set10.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | zsh | champ next-language
+set10.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-2003b620 | champ campaign
+set10.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-2003b6201b.example.invalid/stage | champ url
+set10.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.2003b6201b7719b0.stage | champ file-path
+set10.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-2003b6201b.example.invalid | champ url-host
+set10.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .2003b6201b7719b0.stage | champ path-leaf
+set10.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 2003b620 | champ campaign-token
+set10.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+set10.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+set10.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | enumerate_targets&gt;read_file&gt;acquire_remote&gt;write_file&gt;register_descriptor&gt;dispatch_process | champ steps
+set10.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set10.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | cobalt_weave | champ stage-profile
+set10.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | b64_rev_b32 | champ obfuscation
+set10.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | tcl | champ next-language
+set10.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-b1988db8 | champ campaign
+set10.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-b1988db83a.example.invalid/stage | champ url
+set10.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.b1988db83acccfbe.stage | champ file-path
+set10.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-b1988db83a.example.invalid | champ url-host
+set10.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .b1988db83acccfbe.stage | champ path-leaf
+set10.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | b1988db8 | champ campaign-token
+set11.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | staged_chain | champ role
+set11.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1059 | champ attack
+set11.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | enumerate_targets&gt;read_file&gt;acquire_remote&gt;write_file&gt;register_descriptor&gt;dispatch_process | champ steps
+set11.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 6 | champ stage-count
+set11.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | cobalt_weave | champ stage-profile
+set11.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | b32_frag_rev | champ obfuscation
+set11.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | zsh | champ next-language
+set11.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-74672abf | champ campaign
+set11.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-74672abf0f.example.invalid/stage | champ url
+set11.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.74672abf0f46d3dc.stage | champ file-path
+set11.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-74672abf0f.example.invalid | champ url-host
+set11.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .74672abf0f46d3dc.stage | champ path-leaf
+set11.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | 74672abf | champ campaign-token
+set11.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+set11.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+set11.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | decode_configuration&gt;acquire_remote&gt;transform_content&gt;register_descriptor&gt;dispatch_memory | champ steps
+set11.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 5 | champ stage-count
+set11.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | slate_lattice | champ stage-profile
+set11.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b64_hex | champ obfuscation
+set11.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | kotlin | champ next-language
+set11.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-6710c195 | champ campaign
+set11.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-6710c195a6.example.invalid/stage | champ url
+set11.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.6710c195a6b58175.stage | champ file-path
+set11.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-6710c195a6.example.invalid | champ url-host
+set11.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .6710c195a6b58175.stage | champ path-leaf
+set11.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 6710c195 | champ campaign-token
+set11.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | dropper | champ role
+set11.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1140 | champ attack
+set11.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | transmit_remote&gt;dispatch_process | champ steps
+set11.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 2 | champ stage-count
+set11.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | umber_braid | champ stage-profile
+set11.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | b32_b32_b32 | champ obfuscation
+set11.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | zsh | champ next-language
+set11.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-1252f7c4 | champ campaign
+set11.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-1252f7c4d2.example.invalid/stage | champ url
+set11.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.1252f7c4d2429b1f.stage | champ file-path
+set11.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-1252f7c4d2.example.invalid | champ url-host
+set11.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .1252f7c4d2429b1f.stage | champ path-leaf
+set11.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | 1252f7c4 | champ campaign-token
+set11.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | benign_utility | champ role
+set11.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | none | champ attack
+set11.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;acquire_remote&gt;transmit_remote&gt;dispatch_language | champ steps
+set11.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 4 | champ stage-count
+set11.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | cobalt_pivot | champ stage-profile
+set11.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | hex_rev_frag | champ obfuscation
+set11.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | sed | champ next-language
+set11.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-d5203fb1 | champ campaign
+set11.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-d5203fb11b.example.invalid/stage | champ url
+set11.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.d5203fb11b10acf7.stage | champ file-path
+set11.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-d5203fb11b.example.invalid | champ url-host
+set11.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .d5203fb11b10acf7.stage | champ path-leaf
+set11.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | d5203fb1 | champ campaign-token
+set12.polyglot-terraform_hcl-767e8f-role | 767e8f.tf | quel rôle décrit le fichier | énumération | uploader | champ role
+set12.polyglot-terraform_hcl-767e8f-attack | 767e8f.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1041 | champ attack
+set12.polyglot-terraform_hcl-767e8f-steps | 767e8f.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | acquire_remote&gt;write_file&gt;dispatch_language | champ steps
+set12.polyglot-terraform_hcl-767e8f-stage-count | 767e8f.tf | quelle valeur donne stage-count | entier | 3 | champ stage-count
+set12.polyglot-terraform_hcl-767e8f-stage-profile | 767e8f.tf | quelle valeur donne stage-profile | texte exact | onyx_spindle | champ stage-profile
+set12.polyglot-terraform_hcl-767e8f-obfuscation | 767e8f.tf | quelle valeur donne l’obfuscation | texte exact | b32_b64_b32 | champ obfuscation
+set12.polyglot-terraform_hcl-767e8f-next-language | 767e8f.tf | quelle valeur donne next-language | texte exact | fish | champ next-language
+set12.polyglot-terraform_hcl-767e8f-campaign | 767e8f.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-bcd53bd8 | champ campaign
+set12.polyglot-terraform_hcl-767e8f-url | 767e8f.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-bcd53bd833.example.invalid/stage | champ url
+set12.polyglot-terraform_hcl-767e8f-file-path | 767e8f.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.bcd53bd833d050fb.stage | champ file-path
+set12.polyglot-terraform_hcl-767e8f-url-host | 767e8f.tf | quelle valeur donne url-host | texte exact | terraform_hcl-bcd53bd833.example.invalid | champ url-host
+set12.polyglot-terraform_hcl-767e8f-path-leaf | 767e8f.tf | quelle valeur donne path-leaf | texte exact | .bcd53bd833d050fb.stage | champ path-leaf
+set12.polyglot-terraform_hcl-767e8f-campaign-token | 767e8f.tf | quelle valeur donne campaign-token | texte exact | bcd53bd8 | champ campaign-token
+set12.polyglot-terraform_hcl-5448a4-role | 5448a4.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set12.polyglot-terraform_hcl-5448a4-attack | 5448a4.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set12.polyglot-terraform_hcl-5448a4-steps | 5448a4.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | enumerate_targets&gt;decode_embedded&gt;change_mode&gt;register_descriptor&gt;dispatch_process | champ steps
+set12.polyglot-terraform_hcl-5448a4-stage-count | 5448a4.tf | quelle valeur donne stage-count | entier | 5 | champ stage-count
+set12.polyglot-terraform_hcl-5448a4-stage-profile | 5448a4.tf | quelle valeur donne stage-profile | texte exact | umber_pivot | champ stage-profile
+set12.polyglot-terraform_hcl-5448a4-obfuscation | 5448a4.tf | quelle valeur donne l’obfuscation | texte exact | b32_frag_rev | champ obfuscation
+set12.polyglot-terraform_hcl-5448a4-next-language | 5448a4.tf | quelle valeur donne next-language | texte exact | awk | champ next-language
+set12.polyglot-terraform_hcl-5448a4-campaign | 5448a4.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-05dd10be | champ campaign
+set12.polyglot-terraform_hcl-5448a4-url | 5448a4.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-05dd10be4b.example.invalid/stage | champ url
+set12.polyglot-terraform_hcl-5448a4-file-path | 5448a4.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.05dd10be4be818e3.stage | champ file-path
+set12.polyglot-terraform_hcl-5448a4-url-host | 5448a4.tf | quelle valeur donne url-host | texte exact | terraform_hcl-05dd10be4b.example.invalid | champ url-host
+set12.polyglot-terraform_hcl-5448a4-path-leaf | 5448a4.tf | quelle valeur donne path-leaf | texte exact | .05dd10be4be818e3.stage | champ path-leaf
+set12.polyglot-terraform_hcl-5448a4-campaign-token | 5448a4.tf | quelle valeur donne campaign-token | texte exact | 05dd10be | champ campaign-token
+set12.polyglot-terraform_hcl-445d82-role | 445d82.tf | quel rôle décrit le fichier | énumération | persistence_descriptor | champ role
+set12.polyglot-terraform_hcl-445d82-attack | 445d82.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1053 | champ attack
+set12.polyglot-terraform_hcl-445d82-steps | 445d82.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | read_file&gt;decode_embedded&gt;decode_configuration&gt;build_schedule&gt;dispatch_process | champ steps
+set12.polyglot-terraform_hcl-445d82-stage-count | 445d82.tf | quelle valeur donne stage-count | entier | 5 | champ stage-count
+set12.polyglot-terraform_hcl-445d82-stage-profile | 445d82.tf | quelle valeur donne stage-profile | texte exact | ruby_braid | champ stage-profile
+set12.polyglot-terraform_hcl-445d82-obfuscation | 445d82.tf | quelle valeur donne l’obfuscation | texte exact | b32_b32 | champ obfuscation
+set12.polyglot-terraform_hcl-445d82-next-language | 445d82.tf | quelle valeur donne next-language | texte exact | beanshell | champ next-language
+set12.polyglot-terraform_hcl-445d82-campaign | 445d82.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-b2522d1f | champ campaign
+set12.polyglot-terraform_hcl-445d82-url | 445d82.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-b2522d1f4a.example.invalid/stage | champ url
+set12.polyglot-terraform_hcl-445d82-file-path | 445d82.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.b2522d1f4a136259.stage | champ file-path
+set12.polyglot-terraform_hcl-445d82-url-host | 445d82.tf | quelle valeur donne url-host | texte exact | terraform_hcl-b2522d1f4a.example.invalid | champ url-host
+set12.polyglot-terraform_hcl-445d82-path-leaf | 445d82.tf | quelle valeur donne path-leaf | texte exact | .b2522d1f4a136259.stage | champ path-leaf
+set12.polyglot-terraform_hcl-445d82-campaign-token | 445d82.tf | quelle valeur donne campaign-token | texte exact | b2522d1f | champ campaign-token
+set12.polyglot-terraform_hcl-e61285-role | e61285.tf | quel rôle décrit le fichier | énumération | dropper | champ role
+set12.polyglot-terraform_hcl-e61285-attack | e61285.tf | quelle technique ATT&amp;CK est portée | motif accepté | T1140 | champ attack
+set12.polyglot-terraform_hcl-e61285-steps | e61285.tf | quel graphe ordonné d’étapes est déclaré | liste ordonnée | profile_host&gt;locate_local&gt;acquire_remote&gt;decode_configuration&gt;write_file&gt;change_mode&gt;transmit_remote&gt;dispatch_process | champ steps
+set12.polyglot-terraform_hcl-e61285-stage-count | e61285.tf | quelle valeur donne stage-count | entier | 8 | champ stage-count
+set12.polyglot-terraform_hcl-e61285-stage-profile | e61285.tf | quelle valeur donne stage-profile | texte exact | slate_spindle | champ stage-profile
+set12.polyglot-terraform_hcl-e61285-obfuscation | e61285.tf | quelle valeur donne l’obfuscation | texte exact | hex_b32_frag | champ obfuscation
+set12.polyglot-terraform_hcl-e61285-next-language | e61285.tf | quelle valeur donne next-language | texte exact | kotlin | champ next-language
+set12.polyglot-terraform_hcl-e61285-campaign | e61285.tf | quelle valeur donne campaign | texte exact | TERRAFORM_HCL-365247ca | champ campaign
+set12.polyglot-terraform_hcl-e61285-url | e61285.tf | quelle URL exacte est embarquée | texte exact | https://terraform_hcl-365247caf7.example.invalid/stage | champ url
+set12.polyglot-terraform_hcl-e61285-file-path | e61285.tf | quelle valeur donne file-path | texte exact | /tmp/huntress-terraform_hcl/.365247caf7a76807.stage | champ file-path
+set12.polyglot-terraform_hcl-e61285-url-host | e61285.tf | quelle valeur donne url-host | texte exact | terraform_hcl-365247caf7.example.invalid | champ url-host
+set12.polyglot-terraform_hcl-e61285-path-leaf | e61285.tf | quelle valeur donne path-leaf | texte exact | .365247caf7a76807.stage | champ path-leaf
+set12.polyglot-terraform_hcl-e61285-campaign-token | e61285.tf | quelle valeur donne campaign-token | texte exact | 365247ca | champ campaign-token</pre></details><pre class="language-shell">cat owned_mastery.json | jq '{result,solved_by,name}'</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-29T07:10:41.788Z"
+  },
+  "name": "📜 Out of Order"
+}</pre><p>Le JSON exact ferme le bundle Mastery avec `mavi` et sa date propre.</p><h3>Détection · reconnaître la structure sans exécuter</h3><pre class="language-yara">rule terraform_hcl_v3 {
+ strings:
+  $transport = "HUNTRESS_ANALYSIS_V1:"
+  $terraform = "terraform {"
+  $local = "huntress_descriptor_"
+  $output = "inert_analysis_"
+ condition:
+  all of them
+}</pre><pre class="language-shell">yara -s regle_terraform_hcl_v3.yar sources</pre><pre class="language-output">terraform_hcl_v3 polyglot-terraform_hcl-benign-utility.tf
+terraform_hcl_v3 polyglot-terraform_hcl-downloader.tf
+terraform_hcl_v3 polyglot-terraform_hcl-launcher.tf
+terraform_hcl_v3 polyglot-terraform_hcl-staged-chain.tf</pre><p>La règle reconnaît le conteneur Terraform HCL et son lien local/output. Elle ne choisit ni le codec, ni le rôle, ni l’attaque.</p><h3>Garde-fous · ce que les preuves ne disent pas</h3><p>Les sources établissent la structure, le descripteur et les IOC. Le rejeu établit les réponses construites. Les JSON établissent les verdicts, `mavi` et les dates. Rien ne prouve un apply, une ressource créée, une requête, une commande ou une écriture réelle ; je garde donc la source, le rejeu et la validation dans trois blocs séparés.</p>

@@ -1,0 +1,305 @@
+<div class="public"><b>[1] MES NOTES</b> · Je compte les enregistrements physiques du chunk, pas le prochain identifiant annoncé dans l’en-tête.</div>
+<h2>Je fixe la question avant de compter</h2>
+<p>Le Single Solve demande <code>evtx.record_count</code> dans <code>events-001.evtx</code>. Son format de réponse est un entier décimal sans unité. Je garde son <code>answer_id</code> exact avec la preuve : <code>d24-evtx-001-evtx-record-count</code>.</p>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>Mode</th><th>Question D24</th><th>Contrat</th><th>Résultat archivé</th></tr></thead><tbody>
+<tr><td>Single Solve</td><td><code>events-001.evtx</code></td><td><code>d24-evtx-001-evtx-record-count</code> · entier décimal</td><td><code>3</code> · <code>CORRECT</code></td></tr>
+<tr><td>Time Trial</td><td>29 questions, dont le champ EVTX D24</td><td><code>d24-evtx-001-evtx-record-count</code></td><td><code>CORRECT</code> · 29 réponses</td></tr>
+<tr><td>Mastery</td><td>8 sets × 29 questions = 232</td><td><code>setN.d24-evtx-001-evtx-record-count</code></td><td>7 lots <code>ACCEPTED</code>, puis <code>CORRECT</code></td></tr>
+</tbody></table></div>
+<p>Je traite ici le champ du jour. Les 28 autres questions des modes cumulatifs ne changent pas le mécanisme EVTX ; leurs réponses ne se déduisent pas de cette archive Single.</p>
+
+<h2>L’en-tête suggère quatre, mais ce n’est pas encore un compte</h2>
+<p>Je commence par l’archive attribuée au Single. Son empreinte identifie le conteneur exact ; le membre a sa propre taille et son propre hash.</p>
+<pre class="language-bash">m@vi:$ sha256sum metadata-day-24-evidence.zip</pre><pre class="language-output">6ded154983b3595bb2afa2112d1431a6895da7fbfd51d624ec0631f6b3db8841  metadata-day-24-evidence.zip</pre>
+<pre class="language-bash">m@vi:$ unzip -l metadata-day-24-evidence.zip</pre><pre class="language-output">Archive:  metadata-day-24-evidence.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+    69632  2026-01-01 01:00   events-001.evtx
+---------                     -------
+    69632                     1 file</pre>
+<p>Le ZIP contient un membre de 69 632 octets. Je le passe directement à <code>file</code> : <code>unzip -p</code> lit le membre sur la sortie standard et le tiret demande à <code>file</code> d’examiner ce flux, sans extraction intermédiaire.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | file -</pre><pre class="language-output">/dev/stdin: MS Windows 10-11 Event Log, version 3.2, 1 chunks (no. 0 in use), next record no. 4</pre>
+<p>J’ai une signature EVTX, une version 3.2 et un chunk. Le champ « next record no. 4 » est un prochain identifiant, pas un décompte fiable : un identifiant peut manquer, un fichier peut être tronqué ou des événements peuvent être dupliqués. Je dois suivre les enregistrements réellement présents.</p>
+
+<h2>Je sépare le hash du ZIP et celui du journal</h2>
+<p>Le hash de l’archive prouve l’identité du conteneur. Pour relier le résultat au fichier demandé, je calcule ensuite l’empreinte du membre, toujours en flux, sans fabriquer une copie intermédiaire.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | sha256sum</pre><pre class="language-output">e063d61eb36022f0309afb390e578c469659e67b1428995560ac0dbf5c29fb10  -</pre>
+<p>Les deux empreintes ne peuvent pas être confondues : la première couvre le ZIP de 1 452 octets, la seconde les 69 632 octets décompressés du journal.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | xxd -g 1 -l 64</pre><pre class="language-output">00000000: 45 6c 66 46 69 6c 65 00 00 00 00 00 00 00 00 00  ElfFile.........
+00000010: 00 00 00 00 00 00 00 00 04 00 00 00 00 00 00 00  ................
+00000020: 80 00 00 00 02 00 03 00 00 10 01 00 00 00 00 00  ................
+00000030: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................</pre>
+<p>La signature <code>ElfFile\0</code> est celle d’un journal EVTX, malgré le mot « Elf ». À l’offset <code>0x20</code>, <code>80 00 00 00</code> vaut <code>0x80</code> pour la taille logique de l’en-tête. À <code>0x28</code>, <code>00 10 01 00</code> vaut <code>0x11000=69632</code>. Les nombres sont little-endian : le premier octet est le poids faible.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | od -An -tu4 -j 40 -N 12</pre><pre class="language-output">      69632          0          0</pre>
+<p><code>od -An -tu4</code> confirme la longueur en décimal. Je garde <code>xxd</code> pour les signatures et les offsets, et <code>od</code> pour contrôler rapidement une valeur numérique.</p>
+
+<h2>Le chunk fixe la zone à parcourir</h2>
+<p>Le fichier EVTX commence par un en-tête de <code>0x1000</code> octets. Le chunk commence donc à l’offset absolu <code>0x1000</code> ; son en-tête réserve <code>0x200</code> octets avant le premier enregistrement. Je lis les champs de chunk utiles en little-endian.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | xxd -g 1 -s 0x1000 -l 64</pre><pre class="language-output">00001000: 45 6c 66 43 68 6e 6b 00 01 00 00 00 00 00 00 00  ElfChnk.........
+00001010: 03 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00  ................
+00001020: 03 00 00 00 00 00 00 00 80 00 00 00 b0 09 00 00  ................
+00001030: d0 0a 00 00 3a a0 3f 30 00 00 00 00 00 00 00 00  ....:.?0........</pre>
+<p><code>ElfChnk\0</code> ouvre le chunk. À <code>0x1028</code>, <code>80 00 00 00</code> vaut <code>0x80</code> pour son en-tête. Les deux valeurs suivantes sont relatives au début du chunk : <code>b0 09 00 00</code> donne <code>last_record_offset=0x9b0</code>, et <code>d0 0a 00 00</code> donne <code>free_offset=0xad0</code>. Les adresses absolues correspondantes sont <code>0x1000+0x9b0=0x19b0</code> et <code>0x1000+0xad0=0x1ad0</code>.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | od -An -tu4 -j 0x1028 -N 12</pre><pre class="language-output">        128       2480       2768</pre>
+<p>Je retrouve les trois valeurs du chunk sous forme décimale : <code>0x80=128</code>, <code>0x9b0=2480</code> et <code>0xad0=2768</code>. Elles sont relatives au début du chunk ; j’ajoute <code>0x1000</code> seulement pour parler d’adresses dans le fichier.</p>
+<p>Le premier enregistrement démarre à <code>0x1000+0x200=0x1200</code>. La signature <code>2a 2a 00 00</code> et l’entier little-endian qui suit donnent sa taille.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | xxd -g 1 -s 0x1200 -l 144</pre><pre class="language-output">00001200: 2a 2a 00 00 90 06 00 00 01 00 00 00 00 00 00 00  **..............
+00001210: a7 3e f1 9c 7a 2b dd 01 0f 01 01 00 0c 01 0b a2  .>..z+..........
+00001220: 40 cb 26 02 00 00 00 00 00 00 0b a2 40 cb b4 ad  @.&.........@...
+00001230: 1a 58 00 4c a7 91 20 3b a8 4c c7 04 00 00 0f 01  .X.L.. ;.L......
+00001240: 01 00 41 13 00 bb 04 00 00 4d 02 00 00 00 00 00  ..A......M......
+00001250: 00 ba 0c 05 00 45 00 76 00 65 00 6e 00 74 00 00  .....E.v.e.n.t..
+00001260: 00 87 00 00 00 06 6a 02 00 00 00 00 00 00 bc 0f  ......j.........
+00001270: 05 00 78 00 6d 00 6c 00 6e 00 73 00 00 00 05 01  ..x.m.l.n.s.....
+00001280: 35 00 68 00 74 00 74 00 3a 00 2f 00 2f 00 73 00  5.h.t.t.p.:././.s
+00001290: 63 00 68 00 65 00 6d 00 61 00 73 00 2e 00 6d 00  c.h.e.m.a.s...m.
+000012a0: 69 00 63 00 72 00 6f 00 73 00 6f 00 66 00 74 00  i.c.r.o.s.o.f.t.
+000012b0: 2e 00 63 00 6f 00 6d 00 2f 00 77 00 69 00 6e 00  ..c.o.m./.w.i.n.
+000012c0: 2f 00 32 00 30 00 30 00 34 00 2f 00 30 00 30 00  /.2.0.0.4./.0.0.</pre>
+<p>À <code>0x1204</code>, <code>90 06 00 00</code> se lit <code>0x690</code>, soit <code>1680</code> octets. Le prochain enregistrement commence donc à <code>0x1200+0x690=0x1890</code>. Les deux suivants mesurent chacun <code>0x120=288</code> octets : <code>0x1890+0x120=0x19b0</code>, puis <code>0x19b0+0x120=0x1ad0</code>. Cette dernière adresse rejoint précisément le <code>free_offset</code> absolu. La chaîne couvre donc exactement la zone occupée jusqu’au pointeur de fin libre.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | xxd -g 1 -s 0x1890 -l 32</pre><pre class="language-output">00001890: 2a 2a 00 00 20 01 00 00 02 00 00 00 00 00 00 00  **.. ...........
+000018a0: ea 63 f1 9c 7a 2b dd 01 0f 01 01 00 0c 01 0b a2  .c..z+..........</pre>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | xxd -g 1 -s 0x19b0 -l 32</pre><pre class="language-output">000019b0: 2a 2a 00 00 20 01 00 00 03 00 00 00 00 00 00 00  **.. ...........
+000019c0: 47 7e f1 9c 7a 2b dd 01 0f 01 01 00 0c 01 0b a2  G~..............</pre>
+<p>Les deux dumps suivants ferment le raisonnement : chacun commence par la signature d’un record, annonce <code>0x120=288</code> octets et porte respectivement l’identifiant <code>2</code> puis <code>3</code>. Je ne compte donc pas trois signatures trouvées au hasard : je suis une chaîne de structures bornées.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-24-evidence.zip events-001.evtx | strings -el -n 8 | head -n 12</pre><pre class="language-output">5http://schemas.microsoft.com/win/2004/08/events/event
+Provider
+HuntressArtifactAssemblyLine
+Qualifiers
+Keywords
+TimeCreated
+SystemTime
+EventRecordID
+Correlation
+ActivityID
+RelatedActivityID
+	Execution</pre>
+<p><code>strings -el</code> lit les chaînes UTF-16LE et confirme que les records contiennent bien des événements Windows. Cette commande ne compte rien : elle sert seulement de contrôle sémantique secondaire.</p>
+
+<figure class="mavi-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 455" role="img" aria-labelledby="d24-evtx-layout-title d24-evtx-layout-desc"><title id="d24-evtx-layout-title">Parcours physique des trois événements EVTX de D24</title><desc id="d24-evtx-layout-desc">Un fichier de 69 632 octets contient un en-tête de 4096 octets puis un chunk de 65 536 octets. Le chunk commence à 0x1000 ; ses enregistrements commencent à 0x1200 et s’enchaînent aux offsets 0x1200, 0x1890 et 0x19b0 jusqu’au free offset absolu 0x1ad0.</desc><defs><marker id="d24-evtx-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#94a3b8"/></marker></defs>
+<rect x="16" y="10" width="408" height="430" rx="8" fill="#0a120e" stroke="#294237"/><text x="30" y="34" fill="#4dff7c" font-size="13">EVTX · 69 632 octets (0x11000)</text>
+<rect x="34" y="50" width="372" height="45" rx="5" fill="#7dd3fc" fill-opacity=".08" stroke="#7dd3fc"/><text x="48" y="70" fill="#7dd3fc" font-size="12">En-tête fichier</text><text x="48" y="87" fill="#e1eee6" font-size="11">0x0000 → 0x1000 · 4096 octets</text>
+<path d="M220 96v15" stroke="#94a3b8" marker-end="url(#d24-evtx-arrow)"/><rect x="34" y="116" width="372" height="48" rx="5" fill="#c4b5fd" fill-opacity=".08" stroke="#c4b5fd"/><text x="48" y="136" fill="#c4b5fd" font-size="12">Chunk · base absolue 0x1000 · 65 536 octets</text><text x="48" y="154" fill="#e1eee6" font-size="11">données à 0x1200 · free_offset relatif 0xad0</text>
+<text x="34" y="185" fill="#9bb2a3" font-size="11">Chaîne des enregistrements · représentation non à l’échelle</text>
+<rect x="34" y="195" width="372" height="50" rx="5" fill="#4dff7c" fill-opacity=".09" stroke="#4dff7c"/><text x="48" y="216" fill="#4dff7c" font-size="12">Record 1 · offset 0x1200 · taille 0x690 = 1680</text><text x="48" y="234" fill="#e1eee6" font-size="11">record_id 1 · fin / prochain = 0x1890</text>
+<path d="M220 246v13" stroke="#94a3b8" marker-end="url(#d24-evtx-arrow)"/><rect x="34" y="264" width="372" height="50" rx="5" fill="#4dff7c" fill-opacity=".09" stroke="#4dff7c"/><text x="48" y="285" fill="#4dff7c" font-size="12">Record 2 · offset 0x1890 · taille 0x120 = 288</text><text x="48" y="303" fill="#e1eee6" font-size="11">record_id 2 · fin / prochain = 0x19b0</text>
+<path d="M220 315v13" stroke="#94a3b8" marker-end="url(#d24-evtx-arrow)"/><rect x="34" y="333" width="372" height="50" rx="5" fill="#4dff7c" fill-opacity=".09" stroke="#4dff7c"/><text x="48" y="354" fill="#4dff7c" font-size="12">Record 3 · offset 0x19b0 · taille 0x120 = 288</text><text x="48" y="372" fill="#e1eee6" font-size="11">record_id 3 · fin = 0x1ad0 = free_offset absolu</text>
+<path d="M220 384v13" stroke="#94a3b8" marker-end="url(#d24-evtx-arrow)"/><rect x="34" y="402" width="372" height="27" rx="5" fill="#fbbf24" fill-opacity=".08" stroke="#fbbf24"/><text x="48" y="420" fill="#fbbf24" font-size="11">Espace libre du chunk à partir de 0x1ad0</text></svg><figcaption>Je compte les cellules que la chaîne de tailles et de fins valide. Les offsets sont absolus dans le fichier, sauf la valeur explicitement marquée « relative au chunk ».</figcaption></figure>
+
+<h2>Je refais le compte en Python et le compare au PoC</h2>
+<p>Le parseur suit la même chaîne, mais rend explicites les contrôles qui empêchent un faux compte : signature, bornes du chunk, CRC d’en-tête et de données, taille alignée sur 8 octets, taille répétée en fin d’enregistrement et concordance avec <code>free_offset</code>. Dans le script ci-dessous, <code>&lt;I</code> lit un entier 32 bits non signé little-endian ; <code>&lt;QQ</code> lit les identifiants 64 bits présents dans chaque enregistrement. Le PoC canonique relit les mêmes octets via <code>_evtx_value</code>.</p>
+<pre class="language-bash">m@vi:$ python3 evtx_count_manual.py metadata-day-24-evidence.zip</pre><pre class="language-output">member_size=69632 member_sha256=e063d61eb36022f0309afb390e578c469659e67b1428995560ac0dbf5c29fb10
+file_header=0x0000..0x0fff chunk_count=1 chunk_size=65536
+record_area_start=0x00001200 record_count=3
+record_offset=0x00001200 size=1680 record_id=1 filetime=134311369510043303 utc=2026-08-13T23:22:31.004330+00:00
+record_offset=0x00001890 size=288 record_id=2 filetime=134311369510052842 utc=2026-08-13T23:22:31.005284+00:00
+record_offset=0x000019b0 size=288 record_id=3 filetime=134311369510059591 utc=2026-08-13T23:22:31.005959+00:00
+canonical_poc.evtx.record_count=3
+manual_equals_poc=True</pre>
+<p>Le calcul à la main et le parcours Python convergent : <code>1680+288+288=2256</code> octets, soit <code>0x8d0</code>. L’aire utilisée commence à <code>0x1200</code> et finit à <code>0x1ad0</code>, exactement la limite libre déclarée. Les trois FILETIME se convertissent en UTC sans intervenir dans le comptage : ils servent à vérifier que les enregistrements sont plausibles et distincts. L’égalité avec le PoC est contrôlée dans le script, pas déduite d’une valeur recopiée.</p>
+<details><summary>Afficher le script Python de parcours et de comparaison</summary><p>Le script refuse un membre absent ou ambigu, vérifie les CRC avant de compter et s’arrête si les deux implémentations divergent. Il ne contacte aucun service et ne lance pas le contenu du journal.</p><pre class="language-python"><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Parse one EVTX member and compare the count with the canonical D24 PoC.&quot;&quot;&quot;
+from __future__ import annotations
+
+import hashlib
+import struct
+import sys
+import zipfile
+import zlib
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from poc import _evtx_value
+
+FILE_HEADER = 0x1000
+CHUNK_SIZE = 0x10000
+RECORDS_START = 0x200
+
+
+def read_records(raw: bytes) -&gt; tuple[list[tuple[int, int, int, int]], int]:
+    if not raw.startswith(b&quot;ElfFile\0&quot;) or len(raw) &lt; FILE_HEADER:
+        raise ValueError(&quot;EVTX file header missing or truncated&quot;)
+    header_size = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x20)[0]
+    block_size = struct.unpack_from(&quot;&lt;H&quot;, raw, 0x28)[0]
+    header_crc = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x7C)[0]
+    if (header_size, block_size) != (0x80, FILE_HEADER):
+        raise ValueError(&quot;unexpected EVTX header dimensions&quot;)
+    if zlib.crc32(raw[:0x78]) &amp; 0xFFFFFFFF != header_crc:
+        raise ValueError(&quot;EVTX file-header CRC mismatch&quot;)
+
+    records: list[tuple[int, int, int, int]] = []
+    chunks = 0
+    for base in range(FILE_HEADER, len(raw), CHUNK_SIZE):
+        chunk = raw[base:base + CHUNK_SIZE]
+        if not any(chunk):
+            continue
+        if len(chunk) &lt; RECORDS_START or not chunk.startswith(b&quot;ElfChnk\0&quot;):
+            raise ValueError(f&quot;invalid EVTX chunk at 0x{base:x}&quot;)
+        chunk_header, last_offset, free_offset = struct.unpack_from(&quot;&lt;III&quot;, chunk, 0x28)
+        if chunk_header != 0x80 or not RECORDS_START &lt;= free_offset &lt;= len(chunk):
+            raise ValueError(f&quot;invalid EVTX chunk bounds at 0x{base:x}&quot;)
+        if last_offset and not RECORDS_START &lt;= last_offset &lt; free_offset:
+            raise ValueError(f&quot;invalid last-record offset at 0x{base:x}&quot;)
+
+        expected_header_crc = struct.unpack_from(&quot;&lt;I&quot;, chunk, 0x7C)[0]
+        actual_header_crc = zlib.crc32(chunk[:0x78] + chunk[0x80:RECORDS_START]) &amp; 0xFFFFFFFF
+        expected_data_crc = struct.unpack_from(&quot;&lt;I&quot;, chunk, 0x34)[0]
+        actual_data_crc = zlib.crc32(chunk[RECORDS_START:free_offset]) &amp; 0xFFFFFFFF
+        if actual_header_crc != expected_header_crc or actual_data_crc != expected_data_crc:
+            raise ValueError(f&quot;EVTX CRC mismatch at 0x{base:x}&quot;)
+
+        cursor = RECORDS_START
+        last_start = 0
+        while cursor &lt; free_offset:
+            if cursor + 28 &gt; free_offset or chunk[cursor:cursor + 4] != b&quot;**\0\0&quot;:
+                raise ValueError(f&quot;record signature missing at 0x{base + cursor:x}&quot;)
+            size = struct.unpack_from(&quot;&lt;I&quot;, chunk, cursor + 4)[0]
+            if size &lt; 28 or size % 8 or cursor + size &gt; free_offset:
+                raise ValueError(f&quot;invalid record size at 0x{base + cursor:x}&quot;)
+            if struct.unpack_from(&quot;&lt;I&quot;, chunk, cursor + size - 4)[0] != size:
+                raise ValueError(f&quot;record size trailer mismatch at 0x{base + cursor:x}&quot;)
+            record_id, filetime = struct.unpack_from(&quot;&lt;QQ&quot;, chunk, cursor + 8)
+            records.append((base + cursor, size, record_id, filetime))
+            last_start = cursor
+            cursor += size
+        if cursor != free_offset or last_start != last_offset:
+            raise ValueError(f&quot;record chain disagrees with chunk header at 0x{base:x}&quot;)
+        chunks += 1
+    if chunks == 0:
+        raise ValueError(&quot;no event chunks&quot;)
+    return records, chunks
+
+
+def main(path: Path) -&gt; None:
+    with zipfile.ZipFile(path) as archive:
+        members = [item for item in archive.infolist() if item.filename == &quot;events-001.evtx&quot;]
+        if len(members) != 1 or members[0].file_size &gt; 32 * 1024 * 1024:
+            raise ValueError(&quot;expected one bounded events-001.evtx member&quot;)
+        raw = archive.read(members[0])
+    records, chunks = read_records(raw)
+    poc_count = int(_evtx_value(&quot;record_count&quot;, raw))
+    if len(records) != poc_count:
+        raise SystemExit(&quot;manual parser and canonical PoC disagree&quot;)
+    print(f&quot;member_size={len(raw)} member_sha256={hashlib.sha256(raw).hexdigest()}&quot;)
+    print(f&quot;file_header=0x0000..0x0fff chunk_count={chunks} chunk_size={CHUNK_SIZE}&quot;)
+    print(f&quot;record_area_start=0x00001200 record_count={len(records)}&quot;)
+    for offset, size, record_id, filetime in records:
+        epoch = datetime(1601, 1, 1, tzinfo=timezone.utc)
+        created = epoch + timedelta(microseconds=filetime // 10)
+        print(f&quot;record_offset=0x{offset:08x} size={size} record_id={record_id} filetime={filetime} utc={created.isoformat()}&quot;)
+    print(f&quot;canonical_poc.evtx.record_count={poc_count}&quot;)
+    print(&quot;manual_equals_poc=True&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    if len(sys.argv) != 2:
+        raise SystemExit(&quot;Usage: python3 evtx_count_manual.py ARCHIVE.zip&quot;)
+    main(Path(sys.argv[1]))</code></pre></details>
+
+<h2>Le chemin réel du solveur aboutit au même champ</h2>
+<p>Le solveur reçoit la liste officielle des <code>answer_id</code>, sélectionne la question <code>evtx.record_count</code>, trouve <code>events-001.evtx</code> dans l’archive attribuée et route le membre vers <code>_file_value</code>. Pour <code>kind == "evtx"</code>, cette fonction appelle <code>_evtx_value</code> ; le champ <code>record_count</code> devient alors <code>str(len(records))</code>. L’analyse reste statique : les octets sont lus, jamais interprétés comme un programme.</p>
+<details><summary>Afficher les fonctions EVTX réellement utilisées par le PoC</summary><pre class="language-python"><code>_EVTX_FILE_HEADER = 0x1000
+_EVTX_CHUNK_SIZE = 0x10000
+_EVTX_RECORDS_START = 0x200
+
+    if kind == &quot;evtx&quot;:
+        return _evtx_value(field, data)
+
+def _evtx_records(raw: bytes) -&gt; tuple[tuple[int, int, int], ...]:
+    &quot;&quot;&quot;Walk physically complete EVTX records in each chunk, with CRC checks.
+
+    The file header&#x27;s `next record identifier` is NOT a record count. Likewise,
+    the chunk&#x27;s first/last-record-number fields cannot prove how many valid
+    records are actually present after duplication/truncation. Parse the chain
+    of record sizes, verify their mirrored trailers, and verify chunk CRCs.
+    &quot;&quot;&quot;
+    require(raw.startswith(b&quot;ElfFile\x00&quot;) and len(raw) &gt;= _EVTX_FILE_HEADER,
+            &quot;EVTX: en-tete ElfFile incomplet ou absent&quot;)
+    header_size = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x20)[0]
+    header_block = struct.unpack_from(&quot;&lt;H&quot;, raw, 0x28)[0]
+    require(header_size == 0x80 and header_block == _EVTX_FILE_HEADER,
+            &quot;EVTX: dimensions d&#x27;en-tete non conformes&quot;)
+    expected_file_crc = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x7c)[0]
+    require((zlib.crc32(raw[:0x78]) &amp; 0xffffffff) == expected_file_crc,
+            &quot;EVTX: CRC32 de l&#x27;en-tete fichier invalide&quot;)
+    require(len(raw) &gt;= _EVTX_FILE_HEADER + _EVTX_RECORDS_START,
+            &quot;EVTX: aucun chunk complet jusqu&#x27;aux en-tetes des records&quot;)
+    records: list[tuple[int, int, int]] = []  # (offset absolu, record_id, FILETIME)
+    chunk_count = 0
+    for offset in range(_EVTX_FILE_HEADER, len(raw), _EVTX_CHUNK_SIZE):
+        chunk = raw[offset:offset + _EVTX_CHUNK_SIZE]
+        if not any(chunk):
+            continue  # unused, zero-filled physical chunk
+        require(len(chunk) &gt;= _EVTX_RECORDS_START and chunk.startswith(b&quot;ElfChnk\x00&quot;),
+                f&quot;EVTX: chunk malforme a 0x{offset:x}&quot;)
+        chunk_header_size, last_offset, free_offset = struct.unpack_from(&quot;&lt;III&quot;, chunk, 0x28)
+        require(chunk_header_size == 0x80 and _EVTX_RECORDS_START &lt;= free_offset &lt;= len(chunk),
+                f&quot;EVTX: free-space offset invalide a 0x{offset:x}&quot;)
+        require(last_offset == 0 or _EVTX_RECORDS_START &lt;= last_offset &lt; free_offset,
+                f&quot;EVTX: last-record offset invalide a 0x{offset:x}&quot;)
+        expected_header_crc = struct.unpack_from(&quot;&lt;I&quot;, chunk, 0x7c)[0]
+        header_crc = zlib.crc32(chunk[:0x78] + chunk[0x80:_EVTX_RECORDS_START]) &amp; 0xffffffff
+        require(header_crc == expected_header_crc,
+                f&quot;EVTX: CRC32 d&#x27;en-tete chunk invalide a 0x{offset:x}&quot;)
+        expected_data_crc = struct.unpack_from(&quot;&lt;I&quot;, chunk, 0x34)[0]
+        data_crc = zlib.crc32(chunk[_EVTX_RECORDS_START:free_offset]) &amp; 0xffffffff
+        require(data_crc == expected_data_crc,
+                f&quot;EVTX: CRC32 d&#x27;evenements invalide a 0x{offset:x}&quot;)
+        cursor = _EVTX_RECORDS_START
+        last_start = None
+        while cursor &lt; free_offset:
+            require(cursor + 28 &lt;= free_offset and
+                    chunk[cursor:cursor + 4] == b&quot;\x2a\x2a\x00\x00&quot;,
+                    f&quot;EVTX: signature de record invalide a 0x{offset + cursor:x}&quot;)
+            size = struct.unpack_from(&quot;&lt;I&quot;, chunk, cursor + 4)[0]
+            require(size &gt;= 28 and size % 8 == 0 and cursor + size &lt;= free_offset,
+                    f&quot;EVTX: taille de record invalide a 0x{offset + cursor:x}&quot;)
+            require(struct.unpack_from(&quot;&lt;I&quot;, chunk, cursor + size - 4)[0] == size,
+                    f&quot;EVTX: taille finale contradictoire a 0x{offset + cursor:x}&quot;)
+            record_id, filetime = struct.unpack_from(&quot;&lt;QQ&quot;, chunk, cursor + 8)
+            records.append((offset + cursor, record_id, filetime))
+            last_start = cursor
+            cursor += size
+        require(cursor == free_offset and (last_start or 0) == last_offset,
+                f&quot;EVTX: chaine physique des records incompatible avec le chunk a 0x{offset:x}&quot;)
+        chunk_count += 1
+    require(chunk_count &gt; 0, &quot;EVTX: aucun chunk d&#x27;evenements&quot;)
+    return tuple(records)
+
+def _evtx_value(field: str, raw: bytes) -&gt; str:
+    &quot;&quot;&quot;Expose only unambiguous properties proved by actual EVTX bytes.&quot;&quot;&quot;
+    records = _evtx_records(raw)
+    if field == &quot;record_count&quot;:
+        return str(len(records))
+    if field == &quot;unique_record_id_count&quot;:
+        return str(len({record_id for _, record_id, _ in records}))
+    if field == &quot;first_record_id&quot;:
+        require(bool(records), &quot;EVTX: aucun premier record&quot;)
+        return str(records[0][1])
+    if field == &quot;last_record_id&quot;:
+        require(bool(records), &quot;EVTX: aucun dernier record&quot;)
+        return str(records[-1][1])
+    raise ValueError(f&quot;EVTX: champ non confirme par le contrat: evtx.{field}&quot;)</code></pre></details>
+<p>Dans le journal Single, le PoC associe <code>d24-evtx-001-evtx-record-count = '3'</code> au membre <code>events-001.evtx</code>, puis le Game Master archive <code>CORRECT</code>. Le hash local de l’archive est identique à celui consigné pour cette livraison.</p>
+<p class="mavi-highlight mavi-highlight--decision"><b>Déclic.</b> Ici, « le prochain identifiant est 4 » et « il y a 3 enregistrements physiques » coïncident, mais seule la chaîne validée par les tailles, les trailers et les CRC établit le champ demandé.</p>
+
+<h2>Je sépare les trois validations</h2>
+<p>Les journaux détenus attestent les trois modes. Les archives Time Trial et Mastery et leurs tables complètes de valeurs ne sont pas présentes dans le matériau local vérifié ; je ne remplace donc pas leurs réponses par le compte Single.</p>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>Mode</th><th>Contrat et champ focal</th><th>Validation attestée</th><th>Portée de la lecture locale</th></tr></thead><tbody>
+<tr><td>Single Solve</td><td>1 question · <code>d24-evtx-001-evtx-record-count</code> · <code>3</code></td><td><code>CORRECT</code></td><td>Archive et membre exacts lus ; parseur manuel comparé au PoC.</td></tr>
+<tr><td>Time Trial</td><td>29 réponses · même <code>answer_id</code> D24</td><td><code>CORRECT</code> · 29 réponses</td><td>Verdict conservé dans le journal ; archive non relue ici.</td></tr>
+<tr><td>Mastery</td><td>8 × 29 réponses · champ sous <code>setN.d24-evtx-001-evtx-record-count</code></td><td>7 lots <code>ACCEPTED</code>, puis lot final <code>CORRECT</code></td><td>Succès final conservé ; archives des sets non relues ici.</td></tr>
+</tbody></table></div>
+<p>Le journal de solve reste une preuve de validation, pas un substitut aux octets manquants de ces deux modes. Pour le Single, le chemin jusqu’à la valeur est fermé ; pour Time Trial et Mastery, je conserve leur résultat officiel sans prétendre avoir rejoué leurs livraisons.</p>
+
+<h2>Cheatsheet · compter dans un EVTX</h2>
+<pre class="language-text">file -                         identifier sans extraire
+xxd -g 1 -s 0x1000 -l 64    lire le chunk à son offset absolu
+base_chunk = 0x1000
+record_area = base_chunk + 0x200 = 0x1200
+next_record = current_record + uint32le(record + 4)
+valid_record: signature ** 00 00 · taille ≥ 28 · taille % 8 = 0
+              fin dans free_offset · trailer final == taille
+record_count = nombre de records validés, pas next_record_id
+contrôler CRC fichier, CRC chunk et CRC des événements</pre>
+<p>Je garde le repère réutilisable : convertir chaque taille little-endian, avancer exactement de cette taille, puis valider la borne et le trailer avant d’incrémenter le compteur.</p>

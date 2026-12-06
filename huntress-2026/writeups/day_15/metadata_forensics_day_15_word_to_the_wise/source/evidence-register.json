@@ -1,0 +1,28 @@
+{
+  "day": 15,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-15-evidence.zip · 1316 octets · SHA-256 279a8e98087f8a538f5560aed881723f9da90dc8062619d369dc1234fb48a3eb",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "absent"
+    },
+    "mastery": {
+      "contract": "absent"
+    }
+  },
+  "selected": "metadata-day-15-evidence.zip",
+  "selected_sha256": "279a8e98087f8a538f5560aed881723f9da90dc8062619d369dc1234fb48a3eb",
+  "poc_sha256": "eb44d8e561c2e5293892ab23be7a13fd642109b726d0d2635a82064be8354380",
+  "poc_error": null
+}

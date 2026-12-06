@@ -1,0 +1,15 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>MSBuild se lit par la propriété XML liée au commentaire de transport, la racine Project et la cible nommée. Je défais HEX, B64, HB64 ou FRAG sur les octets, puis je rattache le clair au graphe et au champ demandé. Un Target ne prouve pas une exécution. Les validations restent celles des JSON Game Master avec mavi et leur mode.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre class="language-text">1. sha256sum evidence.zip
+2. 7z l -slt evidence.zip | grep -E 'Path =|Method =|Size = '
+3. grep -n -E 'HUNTRESS_ANALYSIS|Project|PropertyGroup|HuntressDescriptor|Target' fichier.proj
+4. grep -o '&lt;HuntressDescriptor&gt;[^&lt;]*' fichier.proj | cut -d'&gt;' -f2
+5. HEX : xxd -r -p | tr '|' '\n'
+6. B64 : base64 -d | tr '|' '\n'
+7. HB64 : xxd -r -p | base64 -d | tr '|' '\n'
+8. FRAG : tr -d . | xxd -r -p | tr '|' '\n'
+9. printf '%s\n' "$CLEAR" | jq -R .
+10. grep -n -E 'Feature_|Inspect_|Plan_' *.sh
+11. python3 -I poc.py
+12. yara -s regle_msbuild_v3.yar sources
+13. grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_&lt;mode&gt;.log
+14. JSON : result, solved_by.name, solved_by.at, name
+15. Fin : Single CORRECT, chrono CORRECT, Mastery ACCEPTED puis CORRECT</pre></div></div>

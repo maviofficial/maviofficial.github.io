@@ -1,0 +1,56 @@
+{
+  "day": 17,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-17-evidence.zip · 1323 octets · SHA-256 5bb0fc7a712253cfe26b4ec3e6d22b35fc4f3377e966143100a7a6d27719145b",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 22,
+      "sets": [],
+      "deadline": "2026-10-21T04:09:00.572Z",
+      "artifact": "01_evidence.zip · 608203 octets · SHA-256 c8dd7f22e9b1e42bcd94b2fb5a2eca22acf3bc4088bad00a5ce0ef59dffbe0c5",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 22
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 110,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "deadline": "2026-10-21T04:11:30.176Z",
+      "artifact": "01_metadata-forensics-day-17-hear-me-out-mastery.zip · 3040814 octets · SHA-256 52fc02f92e4f01f234f17683a297c0c81f6972ca128ea81f395e6dd83ac07b90",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 110
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-17-evidence.zip",
+  "selected_sha256": "5bb0fc7a712253cfe26b4ec3e6d22b35fc4f3377e966143100a7a6d27719145b",
+  "poc_sha256": "34834b5c937c453e2d095f93ed241aa9a8aa5b6a3bbef1fa2137daaae46114bf",
+  "poc_error": null
+}

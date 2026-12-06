@@ -1,0 +1,14 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Je pars du commentaire, du `final String descriptor_...` et du closure `buildPlan_...`. Je défais HEX, B64, HB64 ou FRAG, puis je rattache le clair au rôle, au graphe et au host Jenkins. `pipeline` ne prouve pas un job exécuté. Les trois modes sont fermés par leurs JSON propres.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre class="language-text">1. sha256sum evidence.zip evidence-time.zip evidence-mastery.zip
+2. 7z l -slt evidence.zip | grep -E 'Path =|Method =|Size = '
+3. grep -n -E 'HUNTRESS_ANALYSIS|final String|descriptor_|def buildPlan|asImmutable|pipeline|stage|agent' fichier.groovy
+4. HEX : grep -oP 'descriptor_[0-9a-f]+\s*=\s*"\K[A-Za-z0-9+/=. -]+' fichier.groovy | tr -d '\n' | xxd -r -p
+5. B64 : ... | tr -d '\n' | base64 -d
+6. HB64 : ... | tr -d '\n' | xxd -r -p | base64 -d
+7. FRAG : ... | tr -d '\n' | tr -d . | xxd -r -p
+8. tr '|' '\n' puis rattacher champ, valeur et answer_id
+9. python3 -I poc.py pour le rejeu des trois modes
+10. yara -s regle_groovy_jenkins_v3.yar sources
+11. grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_&lt;mode&gt;.log
+12. conserver result, solved_by.name, solved_by.at et name, sans flag
+13. Mastery : garder set1 à set5 et remaining
+14. Fin : Single CORRECT, chrono CORRECT, Mastery ACCEPTED puis CORRECT</pre></div></div>

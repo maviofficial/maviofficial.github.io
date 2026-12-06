@@ -1,0 +1,102 @@
+{
+  "day": 27,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-27-evidence.zip · 277 octets · SHA-256 3aff14dbde990236abbb1cc9ffb5f71a96b910070e1854037854336fdddc5e32",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 32,
+      "sets": [],
+      "deadline": "2026-10-29T02:20:41.601Z",
+      "artifact": "01_evidence.zip · 648967 octets · SHA-256 1f59818f87292af2c94886934eb5a0a6336f9ec46fa597057943d01bfc62a9f1",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 32
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 352,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "deadline": "2026-10-29T02:27:59.564Z",
+      "artifact": "01_metadata-forensics-day-27-packet-loss-prevention-mastery.zip · 7424198 octets · SHA-256 291dcb8d2bab28d42e56137927c2a3a8dcc231d572d8606793c62097c65130b6",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "accepted",
+          "answer_count": 32
+        },
+        {
+          "result": "CORRECT",
+          "answer_count": 32
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-27-evidence.zip",
+  "selected_sha256": "3aff14dbde990236abbb1cc9ffb5f71a96b910070e1854037854336fdddc5e32",
+  "poc_sha256": "6e048f627092fce76b5f55d91af8512c161c6f93ef685d83a7d733d7330002cc",
+  "poc_error": null
+}

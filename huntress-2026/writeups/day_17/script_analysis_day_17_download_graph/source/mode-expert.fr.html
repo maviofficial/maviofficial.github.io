@@ -1,0 +1,49 @@
+<div class="public"><b>[2] EXPERT</b> · Je relie AutoHotkey, les couches de transport, le graphe et les trois verdicts.</div><p>La difficulté du jour n’est pas de reconnaître la directive AutoHotkey : c’est de suivre une variable affectée par `:=` jusqu’à la Map retournée. Je garde cette liaison avant de parler du rôle, de l’adaptateur ou de la technique.</p><p>Le contrôle bénin est utile parce qu’il porte la même forme de wrapper sans porter la même décision. Cela empêche de confondre la syntaxe du langage avec un comportement réseau ou une écriture déclarée.</p><p>Le chrono et le Mastery imposent la même discipline. Un nouveau hash ou une nouvelle campagne ne peut pas être remplacé par une valeur Single simplement parce que le nom du fichier reste identique.</p><p>La sortie intermédiaire est importante dans HB64 : elle prouve que la première conversion a produit une entrée Base64, pas le texte final. Pour FRAG, le test inverse est visible quand les points disparaissent avant la conversion hexadécimale.</p><p>Le verdict `CORRECT` complète cette lecture sans la remplacer. Je peux montrer les champs depuis les octets, puis rattacher les mêmes valeurs à `mavi`, à la date ISO et au mode qui les a acceptées.</p><h3>Contrat · quatre wrappers et 1139 réponses</h3><p>Le contrat Day17 porte 1139 réponses en Single et au chrono, puis 5695 réponses en Mastery. Les quatre wrappers AutoHotkey représentent 44 réponses par livraison ; les 1095 autres appartiennent aux langages précédents. Les trois empreintes fixent les octets avant toute interprétation.</p><pre class="language-shell">sha256sum evidence.zip evidence-time.zip evidence-mastery.zip</pre><pre class="language-output">fe5c28a3276922d02e6db9106ade56b0037dbdcccdec2ceab2793eb0b6e50867
+768fcf518f2732f0227e16d79372f5c3cda04b059c34926b56694f6cc4add118
+584005d83cff9066d6af1922280c4a68c4ad78f67446e86247b50d69c40111f4</pre><p>Les hashes correspondent aux trois matières relues. Je ne mélange jamais le Single, le chrono après RETRY et les cinq sets Mastery.</p><p>Le partage 44 contre 1095 garde une frontière nette : le nouveau langage est démontré avec ses quatre transformations, tandis que les anciens membres sont seulement rattachés à leur source et à leurs réponses du jour.</p><h3>Chaîne · syntaxe AutoHotkey et quatre décodages</h3><p>Chaque wrapper commence par `#Requires AutoHotkey v2.0`, affecte une chaîne à `descriptor_...` avec `:=`, puis la renvoie dans `Map`. HEX rend les octets directement, Base64 rend le texte directement, HB64 impose HEX puis Base64, et FRAG retire les points avant HEX. Le schéma `v=3|...` est la sortie, pas le commentaire seul.</p><pre class="language-shell">grep -n -E 'HUNTRESS_ANALYSIS|descriptor_|buildPlan|return|Requires' polyglot-auto_hotkey-downloader.ahk | cut -c1-180</pre><pre class="language-output">1:; HUNTRESS_ANALYSIS_V1:HB64-646a307a66477868626d64315957646c5057463164473966614739306132563566484a76624755395a473933626d78765957526c636e78325a584a6b61574e3050584e316333427059326c76
+2:#Requires AutoHotkey v2.0
+3:descriptor_9d0cb65a := "646a307a66477868626d64315957646c5057463164473966614739306132563566484a76624755395a473933626d78765957526c636e78325a584a6b61574e3050584e316333427059326c766458
+4:buildPlan_9d0cb65a() {
+5:  global descriptor_9d0cb65a
+6:  return Map("descriptor", descriptor_9d0cb65a)</pre><p>Les lignes montrent la directive, la variable HB64 et le retour de la Map.</p><pre class="language-shell">grep -oP 'descriptor_[0-9a-f]+ := \"\K[0-9A-F]+' polyglot-auto_hotkey-downloader.ahk | xxd -r -p | base64 -d | tr '|' '\n'</pre><pre class="language-output">v=3
+language=auto_hotkey
+role=downloader
+verdict=suspicious
+attack=T1105
+adapter=http_client
+campaign_id=AUTO_HOTKEY-6381587e
+url=https://auto_hotkey-6381587e8d.example.invalid/stage
+file_path=/tmp/huntress-auto_hotkey/.6381587e8d585b22.stage
+host_profile=standalone
+obfuscation_profile=hex_base64
+stage_profile=three_stage_decode_write_launch
+next_language=jscript
+stage_count=3
+steps=decode_embedded,write_file,dispatch_process</pre><p>Le downloader donne role=downloader et attack=T1105 après les deux couches. La commande ne lance ni AutoHotkey ni le réseau.</p><h3>Classification · le graphe avant le nom</h3><p>Le contrôle B64 porte `attack=none`. Le downloader porte T1105 avec `decode_embedded`, `write_file` et `dispatch_process`, le launcher porte T1059 avec `profile_host`, `decode_configuration` et `dispatch_language`, et le staged chain porte T1059 avec deux étapes de configuration. Je classe sur le clair et le graphe, pas sur le nom du fichier.</p><p>La technique T1059 vient du dispatch vers une autre langue ou un processus déclaré. T1105 vient de la branche downloader et de son adaptateur `http_client`. Le rôle et la technique restent donc liés à des indicateurs différents.</p><h3>IOCs défangés · des valeurs, pas des actions</h3><p>Les campagnes `AUTO_HOTKEY-*`, les URL `example.invalid` et les chemins `/tmp/huntress-auto_hotkey/...stage` sont les IOC exacts du clair. Ils ne deviennent pas des connexions ou des écritures. `next_language` décrit un handoff déclaré ; il ne prouve pas que la langue suivante a tourné.</p><h3>Détection · reconnaître l’enveloppe AutoHotkey</h3><pre class="language-yara">rule autohotkey_v3_wrapper {
+  strings:
+    $transport = "HUNTRESS_ANALYSIS_V1:"
+    $variable = "descriptor_"
+    $handler = "buildPlan_"
+    $requires = "#Requires AutoHotkey v2.0"
+  condition:
+    all of them
+}</pre><pre class="language-shell">yara -s regle_autohotkey_v3.yar sources</pre><pre class="language-output">autohotkey_v3_wrapper polyglot-auto_hotkey-benign-utility.ahk
+autohotkey_v3_wrapper polyglot-auto_hotkey-downloader.ahk
+autohotkey_v3_wrapper polyglot-auto_hotkey-launcher.ahk
+autohotkey_v3_wrapper polyglot-auto_hotkey-staged-chain.ahk</pre><p>La règle détecte les quatre wrappers attendus. Elle ne donne ni le codec ni le rôle : le grep, le décodage et le graphe restent nécessaires pour répondre.</p><h3>Automatisation · reconstruire sans soumettre</h3><p>Le PoC ouvre l’archive, vérifie le commentaire et la variable AutoHotkey, décode la famille annoncée, contrôle le schéma, puis extrait le champ demandé par l’answer_id. Le même pipeline est rejoué sur le chrono et chaque set Mastery ; les valeurs sont ensuite comparées aux réponses déjà soumises.</p><pre class="language-shell">python3 -I poc.py</pre><pre class="language-output">single_solve : 1139/1139
+time_trial : 1139/1139
+mastery : 5695/5695</pre><p>Le rejeu retrouve les comptes complets depuis les octets. Le verdict en ligne reste porté par les JSON de soumission.</p><pre class="language-shell">printf '%s\n' '{"language":"auto_hotkey","role":"downloader","attack":"T1105"}' | jq .</pre><pre class="language-output">{
+  "language": "auto_hotkey",
+  "role": "downloader",
+  "attack": "T1105"
+}</pre><p>La projection garde le rattachement minimal d’un rôle et d’une technique sans lancer la valeur du descripteur.</p><h3>Garde-fous · séparer le graphe de l’exécution</h3><p>Le titre Fetch Quest et le champ `acquire_remote` peuvent pousser vers une conclusion trop rapide. Je ne retiens le downloader qu’après la sortie HB64, la technique T1105 et le graphe qui porte `write_file` et `dispatch_process`.</p><p>Je ne lance pas AutoHotkey, je ne visite pas les URL et je n’écris pas les chemins déclarés. Les octets donnent l’intention structurée ; les lignes de soumission donnent les verdicts CORRECT.</p><h3>Résultat · trois modes fermés</h3><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_single.log</pre><pre class="language-output">CORRECT · 1139 answer_ids
+solved_by.name = mavi
+2026-10-21T04:10:39.707Z</pre><p>Le Single est fermé avec 1139 réponses.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_time.log</pre><pre class="language-output">RETRY → CORRECT · 1139 answer_ids
+solved_by.name = mavi
+2026-10-21T04:11:03.149Z</pre><p>Le chrono possède sa reprise et son verdict propre.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|remaining=' soumission_mastery.log</pre><pre class="language-output">set1 ACCEPTED remaining=4556
+set2 ACCEPTED remaining=3417
+set3 ACCEPTED remaining=2278
+set4 ACCEPTED remaining=1139
+set5 CORRECT · 1139 answer_ids
+solved_by.name = mavi
+2026-10-21T04:13:56.574Z</pre><p>Le Mastery ferme les cinq lots. Les octets et les verdicts se complètent ; aucune exécution AutoHotkey réelle n’est ajoutée à ces preuves.</p>

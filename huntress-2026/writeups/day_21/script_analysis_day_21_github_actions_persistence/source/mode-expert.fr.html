@@ -1,0 +1,51 @@
+<div class="public"><b>[2] EXPERT</b> · Je relie le YAML, HUNTRESS_DESCRIPTOR, les codecs et les trois validations.</div><p>La difficulté du jour n’est pas de reconnaître un fichier YAML. Il faut suivre la valeur depuis le commentaire HUNTRESS_ANALYSIS_V1 jusqu’à HUNTRESS_DESCRIPTOR, puis vérifier qu’elle est bien utilisée dans env et dans le workflow. Cette liaison montre la matière ; elle ne montre pas encore un runner actif.</p><p>`workflow_dispatch`, `jobs`, `runs-on` et `steps` décrivent la forme d’un workflow GitHub Actions. Je garde ces marqueurs dans la preuve, mais je ne pousse pas le workflow et je ne lance pas un job. Le profil et les étapes du clair restent des champs déclarés.</p><p>Les quatre sources ont la même enveloppe mais pas la même décision. Le contrôle bénin porte none, le downloader porte T1105, le launcher porte T1059 et la staged chain porte T1059. Le nom persistence ne remplace pas le champ attack.</p><p>Les codecs restent séparés : HEX, B64, HB64 et FRAG. Je pars de la variable d’environnement réelle, je joins ou nettoie la matière si nécessaire, puis je rends v=3 et ses champs. Cette méthode n’appelle jamais GitHub.</p><p>Le rejeu donne les réponses et les JSON donnent les validations. Single, Time Trial et Mastery gardent leurs propres archives, leurs propres dates et leurs propres answer_id ; les ACCEPTED intermédiaires restent la progression du Mastery.</p><p>La variable d’environnement est un point de provenance important. Elle relie la ligne de configuration au job sans demander d’interpréter la syntaxe du runner. Je peux donc vérifier la valeur exacte, la décoder et répondre au champ demandé avant même de considérer l’ordre des steps.</p><p>Les étapes ont tout de même un rôle dans la classification. `acquire_remote`, `dispatch_process`, `profile_host` ou `return_configuration` sont comparées au clair et au nombre de stades. Elles expliquent le graphe demandé par le contrat, mais elles ne sont pas des événements d’un runner observé.</p><p>Je garde enfin les modes séparés. Le même workflow peut être reconstruit cinq fois en Mastery, mais chaque set possède ses answer_id préfixés et sa progression. La validation finale est donc la combinaison de la provenance, du rejeu et des JSON, pas une simple répétition du Single.</p><h3>Contrat · quatre workflows et 1373 réponses</h3><p>Le contrat porte 1373 réponses en Single et au Time Trial, puis 6865 en Mastery. GitHub Actions ajoute 44 réponses par livraison ; les 1329 autres sont les familles précédentes. Les hash sont e005f70c2a553e72ce46d151f6aaa431f2b7b71719910072b7643c971c19d046, f7deeaae62fbe11dfb259caa0a5301f1045eee86d55307e22e91e2fc309549a6 et 35a8c1079eee9af8c0cc2c3005ef88fb42d6fa26428ced289d682648266fc9fe.</p><h3>Chaîne · commentaire, env et étapes</h3><p>Le YAML contient la signature de transport, une clé `HUNTRESS_DESCRIPTOR` dans `env`, un job et des steps. Le même littéral est donc relié au workflow sans interpréter GitHub Actions. Je vérifie la valeur dans les octets avant de répondre au rôle, à l’adaptateur et au graphe.</p><pre class="language-shell">grep -n -E 'HUNTRESS_ANALYSIS|HUNTRESS_DESCRIPTOR|jobs:|runs-on|steps:|env:|run:' polyglot-github_actions-downloader.yml | cut -c1-180</pre><pre class="language-output">1:# HUNTRESS_ANALYSIS_V1:HB64-646a307a66477868626d64315957646c5057647064476831596c3968593352706232357a66484a76624755395a473933626d78765957526c636e78325a584a6b61574e3050584e3163334270
+2:name: Huntress inert analysis 28553e7d
+3:on:
+5:jobs:
+7:    runs-on: ubuntu-latest
+8:    env:
+9:      HUNTRESS_DESCRIPTOR: "646a307a66477868626d64315957646c5057647064476831596c3968593352706232357a66484a76624755395a473933626d78765957526c636e78325a584a6b61574e3050584e3163334270
+10:    steps:
+11:      - name: Preserve modeled descriptor
+12:        run: ':'</pre><p>Le downloader montre la variable, le job et les étapes qui portent le descripteur.</p><h3>Décodage · le préfixe choisit l’opération</h3><p>HEX se rend avec `xxd -r -p`, B64 avec `base64 -d`, HB64 avec les deux et FRAG après suppression des points. Je n’utilise pas le texte du commentaire comme clair : je récupère HUNTRESS_DESCRIPTOR, j’applique le codec et je contrôle v=3, le profil et le nombre d’étapes.</p><pre class="language-shell">grep -oP 'HUNTRESS_DESCRIPTOR:\s*"\K[A-Za-z0-9+/=. -]+' polyglot-github_actions-downloader.yml | tr -d '\n' | xxd -r -p | base64 -d | tr '|' '\n'</pre><pre class="language-output">v=3
+language=github_actions
+role=downloader
+verdict=suspicious
+attack=T1105
+adapter=http_client
+campaign_id=GITHUB_ACTIONS-11083c46
+url=https://github_actions-11083c4649.example.invalid/stage
+file_path=/tmp/huntress-github_actions/.11083c4649f515e7.stage
+host_profile=standalone
+obfuscation_profile=hex_base64
+stage_profile=three_stage_decode_write_launch
+next_language=jscript
+stage_count=3
+steps=decode_embedded,write_file,dispatch_process</pre><p>Le downloader donne role=downloader, attack=T1105, http_client, sa transition JScript et son graphe. Le workflow reste inerte.</p><h3>Classification · les champs avant le titre</h3><p>Le contrôle bénin donne none et local_parser. Le downloader donne T1105 et `acquire_remote,dispatch_process`. Le launcher donne T1059 et `profile_host,decode_configuration,dispatch_language`. La staged chain donne T1059 et `decode_configuration,return_configuration`. La classification vient du clair et de steps, pas de persistence.</p><h3>IOC · le YAML ne prouve pas un runner</h3><p>Les campagnes `GITHUB_ACTIONS-*`, les URL `example.invalid` et les chemins `/tmp/huntress-github_actions/...stage` sont des valeurs du clair. `run: ':'` est une instruction déclarée dans la source, pas la preuve qu’un runner l’a exécutée. Je garde ces IOC exacts sans leur ajouter un événement.</p><h3>Détection · reconnaître l’enveloppe workflow</h3><pre class="language-yara">rule github_actions_v3 {
+ strings:
+  $transport = "HUNTRESS_ANALYSIS_V1:"
+  $descriptor = "HUNTRESS_DESCRIPTOR:"
+  $workflow = "workflow_dispatch"
+  $jobs = "jobs:"
+ condition:
+  all of them
+}</pre><pre class="language-shell">yara -s regle_github_actions_v3.yar sources</pre><pre class="language-output">github_actions_v3 polyglot-github_actions-benign-utility.yml
+github_actions_v3 polyglot-github_actions-downloader.yml
+github_actions_v3 polyglot-github_actions-launcher.yml
+github_actions_v3 polyglot-github_actions-staged-chain.yml</pre><p>La règle reconnaît la structure YAML et le descriptor, pas la technique finale.</p><h3>Automatisation · rejouer sans déclencher</h3><p>Le PoC ouvre les archives, vérifie la signature et HUNTRESS_DESCRIPTOR, décode la valeur, contrôle le langage github_actions et extrait le champ demandé par l’answer_id. Il rejoue la même logique sur le chrono et les cinq sets Mastery sans appeler GitHub.</p><pre class="language-shell">python3 -I poc.py</pre><pre class="language-output">single_solve : 1373/1373
+time_trial : 1373/1373
+mastery : 6865/6865</pre><p>Le rejeu reconstruit toutes les réponses depuis les octets ; les JSON ferment les verdicts.</p><pre class="language-shell">printf '%s\n' '{"language":"github_actions","role":"downloader","attack":"T1105"}' | jq .</pre><pre class="language-output">{
+  "language": "github_actions",
+  "role": "downloader",
+  "attack": "T1105"
+}</pre><p>La projection montre le rattachement final sans exécuter le workflow.</p><h3>Garde-fous · séparer workflow et exécution</h3><p>Je ne déclenche pas `workflow_dispatch`, je ne lance pas de runner et je ne visite pas les IOC. Les octets donnent la structure et l’intention, le rejeu donne les champs et les logs donnent les validations. Cette séparation me permet de montrer la preuve complète sans inventer une persistence réelle.</p><h3>Résultat · trois modes fermés</h3><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_single.log</pre><pre class="language-output">CORRECT · 1373 answer_ids
+solved_by.name = mavi
+2026-10-23T01:41:42.009Z</pre><p>Le Single ferme les 1373 réponses.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|RETRY' soumission_time.log</pre><pre class="language-output">CORRECT · 1373 answer_ids
+solved_by.name = mavi
+2026-10-23T01:42:08.668Z</pre><p>Le Time Trial possède sa validation propre.</p><pre class="language-shell">grep -a -E 'CORRECT|ACCEPTED|remaining=' soumission_mastery.log</pre><pre class="language-output">set1 ACCEPTED remaining=5492
+set2 ACCEPTED remaining=4119
+set3 ACCEPTED remaining=2746
+set4 ACCEPTED remaining=1373
+set5 CORRECT · 1373 answer_ids
+solved_by.name = mavi
+2026-10-23T01:46:41.820Z</pre><p>Le Mastery ferme les cinq sets et garde les remaining intermédiaires.</p>

@@ -1,0 +1,57 @@
+{
+  "challenge": "metadata-forensics-day-06-portable-deception",
+  "artifacts": [
+    {
+      "name": "metadata-day-06-evidence.zip",
+      "purpose": "Single → document-001.pdf",
+      "sha256": "f1d409f963e433145cb420e9411ab3ad9bf65966a09cbb2b7c75db8a2653a163"
+    },
+    {
+      "name": "document-001.pdf",
+      "purpose": "membre PDF Single",
+      "sha256": "c84476086315328116c84430a17a5fdf219c53f900b2238691cfd67e97ca4ae3"
+    },
+    {
+      "name": "document-005.pdf",
+      "purpose": "Time RETRY final",
+      "sha256": "87525cf27430091995cbf3fbf0b87783863a737e1b8cb77986ea9c18182bbd23"
+    },
+    {
+      "name": "document-006.pdf / document-007.pdf",
+      "purpose": "Mastery sets finaux",
+      "sha256": "bf4a5589d584faad2cd138f28d096064d95147dca7bb73857fd7519041c25187 / 2c5be82bafd41f749c34745045faf665c451eec6fad54ca52230060497f0286d"
+    }
+  ],
+  "modes": [
+    {
+      "label": "single_solve",
+      "contract": "1 question",
+      "artifact": "metadata-day-06-evidence.zip · 788 octets · SHA-256 f1d409f9…5a163",
+      "coverage": "1/1",
+      "verdict": "CORRECT"
+    },
+    {
+      "label": "time_trial",
+      "contract": "1 question par livraison",
+      "deadline": "archivée dans la session",
+      "artifact": "document-002 puis document-005 · PDF final SHA-256 87525cf2…bbd23",
+      "coverage": "1/1 final",
+      "verdict": "CORRECT après RETRY"
+    },
+    {
+      "label": "mastery",
+      "contract": "2 questions · 2 sets",
+      "deadline": "archivée dans la session",
+      "artifact": "document-006 / document-007 · SHA-256 bf4a5589…25187 / 2c5be82b…0286d",
+      "coverage": "2/2 final",
+      "verdict": "ACCEPTED puis CORRECT après RETRY"
+    }
+  ],
+  "validation": {
+    "single": "1/1",
+    "timeTrial": "1/1 final",
+    "mastery": "2/2 final",
+    "serverVerdict": "CORRECT / ACCEPTED puis CORRECT"
+  },
+  "evidenceGaps": []
+}

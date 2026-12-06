@@ -1,0 +1,31 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Node ajoute une couche de calcul entre la constante et le texte clair. Je lis la représentation, je refais la transformation, puis je relie le graphe à chaque champ demandé. Les octets ferment 469/469 réponses du Single, 469/469 du Time Trial et 469/469 pour chacun des deux sets Mastery. Je ne lance ni les modules, ni les URLs, ni les opérations décrites par les fonctions plan.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre>1. Contrôler les archives
+   sha256sum zips/evidence_single.zip zips/evidence_time.zip
+   7z l -slt zips/evidence_single.zip | grep -E '^(Path|Size|Method|Encrypted) = '
+   7z t -pinfected zips/evidence_single.zip
+   find extract_single -name '*.mjs' | sort
+
+2. Repérer le graphe Node
+   grep -n -E 'Material_|Codec_|Buffer.from|JSON.parse|reverse|map\(|\^|recover_|inspect_|plan_' fichier.mjs
+   command -v node || echo 'node absent'
+   ne pas lancer le module ni l'URL pour lire le descripteur
+
+3. Refaire les couches
+   grep -oP 'Material_[0-9a-f]+ = "\K[^" ]+' fichier.mjs | base64 -d
+   base64 → octets → reverse → ASCII → tr '|' '\n'
+   hex → xxd -r -p → tr '|' '\n'
+   octets échappés → Python bytes.fromhex → XOR roulant
+   tableau hex → XOR 0x3b → texte
+
+4. Relier le langage précédent
+   .ps1 → Base64 → UTF-8 → JSON
+   .js → nombres → inversion → caractères
+   .bat/.cmd → expansions → descripteur
+   .vbs → octets → XOR → texte
+   .py → AST → descripteur
+   .sh → variables → graphe
+
+5. Contrôler puis répondre
+   jq '.steps, .fields' clair.json
+   source → opération → résultat → answer_id
+   valeur exacte, hash exact, aucune collision entre modes
+   Single 469/469 · Time 469/469 · Mastery 938/938</pre></div></div>

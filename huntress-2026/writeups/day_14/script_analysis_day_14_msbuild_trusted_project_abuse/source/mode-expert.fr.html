@@ -1,0 +1,56 @@
+<div class="public"><b>[2] EXPERT</b> · Je relie le XML, le codec, le clair, le graphe, le champ et la validation réelle.</div><h3>Contrat · MSBuild arrive dans une archive mixte</h3><p>Le contrat Day14 porte 971 réponses par mode simple et 4855 en Mastery, soit cinq lots de 971. Les quatre fichiers `.proj` ajoutent 44 réponses. Le reste reprend les familles déjà établies, avec quatorze questions Bash supplémentaires réparties entre `getopts_state` et `brace_expansion`.</p><pre class="language-shell">sha256sum evidence.zip evidence-time.zip evidence-mastery.zip</pre><pre class="language-output">98b763891adf3fabc82a97dbec0cb2db4e24c44c68f15df09607997af0e07c6d
+d56286a0a752f3099870443f5893ea714bb8cebfb870079b6c914875f07102d6
+84552a04721352100037cb07f2e287db21c9b9e3fd3df0d698d7867dbbc44f9e</pre><p>Les trois empreintes séparent la matière de chaque mode.</p><h3>Chaîne · corréler le commentaire à la propriété</h3><p>Un projet MSBuild n’est pas interprété pour répondre. Le commentaire de transport est comparé à l’unique valeur de `HuntressDescriptor` dans un `PropertyGroup`. Le parseur exige aussi la racine `Project`, une cible nommée et l’absence de DTD ou d’entité externe. Ce sont les garde-fous de structure avant toute lecture du clair.</p><pre class="language-shell">grep -n -E 'HUNTRESS_ANALYSIS|Project|PropertyGroup|HuntressDescriptor|Target' polyglot-msbuild_xml-downloader.proj | cut -c1-180</pre><pre class="language-output">2:&lt;!-- HUNTRESS_ANALYSIS_V1:FRAG-763d337c6c616e6775616765.3d6d736275696c645f786d6c.7c726f6c653d646f776e6c6f.616465727c76657264696374.3d737573706963696f75737c.61747461636b3d5431313035
+3:&lt;Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"&gt;&lt;PropertyGroup&gt;&lt;HuntressDescriptor&gt;763d337c6c616e6775616765.3d6d736275696c645f786d6c.7c726f6c653d646f776e6c6f.6</pre><p>Le commentaire, la propriété, la racine et la cible sont visibles dans la source XML.</p><pre class="language-shell">grep -o '&lt;HuntressDescriptor&gt;[^&lt;]*' polyglot-msbuild_xml-downloader.proj | cut -d'&gt;' -f2 | tr -d . | xxd -r -p | tr '|' '\n'</pre><pre class="language-output">v=3
+language=msbuild_xml
+role=downloader
+verdict=suspicious
+attack=T1105
+adapter=http_client
+campaign_id=MSBUILD_XML-d5e100e6
+url=https://msbuild_xml-d5e100e69e.example.invalid/stage
+file_path=/tmp/huntress-msbuild_xml/.d5e100e69ea58028.stage
+host_profile=standalone
+obfuscation_profile=fragmented_hex
+stage_profile=cross_language_handoff
+next_language=jscript
+stage_count=3
+steps=profile_host,decode_configuration,dispatch_language</pre><p>Le downloader utilise FRAG. Les points sont retirés avant HEX et la sortie arrive au schéma v=3.</p><h3>Classification · le graphe donne la décision</h3><p>Le projet bénin donne `decode_embedded,write_file,dispatch_process` mais conserve `attack=none` dans son descripteur. Le downloader porte `profile_host,decode_configuration,dispatch_language` avec T1105. Le launcher garde `decode_configuration,return_configuration` avec T1059. La staged chain porte `acquire_remote,dispatch_process` et passe vers VBScript. Le nom de fichier ne remplace aucun de ces champs.</p><p>Les profils `stage_profile`, `host_profile` et `next_language` servent aux réponses exactes. Ils décrivent la structure déclarée, pas la création d’un processus MSBuild ou d’un contact réseau.</p><h3>IOC · les valeurs restent déclarées</h3><p>Les campagnes `MSBUILD_XML-*`, les URLs `example.invalid` et les chemins `/tmp/huntress-msbuild_xml/*.stage` sont conservés comme chaînes du clair. Ils permettent de répondre aux champs exacts. Je ne les transforme ni en trafic ni en écriture.</p><p>Le compteur et le graphe sont contrôlés ensemble. `stage_count=3` doit correspondre à trois tokens et `stage_count=2` à deux. La cohérence du descripteur renforce la réponse, mais ne prouve pas le passage dynamique dans la cible MSBuild.</p><h3>Détection · trier sans exécuter</h3><pre class="language-yara">rule msbuild_v3_delivery {
+  strings:
+    $transport = "HUNTRESS_ANALYSIS_V1:"
+    $project = "&lt;Project"
+    $property = "HuntressDescriptor"
+    $target = "&lt;Target Name="
+  condition:
+    all of them
+}</pre><p>La règle YARA cherche le commentaire, la racine, la propriété et la cible. Elle filtre la famille `.proj` mais ne décide pas du rôle. Le rôle et l’attaque viennent du clair décodé, puis la soumission confirme la valeur auprès du Game Master.</p><h3>Automatisation · parser le contrat par champ</h3><p>Le rejeu vérifie les limites du ZIP, sélectionne les membres attribués et route `.proj` vers le parseur V3. La branche MSBuild lit XML avec une bibliothèque de parsing, refuse DTD et entités, vérifie la propriété unique et les cibles nommées, puis compare le codec annoncé aux transformations réelles. Chaque answer_id reçoit ensuite son champ exact.</p><pre class="language-shell">python3 -I poc.py</pre><pre class="language-output">single_solve : 971/971 réponses construites
+time_trial : 971/971 réponses construites
+mastery : 4855/4855 réponses construites</pre><p>Le calcul couvre les trois contrats depuis leurs octets.</p><pre class="language-shell">printf '%s\n' '{"language":"msbuild_xml","role":"downloader","attack":"T1105"}' | jq .</pre><pre class="language-output">{
+  "language": "msbuild_xml",
+  "role": "downloader",
+  "attack": "T1105"
+}</pre><p>Je reformate trois champs déjà décodés sans lancer le projet.</p><h3>Garde-fous · séparer syntaxe et exécution</h3><p>Un `Target` XML est une déclaration. Une propriété `HuntressDescriptor` est une donnée liée au commentaire. Une URL et un chemin sont des IOC textuels. Je sépare ces faits de toute exécution, de toute connexion et de toute écriture non observée.</p><p>Les deux genres Bash nouveaux suivent leur propre parseur. `getopts_state` vérifie l’état du parseur d’options et `brace_expansion` vérifie la construction de liste. Leur présence ne modifie ni le XML ni les réponses MSBuild.</p><p>Cette séparation me permet de conserver des preuves lisibles quand plusieurs langages arrivent dans la même archive. Le contrat reste attaché au fichier attribué, au champ demandé et à la valeur qui a réellement été soumise.</p><h3>Résultat · les trois validations sont réelles</h3><pre class="language-shell">sed -n '/"result": "CORRECT"/,/"name": "📜 Trust the Process"/p' soumission_single.log | grep -v flag</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-21T01:49:47.172Z"
+  },
+  "name": "📜 Trust the Process"
+}</pre><p>Le Single ferme 971 réponses et le JSON donne mavi.</p><pre class="language-shell">sed -n '/"result": "CORRECT"/,/"name": "📜 Trust the Process"/p' soumission_time.log | grep -v flag</pre><pre class="language-output">{
+  "result": "CORRECT",
+  "solved_by": {
+    "name": "mavi",
+    "at": "2026-10-21T01:50:05.388Z"
+  },
+  "name": "📜 Trust the Process"
+}</pre><p>Le Time Trial porte son propre CORRECT et sa propre date.</p><pre class="language-shell">grep -a -E 'FAST SUBMIT|remaining=' soumission_mastery.log</pre><pre class="language-output">◑ PARTIEL     FAST SUBMIT 1 : ACCEPTED | 971 answer_ids soumis | remaining=971
+FAST SUBMIT 1 — BILAN DES RÉPONSES (verdict ACCEPTED)
+✓ CORRECT     FAST SUBMIT 2 : CORRECT | 971 answer_ids soumis
+◑ PARTIEL     FAST SUBMIT 1 : ACCEPTED | 971 answer_ids soumis | remaining=3884
+◑ PARTIEL     FAST SUBMIT 2 : ACCEPTED | 971 answer_ids soumis | remaining=2913
+FAST SUBMIT 2 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 3 : ACCEPTED | 971 answer_ids soumis | remaining=1942
+FAST SUBMIT 3 — BILAN DES RÉPONSES (verdict ACCEPTED)
+◑ PARTIEL     FAST SUBMIT 4 : ACCEPTED | 971 answer_ids soumis | remaining=971
+FAST SUBMIT 4 — BILAN DES RÉPONSES (verdict ACCEPTED)
+✓ CORRECT     FAST SUBMIT 5 : CORRECT | 971 answer_ids soumis</pre><p>Le Mastery passe par quatre ACCEPTED puis le cinquième lot CORRECT.</p><p>Les octets établissent le codec, la structure XML, le clair, le graphe et les champs. Les journaux établissent les validations en ligne. Rien ne justifie une exécution MSBuild non montrée.</p>

@@ -1,0 +1,137 @@
+/* MAVI — Universe intro engine (v2): shared, scene-agnostic styles only.
+ * Scene art direction lives in scenes/<universe>.css and is loaded on demand. */
+
+/* First paint: while the scene loads the page stays covered by its own ground
+ * colour. A pure-CSS failsafe reveals the page after 4 s even if JS dies. */
+html.uintro-pending { background: var(--uintro-ground, #000); }
+html.uintro-pending body > *:not(.uintro):not(script) {
+  visibility: hidden;
+  animation: uintro-failsafe 0s linear 4s forwards;
+}
+html.uintro-pending body { background: var(--uintro-ground, #000); }
+@keyframes uintro-failsafe { to { visibility: visible; } }
+
+html.uintro-active, html.uintro-active body { overflow: hidden; }
+
+.uintro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  overflow: hidden;
+  contain: strict;
+  background: transparent;
+  color: #fff;
+  font-family: Barlow, 'Segoe UI', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  outline: none;
+}
+.uintro__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.uintro__ui { position: absolute; inset: 0; pointer-events: none; }
+.uintro__sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.uintro.is-skipping { transition: opacity .3s ease, filter .3s ease; opacity: 0; filter: blur(6px); }
+
+/* Lab stills (?poster=1): no controls on the captured frame. */
+.uintro-poster .uintro__skip, .uintro-poster .uintro-replay { display: none; }
+
+/* Skip control — discreet, always reachable, styled per scene through vars. */
+.uintro__skip {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--uintro-skip-line, rgba(255, 255, 255, .18));
+  border-radius: 2px;
+  background: var(--uintro-skip-bg, rgba(0, 0, 0, .35));
+  color: var(--uintro-skip-ink, rgba(255, 255, 255, .72));
+  font: 600 11px/1 Barlow, Arial, sans-serif;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: color .2s ease, border-color .2s ease, background .2s ease;
+}
+.uintro__skip kbd {
+  padding: 4px 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font: 600 9px/1 ui-monospace, Consolas, monospace;
+  letter-spacing: .04em;
+  opacity: .6;
+}
+.uintro__skip:hover, .uintro__skip:focus-visible {
+  color: var(--uintro-accent, #fff);
+  border-color: var(--uintro-accent, #fff);
+}
+.uintro__skip:focus-visible { outline: 2px solid var(--uintro-accent, #fff); outline-offset: 3px; }
+
+/* Replay — a small corner control on the destination page. */
+.uintro-replay {
+  position: fixed;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  height: 32px;
+  max-width: 32px;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 1px solid var(--uintro-replay-line, rgba(255, 255, 255, .16));
+  border-radius: 16px;
+  background: var(--uintro-replay-bg, rgba(8, 10, 12, .72));
+  color: var(--uintro-replay-ink, rgba(255, 255, 255, .7));
+  font: 600 10px/1 Barlow, Arial, sans-serif;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: .62;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: max-width .35s cubic-bezier(.2, .8, .2, 1), opacity .2s ease, color .2s ease, border-color .2s ease, gap .35s ease;
+}
+.uintro-replay[hidden] { display: none; }
+.uintro-replay svg { flex: 0 0 12px; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.uintro-replay span { opacity: 0; transition: opacity .2s ease; }
+.uintro-replay:hover, .uintro-replay:focus-visible {
+  max-width: 220px;
+  gap: 8px;
+  opacity: 1;
+  color: var(--uintro-replay-accent, #fff);
+  border-color: var(--uintro-replay-accent, #fff);
+}
+.uintro-replay:hover span, .uintro-replay:focus-visible span { opacity: 1; }
+.uintro-replay:focus-visible { outline: 2px solid var(--uintro-replay-accent, #fff); outline-offset: 3px; }
+
+.uintro-replay[data-scene="huntress"] { --uintro-replay-accent: #76ff03; --uintro-replay-bg: rgba(5, 9, 5, .82); --uintro-replay-line: #263a2a; }
+.uintro-replay[data-scene="htb"] { --uintro-replay-accent: #aced2c; --uintro-replay-bg: rgba(15, 22, 31, .86); --uintro-replay-line: #2b3a4e; }
+.uintro-replay[data-scene="thm"] { --uintro-replay-accent: #fca5a5; --uintro-replay-bg: rgba(16, 21, 33, .86); --uintro-replay-line: #2a3347; }
+.uintro-replay[data-scene="nahamcon"] { --uintro-replay-accent: #fcd34d; --uintro-replay-bg: rgba(21, 16, 24, .86); --uintro-replay-line: #3a2a3c; }
+
+@media print { .uintro, .uintro-replay { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .uintro.is-skipping { transition: opacity .2s linear; filter: none; }
+  .uintro-replay { transition: none; }
+}

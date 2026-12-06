@@ -1,0 +1,233 @@
+<div class="public"><b>[1] MES NOTES</b> · preuve statique, transformation et validation du Day 04.</div><div class="writeup-notes detailed-notes"><p class="personal-note-intro">Pending Intent Relay me donne une frontière Android publique, puis une petite donnée chiffrée dans l’APK. Je garde le trajet dans cet ordre : livraison, manifest, code, asset, transformation, réponse et verdict.</p><article class="etape"><div class="tt"><b>01.</b><span>Je fige la livraison Single avant toute interprétation</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> éviter de résoudre une copie ou une variante qui n'est pas celle attribuée</p><p>Je pars de l'APK attribué au Single Solve, pas du nom du challenge. Il pèse 12704 octets et son empreinte est <code>162473efc2528e0f9bfab83733925b73982238e2af89e86b614ed27e91b557e3</code>.</p><pre class="language-bash">m@vi:$ sha256sum single/pending_intent_relay.apk
+162473efc2528e0f9bfab83733925b73982238e2af89e86b614ed27e91b557e3  single/pending_intent_relay.apk</pre><p>Le test ZIP ne signale aucune erreur. Je retrouve le manifest, l'asset puzzle, le DEX et la signature. Je peux donc travailler sur le conteneur sans installer l'application.</p></div></article><article class="etape"><div class="tt"><b>02.</b><span>Je lis les contrats et je sépare les trois modes</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> savoir quel champ fermer, quel APK lui appartient et si une horloge est engagée</p><p>Le défi s'appelle <code>Pending Intent Relay</code> et son identifiant est <code>mobile-android-day-04-pending-intent-relay</code>. L'instruction française est la suivante : pour le cas <code>MOB-04-0C53CC9C9F</code> dans le paquet <code>com.huntress.mobile.d04.v0c53cc9c9f40</code>, je récupère et je redirige un PendingIntent mutable en conservant chaque contrôle de composant précédent. Je soumets uniquement le code backend exact retourné pour ce cas.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">CONTRATS</span><p>Single Solve · champ <code>answer</code> · format <code>ANS-</code> suivi de <code>16 caractères hexadécimaux majuscules</code>, sans espace ni texte explicatif · horloge inactive.</p><p>Time Trial · champ <code>answer</code> · cas <code>MOB-04-B33003E875</code> · paquet <code>com.huntress.mobile.d04.vb33003e875ef</code> · échéance serveur <code>2026-10-18T21:23:03.311Z</code>.</p><p>Mastery · trois champs : <code>set1.answer</code>, <code>set2.answer</code>, <code>set3.answer</code> · échéance serveur <code>2026-10-18T21:24:33.427Z</code>.</p></div><p>Le contrat ne m'autorise pas à mélanger les valeurs. Le Single explique la mécanique, le Time Trial change la livraison, et le Mastery ajoute trois livraisons qui gardent chacune leur set.</p></div></article><article class="etape"><div class="tt"><b>03.</b><span>Je lis le manifest pour fixer la frontière Android</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> confirmer le composant exporté et le chemin BROWSABLE avant de lire le DEX</p><p>La commande <code>aapt2 dump badging</code> confirme le paquet <code>com.huntress.mobile.d04.v0c53cc9c9f40</code> et son activité de lancement. Je décompile ensuite sans exécution, puis je commence par AndroidManifest.xml.</p><pre class="language-xml">m@vi:$ sed -n "1,22p" decoded_single/AndroidManifest.xml
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="4" android:versionName="1.0" package="com.huntress.mobile.d04.v0c53cc9c9f40" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 04 — Pending Intent Relay" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="4" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="mutable PendingIntent relay" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress04" android:host="pending-intent-relay" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;</pre><p>Le manifest expose MainActivity et ChallengeActivity. ChallengeActivity accepte VIEW, DEFAULT et BROWSABLE, avec le schéma Android <code>huntress04</code>, l'hôte <code>pending-intent-relay</code> et le chemin <code>/unlock</code>. La valeur exported ouvre la frontière à un autre composant ; elle ne constitue pas encore le code à soumettre.</p></div></article><article class="etape"><div class="tt"><b>04.</b><span>Je relie le nom du mécanisme à une classe, pas à une réponse</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> vérifier que le sujet du jour existe dans le code décompilé et séparer l'indice de la donnée</p><p>Je cherche les constantes du composant nommé par le manifest. La classe PendingIntentRelay ne lance rien : elle décrit le contrôle et le codec déclarés par cette variante.</p><pre class="language-smali">m@vi:$ sed -n "1,22p" decoded_single/smali/com/huntress/mobile/d04/v0c53cc9c9f40/PendingIntentRelay.smali
+.class public final Lcom/huntress/mobile/d04/v0c53cc9c9f40/PendingIntentRelay;
+.super Ljava/lang/Object;
+
+
+# static fields
+.field public static final CODEC:Ljava/lang/String; = "xor"
+
+.field public static final CONTROL:Ljava/lang/String; = "mutable_pending_intent"
+
+.field public static final DAY:I = 0x4
+
+
+# direct methods
+.method public static describe()Ljava/lang/String;
+    .locals 1
+
+    const-string v0, "DAY-04:mutable_pending_intent:mutable PendingIntent relay"
+
+    return-object v0
+.end method</pre><p>La classe porte <code>CONTROL = mutable_pending_intent</code> et <code>CODEC = xor</code>. Cette sortie prouve la famille technique du jour ; elle ne donne pas l'answer. Je garde donc l'asset comme prochaine source.</p></div></article><article class="etape"><div class="tt"><b>05.</b><span>Je suis les deux entrées jusqu'au contrôle de composant</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> voir quelles valeurs le composant accepte avant toute redirection</p><p>ChallengeActivity récupère d'abord <code>answer</code> et <code>case_id</code> dans les extras de l'Intent. Quand une Uri est présente, getQueryParameter réaffecte ces deux registres avant le contrôle de nullité. Si un paramètre manque, null remplace l’extra correspondant : l’extra n’est pas une valeur de repli.</p><pre class="language-smali">m@vi:$ sed -n "20,58p" decoded_single/smali/com/huntress/mobile/d04/v0c53cc9c9f40/ChallengeActivity.smali
+
+    invoke-virtual {p0}, Lcom/huntress/mobile/d04/v0c53cc9c9f40/ChallengeActivity;-&gt;getIntent()Landroid/content/Intent;
+
+    move-result-object v0
+
+    const-string v1, "answer"
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v1, "case_id"
+
+    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v0}, Landroid/content/Intent;-&gt;getData()Landroid/net/Uri;
+
+    move-result-object v4
+
+    if-eqz v4, :cond_0
+
+    const-string v1, "answer"
+
+    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    const-string v1, "case_id"
+
+    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    :cond_0
+    if-eqz v2, :cond_1
+
+    if-eqz v3, :cond_1</pre><p>Le chemin utile est donc extras ou Uri, puis deux contrôles if-eqz. Une valeur seule ne franchit pas la frontière. Je ne déduis pas une réponse depuis le nom de l'activité : je cherche maintenant la donnée qui remplit le champ answer.</p><figure class="mavi-technical-figure" style="margin-inline:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 790" role="img" aria-labelledby="d04-intent-title d04-intent-desc"><title id="d04-intent-title">Flux Intent observé dans Pending Intent Relay</title><desc id="d04-intent-desc">Le filtre du manifeste route un Intent vers ChallengeActivity. L’activité lit answer et case_id dans les extras, puis remplace ces valeurs par les paramètres de l’URI si getData renvoie une URI. Elle vérifie seulement que les deux chaînes ne sont pas nulles, les encode, construit une URL et la charge dans WebView. L’analyse statique ne prouve pas l’exécution d’un PendingIntent.</desc><defs><marker id="d04-intent-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8ba89a"/></marker></defs><g fill="#0a120e" stroke="#00d9a6" stroke-width="1.5"><rect x="18" y="12" width="304" height="88" rx="5"/><rect x="18" y="142" width="304" height="88" rx="5"/><rect x="18" y="272" width="304" height="100" rx="5"/><rect x="18" y="414" width="304" height="100" rx="5"/><rect x="18" y="556" width="304" height="88" rx="5"/><rect x="18" y="686" width="304" height="88" rx="5"/></g><g stroke="#8ba89a" stroke-width="2" marker-end="url(#d04-intent-arrow)"><path d="M170 100v36"/><path d="M170 230v36"/><path d="M170 372v38"/><path d="M170 514v38"/><path d="M170 644v38"/></g><g font-family="ui-monospace,Consolas,monospace" text-anchor="middle"><text x="170" y="43" fill="#00d9a6" font-size="14">AndroidManifest.xml</text><text x="170" y="66" fill="#e5f5e9" font-size="11.5">ChallengeActivity · exported=true</text><text x="170" y="86" fill="#b7c9bd" font-size="10.5">VIEW · DEFAULT · BROWSABLE</text><text x="170" y="175" fill="#7dd3fc" font-size="13">getStringExtra(...)</text><text x="170" y="201" fill="#e5f5e9" font-size="11.5">answer · case_id</text><text x="170" y="307" fill="#fbbf24" font-size="12.5">getData() != null</text><text x="170" y="333" fill="#e5f5e9" font-size="11">getQueryParameter(...)</text><text x="170" y="354" fill="#b7c9bd" font-size="10.5">les paramètres Uri écrasent les extras</text><text x="170" y="450" fill="#fb923c" font-size="13">if-eqz sur les deux valeurs</text><text x="170" y="477" fill="#e5f5e9" font-size="11">contrôle de nullité uniquement</text><text x="170" y="499" fill="#b7c9bd" font-size="10.5">aucun format ni appelant vérifié ici</text><text x="170" y="592" fill="#7dd3fc" font-size="13">Uri.encode → StringBuilder</text><text x="170" y="618" fill="#b7c9bd" font-size="11">échappement des valeurs</text><text x="170" y="722" fill="#00d9a6" font-size="13">WebView.loadUrl(...)</text><text x="170" y="748" fill="#b7c9bd" font-size="10.5">destination construite depuis ces entrées</text></g></svg><figcaption>Je distingue le routage du manifeste du traitement réalisé par l’activité. Les instructions nomment un PendingIntent mutable, mais le chemin smali présenté ici ne montre ni sa création ni son drapeau de mutabilité : il prouve la consommation des entrées et leur redirection, pas une exécution Android.</figcaption></figure></div></article><article class="etape"><div class="tt"><b>06.</b><span>Je vérifie la redirection après les contrôles</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> prouver que la redirection utilise les deux valeurs non nulles et ne pas publier le secret embarqué</p><p>Après les deux tests, le code construit la requête, encode case_id et answer, puis charge la chaîne dans un WebView. Je filtre seulement les littéraux d'hôte et de secret client, qui ne sont pas nécessaires à la réponse et ne doivent pas être publiés.</p><pre class="language-smali">    if-eqz v3, :cond_1
+
+    new-instance v5, Ljava/lang/StringBuilder;
+
+    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static {v3}, Landroid/net/Uri;-&gt;encode(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-static {v2}, Landroid/net/Uri;-&gt;encode(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;</pre><pre class="language-smali">m@vi:$ sed -n "82,106p" decoded_single/smali/com/huntress/mobile/d04/v0c53cc9c9f40/ChallengeActivity.smali
+    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+
+    move-result-object v5
+
+    new-instance v6, Landroid/webkit/WebView;
+
+    invoke-direct {v6, p0}, Landroid/webkit/WebView;-&gt;&lt;init&gt;(Landroid/content/Context;)V
+
+    invoke-virtual {p0, v6}, Landroid/app/Activity;-&gt;setContentView(Landroid/view/View;)V
+
+    invoke-virtual {v6, v5}, Landroid/webkit/WebView;-&gt;loadUrl(Ljava/lang/String;)V
+
+    return-void
+
+    :cond_1
+    new-instance v6, Landroid/widget/TextView;
+
+    invoke-direct {v6, p0}, Landroid/widget/TextView;-&gt;&lt;init&gt;(Landroid/content/Context;)V
+
+    const-string v7, "Missing challenge answer or case_id"
+
+    invoke-virtual {v6, v7}, Landroid/widget/TextView;-&gt;setText(Ljava/lang/CharSequence;)V</pre><p>La sortie montre la séquence append, Uri.encode, setContentView puis WebView.loadUrl. La permission INTERNET existe aussi dans le manifest. Cela ferme le chemin Android ; la valeur exacte vient encore de l'asset.</p></div></article><article class="etape"><div class="tt"><b>07.</b><span>Je lis l'asset sans lancer l'APK</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> obtenir les paramètres du décodeur depuis les octets attribués et non depuis une supposition</p><p>Je lis uniquement assets/huntress_puzzle.json dans l'APK Single. Le JSON porte un schéma, le jour, le codec, une chaîne Base64 et une clé XOR numérique.</p><pre class="language-bash">m@vi:$ unzip -p single/pending_intent_relay.apk assets/huntress_puzzle.json | jq .
+{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 4,
+  "codec": "xor",
+  "data": "XFNOMCstXCxeXCVYJSQkKiUpKy8=",
+  "key": 29
+}</pre><p>La valeur data n'est pas encore l'answer. Elle est une représentation Base64 de vingt octets ; la clé 29 décrit la seconde transformation. Je peux maintenant suivre ces deux opérations dans le même ordre.</p></div></article><article class="etape"><div class="tt"><b>08.</b><span>Je décode le Single par deux transformations visibles</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> montrer chaque valeur intermédiaire et vérifier le motif exact du contrat</p><p>Je commence par Base64, puis j'applique XOR avec la clé lue dans le JSON. Le script ne lit qu'un APK et ne fait aucune requête.</p><pre class="language-bash">m@vi:$ python3 analyser_apk_day04.py Single single/pending_intent_relay.apk
+[Single]
+APK            : pending_intent_relay.apk
+SHA-256        : 162473efc2528e0f9bfab83733925b73982238e2af89e86b614ed27e91b557e3
+Puzzle         : schema=huntress.mobile.puzzle.v1 day=4 codec=xor key=29
+data Base64    : XFNOMCstXCxeXCVYJSQkKiUpKy8=
+apres Base64   : 20 octets · 5c534e302b2d5c2c5e5c25582524242a25292b2f
+apres XOR      : 20 octets · ANS-60A1CA8E89978462</pre><p>Les vingt octets Base64 donnent exactement le texte <code>ANS-60A1CA8E89978462</code>. La donnée claire respecte le motif, avec le préfixe ANS- et seize caractères hexadécimaux majuscules.</p><p>Le calcul est octet par octet : la clé décimale <code>29</code> vaut <code>0x1D</code>, puis <code>Pᵢ = Cᵢ XOR 0x1D</code>. Les quatre premiers octets chiffrés <code>5C 53 4E 30</code> deviennent <code>41 4E 53 2D</code>, soit les caractères ASCII <code>ANS-</code>. Le XOR est sa propre inverse, mais une clé d’un octet répétée n’est qu’une obfuscation; Base64 ne chiffre rien. Les 20 octets clairs respectent ensuite le contrat <code>ANS-[0-9A-F]{16}</code>.</p><div class="boite" data-annotation-kind="insight"><span class="t">RÉPONSE SINGLE</span><p><code>answer</code> = <code>ANS-60A1CA8E89978462</code></p><p>Provenance · <code>pending_intent_relay_1.apk</code> → <code>assets/huntress_puzzle.json</code> → Base64 → XOR <code>29</code></p><p>Validation Game Master archivée · <code>2026-10-18T21:21:46+00:00</code> · verdict <code>CORRECT</code></p><pre class="language-text">"result": "CORRECT",
+✓ CORRECT     📱 Pending Intent Relay  |  ID: mobile-android-day-04-pending-intent-relay : CORRECT (single_solve) : valide par Game Master.</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><span>Je traite le Time Trial comme une nouvelle livraison</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> ne pas recopier la réponse Single quand le paquet, le cas et les octets changent</p><p>La tentative actuelle donne le cas <code>MOB-04-B33003E875</code>, le paquet <code>com.huntress.mobile.d04.vb33003e875ef</code>, une échéance <code>2026-10-18T21:23:03.311Z</code> et le SHA-256 <code>e6c847c3d67966a8299069a4cc5ef0c6c0810cf438a95c54995cc88934f33b31</code>.</p><pre class="language-bash">m@vi:$ aapt2 dump badging time/pending_intent_relay_time_trial.apk | grep -E "package:|application-label|launchable-activity"
+package: name='com.huntress.mobile.d04.vb33003e875ef' versionCode='4' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'
+launchable-activity: name='com.huntress.mobile.d04.vb33003e875ef.MainActivity'  label='' icon=''</pre><pre class="language-bash">m@vi:$ python3 analyser_apk_day04.py Time-Trial time/pending_intent_relay_time_trial.apk
+[Time-Trial]
+APK            : pending_intent_relay_time_trial.apk
+SHA-256        : e6c847c3d67966a8299069a4cc5ef0c6c0810cf438a95c54995cc88934f33b31
+Puzzle         : schema=huntress.mobile.puzzle.v1 day=4 codec=xor key=196
+data Base64    : hYqX6fSF9/3zgvb08PH38fL1h/w=
+apres Base64   : 20 octets · 858a97e9f485f7fdf382f6f4f0f1f7f1f2f587fc
+apres XOR      : 20 octets · ANS-0A397F20453561C8</pre><p>Le paquet garde la même structure Android, mais l'asset porte la clé <code>196</code> et une autre chaîne. Le résultat propre au Time Trial est <code>answer</code> = <code>ANS-0A397F20453561C8</code>.</p><div class="boite" data-annotation-kind="validation"><span class="t">VERDICT TIME TRIAL</span><pre class="language-text">✓ CORRECT     FAST SUBMIT 1 : CORRECT | answer_id='answer'
+"result": "CORRECT",
+✓ CORRECT     FAST SUBMIT 1 : CORRECT | answer_id='answer'
+"result": "CORRECT",</pre><p>Validation Game Master archivée · <code>2026-10-18T21:22:17+00:00</code> · verdict <code>CORRECT</code>. La ligne appartient au même mode et au même chemin de réponse.</p></div></div></article><article class="etape"><div class="tt"><b>10.</b><span>Je déroule les trois APK du Mastery un par un</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> conserver le cas, le paquet, le hash, la transformation et le set dans le même bloc de preuve</p><p>Le Mastery ne devient pas une table de valeurs. Chaque set reçoit sa lecture Android, son asset, son décodeur et son answer_id. La structure du code reste la même, mais les paquets, les cas, les hashes, les clés et les réponses changent.</p><details class="script"><summary>Mastery · set 1 · 01_pending_intent_relay_mastery_01.apk · SHA-256 eb811fd3efc3aba21274c22cf6ac5a78d7f1b5c99b69f757600dca7cb42a779b</summary><p>Je garde le rattachement du contrat : le set 1 porte le cas <code>MOB-04-EA12626565</code>, le paquet <code>com.huntress.mobile.d04.vea12626565d9</code> et le champ <code>set1.answer</code>.</p><pre>m@vi:$ aapt2 dump badging current_mastery/set1.apk | grep -E "package:|application-label|launchable-activity"
+package: name='com.huntress.mobile.d04.vea12626565d9' versionCode='4' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'
+launchable-activity: name='com.huntress.mobile.d04.vea12626565d9.MainActivity'  label='' icon=''</pre><pre>m@vi:$ grep -Rni -E "exported=|BROWSABLE|pending-intent|mutable|case_id|getStringExtra|getQueryParameter|loadUrl" decoded_set1/AndroidManifest.xml decoded_set1/smali
+decoded_set1/AndroidManifest.xml:7:        &lt;meta-data android:name="huntress.mechanic" android:value="mutable PendingIntent relay" /&gt;
+decoded_set1/AndroidManifest.xml:8:        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+decoded_set1/AndroidManifest.xml:14:        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+decoded_set1/AndroidManifest.xml:18:                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+decoded_set1/AndroidManifest.xml:19:                &lt;data android:scheme="huntress04" android:host="pending-intent-relay" android:pathPrefix="/unlock" /&gt;
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/PendingIntentRelay.smali:8:.field public static final CONTROL:Ljava/lang/String; = "mutable_pending_intent"
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/PendingIntentRelay.smali:17:    const-string v0, "DAY-04:mutable_pending_intent:mutable PendingIntent relay"
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:27:    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:31:    const-string v1, "case_id"
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:33:    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:49:    const-string v1, "case_id"
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:94:    invoke-virtual {v6, v5}, Landroid/webkit/WebView;-&gt;loadUrl(Ljava/lang/String;)V
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/ChallengeActivity.smali:103:    const-string v7, "Missing challenge answer or case_id"
+decoded_set1/smali/com/huntress/mobile/d04/vea12626565d9/MainActivity.smali:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 04\\nPending Intent Relay\\n\\nCase reference: MOB-04-EA12626565\\n\\nAnalyze the public APK and cross the mutable PendingIntent relay boundary."</pre><pre>m@vi:$ python3 analyser_apk_day04.py Mastery-set1 current_mastery/set1.apk
+[Mastery-set1]
+APK            : set1.apk
+SHA-256        : eb811fd3efc3aba21274c22cf6ac5a78d7f1b5c99b69f757600dca7cb42a779b
+Puzzle         : schema=huntress.mobile.puzzle.v1 day=4 codec=xor key=28
+data Base64    : XVJPMV4lXileLC8uWC8rX10tL18=
+apres Base64   : 20 octets · 5d524f315e255e295e2c2f2e582f2b5f5d2d2f5f
+apres XOR      : 20 octets · ANS-B9B5B032D37CA13C</pre><p>Le résultat propre à ce set est <code>set1.answer</code> = <code>ANS-B9B5B032D37CA13C</code>. Le hash, le paquet, la donnée et la réponse restent attachés au même APK.</p></details><details class="script"><summary>Mastery · set 2 · 02_pending_intent_relay_mastery_02.apk · SHA-256 731431817824ea9686e1f33b4c2f970370db39238c6bfbfb841620dd80d16b28</summary><p>Je garde le rattachement du contrat : le set 2 porte le cas <code>MOB-04-70705E20B7</code>, le paquet <code>com.huntress.mobile.d04.v70705e20b7cc</code> et le champ <code>set2.answer</code>.</p><pre>m@vi:$ aapt2 dump badging current_mastery/set2.apk | grep -E "package:|application-label|launchable-activity"
+package: name='com.huntress.mobile.d04.v70705e20b7cc' versionCode='4' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'
+launchable-activity: name='com.huntress.mobile.d04.v70705e20b7cc.MainActivity'  label='' icon=''</pre><pre>m@vi:$ grep -Rni -E "exported=|BROWSABLE|pending-intent|mutable|case_id|getStringExtra|getQueryParameter|loadUrl" decoded_set2/AndroidManifest.xml decoded_set2/smali
+decoded_set2/AndroidManifest.xml:7:        &lt;meta-data android:name="huntress.mechanic" android:value="mutable PendingIntent relay" /&gt;
+decoded_set2/AndroidManifest.xml:8:        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+decoded_set2/AndroidManifest.xml:14:        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+decoded_set2/AndroidManifest.xml:18:                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+decoded_set2/AndroidManifest.xml:19:                &lt;data android:scheme="huntress04" android:host="pending-intent-relay" android:pathPrefix="/unlock" /&gt;
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/PendingIntentRelay.smali:8:.field public static final CONTROL:Ljava/lang/String; = "mutable_pending_intent"
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/PendingIntentRelay.smali:17:    const-string v0, "DAY-04:mutable_pending_intent:mutable PendingIntent relay"
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:27:    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:31:    const-string v1, "case_id"
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:33:    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:49:    const-string v1, "case_id"
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:94:    invoke-virtual {v6, v5}, Landroid/webkit/WebView;-&gt;loadUrl(Ljava/lang/String;)V
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/ChallengeActivity.smali:103:    const-string v7, "Missing challenge answer or case_id"
+decoded_set2/smali/com/huntress/mobile/d04/v70705e20b7cc/MainActivity.smali:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 04\\nPending Intent Relay\\n\\nCase reference: MOB-04-70705E20B7\\n\\nAnalyze the public APK and cross the mutable PendingIntent relay boundary."</pre><pre>m@vi:$ python3 analyser_apk_day04.py Mastery-set2 current_mastery/set2.apk
+[Mastery-set2]
+APK            : set2.apk
+SHA-256        : 731431817824ea9686e1f33b4c2f970370db39238c6bfbfb841620dd80d16b28
+Puzzle         : schema=huntress.mobile.puzzle.v1 day=4 codec=xor key=129
+data Base64    : wM/SrLW4uLmzt7C3tLK0wMO5tbI=
+apres Base64   : 20 octets · c0cfd2acb5b8b8b9b3b7b0b7b4b2b4c0c3b9b5b2
+apres XOR      : 20 octets · ANS-49982616535AB843</pre><p>Le résultat propre à ce set est <code>set2.answer</code> = <code>ANS-49982616535AB843</code>. Le hash, le paquet, la donnée et la réponse restent attachés au même APK.</p></details><details class="script"><summary>Mastery · set 3 · 03_pending_intent_relay_mastery_03.apk · SHA-256 c1a160b669c05bb35c43312eb4e37e25b984945a96d5ad0377d2c38a36b1e5fe</summary><p>Je garde le rattachement du contrat : le set 3 porte le cas <code>MOB-04-C6EA73C8BF</code>, le paquet <code>com.huntress.mobile.d04.vc6ea73c8bf34</code> et le champ <code>set3.answer</code>.</p><pre>m@vi:$ aapt2 dump badging current_mastery/set3.apk | grep -E "package:|application-label|launchable-activity"
+package: name='com.huntress.mobile.d04.vc6ea73c8bf34' versionCode='4' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'
+launchable-activity: name='com.huntress.mobile.d04.vc6ea73c8bf34.MainActivity'  label='' icon=''</pre><pre>m@vi:$ grep -Rni -E "exported=|BROWSABLE|pending-intent|mutable|case_id|getStringExtra|getQueryParameter|loadUrl" decoded_set3/AndroidManifest.xml decoded_set3/smali
+decoded_set3/AndroidManifest.xml:7:        &lt;meta-data android:name="huntress.mechanic" android:value="mutable PendingIntent relay" /&gt;
+decoded_set3/AndroidManifest.xml:8:        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+decoded_set3/AndroidManifest.xml:14:        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+decoded_set3/AndroidManifest.xml:18:                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+decoded_set3/AndroidManifest.xml:19:                &lt;data android:scheme="huntress04" android:host="pending-intent-relay" android:pathPrefix="/unlock" /&gt;
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/PendingIntentRelay.smali:8:.field public static final CONTROL:Ljava/lang/String; = "mutable_pending_intent"
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/PendingIntentRelay.smali:17:    const-string v0, "DAY-04:mutable_pending_intent:mutable PendingIntent relay"
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:27:    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:31:    const-string v1, "case_id"
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:33:    invoke-virtual {v0, v1}, Landroid/content/Intent;-&gt;getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:49:    const-string v1, "case_id"
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:94:    invoke-virtual {v6, v5}, Landroid/webkit/WebView;-&gt;loadUrl(Ljava/lang/String;)V
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/ChallengeActivity.smali:103:    const-string v7, "Missing challenge answer or case_id"
+decoded_set3/smali/com/huntress/mobile/d04/vc6ea73c8bf34/MainActivity.smali:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 04\\nPending Intent Relay\\n\\nCase reference: MOB-04-C6EA73C8BF\\n\\nAnalyze the public APK and cross the mutable PendingIntent relay boundary."</pre><pre>m@vi:$ python3 analyser_apk_day04.py Mastery-set3 current_mastery/set3.apk
+[Mastery-set3]
+APK            : set3.apk
+SHA-256        : c1a160b669c05bb35c43312eb4e37e25b984945a96d5ad0377d2c38a36b1e5fe
+Puzzle         : schema=huntress.mobile.puzzle.v1 day=4 codec=xor key=215
+data Base64    : lpmE+ueV5uHv7u+S5pXi4ZTu5uA=
+apres Base64   : 20 octets · 969984fae795e6e1efeeef92e695e2e194eee6e0
+apres XOR      : 20 octets · ANS-0B16898E1B56C917</pre><p>Le résultat propre à ce set est <code>set3.answer</code> = <code>ANS-0B16898E1B56C917</code>. Le hash, le paquet, la donnée et la réponse restent attachés au même APK.</p></details><div class="boite" data-annotation-kind="validation"><span class="t">VERDICT MASTERY</span><pre class="language-text">✓ CORRECT     FAST SUBMIT 1 : CORRECT | answer_id='set1.answer', 'set2.answer', 'set3.answer'
+"result": "CORRECT",
+✓ CORRECT     FAST SUBMIT 1 : CORRECT | answer_id='set1.answer', 'set2.answer', 'set3.answer'
+"result": "CORRECT",</pre><p>Validation Game Master archivée · <code>2026-10-18T21:23:40+00:00</code> · verdict <code>CORRECT</code>. Le serveur ferme les trois champs ensemble ; les valeurs restent présentées set par set.</p></div></div></article><article class="etape"><div class="tt"><b>11.</b><span>Je ferme les questions avec leur provenance</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> rendre chaque answer_id lisible sans reconstruire le contrat depuis une table bilingue</p><p>Les questions sont reformulées en français et restent rattachées au paquet et au cas fournis par le serveur.</p><div class="boite" data-annotation-kind="validation"><span class="t">SINGLE SOLVE</span><p><code>answer</code> · cas <code>MOB-04-0C53CC9C9F</code> · paquet <code>com.huntress.mobile.d04.v0c53cc9c9f40</code> · <code>récupérer et rediriger un PendingIntent mutable en conservant chaque contrôle de composant précédent</code>.</p><p>Format · <code>ANS- suivi de 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif</code>.</p><p>Valeur dérivée · <code>ANS-60A1CA8E89978462</code> · preuve <code>pending_intent_relay_1.apk</code> → <code>assets/huntress_puzzle.json</code></p></div><div class="boite" data-annotation-kind="validation"><span class="t">TIME TRIAL</span><p><code>answer</code> · cas <code>MOB-04-B33003E875</code> · paquet <code>com.huntress.mobile.d04.vb33003e875ef</code> · même instruction Android.</p><p>Format · <code>ANS- suivi de 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif</code>.</p><p>Valeur dérivée · <code>ANS-0A397F20453561C8</code> · preuve <code>01_pending_intent_relay_time_trial.apk</code> → <code>assets/huntress_puzzle.json</code></p></div><div class="boite" data-annotation-kind="validation"><span class="t">MASTERY</span><p><code>set1.answer</code> · cas <code>MOB-04-EA12626565</code> · paquet <code>com.huntress.mobile.d04.vea12626565d9</code> · valeur <code>ANS-B9B5B032D37CA13C</code>.</p><p><code>set2.answer</code> · cas <code>MOB-04-70705E20B7</code> · paquet <code>com.huntress.mobile.d04.v70705e20b7cc</code> · valeur <code>ANS-49982616535AB843</code>.</p><p><code>set3.answer</code> · cas <code>MOB-04-C6EA73C8BF</code> · paquet <code>com.huntress.mobile.d04.vc6ea73c8bf34</code> · valeur <code>ANS-0B16898E1B56C917</code>.</p><p>Format commun · <code>ANS- suivi de 16 caractères hexadécimaux majuscules, sans espace ni texte explicatif</code>.</p><p>Provenance · chaque valeur vient de l'asset du set correspondant, puis de l'application contrôlée du XOR.</p></div><p>Comptage final · Single 1/1 · Time Trial 1/1 · Mastery 3/3. Les verdicts CORRECT ferment les mêmes champs que ceux dérivés des octets.</p></div></article><article class="etape"><div class="tt"><b>12.</b><span>Bilan du jour — ce que chaque résultat prouve et ne prouve pas</span></div><div class="cp"><p class="pourquoi"><b>Pourquoi :</b> terminer sur une chaîne de preuve complète et sur ses limites</p><p>Je considère ce défi terminé lorsque le même chemin reste vrai pour l'APK, la donnée, la réponse et le verdict. Je pars du manifest, je suis les deux entrées dans ChallengeActivity, je lis l'asset, je décode Base64 puis XOR, et je contrôle enfin le motif exact avant de comparer les réponses soumises.</p><div class="tbl"><table><thead><tr><th>Observation</th><th>Ce que je peux prouver</th><th>Ce que je ne prouve pas</th></tr></thead><tbody><tr><td>Manifest exported et BROWSABLE</td><td>Une frontière d&#x27;appel publique existe</td><td>Le manifest ne donne pas la réponse</td></tr><tr><td>Extras ou paramètres Uri</td><td>answer et case_id sont requis</td><td>Une valeur seule ne franchit pas le contrôle</td></tr><tr><td>Asset Base64 puis XOR</td><td>Le code ANS- vient des octets</td><td>Le nom de la classe ne suffit pas</td></tr><tr><td>Verdicts CORRECT</td><td>Les réponses ont été acceptées</td><td>Le verdict reste rattaché à sa livraison</td></tr></tbody></table></div><p>Le contrat du jour demande le relais d'un PendingIntent mutable. Dans les octets décompilés présentés ici, je confirme la frontière exportée, la lecture des champs, le contrôle de nullité et la redirection vers WebView; je ne vois pas de construction de PendingIntent ni de <code>FLAG_MUTABLE</code>. Je garde donc cette limite explicite. La réponse, elle, est le texte clair calculé depuis l'asset attribué, pas le nom de la classe.</p></div></article><div class="boite" data-annotation-kind="insight"><span class="t">CHEATSHEET · relire une livraison Android</span><ul><li><b>Figer l’artefact :</b> l’étape 01 montre <code>sha256sum</code>; le nom de fichier ne remplace jamais l’empreinte.</li><li><b>Tracer la surface :</b> l’étape 03 lit le manifeste; les étapes 05–06 suivent <code>getStringExtra</code>, <code>getData</code>, <code>getQueryParameter</code>, <code>if-eqz</code>, <code>Uri.encode</code> et <code>WebView.loadUrl</code> dans cet ordre.</li><li><b>Suivre les octets :</b> l’étape 08 traite les arguments du décodeur (<code>label</code>, puis <code>apk</code>), Base64 avec validation stricte, XOR sur chaque octet et contrôle du format final.</li><li><b>Pièges :</b> une Uri remplace ici les extras; <code>if-eqz</code> ne vérifie que la présence; <code>Uri.encode</code> échappe la syntaxe mais n’authentifie pas l’appelant; un verdict reste lié à son artefact et à son <code>answer_id</code>.</li></ul></div></div>

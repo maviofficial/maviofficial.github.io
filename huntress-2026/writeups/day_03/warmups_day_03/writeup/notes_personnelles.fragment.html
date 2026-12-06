@@ -1,0 +1,11 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Je pars toujours du blob attribué. Au Single et au Time, je reconnais l’hexadécimal puis je lis la dernière ligne du texte obtenu. Dans le Mastery, les lignes 01, 02 et 03 ont des codecs différents et doivent être assemblées avant d’extraire le slug sous le bon setN.message.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre class="code">file blob_1.txt
+wc -c blob_1.txt
+sha256sum blob_1.txt
+cat blob_1.txt
+python3 - &lt;&lt;'PY'
+from pathlib import Path
+raw = Path('blob_1.txt').read_text()
+print(bytes.fromhex(''.join(raw.split())).decode('utf-8'))
+PY
+# Mastery : 01 Base64 · 02 ROT13 · 03 hex · assemblage
+# vérifier answer_id avant validation</pre></div></div>

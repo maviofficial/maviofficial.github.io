@@ -1,0 +1,91 @@
+/* Hack The Box intro — art direction (loaded only when it plays). */
+.uintro[data-scene="htb"] {
+  --uintro-accent: #aced2c;
+  --uintro-skip-line: #2b3a4e;
+  --uintro-skip-bg: rgba(20, 30, 44, .72);
+  --uintro-skip-ink: #8799b5;
+  --hb-mono: "Fira Code", "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+.hb { position: absolute; inset: 0; color: #f4f4f4; }
+
+.hb-hud {
+  position: absolute;
+  top: max(22px, env(safe-area-inset-top));
+  left: clamp(18px, 3.4vw, 48px);
+  right: clamp(18px, 3.4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  opacity: 0;
+}
+.hb-brand { display: flex; align-items: center; gap: 12px; }
+.hb-brand__mark {
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  background: #aced2c;
+  color: #121c2b;
+  font: 800 11px/1 Barlow, Arial, sans-serif;
+  letter-spacing: -.04em;
+}
+.hb-brand__text { display: grid; gap: 4px; line-height: 1; }
+.hb-brand__text strong { font: 700 13px/1 Barlow, Arial, sans-serif; letter-spacing: .14em; }
+.hb-brand__text small { color: #8799b5; font: 700 9.5px/1 Barlow, Arial, sans-serif; letter-spacing: .16em; }
+.hb-status { display: grid; justify-items: end; gap: 7px; min-width: 190px; }
+.hb-status__label { color: #d4f690; font: 600 10.5px/1 var(--hb-mono); letter-spacing: .16em; }
+.hb-status__bar {
+  display: block; width: 100%; height: 2px;
+  background: #aced2c;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  box-shadow: 0 0 10px rgba(172, 237, 44, .55);
+}
+.hb-status::after { content: ""; display: block; width: 100%; height: 1px; margin-top: -8px; background: #2b3a4e; }
+
+.hb-readout {
+  position: absolute;
+  left: clamp(18px, 3.4vw, 48px);
+  bottom: max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 18px;
+  color: #8799b5;
+  font: 500 10px/1 var(--hb-mono);
+  letter-spacing: .12em;
+  opacity: 0;
+}
+.hb-readout span + span { padding-left: 18px; border-left: 1px solid #2b3a4e; }
+
+.hb-title {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  width: min(94vw, 1100px);
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 0);
+  will-change: transform, opacity;
+}
+.hb-title__kicker { margin: 0 0 12px; color: #aced2c; font: 700 clamp(10px, .95vw, 12px)/1 Barlow, Arial, sans-serif; letter-spacing: .3em; }
+.hb-title__name {
+  display: flex;
+  justify-content: center;
+  gap: .22em;
+  margin: 0;
+  font: 700 clamp(44px, 8.6vw, 132px)/.9 Barlow, Arial, sans-serif;
+  letter-spacing: -.055em;
+}
+.hb-word { display: inline-block; overflow: hidden; padding: 0 .02em .06em; }
+.hb-word__in { display: inline-block; transform: translateY(105%); will-change: transform; }
+.hb-word.is-accent { color: #aced2c; text-shadow: 0 0 40px rgba(172, 237, 44, .35); }
+.hb-title__tagline { margin: clamp(12px, 2.2vh, 22px) 0 0; color: #dbe4ef; font: 500 clamp(14px, 1.45vw, 19px)/1.25 Barlow, Arial, sans-serif; opacity: 0; }
+.hb-title__meta { margin: 10px 0 0; color: #8799b5; font: 500 clamp(10px, .9vw, 11.5px)/1 var(--hb-mono); letter-spacing: .14em; text-transform: uppercase; opacity: 0; }
+.hb-title__meta:empty { display: none; }
+
+@media (max-width: 640px) {
+  .hb-brand__text small { display: none; }
+  .hb-status { min-width: 120px; }
+  .hb-status__label { font-size: 9px; letter-spacing: .1em; }
+  .hb-readout { gap: 10px; font-size: 9px; bottom: 76px; }
+  .hb-readout span + span { padding-left: 10px; }
+  .hb-title { top: 62%; }
+}

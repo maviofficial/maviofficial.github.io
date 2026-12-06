@@ -1,0 +1,12 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">À retenir</span><p>Je suis le ZIP demandé jusqu’à son propre EOCD. Je lis deux octets little-endian à <code>+10</code>, puis je rattache la valeur au membre et à l’answer_id exacts. Le conteneur externe n’est jamais la réponse ; un RETRY impose une nouvelle lecture.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>file &lt;archive&gt;
+stat -c '%n %s bytes' &lt;archive&gt;
+sha256sum &lt;archive&gt;
+unzip -Z1 &lt;archive&gt;
+unzip -p &lt;archive&gt; &lt;membre.zip&gt; &gt; cible.zip
+7z l -slt cible.zip
+xxd -g 1 -s &lt;offset_eocd&gt; -l 22 cible.zip
+python3 -I eocd_reader.py cible.zip
+# EOCD = PK 05 06
+# total entries = EOCD + 10, uint16 little-endian
+# conteneur externe ≠ ZIP ciblé
+# set1 et set2 gardent leur propre provenance</pre></div></div><section class="mavi-reuse-card"><div class="public"><b>MÉMO RÉUTILISABLE V8</b> · DAY 07 · compteur EOCD ZIP</div><h2>Ce que je réutilise pour compteur EOCD ZIP</h2><p>Je garde cette chaîne : <code>ZIP ciblé → EOCD → uint16 little-endian</code>. Elle me dit où lire, quelle représentation transformer et quel contrôle doit fermer l’incertitude avant de relier la valeur à l’<code>answer_id</code>.</p><p>Les commandes exécutées et leurs sorties réelles restent dans Mes notes ; cette carte sert de rappel rapide quand je réutilise la méthode.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Commande / recette</th><th>Arguments et rôle</th><th>Contrôle ou limite</th></tr></thead><tbody><tr><td><code>7z l -slt CIBLE.zip</code></td><td>inventaire lisible</td><td>contrôle de cohérence</td></tr><tr><td><code>xxd -g 1 -s OFFSET_EOCD -l 22 CIBLE.zip</code></td><td>voir PK 05 06 et ses champs</td><td>total entries est à EOCD+10</td></tr><tr><td><code>python3 eocd_reader.py CIBLE.zip</code></td><td>rejouer le parseur borné</td><td>refuser EOCD absent/ambigu</td></tr></tbody></table></div><p><strong>PoC à retrouver :</strong> <code>_eocd / _read_archive / _value</code>. Je relis d’abord cette fonction pour comprendre son entrée, sa transformation et ses garde-fous ; je ne remplace pas sa sortie par une supposition.</p><div class="mavi-highlight mavi-highlight--decision"><b>Pièges à garder :</b> Le ZIP extérieur ne compte pas le ZIP interne ; les offsets et l&#x27;answer_id gardent la provenance.</div></section>

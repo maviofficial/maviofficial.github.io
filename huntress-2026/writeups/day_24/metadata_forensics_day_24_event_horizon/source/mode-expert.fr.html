@@ -1,0 +1,102 @@
+<div class="public"><b>[1] EXPERT</b> · contrat D24, chaîne de records EVTX, garde-fous du parseur et limites de provenance par mode.</div>
+<h2>Contrat focal et routage</h2>
+<p>Le contrat Single cible <code>events-001.evtx</code> et demande <code>evtx.record_count</code> sous <code>d24-evtx-001-evtx-record-count</code>, en entier base 10 sans séparateur ni unité. La route du solveur est déterministe : question attribuée → membre nommé → <code>_file_value("evtx", …)</code> → <code>_evtx_value</code> → cardinalité des enregistrements validés. Le nom d’un autre EVTX, l’en-tête du chunk ou un identifiant de tentative ne peut pas fournir le compte.</p>
+<h2>Offsets et unités observés</h2>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>Champ / repère</th><th>Octets observés</th><th>Interprétation</th></tr></thead><tbody>
+<tr><td>Début du chunk</td><td><code>0x1000</code></td><td>Après l’en-tête fichier de <code>0x1000</code> octets.</td></tr>
+<tr><td>Taille d’en-tête chunk</td><td><code>80 00 00 00</code></td><td><code>0x80</code>, entier little-endian à <code>chunk+0x28</code>.</td></tr>
+<tr><td>Premier record</td><td><code>chunk+0x200</code></td><td>Offset fichier <code>0x1200</code>.</td></tr>
+<tr><td>Dernier record</td><td><code>b0 09 00 00</code></td><td><code>0x9b0</code> relatif au chunk ; absolu <code>0x19b0</code>.</td></tr>
+<tr><td>Fin occupée</td><td><code>d0 0a 00 00</code></td><td><code>0xad0</code> relatif ; <code>0x1ad0</code> absolu.</td></tr>
+<tr><td>Chaîne validée</td><td><code>0x1200 → 0x1890 → 0x19b0 → 0x1ad0</code></td><td>Tailles <code>0x690, 0x120, 0x120</code> ; somme <code>0x8d0 = 2256</code> octets.</td></tr>
+</tbody></table></div>
+<p>EVTX stocke un en-tête fichier puis des chunks physiques. Le solveur ne prend pas le numéro suivant comme cardinalité : il vérifie les enregistrements dans chaque chunk non nul et compte seulement ceux dont les bornes, la signature, la longueur répétée et les CRC sont cohérents. Les champs <code>last_record_offset</code> et <code>free_offset</code> ferment la chaîne ; ils ne sont pas eux-mêmes des comptes.</p>
+<h2>Garde-fous qui changent la conclusion</h2>
+<ul><li>L’en-tête fichier doit commencer par <code>ElfFile\0</code>, mesurer au moins <code>0x1000</code> octets et déclarer les tailles attendues ; son CRC couvre les premiers <code>0x78</code> octets.</li><li>Chaque chunk non nul commence par <code>ElfChnk\0</code>. Les offsets restent bornés à sa taille ; le CRC d’en-tête exclut son champ CRC, et le CRC d’événements porte sur la zone depuis <code>0x200</code> jusqu’à <code>free_offset</code>.</li><li>Chaque record commence par <code>2a 2a 00 00</code>. Sa taille est au moins 28 octets, multiple de 8 et contenue dans l’espace déclaré ; les 4 derniers octets répètent cette taille.</li><li>À la fin, le curseur doit égaler <code>free_offset</code> et le début du dernier record doit égaler <code>last_record_offset</code>. Un parse partiel ou une chaîne incohérente échoue au lieu d’émettre un compte partiel.</li></ul>
+<h2>Fonctions du PoC dans le chemin de réponse</h2>
+<p><code>_evtx_records</code> retourne les triplets <code>(offset absolu, record_id, FILETIME)</code>. Pour <code>record_count</code>, les identifiants et les horodatages ne sont pas convertis : leur présence sert au parsing, tandis que le résultat est simplement le nombre d’éléments de cette liste. <code>_file_value</code> délègue le membre EVTX à cette branche sans exécuter son contenu.</p>
+<details><summary>Afficher l’implémentation EVTX réelle du PoC</summary><pre class="language-python"><code>_EVTX_FILE_HEADER = 0x1000
+_EVTX_CHUNK_SIZE = 0x10000
+_EVTX_RECORDS_START = 0x200
+
+    if kind == &quot;evtx&quot;:
+        return _evtx_value(field, data)
+
+def _evtx_records(raw: bytes) -&gt; tuple[tuple[int, int, int], ...]:
+    &quot;&quot;&quot;Walk physically complete EVTX records in each chunk, with CRC checks.
+
+    The file header&#x27;s `next record identifier` is NOT a record count. Likewise,
+    the chunk&#x27;s first/last-record-number fields cannot prove how many valid
+    records are actually present after duplication/truncation. Parse the chain
+    of record sizes, verify their mirrored trailers, and verify chunk CRCs.
+    &quot;&quot;&quot;
+    require(raw.startswith(b&quot;ElfFile\x00&quot;) and len(raw) &gt;= _EVTX_FILE_HEADER,
+            &quot;EVTX: en-tete ElfFile incomplet ou absent&quot;)
+    header_size = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x20)[0]
+    header_block = struct.unpack_from(&quot;&lt;H&quot;, raw, 0x28)[0]
+    require(header_size == 0x80 and header_block == _EVTX_FILE_HEADER,
+            &quot;EVTX: dimensions d&#x27;en-tete non conformes&quot;)
+    expected_file_crc = struct.unpack_from(&quot;&lt;I&quot;, raw, 0x7c)[0]
+    require((zlib.crc32(raw[:0x78]) &amp; 0xffffffff) == expected_file_crc,
+            &quot;EVTX: CRC32 de l&#x27;en-tete fichier invalide&quot;)
+    require(len(raw) &gt;= _EVTX_FILE_HEADER + _EVTX_RECORDS_START,
+            &quot;EVTX: aucun chunk complet jusqu&#x27;aux en-tetes des records&quot;)
+    records: list[tuple[int, int, int]] = []  # (offset absolu, record_id, FILETIME)
+    chunk_count = 0
+    for offset in range(_EVTX_FILE_HEADER, len(raw), _EVTX_CHUNK_SIZE):
+        chunk = raw[offset:offset + _EVTX_CHUNK_SIZE]
+        if not any(chunk):
+            continue  # unused, zero-filled physical chunk
+        require(len(chunk) &gt;= _EVTX_RECORDS_START and chunk.startswith(b&quot;ElfChnk\x00&quot;),
+                f&quot;EVTX: chunk malforme a 0x{offset:x}&quot;)
+        chunk_header_size, last_offset, free_offset = struct.unpack_from(&quot;&lt;III&quot;, chunk, 0x28)
+        require(chunk_header_size == 0x80 and _EVTX_RECORDS_START &lt;= free_offset &lt;= len(chunk),
+                f&quot;EVTX: free-space offset invalide a 0x{offset:x}&quot;)
+        require(last_offset == 0 or _EVTX_RECORDS_START &lt;= last_offset &lt; free_offset,
+                f&quot;EVTX: last-record offset invalide a 0x{offset:x}&quot;)
+        expected_header_crc = struct.unpack_from(&quot;&lt;I&quot;, chunk, 0x7c)[0]
+        header_crc = zlib.crc32(chunk[:0x78] + chunk[0x80:_EVTX_RECORDS_START]) &amp; 0xffffffff
+        require(header_crc == expected_header_crc,
+                f&quot;EVTX: CRC32 d&#x27;en-tete chunk invalide a 0x{offset:x}&quot;)
+        expected_data_crc = struct.unpack_from(&quot;&lt;I&quot;, chunk, 0x34)[0]
+        data_crc = zlib.crc32(chunk[_EVTX_RECORDS_START:free_offset]) &amp; 0xffffffff
+        require(data_crc == expected_data_crc,
+                f&quot;EVTX: CRC32 d&#x27;evenements invalide a 0x{offset:x}&quot;)
+        cursor = _EVTX_RECORDS_START
+        last_start = None
+        while cursor &lt; free_offset:
+            require(cursor + 28 &lt;= free_offset and
+                    chunk[cursor:cursor + 4] == b&quot;\x2a\x2a\x00\x00&quot;,
+                    f&quot;EVTX: signature de record invalide a 0x{offset + cursor:x}&quot;)
+            size = struct.unpack_from(&quot;&lt;I&quot;, chunk, cursor + 4)[0]
+            require(size &gt;= 28 and size % 8 == 0 and cursor + size &lt;= free_offset,
+                    f&quot;EVTX: taille de record invalide a 0x{offset + cursor:x}&quot;)
+            require(struct.unpack_from(&quot;&lt;I&quot;, chunk, cursor + size - 4)[0] == size,
+                    f&quot;EVTX: taille finale contradictoire a 0x{offset + cursor:x}&quot;)
+            record_id, filetime = struct.unpack_from(&quot;&lt;QQ&quot;, chunk, cursor + 8)
+            records.append((offset + cursor, record_id, filetime))
+            last_start = cursor
+            cursor += size
+        require(cursor == free_offset and (last_start or 0) == last_offset,
+                f&quot;EVTX: chaine physique des records incompatible avec le chunk a 0x{offset:x}&quot;)
+        chunk_count += 1
+    require(chunk_count &gt; 0, &quot;EVTX: aucun chunk d&#x27;evenements&quot;)
+    return tuple(records)
+
+def _evtx_value(field: str, raw: bytes) -&gt; str:
+    &quot;&quot;&quot;Expose only unambiguous properties proved by actual EVTX bytes.&quot;&quot;&quot;
+    records = _evtx_records(raw)
+    if field == &quot;record_count&quot;:
+        return str(len(records))
+    if field == &quot;unique_record_id_count&quot;:
+        return str(len({record_id for _, record_id, _ in records}))
+    if field == &quot;first_record_id&quot;:
+        require(bool(records), &quot;EVTX: aucun premier record&quot;)
+        return str(records[0][1])
+    if field == &quot;last_record_id&quot;:
+        require(bool(records), &quot;EVTX: aucun dernier record&quot;)
+        return str(records[-1][1])
+    raise ValueError(f&quot;EVTX: champ non confirme par le contrat: evtx.{field}&quot;)</code></pre></details>
+<h2>Validation sans mélanger les modes</h2>
+<p>La trace Single associe la valeur <code>3</code> à l’<code>answer_id</code> D24 et archive <code>CORRECT</code>. Les journaux Time Trial et Mastery confirment chacun leur validation : 29 réponses pour Time Trial ; huit lots de 29 pour Mastery, sept acceptations partielles suivies du lot final correct. Les valeurs d’autres livraisons EVTX ne sont pas interchangeables avec le Single. Sans les archives correspondantes, les journaux prouvent le solve et son statut, mais pas un parcours structurel indépendant de chaque variante.</p>
+<p class="mavi-highlight mavi-highlight--decision"><b>Limite de portée.</b> Ce parseur établit le nombre de records physiques EVTX valides dans le membre sélectionné. Il ne déduit ni le nombre d’événements uniques au niveau métier, ni la complétude d’un journal source avant sa livraison.</p>

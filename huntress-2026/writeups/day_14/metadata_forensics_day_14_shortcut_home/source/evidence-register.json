@@ -1,0 +1,56 @@
+{
+  "day": 14,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-14-evidence.zip · 475 octets · SHA-256 cd5858414bfacebf40f6668b05456ff36d7626847737b5b7f0cd2d5e9745edec",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 19,
+      "sets": [],
+      "deadline": "2026-10-21T01:42:30.345Z",
+      "artifact": "01_evidence.zip · 604990 octets · SHA-256 daa07c4526960c6aac924df8c23a25af738ca67ebce0f9b3ac7f902464e3365c",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 19
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 95,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "deadline": "2026-10-21T01:45:03.763Z",
+      "artifact": "01_metadata-forensics-day-14-shortcut-home-mastery.zip · 3024893 octets · SHA-256 e79f884db6d5d5274ff38c0409e8887c83cb33fa1f0691f258cd7505997cec13",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 95
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-14-evidence.zip",
+  "selected_sha256": "cd5858414bfacebf40f6668b05456ff36d7626847737b5b7f0cd2d5e9745edec",
+  "poc_sha256": "8f5d6ee5f198c33606c8c8b7137ec625086ce2fa6d1ca42b386356c1a96d9b94",
+  "poc_error": null
+}

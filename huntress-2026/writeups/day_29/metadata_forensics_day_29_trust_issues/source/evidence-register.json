@@ -1,0 +1,112 @@
+{
+  "day": 29,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-29-evidence.zip · 672 octets · SHA-256 7e100a9dadaca752a47a6599af7b0b0bbeab734c3140276e8c375f9b5abde3d9",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 34,
+      "sets": [],
+      "deadline": "2026-10-29T15:52:00.365Z",
+      "artifact": "01_evidence.zip · 682357 octets · SHA-256 63db5b15716e86375bcc0dc085b313bd754556980b914cb9876a101dc6babe9f",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 34
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 442,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "deadline": "2026-10-29T16:15:54.986Z",
+      "artifact": "01_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 02_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 03_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 04_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 05_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 06_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 07_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 08_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 09_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 10_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 11_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 12_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa; 13_metadata-forensics-day-29-trust-issues-mastery.zip · 8985121 octets · SHA-256 8bd2610f0609aba5b8eed0598f941c2d2b0852f3f6f13e64468ea490c02ac1aa",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "accepted",
+          "answer_count": 34
+        },
+        {
+          "result": "CORRECT",
+          "answer_count": 34
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-29-evidence.zip",
+  "selected_sha256": "7e100a9dadaca752a47a6599af7b0b0bbeab734c3140276e8c375f9b5abde3d9",
+  "poc_sha256": "70d23b4fbf43ad12e69dd89e95c63113fa9227f414565ac318d68738bfc1a3dd",
+  "poc_error": null
+}

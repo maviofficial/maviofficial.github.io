@@ -4344,6 +4344,200 @@
       }
     },
     {
+      "slug": "tryhackme",
+      "title": "TryHackMe",
+      "titleFr": "TryHackMe",
+      "titlePt": "TryHackMe",
+      "eyebrow": "CYBER RANGE · COMING SOON",
+      "eyebrowFr": "CYBER RANGE · BIENTÔT DISPONIBLE",
+      "eyebrowPt": "CYBER RANGE · EM BREVE",
+      "kind": "Security practice",
+      "kindFr": "Pratique de sécurité",
+      "kindPt": "Prática de segurança",
+      "state": "Coming soon · site in preparation",
+      "stateFr": "Bientôt disponible · site en préparation",
+      "statePt": "Brevemente disponível · site em preparação",
+      "period": "Upcoming",
+      "periodFr": "À venir",
+      "periodPt": "Em breve",
+      "featured": false,
+      "categories": [
+        "ctf-challenges",
+        "offensive-security",
+        "security-research"
+      ],
+      "summary": "A dedicated TryHackMe space is being prepared: rooms, learning paths and lab machines, with reviewed write-ups to follow. Nothing is published yet.",
+      "summaryFr": "Un espace TryHackMe dédié est en préparation : rooms, parcours et machines de laboratoire, avec des write-ups relus à venir. Rien n’est encore publié.",
+      "summaryPt": "Está a ser preparado um espaço TryHackMe dedicado: rooms, percursos e máquinas de laboratório, com write-ups revistos a seguir. Nada está publicado ainda.",
+      "overview": "This entry leads to the dedicated TryHackMe site, which for now only announces the space. Rooms, learning paths and write-ups will be added once reviewed.",
+      "overviewFr": "Cette fiche mène au site TryHackMe dédié, qui pour l’instant annonce seulement l’espace. Les rooms, les parcours et les write-ups y seront ajoutés une fois relus.",
+      "overviewPt": "Esta ficha leva ao site TryHackMe dedicado, que por agora apenas anuncia o espaço. Rooms, percursos e write-ups serão acrescentados depois de revistos.",
+      "context": "No room, score or progress is shown here: the site will only display results that can be checked.",
+      "contextFr": "Aucune room, aucun score ni aucune progression ne sont affichés ici : le site ne montrera que des résultats vérifiables.",
+      "contextPt": "Nenhuma room, pontuação ou progressão é mostrada aqui: o site só vai apresentar resultados verificáveis.",
+      "work": [
+        "Prepare a dedicated site with its own art direction and entry animation.",
+        "Plan the rooms, learning paths and reviewed write-ups sections."
+      ],
+      "workFr": [
+        "Préparer un site dédié avec sa propre direction artistique et son animation d’entrée.",
+        "Prévoir les sections rooms, parcours et write-ups relus."
+      ],
+      "workPt": [
+        "Preparar um site dedicado com direção artística e animação de entrada próprias.",
+        "Prever as secções de rooms, percursos e write-ups revistos."
+      ],
+      "outcome": "The dedicated site exists with a “coming soon” notice; its content is still to be written.",
+      "outcomeFr": "Le site dédié existe avec une annonce « Bientôt disponible » ; son contenu reste à écrire.",
+      "outcomePt": "O site dedicado existe com um aviso «Brevemente disponível»; o conteúdo ainda está por escrever.",
+      "tools": [
+        "TryHackMe"
+      ],
+      "resources": [
+        {
+          "label": "Open the TryHackMe site",
+          "labelFr": "Ouvrir le site TryHackMe",
+          "labelPt": "Abrir o site TryHackMe",
+          "href": "/tryhackme/",
+          "primary": true
+        }
+      ],
+      "note": "Coming-soon page: no write-up, score or progress is published yet.",
+      "noteFr": "Page « Bientôt disponible » : aucun write-up, score ni progression n’est encore publié.",
+      "notePt": "Página «Brevemente disponível»: nenhum write-up, pontuação ou progressão está publicado ainda.",
+      "topic": "ctf-labs",
+      "family": "cyber",
+      "cover": "tryhackme-cyber-range.webp",
+      "familyIds": [
+        "ctf"
+      ],
+      "groupIds": [
+        "ctf-labs"
+      ],
+      "id": "tryhackme",
+      "type": "practice",
+      "status": "draft",
+      "visibility": "public",
+      "tags": [
+        "ctf-labs",
+        "tryhackme"
+      ],
+      "media": [
+        "assets/project-covers/tryhackme-cyber-range.webp"
+      ],
+      "links": [
+        {
+          "label": "Open the TryHackMe site",
+          "labelFr": "Ouvrir le site TryHackMe",
+          "labelPt": "Abrir o site TryHackMe",
+          "href": "/tryhackme/"
+        }
+      ],
+      "sourceReview": {
+        "level": "source",
+        "en": "Checked against the local TryHackMe site folder: it only announces the upcoming space. No result, score or write-up is published.",
+        "fr": "Fiche recoupée avec le dossier local du site TryHackMe : il annonce seulement l’espace à venir. Aucun résultat, score ou write-up n’est publié.",
+        "pt": "Ficha cruzada com a pasta local do site TryHackMe: anuncia apenas o espaço que vem aí. Nenhum resultado, pontuação ou write-up é publicado."
+      }
+    },
+    {
+      "slug": "nahamcon",
+      "title": "NahamCon",
+      "titleFr": "NahamCon",
+      "titlePt": "NahamCon",
+      "eyebrow": "CTF ARCHIVE · COMING SOON",
+      "eyebrowFr": "ARCHIVES CTF · BIENTÔT DISPONIBLE",
+      "eyebrowPt": "ARQUIVO CTF · EM BREVE",
+      "kind": "CTF & challenges",
+      "kindFr": "CTF & défis",
+      "kindPt": "CTF & desafios",
+      "state": "Coming soon · site in preparation",
+      "stateFr": "Bientôt disponible · site en préparation",
+      "statePt": "Brevemente disponível · site em preparação",
+      "period": "Upcoming",
+      "periodFr": "À venir",
+      "periodPt": "Em breve",
+      "featured": false,
+      "categories": [
+        "ctf-challenges",
+        "offensive-security",
+        "security-research"
+      ],
+      "summary": "A dedicated NahamCon CTF space is being prepared: editions, challenges and reviewed write-ups, published after the competition. Nothing is published yet.",
+      "summaryFr": "Un espace NahamCon CTF dédié est en préparation : éditions, challenges et write-ups relus, publiés après la compétition. Rien n’est encore publié.",
+      "summaryPt": "Está a ser preparado um espaço NahamCon CTF dedicado: edições, desafios e write-ups revistos, publicados depois da competição. Nada está publicado ainda.",
+      "overview": "This entry leads to the dedicated NahamCon site, which for now only announces the space. Editions, challenges and write-ups will be added once reviewed.",
+      "overviewFr": "Cette fiche mène au site NahamCon dédié, qui pour l’instant annonce seulement l’espace. Les éditions, les challenges et les write-ups y seront ajoutés une fois relus.",
+      "overviewPt": "Esta ficha leva ao site NahamCon dedicado, que por agora apenas anuncia o espaço. Edições, desafios e write-ups serão acrescentados depois de revistos.",
+      "context": "No ranking, score or solved challenge is shown here: the site will only display results that can be checked, within the competition rules.",
+      "contextFr": "Aucun classement, score ni challenge résolu n’est affiché ici : le site ne montrera que des résultats vérifiables, dans le respect des règles de la compétition.",
+      "contextPt": "Nenhuma classificação, pontuação ou desafio resolvido é mostrado aqui: o site só vai apresentar resultados verificáveis, dentro das regras da competição.",
+      "work": [
+        "Prepare a dedicated site with its own art direction and entry animation.",
+        "Plan the editions, challenges and reviewed write-ups sections."
+      ],
+      "workFr": [
+        "Préparer un site dédié avec sa propre direction artistique et son animation d’entrée.",
+        "Prévoir les sections éditions, challenges et write-ups relus."
+      ],
+      "workPt": [
+        "Preparar um site dedicado com direção artística e animação de entrada próprias.",
+        "Prever as secções de edições, desafios e write-ups revistos."
+      ],
+      "outcome": "The dedicated site exists with a “coming soon” notice; its content is still to be written.",
+      "outcomeFr": "Le site dédié existe avec une annonce « Bientôt disponible » ; son contenu reste à écrire.",
+      "outcomePt": "O site dedicado existe com um aviso «Brevemente disponível»; o conteúdo ainda está por escrever.",
+      "tools": [
+        "NahamCon"
+      ],
+      "resources": [
+        {
+          "label": "Open the NahamCon site",
+          "labelFr": "Ouvrir le site NahamCon",
+          "labelPt": "Abrir o site NahamCon",
+          "href": "/nahamcon/",
+          "primary": true
+        }
+      ],
+      "note": "Coming-soon page: no write-up, ranking or flag is published yet.",
+      "noteFr": "Page « Bientôt disponible » : aucun write-up, classement ni flag n’est encore publié.",
+      "notePt": "Página «Brevemente disponível»: nenhum write-up, classificação ou flag está publicado ainda.",
+      "topic": "ctf-labs",
+      "family": "cyber",
+      "cover": "nahamcon-intercepted-transmission.webp",
+      "familyIds": [
+        "ctf"
+      ],
+      "groupIds": [
+        "ctf-labs"
+      ],
+      "id": "nahamcon",
+      "type": "practice",
+      "status": "draft",
+      "visibility": "public",
+      "tags": [
+        "ctf-labs",
+        "nahamcon"
+      ],
+      "media": [
+        "assets/project-covers/nahamcon-intercepted-transmission.webp"
+      ],
+      "links": [
+        {
+          "label": "Open the NahamCon site",
+          "labelFr": "Ouvrir le site NahamCon",
+          "labelPt": "Abrir o site NahamCon",
+          "href": "/nahamcon/"
+        }
+      ],
+      "sourceReview": {
+        "level": "source",
+        "en": "Checked against the local NahamCon site folder: it only announces the upcoming space. No result, score or write-up is published.",
+        "fr": "Fiche recoupée avec le dossier local du site NahamCon : il annonce seulement l’espace à venir. Aucun résultat, score ou write-up n’est publié.",
+        "pt": "Ficha cruzada com a pasta local do site NahamCon: anuncia apenas o espaço que vem aí. Nenhum resultado, pontuação ou write-up é publicado."
+      }
+    },
+    {
       "slug": "kinect-mouse-control",
       "title": "Kinect Gesture Mouse Interface",
       "titleFr": "Interface gestuelle Kinect pour contrôle de souris",
@@ -9529,6 +9723,16 @@
     },
     {
       "from": "hack-the-box",
+      "to": "ctf-labs",
+      "type": "member-of"
+    },
+    {
+      "from": "tryhackme",
+      "to": "ctf-labs",
+      "type": "member-of"
+    },
+    {
+      "from": "nahamcon",
       "to": "ctf-labs",
       "type": "member-of"
     },

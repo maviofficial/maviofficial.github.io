@@ -1,0 +1,51 @@
+{
+  "challenge": "metadata-forensics-day-03-bom-voyage",
+  "artifacts": [
+    {
+      "name": "01_metadata-forensics-day-03-bom-voyage-mastery.zip",
+      "purpose": "set1",
+      "sha256": "e39dfad4871c3e964004508e932817452c770fc252106c77850eb95efd72a0a2"
+    },
+    {
+      "name": "02_metadata-forensics-day-03-bom-voyage-mastery.zip",
+      "purpose": "set2",
+      "sha256": "e39dfad4871c3e964004508e932817452c770fc252106c77850eb95efd72a0a2"
+    }
+  ],
+  "modes": [
+    {
+      "label": "single_solve",
+      "contract": "absent",
+      "artifact": "aucun artefact local",
+      "coverage": "non démontré",
+      "verdict": "non archivé"
+    },
+    {
+      "label": "time_trial",
+      "contract": "absent",
+      "artifact": "aucun artefact local",
+      "coverage": "non démontré",
+      "verdict": "non archivé"
+    },
+    {
+      "label": "mastery",
+      "contract": "14 questions · 2 sets",
+      "deadline": "2026-11-01T03:17:35.588Z",
+      "artifact": "2 livraisons de 708 octets · SHA-256 e39dfad4…2a0a2",
+      "coverage": "14/14 · 7/7 + 7/7",
+      "verdict": "accepted puis CORRECT"
+    }
+  ],
+  "validation": {
+    "single": "not demonstrated",
+    "timeTrial": "not demonstrated",
+    "mastery": "14/14 archived",
+    "serverVerdict": "CORRECT archived",
+    "localPocReplay": "incompatible"
+  },
+  "evidenceGaps": [
+    "single_solve_contract_artifact_and_verdict_unavailable",
+    "time_trial_contract_artifact_and_verdict_unavailable",
+    "local_poc_replay_uses_incompatible_challenge_engine"
+  ]
+}

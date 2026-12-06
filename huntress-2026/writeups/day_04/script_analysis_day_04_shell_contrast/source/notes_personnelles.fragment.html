@@ -1,0 +1,34 @@
+<div class="personal-notes-sequence personal-notes-summary"><div class="personal-note-close"><h5>À retenir</h5><p>Je garde quatre lecteurs séparés : la représentation change, même lorsque le graphe final se ressemble. Le hash, le membre, le langage, le champ et le verdict restent liés.</p></div><div class="personal-note-close personal-note-cheatsheet"><h5>CHEATSHEET</h5><pre>1. Vérifier chaque livraison
+   sha256sum evidence.zip
+   7z l -slt evidence.zip | sed -n '1,18p'
+   7z t -pinfected evidence.zip
+   hash + mode + membre restent ensemble
+
+2. PowerShell
+   grep -n 'FromBase64String\|Convert' membre.ps1
+   Base64 → UTF-8 → JSON
+
+3. JScript
+   grep -n 'Material\|Codec\|inspect_' membre.js
+   octets → transformation → texte → graphe
+   tableau, inversion, XOR roulant : refaire dans l'ordre du source
+
+4. Batch/CMD
+   grep -n 'INSPECT\|CALL\|FOR\|%%' membre.bat
+   SET → expansion %var% ou !var!
+   CALL/FOR → deuxième passe → descripteur
+
+5. VBScript
+   grep -n 'Function\|Load\|Decode\|Recover' membre.vbs
+   Load → Decode → offset → Chr
+   garder les octets et la valeur finale séparés
+
+6. Rejouer
+   python3 -I replay_day04.py --mode single
+   python3 -I replay_day04.py --mode time
+   python3 -I replay_day04.py --mode mastery --sets set1,set2
+
+7. Soumettre
+   source exact → champ exact → answer_id exact
+   Single 231/231 · Time 231/231 · Mastery 462/462
+   trois journaux avec CORRECT, puis seulement la réponse finale</pre></div></div>

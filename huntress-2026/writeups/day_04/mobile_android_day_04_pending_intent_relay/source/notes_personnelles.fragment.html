@@ -1,0 +1,27 @@
+<div class="public"><b>[1] NOTES PERSONNELLES</b> · réflexe de lecture Mobile Android.</div><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">À retenir</span><p>Le manifeste fixe la frontière, le code montre les contrôles et l’asset attribué donne les octets à transformer.</p><p>Je ne confonds pas le nom d’un composant avec une réponse : je fixe l’APK par son SHA-256, je lis l’asset, je décode Base64 puis XOR, puis je contrôle le format demandé.</p><p>Chaque résultat Mastery reste lié à son empreinte, à sa livraison et à son <code>answer_id</code> ; une valeur ne migre jamais vers un autre set.</p><p>Sur cette variante, je peux prouver le routage vers l’activité et la redirection construite. La consigne mentionne un PendingIntent mutable, mais je ne vois pas sa création ni son drapeau dans les instructions smali affichées.</p></div><div class="boite i"><details><summary>CHEATSHEET · commandes, arguments et sorties de référence</summary><p><code>sha256sum</code> empreinte le fichier complet. <code>unzip -t</code> teste l’intégrité des entrées ZIP ; un résultat OK ne prouve pas que le manifest ou le code sont sûrs.</p><pre class="language-bash terminal">m@vi:$ sha256sum single/pending_intent_relay.apk
+162473efc2528e0f9bfab83733925b73982238e2af89e86b614ed27e91b557e3  single/pending_intent_relay.apk
+m@vi:$ unzip -t single/pending_intent_relay.apk
+Archive:  single/pending_intent_relay.apk
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of single/pending_intent_relay.apk.</pre><p><code>aapt2 dump badging</code> lit les métadonnées Android compilées ; <code>grep -E</code> ne garde ici que le paquet et l’activité de lancement. Ce contrôle confirme quelle variante je lis, il ne révèle pas son answer.</p><pre class="language-bash terminal">m@vi:$ aapt2 dump badging single/pending_intent_relay.apk | grep -E "package:|application-label|launchable-activity"
+package: name='com.huntress.mobile.d04.v0c53cc9c9f40' versionCode='4' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'
+launchable-activity: name='com.huntress.mobile.d04.v0c53cc9c9f40.MainActivity'  label='' icon=''</pre><p><code>unzip -p</code> écrit le membre choisi sur stdout sans extraire l’APK ; <code>jq .</code> rend le JSON lisible. Le chemin après le nom du ZIP est le chemin interne de l’asset.</p><pre class="language-bash terminal">m@vi:$ unzip -p single/pending_intent_relay.apk assets/huntress_puzzle.json | jq .
+{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 4,
+  "codec": "xor",
+  "data": "XFNOMCstXCxeXCVYJSQkKiUpKy8=",
+  "key": 29
+}</pre><p><code>analyser_apk_day04.py</code> prend d’abord un libellé, puis le chemin de l’APK. Il calcule l’empreinte, décode Base64 en mode strict, applique la clé à chaque octet par XOR et affiche les octets intermédiaires. Son garde final actuel vérifie le préfixe <code>ANS-</code> et la longueur de 20 octets ; il ne valide pas à lui seul que les 16 caractères suivants sont des hexadécimaux majuscules. Je garde cette limite en tête et m’appuie sur le contrat et le verdict archivé pour fermer la réponse.</p><pre class="language-bash terminal">m@vi:$ python3 analyser_apk_day04.py Mastery-set3 current_mastery/set3.apk
+[Mastery-set3]
+APK            : set3.apk
+SHA-256        : c1a160b669c05bb35c43312eb4e37e25b984945a96d5ad0377d2c38a36b1e5fe
+Puzzle         : schema=huntress.mobile.puzzle.v1 day=4 codec=xor key=215
+data Base64    : lpmE+ueV5uHv7u+S5pXi4ZTu5uA=
+apres Base64   : 20 octets · 969984fae795e6e1efeeef92e695e2e194eee6e0
+apres XOR      : 20 octets · ANS-0B16898E1B56C917</pre><ul><li><b>Flux Android :</b> manifeste → <code>getStringExtra</code> → <code>getData</code> / <code>getQueryParameter</code> → nullité → <code>Uri.encode</code> → <code>WebView.loadUrl</code>.</li><li><b>Pièges :</b> si une Uri existe, ses paramètres écrasent les extras ; un test null ne valide ni syntaxe ni confiance ; <code>Uri.encode</code> protège la syntaxe, pas l’origine.</li><li><b>Transformation :</b> pour chaque octet <code>Pᵢ = Cᵢ XOR clé</code> ; Base64 est un encodage, et XOR avec un octet répété n’est pas un chiffrement robuste.</li><li><b>Association :</b> répondre au champ <code>answer_id</code> du contrat avec la valeur du seul APK lié à ce cas ou à ce set.</li></ul></details></div></div>

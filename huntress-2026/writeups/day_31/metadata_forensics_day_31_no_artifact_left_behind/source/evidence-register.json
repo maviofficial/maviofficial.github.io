@@ -1,0 +1,122 @@
+{
+  "day": 31,
+  "display_mode": "single_solve",
+  "value_counts": {
+    "single_solve": 1
+  },
+  "contracts": {
+    "single_solve": {
+      "contract": "present",
+      "questions": 1,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "metadata-day-31-evidence.zip · 6380 octets · SHA-256 f4e0bad791b6d8cfa26cbafda84ac4e391f5d75cdd221826cccd231b0a588b0a",
+      "verdict_at_archiving": null,
+      "submits": []
+    },
+    "time_trial": {
+      "contract": "present",
+      "questions": 36,
+      "sets": [],
+      "deadline": "aucune échéance archivée",
+      "artifact": "01_evidence.zip · 679821 octets · SHA-256 5983df57882278a58462dd4ae283abd543be93843dea024b221ddf4be5122522",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "CORRECT",
+          "answer_count": 36
+        }
+      ]
+    },
+    "mastery": {
+      "contract": "present",
+      "questions": 540,
+      "sets": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "deadline": "aucune échéance archivée",
+      "artifact": "01_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 02_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 03_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 04_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 05_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 06_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 07_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 08_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 09_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 10_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 11_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 12_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 13_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 14_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d; 15_metadata-forensics-day-31-no-artifact-left-behind-mastery.zip · 10265712 octets · SHA-256 c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d",
+      "verdict_at_archiving": "solved",
+      "submits": [
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "accepted",
+          "answer_count": 36
+        },
+        {
+          "result": "CORRECT",
+          "answer_count": 36
+        }
+      ]
+    }
+  },
+  "selected": "metadata-day-31-evidence.zip",
+  "selected_sha256": "f4e0bad791b6d8cfa26cbafda84ac4e391f5d75cdd221826cccd231b0a588b0a",
+  "poc_sha256": "81cfa77b17f1a3b179c72c89b7454ee2539cdb0cdc579adbec160c1f7124e296",
+  "poc_error": null
+}

@@ -1,0 +1,47 @@
+{
+  "challenge": "metadata-forensics-day-05-chunk-norris",
+  "artifacts": [
+    {
+      "name": "metadata-day-05-evidence.zip",
+      "purpose": "Single → panel-001.png",
+      "sha256": "229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3"
+    },
+    {
+      "name": "panel-001.png",
+      "purpose": "membre PNG Single",
+      "sha256": "3f122dcee2b4299ed8a5438ba81ad2cb263e111035ce2bae8379ea1db5bdabff"
+    }
+  ],
+  "modes": [
+    {
+      "label": "single_solve",
+      "contract": "1 question",
+      "artifact": "metadata-day-05-evidence.zip · 367 octets · SHA-256 229ca591…760f3",
+      "coverage": "1/1",
+      "verdict": "CORRECT"
+    },
+    {
+      "label": "time_trial",
+      "contract": "1 question par livraison",
+      "deadline": "archivée dans la session",
+      "artifact": "panel-002 puis panel-005 · membre final documenté",
+      "coverage": "1/1 final",
+      "verdict": "CORRECT après RETRY"
+    },
+    {
+      "label": "mastery",
+      "contract": "2 questions · 2 sets",
+      "deadline": "archivée dans la session",
+      "artifact": "panel-006 / panel-007 · membres finaux documentés",
+      "coverage": "2/2 final",
+      "verdict": "ACCEPTED puis CORRECT après RETRY"
+    }
+  ],
+  "validation": {
+    "single": "1/1",
+    "timeTrial": "1/1 final",
+    "mastery": "2/2 final",
+    "serverVerdict": "CORRECT / ACCEPTED puis CORRECT"
+  },
+  "evidenceGaps": []
+}

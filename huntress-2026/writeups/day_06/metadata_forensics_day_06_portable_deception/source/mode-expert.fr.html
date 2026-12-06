@@ -1,0 +1,64 @@
+<div class="public"><b>[2] EXPERT</b> · header PDF, structure de fin et provenance des livraisons.</div><div class="chiffres"><div><b>FORMAT</b><span>PDF</span></div><div><b>MEMBRES</b><span>001 → 007</span></div><div><b>FIELD</b><span>header_version</span></div><div><b>MODES</b><span>1 · 1 · 2</span></div></div><h3>Contrat et correspondance</h3><div class="tbl"><table><thead><tr><th>Mode</th><th>Membre demandé</th><th>answer_id</th><th>Format</th></tr></thead><tbody><tr><td>Single Solve</td><td>document-001.pdf</td><td>d06-pdf-001-pdf-header-version</td><td>exact_text</td></tr><tr><td>Time Trial initial</td><td>document-002.pdf</td><td>d06-pdf-002-pdf-header-version</td><td>exact_text</td></tr><tr><td>Time Trial après RETRY</td><td>document-005.pdf</td><td>d06-pdf-005-pdf-header-version</td><td>exact_text</td></tr><tr><td>Mastery set 1 final</td><td>document-006.pdf</td><td>set1.d06-pdf-006-pdf-header-version</td><td>exact_text</td></tr><tr><td>Mastery set 2 final</td><td>document-007.pdf</td><td>set2.d06-pdf-007-pdf-header-version</td><td>exact_text</td></tr></tbody></table></div><h3>Lecture structurelle</h3><div class="tbl"><table><thead><tr><th>Contrôle</th><th>Preuve</th><th>Rôle</th></tr></thead><tbody><tr><td>Signature</td><td>%PDF-x.y dans les 1 024 premiers octets</td><td>valeur de pdf.header_version</td></tr><tr><td>Binaire</td><td>% + e2 e3 cf d3</td><td>marqueur de contenu binaire</td></tr><tr><td>Catalogue</td><td>/Root 1 0 R, sans /Version</td><td>aucune déclaration concurrente sur ces membres</td></tr><tr><td>Fin</td><td>startxref 1316 + %%EOF</td><td>structure PDF cohérente</td></tr></tbody></table></div><h3>Parseur utilisé pendant les runs</h3><pre class="language-python">PDF_HEADER = re.compile(rb'%PDF-([0-9]+\.[0-9]+)\b')\nmatch = PDF_HEADER.search(data[:1024])\nrequire(match is not None, 'en-tête PDF absent')\nversion = match.group(1).decode('ascii')\nrequire(b'%%EOF' in data[-2048:], 'EOF PDF absent')\nanswer = version</pre><h3>Résultats</h3><div class="tbl"><table><thead><tr><th>Mode</th><th>Membre final</th><th>Valeur</th><th>Validation</th></tr></thead><tbody><tr><td>Single Solve</td><td>document-001.pdf</td><td>1.4</td><td>CORRECT · 2026-10-19 00:23:56 UTC</td></tr><tr><td>Time Trial</td><td>document-005.pdf</td><td>1.3</td><td>CORRECT après RETRY · 00:25:21 UTC</td></tr><tr><td>Mastery set 1</td><td>document-006.pdf</td><td>1.4</td><td>ACCEPTED puis CORRECT après RETRY</td></tr><tr><td>Mastery set 2</td><td>document-007.pdf</td><td>1.5</td><td>ACCEPTED puis CORRECT après RETRY</td></tr></tbody></table></div><details class="script"><summary>PoC utilisé pendant les soumissions</summary><pre class="language-python">"""Huntress Day 06 — Portable Deception, Single Solve et Time Trial.
+
+Lit uniquement les octets attribues par GM.py, sans extraction ni reseau.
+Les reponses sont indexees par les answer_ids officiels de START/RETRY.
+GM.py conserve exclusivement START, RETRY, SUBMIT, jetons et verdicts.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import re
+import stat
+import struct
+import zipfile
+import zlib
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-06-portable-deception"
+SUPPORTED_MODES = {"single_solve", "time_trial"}
+NEEDS_ARTIFACT = True
+POC_VERSION = "portable-deception-2026-10-19-v1"
+
+MAX_ARTIFACT = 32 * 1024 * 1024
+MAX_MEMBER = 16 * 1024 * 1024
+MAX_TOTAL = 64 * 1024 * 1024
+MAX_ENTRIES = 256
+MAX_DEPTH = 4
+PDF_HEADER = re.compile(rb"%PDF-([0-9]+\.[0-9]+)\b")
+PDF_OBJECT = re.compile(rb"(</pre><pre class="language-python">"""Portable Deception — Mastery : reutilise l'analyseur PDF de poc.py.
+
+Aucun HTTP ni token ici : GM.py conserve START, RETRY, SUBMIT et verdicts.
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-06-portable-deception/mastery"
+SUPPORTED_MODES = {"mastery"}
+NEEDS_ARTIFACT = True
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    if not isinstance(context, dict) or context.get("challenge_id") != CHALLENGE_ID:
+        raise ValueError("Mastery : challenge_id invalide")
+    if (context.get("challenge") or {}).get("mode") != "mastery":
+        raise ValueError("Mastery : mode invalide")
+    source = Path(__file__).with_name("poc.py")
+    if not source.is_file():
+        raise FileNotFoundError("Placer poc.py dans le meme dossier que poc_mastery.py")
+    name = "huntress_portable_deception_shared_pdf"
+    module = sys.modules.get(name)
+    if module is None or Path(module.__file__).resolve() != source.resolve():
+        spec = importlib.util.spec_from_file_location(name, source)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Chargement de poc.py impossible")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return module._solve(context, modes=SUPPORTED_MODES)</pre></details>
