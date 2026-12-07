@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Um pouco baseado · Caçadora CTF Dia 01</title><meta name="description" content="Redação Um pouco baseada em mavi, Huntress CTF 2026 dia 01."><meta name="author" content="mavi"><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head><body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Registro de inicialização"><span class="ligne" style="animation-delay:0.10s">[0,000000] vi-loader 2026.11 · aquecimento selecionado</span>
+<span class="ligne" style="animation-delay:0.35s">[0.004211] blob.txt: 148 bytes · ASCII</span>
+<span class="ligne" style="animation-delay:0.60s">[0.009872] espaços internos ignorados · Base64 válido</span>
+<span class="ligne" style="animation-delay:0.85s">[0,010003] texto decodificado: 109 caracteres</span>
+<span class="ligne" style="animation-delay:1.10s">[0.412900] extrato de lesma · arrojado-tenda-mosaico-17</span></pre><pre class="banniere ascii-compact" aria-label="A LITTLE BASED"> ███        █     █████ █████ █████ █     █████       ████   ███   ████ █████ ████
+█   █       █       █     █     █   █     █           █   █ █   █ █     █     █   █
+█████ █████ █       █     █     █   █     ████  █████ ████  █████  ███  ████  █   █
+█   █       █       █     █     █   █     █           █   █ █   █     █ █     █   █
+█   █       █████ █████   █     █   █████ █████       ████  █   █ ████  █████ ████</pre><p class="sous">Caçadora CTF 2026 · dia 01 · aquecimentos. Dia 01 · aquecimento. Um blob Base64, uma instrução final e uma primeira estrutura GM.<span class="curseur" aria-hidden="true"></span></p><p class="signe">redação de <b>mavi</b> · máquina <b>m@vi</b></p></div></header><nav class="menu" aria-label="Público"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">a-little-based</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> ESPECIALISTA</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MINHAS NOTAS</button></div></nav><main><section class="mode on" data-mode="notes" id="notes">
+<div class="public"><b>[1] MINHAS NOTAS</b> · resolução, bloqueios, verificações e resultados.</div><div class="personal-notes-sequence detailed-notes"><p class="personal-note-intro">A Little Based é o primeiro verdadeiro artefato local. A declaração diz "sessenta e quatro", então penso imediatamente em Base64, mas não estou decodificando uma string copiada manualmente: estou baixando o artefato atribuído e trabalhando em seus bytes.</p><article class="etape"><div class="tt"><b>01.</b><span>Baixe e identifique o arquivo</span></div><div class="cp"><p>Nas minhas primeiras anotações, usei <code>wget</code> com a URL fornecida pelo Game Master. A opção <code>-O a_little_based.txt</code> forçar nome de saída; <code>-k</code> reescreve quaisquer links, mas não modifica o conteúdo útil aqui.</p><pre>wget -O a_little_based.txt &lt;URL attribuée par le GM&gt;
+file a_little_based.txt
+cat a_little_based.txt</pre><p><code>file</code> me diz que o arquivo tem 148 bytes de texto ASCII sem terminação de linha. O <code>cat</code> mostra uma string longa com um espaço no meio: esse espaço faz parte do layout do blob, não do alfabeto Base64.</p></div></article><article class="etape"><div class="tt"><b>02.</b><span>Testando a hipótese Base64</span></div><div class="cp"><p>Passo pela decodificação clássica para confirmar minha hipótese:</p><pre>cat a_little_based.txt | base64 -d</pre><p>A ferramenta ignora os espaços permitidos pelo Base64 e retorna um texto legível. A primeira parte (“Bom trabalho ao decodificar este aquecimento!”) confirma que estou no caminho certo; a última linha é a afirmação real, aquela que deve ser mantida inteiramente.</p><pre>Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: dashing-tent-mosaic-17</pre></div></article><article class="etape"><div class="tt"><b>03.</b><span>Transforme testes manuais em PoC</span></div><div class="cp"><p>O teste de terminal é usado para entender, mas para o contra-relógio e o domínio quero evitar repetir a manipulação manualmente. O PoC lê o artefato atual, calcula seu SHA-256, remove espaços com uma expressão regular, verifica Base64 com <code>validate=True</code>, decodifica para UTF-8 e pega a última linha não vazia.</p><pre>blob = re.sub(rb"\s+", b"", content)
+message = base64.b64decode(blob, validate=True).decode("utf-8")
+answer = ANSWER_SLUG.search(lines[-1]).group(1)</pre><p>O slug não é codificado no script: ele é extraído do arquivo realmente entregue. Isto é importante para o Mastery, porque cada <code>answer_id</code> deve permanecer associado ao seu próprio blob e a ordem dos arquivos nunca deve ser assumida.</p></div></article><article class="etape"><div class="tt"><b>04.</b><span>Compreendendo os três modos</span></div><div class="cp"><p>Single Solve serve como meu laboratório. No Time Trial, o mesmo raciocínio é automatizado no cronômetro. No Mastery, o servidor pode entregar vários arquivos e depois aceitar um único arquivo antes de solicitar outro: o PoC deve, portanto, processar cada entrega e retornar a resposta sob o identificador anunciado, e não simplesmente enviar uma lista na ordem recebida.</p></div></article><div class="boite"><span class="t">Para lembrar</span><p>O desafio parece ser “decodificar Base64”, mas o verdadeiro trabalho é preservar os bytes, ler a instrução final e integrar esse controle ao framework GM sem perder a associação entre artefato, modo e <code>answer_id</code>.</p></div></div>
+</section><section class="mode" data-mode="expert" id="expert"><div class="public"><b>[1] ESPECIALISTA</b> · o nome do desafio dá a pista: sessenta e quatro significa Base64, mas a resposta deve vir dos bytes atribuídos.</div><div class="chiffres"><div><b>148</b><span>bytes lidos</span></div><div><b>108</b><span>personagens após a limpeza</span></div><div><b>109</b><span>caracteres decodificados</span></div><div><b>1</b><span>lesma para enviar</span></div></div><div class="boite "><span class="t">[+] RESPOSTA</span><p>O último texto decodificado pede para enviar: <span class="flag">dashing-tent-mosaic-17</span></p><p>SHA-256 do artefato local: <code>18a470c3708678d69c1fb0a39e6b94b875b07e323f5f104c1662179c2f9632fa</code></p></div><h3>Decodificação verificada</h3><div class="win"><div class="barre"><b>blob.txt → Base64 → UTF-8</b><span>prova local · sem execução</span></div><pre>TmljZSB3b3JrIGRlY29kaW5nIHRoaXMg d2FybXVwISBUbyBzb2x2ZSwgc3VibWl0IHRoaXMgZXhhY3QgYW5zd2VyIHRvIHRoZSBHYW1lIE1hc3RlcjogdGFzaGluZy10ZW50LW1vc2FpYy0xNw==
+
+Nice work decoding this warmup! To solve, submit this exact answer to the Game Master: dashing-tent-mosaic-17</pre></div><p>O PoC remove apenas os espaços em branco, valida Base64, decodifica para UTF-8 e, em seguida, extrai o slug da última linha não em branco. Esta última verificação evita levar um barbante decorativo para a resposta.</p><div class="boite w"><span class="t">[!] MAESTRIA</span><p>O modo Mastery fornece três blobs e pode responder <code>accepted</code> após submissão parcial. Você tem que manter o mapeamento <code>answer_id → livraison</code> e processe os arquivos um por um, nunca em uma ordem presumida.</p></div></section><footer>Caçadora CTF 2026 · Dia 01 · Um pouco de base · fonte local mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===id)));modes.forEach(m=>m.classList.toggle('on',m.dataset.mode===id));history.replaceState(null,'','#'+id)}buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script>
+
+</main></body></html>

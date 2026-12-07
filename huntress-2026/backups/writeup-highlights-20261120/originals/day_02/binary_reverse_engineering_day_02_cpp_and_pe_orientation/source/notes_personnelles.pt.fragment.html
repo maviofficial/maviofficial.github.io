@@ -1,4 +1,0 @@
-<div lang="pt"><h2>A reter</h2><p>Identificar por magic bytes e depois ler headers, secções e símbolos. Submeter o símbolo mangled bruto, não o demangled. Escolher o vtable da classe que possui <code>score</code>, não o primeiro RTTI. Decodificar <code>HCFG</code> e confirmar o CRC correto. Nunca executar.</p><h2>CHEATSHEET</h2><p>ZIP → magic bytes → ELF/PE → secções → símbolos → HCFG → respostas. Em PE, verificar também COFF e imports.</p><pre>Get-FileHash .\evidence.zip -Algorithm SHA256
-readelf -h sample.elf
-readelf -S sample.elf
-readelf -s sample.elf | grep -E 'score|ZTV|ZTI'</pre></div>

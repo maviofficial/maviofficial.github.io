@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Read the Rules · Huntress CTF Day 01</title><meta name="description" content="Write-up Read the Rules par mavi, Huntress CTF 2026 jour 01."><meta name="author" content="mavi"><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head><body><nav class="writeup-language-switch" aria-label="Langue · Language · Idioma"><span>Français</span><a href="index.html" aria-current="page">FR</a><a href="index.en.html">EN</a><a href="index.pt.html">PT</a></nav><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Journal de démarrage"><span class="ligne" style="animation-delay:0.10s">[    0.000000] vi-loader 2026.11 · lecture passive du site des règles</span>
+<span class="ligne" style="animation-delay:0.35s">[    0.004211] GET https://ctf.huntress.com/rules · HTML capturé</span>
+<span class="ligne" style="animation-delay:0.60s">[    0.009872] recherche : commentaires HTML et texte non rendu</span>
+<span class="ligne" style="animation-delay:0.85s">[    0.010003] aucune interaction ni exécution de JavaScript local</span>
+<span class="ligne" style="animation-delay:1.10s">[    0.610044] flag trouvé dans le DOM · validation terminée</span></pre><pre class="banniere ascii-compact" aria-label="READ THE RULES">████  █████  ███  ████        █████ █   █ █████       ████  █   █ █     █████  ████
+█   █ █     █   █ █   █         █   █   █ █           █   █ █   █ █     █     █
+████  ████  █████ █   █ █████   █   █████ ████  █████ ████  █   █ █     ████   ███
+█  █  █     █   █ █   █         █   █   █ █           █  █  █   █ █     █         █
+█   █ █████ █   █ ████          █   █   █ █████       █   █  ███  █████ █████ ████</pre><p class="sous">Huntress CTF 2026 · jour 01 · orientation. Jour 01 · web/HTML. Le flag est invisible dans le rendu mais présent dans le document.<span class="curseur" aria-hidden="true"></span></p><p class="signe">writeup par <b>mavi</b> · machine <b>m@vi</b></p></div></header><nav class="menu" aria-label="Public"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">read-the-rules</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> EXPERT</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MES NOTES</button></div></nav><main><section class="mode on" data-mode="notes" id="notes">
+<div class="public"><b>[1] MES NOTES</b> · résolution, blocages, vérifications et résultat.</div><div class="personal-notes-sequence detailed-notes"><p class="personal-note-intro">Je suis d’abord parti sur le réflexe le plus simple : récupérer la page avec <code>curl</code> et chercher le flag dans le fichier reçu. La réponse arrive bien, mais elle ne contient rien d’exploitable. Au début, on pourrait croire que le challenge est cassé ou que le flag est ailleurs. En réalité, c’est justement le piège de cette année : la page est une application Next.js et le document utile est construit après le chargement par JavaScript. Je dois donc distinguer ce que le serveur m’envoie de ce que le navigateur fabrique ensuite.</p><article class="etape"><div class="tt"><b>01.</b><span>Je fixe d’abord la réponse HTTP brute</span></div><div class="cp"><p>Je commence par enregistrer exactement la réponse du serveur, sans navigateur et sans interprétation :</p><pre>curl -L https://ctf.huntress.com/rules -o rules_source.html
+wc -c rules_source.html
+grep -nE '&lt;!--|flag\{' rules_source.html</pre><p><code>-L</code> suit les redirections éventuelles, <code>-o</code> écrit les octets reçus dans <code>rules_source.html</code>, <code>wc -c</code> compte la taille réelle du fichier et <code>grep -nE</code> cherche à la fois les commentaires HTML et le motif d’un flag hexadécimal, en affichant le numéro de ligne.</p><p>Le fichier fait 8&nbsp;584 octets. Je ne trouve ni commentaire exploitable ni <code>flag{...}</code>. Ce résultat négatif est déjà une preuve : <code>curl</code> a bien récupéré la réponse HTTP, mais il n’exécute pas les scripts qui complètent la page. Je conserve ce fichier, parce qu’il me sert de référence pour comparer la suite.</p></div></article><article class="etape"><div class="tt"><b>02.</b><span>Je compare la réponse brute avec ce que voit le navigateur</span></div><div class="cp"><p>La page qui s’affiche dans un navigateur peut donner l’impression que tout se trouve déjà dans le HTML. Ce n’est pas forcément vrai. Une application Next.js peut envoyer une coque, des scripts et des données initiales, puis hydrater ou compléter le DOM après le chargement.</p><p>Je ne dois donc pas conclure « il n’y a pas de flag » uniquement parce que <code>grep</code> ne trouve rien dans <code>rules_source.html</code>. La bonne question devient : quel document le navigateur possède-t-il après l’exécution du JavaScript&nbsp;?</p></div></article><article class="etape"><div class="tt"><b>03.</b><span>Je laisse Chromium construire le DOM final</span></div><div class="cp"><p>Je passe alors à un navigateur headless pour obtenir le DOM final :</p><pre>chromium --headless --disable-gpu --disable-dev-shm-usage --disable-extensions --no-first-run --virtual-time-budget=3000 --dump-dom https://ctf.huntress.com/rules &gt; rules_dom.html</pre><p><code>--headless</code> lance Chromium sans fenêtre, <code>--disable-gpu</code> évite une dépendance graphique inutile, <code>--disable-dev-shm-usage</code> limite les problèmes de mémoire partagée dans la VM, <code>--disable-extensions</code> et <code>--no-first-run</code> réduisent le bruit du profil navigateur, <code>--virtual-time-budget=3000</code> laisse le JavaScript terminer son travail et <code>--dump-dom</code> imprime le document construit plutôt que la simple réponse HTTP.</p><p>Dans le PoC automatisé, ce passage est un plan B : je tente d’abord le HTML brut, puis je crée un profil Chromium temporaire, je limite le processus à seize secondes et je n’ajoute <code>--no-sandbox</code> que lorsque l’exécution se fait en root. Cela évite de transformer un navigateur bloqué en fausse réponse.</p></div></article><article class="etape"><div class="tt"><b>04.</b><span>Je cherche uniquement un flag unique et vérifiable</span></div><div class="cp"><p>Le script ne prend pas la première chaîne qui ressemble à un flag. Il décode d’abord les entités HTML, extrait les commentaires avec une expression régulière, puis donne la priorité aux commentaires s’ils contiennent un candidat. Le motif accepté est strict : <code>flag{[0-9a-f]{32}}</code>.</p><pre>matches = find_candidates(page)
+# un seul candidat : je peux continuer
+# plusieurs candidats : arrêt sans choisir au hasard</pre><p>Le résultat est enregistré dans un artefact local différent selon l’étape : <code>rules_source.html</code> pour la réponse brute et <code>rules_dom.html</code> pour le DOM Chromium. Si plusieurs flags distincts apparaissent, le PoC s’arrête. Si aucun n’est trouvé, il ne fabrique rien et ne demande pas au Game Master de valider une intuition.</p></div></article><article class="etape"><div class="tt"><b>05.</b><span>Je retrouve le commentaire dans le DOM final</span></div><div class="cp"><p>Cette fois, la recherche aboutit : le flag se trouve dans un commentaire HTML du DOM final. Il n’est pas visible dans le rendu de la page, mais il fait bien partie du document que Chromium a construit. Je garde la valeur exactement, avec ses accolades et ses 32 caractères hexadécimaux :</p><pre>flag{bf61aced6e7f9335385a70f33b20d188}</pre><p>Je ne transforme pas la chaîne, je ne la recopie pas depuis le nom du challenge et je ne prends pas une valeur trouvée dans un ancien fichier. La preuve est le commentaire du DOM généré, associé à la capture <code>rules_dom.html</code>.</p></div></article><article class="etape"><div class="tt"><b>06.</b><span>Je sépare le PoC de la soumission</span></div><div class="cp"><p>Le PoC reçoit le contexte de la tentative et vérifie qu’il n’y a qu’un seul <code>answer_id</code>. Il retourne uniquement la réponse extraite ou <code>None</code>. Il ne contient ni token, ni <code>input()</code>, ni appel direct de soumission : c’est le Game Master qui reprend la valeur et l’envoie sous l’identifiant exact.</p><p>Cette séparation me protège contre les faux positifs. Une erreur réseau, un Chromium absent, un timeout ou plusieurs candidats doivent provoquer un arrêt propre, pas une réponse inventée. Le challenge m’a donc appris à traiter une page web comme un artefact en deux versions : les octets reçus et le DOM final.</p></div></article><div class="boite"><span class="t">Ce que je retiens pour la suite</span><p>Je garde toujours les trois niveaux séparés : la réponse brute de <code>curl</code>, le JavaScript qui complète la page et le DOM final inspecté par le navigateur. Ici, <code>curl</code> ne m’a pas donné le flag parce qu’il faisait exactement ce qu’on lui demandait : télécharger le HTML sans exécuter l’application. Le flag apparaît seulement après la deuxième étape, et la validation n’a de sens que si le candidat vient du document réellement construit.</p></div></div>
+<section class="mode" data-mode="expert" id="expert"><div class="public"><b>[1] EXPERT</b> · le point technique n’est pas le rendu visuel : il faut distinguer la réponse HTTP initiale, les ressources same-origin et le DOM construit par JavaScript.</div>
+<div class="chiffres"><div><b>1</b><span>défi Single Solve</span></div><div><b>2</b><span>états HTML à comparer</span></div><div><b>0</b><span>artefact attribué</span></div><div><b>1</b><span>candidat retenu</span></div></div>
+<div class="boite"><span class="t">[+] CONTRAT DU DÉFI</span><p><code>read-the-rules</code> appartient à la lane <code>welcome</code> et fonctionne en <code>single_solve</code>. La consigne demande de lire <code>https://ctf.huntress.com/rules</code>, de retrouver le flag invisible dans la page HTML et de soumettre sa valeur exacte. Le défi ne fournit pas de fichier à télécharger : la page et le DOM final sont les données à analyser.</p><p>La consigne prévoit la validation via le Game Master ou dans la leçon CourseStack. Le PoC local ne contient ni token ni soumission : il extrait la valeur, puis la couche de validation l’envoie avec l’identifiant réellement fourni par la tentative. Je ne fabrique donc pas d’<code>answer_id</code> absent du contrat observé.</p></div>
+<h3>1. Fixer la réponse HTTP initiale</h3><p>Je commence par conserver les octets reçus, avant de raisonner sur ce que le navigateur affiche. La capture locale <code>rules_source.html</code> fait <code>8&nbsp;584</code> octets et son SHA-256 est <code>F8898524A914B81D29B4C719FA022A4694A82AEF963AEA314298F66C73CB1333</code>. Elle ne contient ni commentaire HTML ni chaîne correspondant au motif du flag.</p>
+<div class="win"><div class="barre"><b>rules_source.html</b><span>sortie capturée · réponse brute</span></div><pre>$ wc -c rules_source.html
+8584 rules_source.html
+$ grep -nE '&lt;!--|flag\{' rules_source.html
+$ python -c "import re; from pathlib import Path; t=Path('rules_source.html').read_text(); print(re.findall(r'flag\{[0-9a-f]{32}\}', t))"
+[]</pre></div>
+<p>Le résultat vide ne prouve pas que le défi n’a pas de flag. Il prouve seulement que cette représentation est la réponse HTTP initiale. <code>curl</code>, <code>requests</code> et la lecture du fichier n’exécutent pas l’application Next.js qui complète ensuite le document.</p>
+<h3>2. Comprendre la différence entre source et DOM</h3><p>Le navigateur possède donc deux états utiles. Le premier est le HTML téléchargé. Le second est le DOM après l’exécution des scripts. La capture DOM obtenue pendant la résolution montre que la valeur <code>flag{bf61aced6e7f9335385a70f33b20d188}</code> n’était pas dans le premier état, mais apparaissait dans un commentaire du DOM final. Elle reste invisible dans le texte rendu : rechercher uniquement ce que l’œil voit est une mauvaise abstraction.</p>
+<div class="duo"><div class="boite"><span class="t">HTML INITIAL</span><p><code>rules_source.html</code> · 8&nbsp;584 octets · aucun flag · aucun commentaire exploitable.</p></div><div class="boite"><span class="t">DOM FINAL</span><p>Document construit par Chromium · commentaire HTML contenant un candidat unique : <code>flag{bf61aced6e7f9335385a70f33b20d188}</code>.</p></div></div>
+<h3>3. Reproduire l’étape navigateur</h3><p>Le navigateur headless n’est pas utilisé pour cliquer ou modifier la page. Il sert à produire une seconde capture textuelle du document après chargement :</p>
+<div class="win"><div class="barre"><b>DOM construit</b><span>preuve locale · lecture passive</span></div><pre>chromium --headless --disable-gpu --disable-dev-shm-usage --disable-extensions --no-first-run --virtual-time-budget=3000 --dump-dom https://ctf.huntress.com/rules &gt; rules_dom.html
+[Read the Rules] Aucun flag dans HTML brut.
+[PoC] Read the Rules : flag extrait du vrai DOM
+flag{bf61aced6e7f9335385a70f33b20d188}</pre></div>
+<p><code>--dump-dom</code> récupère le document construit, pas seulement la réponse réseau. Le PoC utilise cette étape en repli : il tente d’abord le HTML brut, inspecte ensuite les scripts explicitement référencés et same-origin, puis ne lance Chromium que si aucun candidat fiable n’a été trouvé.</p>
+<h3>4. Pourquoi le motif est strict</h3><p>Le solveur ne prend pas la première chaîne qui ressemble vaguement à un flag. Il décode les entités HTML, extrait d’abord les commentaires avec <code>&lt;!-- ... --&gt;</code> et applique <code>flag\{[0-9a-f]{32}\}</code>. La priorité aux commentaires évite de confondre un exemple affiché dans le texte, une donnée de script et le commentaire qui porte réellement la réponse.</p>
+<div class="win"><div class="barre"><b>find_candidates(page)</b><span>règle de décision</span></div><pre>decoded = html.unescape(page)
+comments = "\n".join(COMMENT_PATTERN.findall(decoded))
+source = comments if FLAG_PATTERN.search(comments) else decoded
+return list(dict.fromkeys(FLAG_PATTERN.findall(source)))
+
+DOM final → ['flag{bf61aced6e7f9335385a70f33b20d188}']</pre></div>
+<p>La déduplication conserve un seul exemplaire. Si plusieurs valeurs distinctes apparaissent, le PoC retourne une ambiguïté et refuse de soumettre. S’il n’y a aucun candidat, il retourne <code>None</code>. Ces deux arrêts sont importants : une réponse automatique n’a de valeur que si sa provenance est certaine.</p>
+<h3>5. Ce que fait réellement le PoC</h3><ol><li>Il vérifie que la tentative expose exactement un identifiant de réponse.</li><li>Il enregistre la réponse brute dans <code>rules_source.html</code>.</li><li>Il cherche d’abord le flag dans les commentaires et le texte reçus.</li><li>Il inspecte seulement les scripts same-origin bornés par le HTML.</li><li>Il utilise Chromium en plan B, avec un profil temporaire, un budget court et un arrêt propre en cas de timeout.</li><li>Il retourne la chaîne extraite ; il ne mélange pas extraction et soumission.</li></ol>
+<div class="boite"><span class="t">[+] VALIDATION</span><p>La valeur retenue est <span class="flag">flag{bf61aced6e7f9335385a70f33b20d188}</span>. La soumission du challenge a renvoyé <code>CORRECT</code>. La fiche ne transforme pas ce verdict en points supplémentaires : le score CourseStack reste la source officielle.</p></div>
+<h3>Single Solve, Time Trial et Mastery</h3><p>Pour ce challenge, le catalogue local annonce uniquement <code>single_solve</code> et désactive l’exécution chronométrée. Il n’y a donc pas de variante Time Trial ou Mastery à résoudre ici. La difficulté réelle est la distinction entre source initiale et DOM final ; le correctif utile est le repli navigateur et l’arrêt sur ambiguïté, pas une nouvelle architecture de challenge.</p>
+<div class="boite w"><span class="t">[!] PIÈGES À RETENIR</span><p><code>grep</code> vide ne signifie pas « flag absent » ; <code>view-source</code> et DOM inspecté ne sont pas toujours identiques ; une regex correcte ne peut rien trouver dans une réponse qui ne contient pas la donnée ; et un PoC qui extrait une valeur ne doit pas inventer la clé de soumission. Ici, la chaîne de raisonnement complète est : réponse brute vide → DOM construit → commentaire unique → extraction stricte → validation séparée.</p></div></section><footer>Huntress CTF 2026 · Day 01 · Read the Rules · source locale mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===id)));modes.forEach(m=>m.classList.toggle('on',m.dataset.mode===id));history.replaceState(null,'','#'+id)}buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script>
+
+</section></main></body></html>

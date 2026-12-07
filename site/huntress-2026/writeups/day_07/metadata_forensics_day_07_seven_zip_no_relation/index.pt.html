@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="pt"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="análise forense de metadados · prova de byte · Artigo de Mavi para Huntress CTF 2026">
+  <title>análise forense de metadados · prova de byte · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav>
+  <header><pre class="boot" aria-label="Registro de inicialização"><span class="ligne">[ 0.000000] Vi-loader 2026.11 · DIA 07 · SETE-ZIP, SEM RELAÇÃO</span><span class="ligne">[0.004211] lane · metadados forenses · leitura ZIP entrelaçada</span><span class="ligne">[ 0.009872] contrato · recipiente → membro → EOCD → entradas totais</span><span class="ligne">[0.010003] Solução única → Contra-relógio → Maestria → validações reais</span></pre><pre class="banniere ascii-compact" aria-label="DAY 07">SEVEN ZIP // EOCD // PROVENANCE</pre><p class="sous">Huntress CTF 2026 · análise forense de metadados · prova de byte<span class="curseur" aria-hidden="true"></span></p><p class="signe">escrito por <b>mavi</b> · leitura estrutural · entregas separadas</p></header>
+  <main>
+    <div class="writeup-generated-meta">Redação completa · <code>day_07/metadata_forensics_day_07_seven_zip_no_relation</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Minhas anotações</h2><div class="public"><b>[1] MINHAS NOTAS</b> · leitura manual, saída especializada, bytes, PoC e validações dos três modos.</div><h3>00 · Estou saindo do contrato e do ZIP premiado</h3><article class="etape"><div class="tt">Corrigir a questão antes de contar</div><p>Seven-Zip, No Relationship me dá um arquivo externo e me pergunta o campo <code>zip.eocd_total_entries</code> um membro ZIP específico. Eu mantenho a cadeia completa: recipiente → membro solicitado → EOCD → entradas totais → resposta id.</p><div class="tbl"><table><thead><tr><th>Solução única</th><th>resposta_id</th><th>estado</th><th>formato esperado</th><th>resposta</th></tr></thead><tbody><tr><td>Solteiro</td><td><code>d07-zip-001-zip-eocd-total-entries</code></td><td>evidence-drop-001.zip</td><td>total decimal</td><td><code>2</code></td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th>Contra-relógio</th><th>resposta_id</th><th>estado</th><th>formato esperado</th><th>resposta</th></tr></thead><tbody><tr><td>INÍCIO</td><td><code>d07-zip-002-zip-eocd-total-entries</code></td><td>evidence-drop-002.zip</td><td>total decimal</td><td><code>3</code></td></tr><tr><td>TENTAR DE NOVO</td><td><code>d07-zip-005-zip-eocd-total-entries</code></td><td>evidence-drop-005.zip</td><td>total decimal</td><td><code>1</code></td></tr></tbody></table></div><div class="tbl"><table><thead><tr><th>Maestria</th><th>resposta_id</th><th>estado</th><th>formato esperado</th><th>resposta</th></tr></thead><tbody><tr><td>definir 1 INÍCIO</td><td><code>set1.d07-zip-003-zip-eocd-total-entries</code></td><td>evidence-drop-003.zip</td><td>total decimal</td><td><code>4</code></td></tr><tr><td>definir 2 INICIAR</td><td><code>set2.d07-zip-004-zip-eocd-total-entries</code></td><td>evidence-drop-004.zip</td><td>total decimal</td><td><code>5</code></td></tr><tr><td>definido 1 RETRY</td><td><code>set1.d07-zip-006-zip-eocd-total-entries</code></td><td>evidence-drop-006.zip</td><td>total decimal</td><td><code>2</code></td></tr><tr><td>definir 2 TENTAR DE NOVO</td><td><code>set2.d07-zip-007-zip-eocd-total-entries</code></td><td>evidence-drop-007.zip</td><td>total decimal</td><td><code>3</code></td></tr></tbody></table></div></article><h3>01 · Separo o recipiente do membro solicitado</h3><article class="etape"><div class="tt">O hash do recipiente não substitui o do ZIP visado</div><p>Eu começo congelando o single: 339 bytes, uma impressão externa, então um único membro chamado <code>evidence-drop-001.zip</code>. O nome do membro é o alvo do contrato; o ZIP externo serve apenas como um recipiente.</p><pre class="language-bash">$ file single/outer.zip</pre><p class="sortie-label"><b>EMBALAGEM EXTERIOR OBTENTADA</b></p><pre class="language-output">single/outer.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Jan 01 2026 00:00:00, uncompressed size 410, method=deflate</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ stat -c "%n %s bytes" single/outer.zip</pre><p class="sortie-label"><b>SAÍDA SUBSTÂNCIA · tamanho do recipiente</b></p><pre class="language-output">single/outer.zip 339 bytes</pre><p>`-this` impõe o formato de saída, `%` não mantém o nome e `%` dá o tamanho exato em bytes.</p><pre class="language-bash">$ sha256sum single/outer.zip</pre><p class="sortie-label"><b>EMBALAGEM EXTERIOR OBTENTADA · pegada do recipiente</b></p><pre class="language-output">160901875ab2ef41499ba2ded8511765a9ae82e00196c6956067836ed7649f2a  single/outer.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ unzip -Z1 single/outer.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · composição externa</b></p><pre class="language-output">evidence-drop-001.zip</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ unzip -p single/outer.zip evidence-drop-001.zip &gt; single/target.zip</pre><p class="sortie-label"><b>OUTRO OBTENTADO · Extração controlada</b></p><pre class="language-output"></pre><p>`-p` escreve os bytes do membro direcionados para a saída padrão, em seguida, o redirecionamento mantém esta cópia de trabalho.</p></article><h3>02 · O campo está na OCDE do membro</h3><article class="etape"><div class="tt">Leia a estrutura ZIP antes de ler o valor</div><p>O membro extraído é um ZIP de 410-byte. <code>7z l -slt</code> testar sua estrutura e expor as entradas, enquanto <code>unzip -Z1</code> controla apenas nomes. Estes dois comandos dizem onde os arquivos estão; eles ainda não dão o campo EOCD solicitado.</p><pre class="language-bash">$ file single/target.zip</pre><p class="sortie-label"><b>OBJECTO DO SUL · Identidade Única</b></p><pre class="language-output">single/target.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Oct 01 2026 09:00:00, uncompressed size 48, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ sha256sum single/target.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · impressão digital Single</b></p><pre class="language-output">0b1931469644f0c3169a269dda4f9068125d84a8de3fa7410cf459e690280971  single/target.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ 7z l -slt single/target.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OBSERVAÇÕES · Inventário Único</b></p><pre class="language-output">Path = single/target.zip
+Physical Size = 410
+Path = room-01/item-1.txt
+Folder = -
+Size = 48
+Path = room-02/item-1.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ unzip -Z1 single/target.zip</pre><p class="sortie-label"><b>MATÉRIA SUL · Nomes Únicos</b></p><pre class="language-output">room-01/item-1.txt
+room-02/item-1.txt</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ xxd -g 1 -s 0x184 -l 22 single/target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES</b></p><pre class="language-output">00000184: 50 4b 05 06 00 00 00 00 02 00 02 00 92 00 00 00  PK..............
+00000194: f2 00 00 00 00 00                                ......</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py single/target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES</b></p><pre class="language-output">file=target.zip
+eocd_offset=0x184
+signature=504b0506
+entries_on_disk=2
+total_entries=2
+names=room-01/item-1.txt,room-02/item-1.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p class="answer-line"><code>d07-zip-001-zip-eocd-total-entries</code> · <code>zip.eocd_total_entries = 2</code> · EOCD +10 · 0b1931469644f0c3169a269dda4f9068125d84a8de3fa7410cf459e690280971</p><p>Assinatura <code>50 4b 05 06</code> é <code>PK 05 06</code>, por isso a OCDE começa a <code>0x184</code>. Neste registro, os dois bytes <code>+8</code> dar as entradas deste disco e os dois bytes para <code>+10</code> indicar o total solicitado. Aqui <code>02 00</code> lê-se em little-endian como 2.</p></article><h3>03 · Fecho o Single com duas leituras</h3><article class="etape"><div class="tt">Uma saída e bytes especializados devem convergir</div><p>A saída de <code>7z</code> dá dois arquivos de 48 bytes. A leitura bruta encontra dois metros iguais na OCDE, então o analisador independente retorna exatamente os dois nomes e o valor 2.</p><div class="boite" data-annotation-kind="validation"><span class="t">COMPARAÇÃO ÚNICA</span><p><b>1/1</b> resposta idêntica entre bytes, parser e valor submetido.</p><p><code>d07-zip-001-zip-eocd-total-entries = 2</code></p></div><pre class="language-bash">$ grep -a -E "CORRECT|INCORRECT" soumission_single.log</pre><p class="sortie-label"><b>MATÉRIA SUL · Veredito Único</b></p><pre class="language-output">[2026-10-19T16:46:34+00:00] CORRECT · Single Solve · d07-zip-001-zip-eocd-total-entries=2</pre><p>`-a` trata o jornal como texto e `-E` ativa a expressão regular que mantém apenas os veredictos solicitados.</p></article><h3>04 · Automatizar após leitura manual</h3><article class="etape"><div class="tt">O PoC retoma a mesma proveniência sem submeter</div><p>O PoC abre os bytes atribuídos, pesquisa a OCDE desde o final, decodifica o campo pouco-endiano para <code>+10</code>, em seguida, anexar o valor a <code>answer_id</code> fornecida pelo contrato. Ele não conta o ZIP externo e não substitui o controle da estrutura por <code>len(zipfile.infolist())</code>.</p><pre class="language-bash">$ solve(single)</pre><p class="sortie-label"><b>SAÍDA OBTIDA · saída do PoC durante a execução</b></p><pre class="language-output">$ solve(single)
+[SEVEN-ZIP] d07-zip-001-zip-eocd-total-entries = '2' [metadata-day-07-evidence_1.zip!evidence-drop-001.zip]</pre><p>O PoC segue a mesma string de bytes e anexa sua saída ao ID exato, sem realizar o envio.</p><pre class="language-python">eocd = raw.rfind(b"PK\x05\x06")
+entries = int.from_bytes(raw[eocd + 10:eocd + 12], "little")</pre><p>A linha PoC dá 2 em <code>evidence-drop-001.zip</code>, a leitura manual dá 2 e o envio diz respeito ao mesmo identificador. É a convergência que fecha a resposta, não o nome Seven-Zip.</p></article><h3>05 · O contra-relógio muda o membro, não a regra</h3><article class="etape"><div class="tt">Uma entrega cronometrada recebe sua própria prova</div><p>O primeiro cronômetro começa às 16:46:54.873Z e termina às 16:47:44.873Z. Seu contêiner tem 352 bytes e entrega <code>evidence-drop-002.zip</code> ; Repito a mesma leitura sem informar o valor do Single.</p><pre class="language-bash">$ file time/start.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · Tipo de Hora Inicial</b></p><pre class="language-output">time/start.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Jan 01 2026 00:00:00, uncompressed size 604, method=deflate</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ stat -c "%n %s bytes" time/start.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · Tamanho inicial do tempo</b></p><pre class="language-output">time/start.zip 352 bytes</pre><p>`-this` impõe o formato de saída, `%` não mantém o nome e `%` dá o tamanho exato em bytes.</p><pre class="language-bash">$ sha256sum time/start.zip</pre><p class="sortie-label"><b>OBTENTADO NOTÍCIA · Impressão Tempo Original</b></p><pre class="language-output">8bfad1bf061e00992ea9384429d237c882e11182d3a3cfa4bb55a83d8c3d5eaf  time/start.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ unzip -Z1 time/start.zip</pre><p class="sortie-label"><b>SORTIE OBTENUE · membro da Hora inicial</b></p><pre class="language-output">evidence-drop-002.zip</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ sha256sum time/start-target.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · Timeprint inicial</b></p><pre class="language-output">cd3861b7d949248062f369c68416cd4ad4d4e5c0d0dc71162869ef4d142ea3e1  time/start-target.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ 7z l -slt time/start-target.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OBTENUE OUTCOME · inventário da hora inicial</b></p><pre class="language-output">Path = time/start-target.zip
+Physical Size = 604
+Path = room-01/item-2.txt
+Folder = -
+Size = 48
+Path = room-02/item-2.txt
+Folder = -
+Size = 48
+Path = room-03/item-2.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ unzip -Z1 time/start-target.zip</pre><p class="sortie-label"><b>OBTENUE SORTY · nomes Hora inicial</b></p><pre class="language-output">room-01/item-2.txt
+room-02/item-2.txt
+room-03/item-2.txt</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ xxd -g 1 -s 0x246 -l 22 time/start-target.zip</pre><p class="sortie-label"><b>OBTENÇÃO DO SUL · EOCD Hora inicial</b></p><pre class="language-output">00000246: 50 4b 05 06 00 00 00 00 03 00 03 00 db 00 00 00  PK..............
+00000256: 6b 01 00 00 00 00                                k.....</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py time/start-target.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · analisador Hora inicial</b></p><pre class="language-output">file=start-target.zip
+eocd_offset=0x246
+signature=504b0506
+entries_on_disk=3
+total_entries=3
+names=room-01/item-2.txt,room-02/item-2.txt,room-03/item-2.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p class="answer-line"><code>d07-zip-002-zip-eocd-total-entries</code> · <code>zip.eocd_total_entries = 3</code> · Hora inicial · EOCD +10 · cd3861b7d949248062f369c68416cd4ad4d4e5c0d0dc71162869e4d142ea3e1</p></article><p>O campo para <code>0x246 + 10</code> vale a pena <code>03 00</code>, então 3. A saída especializada lista três arquivos e o analisador independente também dá 3.</p><pre class="language-bash">$ grep -a -E "CORRECT|INCORRECT" soumission_time.log</pre><p class="sortie-label"><b>SORTIE OBTENUE · Vereditos Julgamento do Tempo</b></p><pre class="language-output">[2026-10-19T16:47:10+00:00] CORRECT · Time Trial START · d07-zip-002-zip-eocd-total-entries=3
+[2026-10-19T16:47:10+00:00] CORRECT · Time Trial RETRY · d07-zip-005-zip-eocd-total-entries=1</pre><p>`-a` trata o jornal como texto e `-E` ativa a expressão regular que mantém apenas os veredictos solicitados.</p><p>O RETRY mantém a regra, mas traz <code>evidence-drop-005.zip</code>O novo recipiente faz 326 bytes, o membro visado faz 216 bytes e sua EOCD começa a <code>0xc2</code>.</p><pre class="language-bash">$ file time/retry.zip</pre><p class="sortie-label"><b>OBTENÇÃO DO SUL · Tipo de RETIRAGEM DO TEMPO</b></p><pre class="language-output">time/retry.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Jan 01 2026 00:00:00, uncompressed size 216, method=deflate</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ stat -c "%n %s bytes" time/retry.zip</pre><p class="sortie-label"><b>DESEMPENHO OBTENTADO · Tamanho do RETIRAMENTO DO TEMPO</b></p><pre class="language-output">time/retry.zip 326 bytes</pre><p>`-this` impõe o formato de saída, `%` não mantém o nome e `%` dá o tamanho exato em bytes.</p><pre class="language-bash">$ sha256sum time/retry.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · Pegada de repouso no tempo</b></p><pre class="language-output">e60e1c9a667a09202aba78a7d93fd7d313bbf8190554d277c65ef3dd1bf09f17  time/retry.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ unzip -Z1 time/retry.zip</pre><p class="sortie-label"><b>MATÉRIA DO SUL · Membro da RETRIZ DO TEMPO</b></p><pre class="language-output">evidence-drop-005.zip</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ sha256sum time/retry-target.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · Impressão do RETRY DO TEMPO</b></p><pre class="language-output">921aca68279d65437e3b9244b14eea2d4d4346df5911f457268df4ff14c9321f  time/retry-target.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ 7z l -slt time/retry-target.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OBTENUE OUTCOME · RETIRAGEM do inventário do tempo</b></p><pre class="language-output">Path = time/retry-target.zip
+Physical Size = 216
+Path = room-01/item-5.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ unzip -Z1 time/retry-target.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · nome Hora</b></p><pre class="language-output">room-01/item-5.txt</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ xxd -g 1 -s 0xc2 -l 22 time/retry-target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · RETIRADA DO TEMPO DE EOCD</b></p><pre class="language-output">000000c2: 50 4b 05 06 00 00 00 00 01 00 01 00 49 00 00 00  PK..........I...
+000000d2: 79 00 00 00 00 00                                y.....</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py time/retry-target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES</b></p><pre class="language-output">file=retry-target.zip
+eocd_offset=0xc2
+signature=504b0506
+entries_on_disk=1
+total_entries=1
+names=room-01/item-5.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p class="answer-line"><code>d07-zip-005-zip-eocd-total-entries</code> · <code>zip.eocd_total_entries = 1</code> · Tempo RETRY · EOCD +10 · 921aca68279d65437e3b9244b14eea2d4d4346df5911f457268df4ff14c9321e</p><div class="boite" data-annotation-kind="validation"><span class="t">COMPARAÇÃO TEMPO</span><p><b>2/2</b> respostas idênticas para ambas as entregas crono: 3 então 1.</p><p>O RETRY não permite copiar 3: o seu próprio EdC contém <code>01 00</code>.</p></div><h3>06 · O Mastery mantém um membro por conjunto</h3><article class="etape"><div class="tt">Cada resposta mantém a sua cadeia de origem</div><p>O Mastery original começa às 16:47:39.108Z e expira às 16:48:59.108Z. O arquivo externo é de 1038 bytes e contém dois arquivos intermediários, um por conjunto. Eu não misturo <code>metadata-day-07-evidence-01.zip</code> e <code>-02.zip</code>.</p><pre class="language-bash">$ file mastery/start.zip</pre><p class="sortie-label"><b>CUIDADOS EXTERIOR OBTENTADOS · Tipo de domínio inicial</b></p><pre class="language-output">mastery/start.zip: Zip archive data, made by v2.0, extract using at least v2.0, last modified Jan 01 1980 00:00:00, uncompressed size 364, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ stat -c "%n %s bytes" mastery/start.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · tamanho inicial do domínio</b></p><pre class="language-output">mastery/start.zip 1038 bytes</pre><p>`-this` impõe o formato de saída, `%` não mantém o nome e `%` dá o tamanho exato em bytes.</p><pre class="language-bash">$ sha256sum mastery/start.zip</pre><p class="sortie-label"><b>OBTENUE SOUTH · impressão inicial do Mastery</b></p><pre class="language-output">fea81c477d8d746bb9838217c6311cc938c812d02d5b1b8052a91ce79b1bcee1  mastery/start.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ unzip -Z1 mastery/start.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · conjuntos do Mastery original</b></p><pre class="language-output">metadata-day-07-evidence-01.zip
+metadata-day-07-evidence-02.zip</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p></article><p>Set 1 leva a <code>evidence-drop-003.zip</code> e definir 2 a <code>evidence-drop-004.zip</code>. Ambos os membros visados permanecem visíveis com seus próprios EOCD, bytes e identificadores.</p><pre class="language-bash">$ file mastery/start-target1.zip</pre><p class="sortie-label"><b>OBTENUE DE OUTCOME · identidade Mastery START 1</b></p><pre class="language-output">mastery/start-target1.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Oct 01 2026 09:00:00, uncompressed size 48, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ sha256sum mastery/start-target1.zip</pre><p class="sortie-label"><b>SUBSTANTIVE OUTCOME · Mastery START print set 1</b></p><pre class="language-output">53f45dfdbdb57bbf71e5054a45a0ef85599d400eea500c1c1cbafad05a610861  mastery/start-target1.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ 7z l -slt mastery/start-target1.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OBTENUE OUTCOME · inventário Mastery START set 1</b></p><pre class="language-output">Path = mastery/start-target1.zip
+Physical Size = 798
+Path = room-01/item-3.txt
+Folder = -
+Size = 48
+Path = room-02/item-3.txt
+Folder = -
+Size = 48
+Path = room-03/item-3.txt
+Folder = -
+Size = 48
+Path = room-04/item-3.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ unzip -Z1 mastery/start-target1.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL - nomes Mastery START set 1</b></p><pre class="language-output">room-01/item-3.txt
+room-02/item-3.txt
+room-03/item-3.txt
+room-04/item-3.txt</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ xxd -g 1 -s 0x308 -l 22 mastery/start-target1.zip</pre><p class="sortie-label"><b>DESEMPENHO SUBSTÂNCIA · EOCD Mastery START 1</b></p><pre class="language-output">00000308: 50 4b 05 06 00 00 00 00 04 00 04 00 24 01 00 00  PK..........$...
+00000318: e4 01 00 00 00 00                                ......</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py mastery/start-target1.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · parseur Mastery START 1</b></p><pre class="language-output">file=start-target1.zip
+eocd_offset=0x308
+signature=504b0506
+entries_on_disk=4
+total_entries=4
+names=room-01/item-3.txt,room-02/item-3.txt,room-03/item-3.txt,room-04/item-3.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p class="answer-line"><code>set1.d07-zip-003-zip-eocd-total-entries</code> · <code>zip.eocd_total_entries = 4</code> · Mastery START set 1 · EOCD +10 · 53f45dfdbdb57bbf71e5054a45a0ef85599d400eea500c1c1c1cbafad05a610861</p><pre class="language-bash">$ file mastery/start-target2.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · identidade Mastery START set 2</b></p><pre class="language-output">mastery/start-target2.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Oct 01 2026 09:00:00, uncompressed size 48, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ sha256sum mastery/start-target2.zip</pre><p class="sortie-label"><b>OUTPUT OBTENUE · Mastery START set 2</b></p><pre class="language-output">16793067ff00498d480fb23446fca423b390b1519c0ec45018f25ddb770fbd8a  mastery/start-target2.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ 7z l -slt mastery/start-target2.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OUTCOME OBTENÇÃO · inventário Mastery START set 2</b></p><pre class="language-output">Path = mastery/start-target2.zip
+Physical Size = 992
+Path = room-01/item-4.txt
+Folder = -
+Size = 48
+Path = room-02/item-4.txt
+Folder = -
+Size = 48
+Path = room-03/item-4.txt
+Folder = -
+Size = 48
+Path = room-04/item-4.txt
+Folder = -
+Size = 48
+Path = room-05/item-4.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ unzip -Z1 mastery/start-target2.zip</pre><p class="sortie-label"><b>RESULTADO OBTIDO · nomes Mastery START set 2</b></p><pre class="language-output">room-01/item-4.txt
+room-02/item-4.txt
+room-03/item-4.txt
+room-04/item-4.txt
+room-05/item-4.txt</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ xxd -g 1 -s 0x3ca -l 22 mastery/start-target2.zip</pre><p class="sortie-label"><b>RESULTADO OBTIDO · EOCD Mastery START set 2</b></p><pre class="language-output">000003ca: 50 4b 05 06 00 00 00 00 05 00 05 00 6d 01 00 00  PK..........m...
+000003da: 5d 02 00 00 00 00                                ].....</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py mastery/start-target2.zip</pre><p class="sortie-label"><b>SAÍDA OBTIDA · Conjunto de analisador Mastery START 2</b></p><pre class="language-output">file=start-target2.zip
+eocd_offset=0x3ca
+signature=504b0506
+entries_on_disk=5
+total_entries=5
+names=room-01/item-4.txt,room-02/item-4.txt,room-03/item-4.txt,room-04/item-4.txt,room-05/item-4.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p class="answer-line"><code>set2.d07-zip-004-zip-eocd-total-entries</code> · <code>zip.eocd_total_entries = 5</code> · Domínio START conjunto 2 · EOCD +10 · 16793067ff00498d480fb23446fca423b390b1519c0ec45018f25ddb770fbd8a</p><div class="boite" data-annotation-kind="validation"><span class="t">COMPARAÇÃO DE MAESTRIA INICIAL</span><p><b>2/2</b> respostas idênticas para ambos os conjuntos: 4 e 5.</p><p>As linhas de envio primeiro fornecem <code>ACCEPTED</code> para o conjunto 1, então <code>CORRECT</code> para o conjunto 2.</p></div><h3>07 · O domínio RETRY muda as duas IPZs direcionadas</h3><article class="etape"><div class="tt">Um novo conjunto impõe duas novas leituras</div><p>O domínio RETRY começa às 16:47:52.687Z e expira às 16:49:12.687Z. O recipiente faz 989 bytes, mas sua cadeia interna permanece a mesma: arquivo externo → arquivo de conjunto → ZIP alvo → EOCD.</p><pre class="language-bash">$ file mastery/retry.zip</pre><p class="sortie-label"><b>CUIDADOS EXTERIOR OBTENTADOS · Tipo de REGULAÇÃO DO MESTRE</b></p><pre class="language-output">mastery/retry.zip: Zip archive data, made by v2.0, extract using at least v2.0, last modified Jan 01 1980 00:00:00, uncompressed size 339, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ stat -c "%n %s bytes" mastery/retry.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · Tamanho mestre do RETRY</b></p><pre class="language-output">mastery/retry.zip 989 bytes</pre><p>`-this` impõe o formato de saída, `%` não mantém o nome e `%` dá o tamanho exato em bytes.</p><pre class="language-bash">$ sha256sum mastery/retry.zip</pre><p class="sortie-label"><b>Obtenue OUTCOME · Mastery RETRY print</b></p><pre class="language-output">fc26844784ece1f519ac3038671e2087132a745c7be08aeb8512a7cd89ea9aa9  mastery/retry.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ unzip -Z1 mastery/retry.zip</pre><p class="sortie-label"><b>SUBSTÂNCIAS DO SUL · Conjuntos de RETRY de domínio</b></p><pre class="language-output">metadata-day-07-evidence-01.zip
+metadata-day-07-evidence-02.zip</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ file mastery/retry-target1.zip</pre><p class="sortie-label"><b>OUTPUT OBTENUE · identidade Mastery RETRY set 1</b></p><pre class="language-output">mastery/retry-target1.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Oct 01 2026 09:00:00, uncompressed size 48, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ sha256sum mastery/retry-target1.zip</pre><p class="sortie-label"><b>OBTENUE OUTPUT · Mastery RETRY print set 1</b></p><pre class="language-output">08f5cc42dcfd9992c96f6e16a754b5bae19a1c8c80123af7a0776e7c3801244f  mastery/retry-target1.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ 7z l -slt mastery/retry-target1.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OBTENUE DE OUTPUT · inventário Mastery RETRY set 1</b></p><pre class="language-output">Path = mastery/retry-target1.zip
+Physical Size = 410
+Path = room-01/item-6.txt
+Folder = -
+Size = 48
+Path = room-02/item-6.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ unzip -Z1 mastery/retry-target1.zip</pre><p class="sortie-label"><b>SORTIA OBTENUE · nomes Mastery RETRY set 1</b></p><pre class="language-output">room-01/item-6.txt
+room-02/item-6.txt</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ xxd -g 1 -s 0x184 -l 22 mastery/retry-target1.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES DA RETIRAGEM DO MESTRE DE EOCD 1</b></p><pre class="language-output">00000184: 50 4b 05 06 00 00 00 00 02 00 02 00 92 00 00 00  PK..............
+00000194: f2 00 00 00 00 00                                ......</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py mastery/retry-target1.zip</pre><p class="sortie-label"><b>OBTENUE DO SUL · parseur Mastery RETRY set 1</b></p><pre class="language-output">file=retry-target1.zip
+eocd_offset=0x184
+signature=504b0506
+entries_on_disk=2
+total_entries=2
+names=room-01/item-6.txt,room-02/item-6.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p class="answer-line"><code>set1.d07-zip-006-zip-eocd-total-entries</code> · <code>zip.eocd_total_entries = 2</code> · Conjunto RETRY de domínio 1 · EOCD +10 · 08f5cc42dcfd9992c96f6e16a754b5bae19a1c8c80123af7a0776e7c3801244f</p><pre class="language-bash">$ file mastery/retry-target2.zip</pre><p class="sortie-label"><b>OUTPUT OBTENUE · identidade Mastery RETRY set 2</b></p><pre class="language-output">mastery/retry-target2.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Oct 01 2026 09:00:00, uncompressed size 48, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ sha256sum mastery/retry-target2.zip</pre><p class="sortie-label"><b>MATÉRIA DO SUL · Conjunto de impressão Mastery RETRY 2</b></p><pre class="language-output">0abf9b5ce3312079dcb505b73e6e1157d2ea8fb5c251d52b7bb3c4dcfedeb475  mastery/retry-target2.zip</pre><p>'sha256sum' determina a identidade da entrega; uma cópia diferente não pode retirar essa impressão.</p><pre class="language-bash">$ 7z l -slt mastery/retry-target2.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OBTENUE DE OUTPUT · inventário Mastery RETRY set 2</b></p><pre class="language-output">Path = mastery/retry-target2.zip
+Physical Size = 604
+Path = room-01/item-7.txt
+Folder = -
+Size = 48
+Path = room-02/item-7.txt
+Folder = -
+Size = 48
+Path = room-03/item-7.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ unzip -Z1 mastery/retry-target2.zip</pre><p class="sortie-label"><b>SORTIE OBTENUE · nomes Mastery RETRY set 2</b></p><pre class="language-output">room-01/item-7.txt
+room-02/item-7.txt
+room-03/item-7.txt</pre><p>`-Z1` solicita apenas os nomes dos membros, sem descompressão ou interpretação de seu conteúdo.</p><pre class="language-bash">$ xxd -g 1 -s 0x246 -l 22 mastery/retry-target2.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES DA RETRIZ DE MESTRES DE EOCD 2</b></p><pre class="language-output">00000246: 50 4b 05 06 00 00 00 00 03 00 03 00 db 00 00 00  PK..............
+00000256: 6b 01 00 00 00 00                                k.....</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py mastery/retry-target2.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES DAS EMPRESAS</b></p><pre class="language-output">file=retry-target2.zip
+eocd_offset=0x246
+signature=504b0506
+entries_on_disk=3
+total_entries=3
+names=room-01/item-7.txt,room-02/item-7.txt,room-03/item-7.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p class="answer-line"><code>set2.d07-zip-007-zip-eocd-total-entries</code> · <code>zip.eocd_total_entries = 3</code> · Conjunto mestre RETRY 2 · EOCD +10 · 0abf9b5ce3312079dcb505b73e6e1157d2ea8fb5c251d52b7bb3c4dcfedeb475</p><div class="boite" data-annotation-kind="validation"><span class="t">COMPARISON MASTERY RETRY</span><p><b>2/2</b> respostas idênticas para ambos os conjuntos: 2 e 3.</p><p>O aumento é <code>ACCEPTED</code> então <code>CORRECT</code> para esta entrega.</p></div></article><h3>08 · O valor nunca vem do arquivo externo</h3><article class="etape"><div class="tt">Manter a profundidade exata do membro</div><p>O único ZIP externo contém um membro; o membro contém dois arquivos. O tempo inicial contém três arquivos em seu ZIP direcionado, enquanto o RETRY contém apenas um. Por conseguinte, a contagem externa não responde à pergunta.</p><div class="tbl"><table><thead><tr><th>Origem</th><th>EOCD</th><th>entradas</th><th>resposta</th></tr></thead><tbody><tr><td>Single → evidência-drop-001.zip</td><td><code>0x184</code> · <code>02 00</code></td><td>2</td><td><code>d07-zip-001-zip-eocd-total-entries</code></td></tr><tr><td>Time START → evidência-drop-002.zip</td><td><code>0x246</code> · <code>03 00</code></td><td>3</td><td><code>d07-zip-002-zip-eocd-total-entries</code></td></tr><tr><td>Tempo RETRY → evidência-drop-005.zip</td><td><code>0xc2</code> · <code>01 00</code></td><td>1</td><td><code>d07-zip-005-zip-eocd-total-entries</code></td></tr></tbody></table></div><p>Nenhum formato antigo se mistura com Time Trial ou Mastery hoje. Toda a dificuldade vem da profundidade do ZIP e da origem dos conjuntos.</p></article><h3>09 · Os erros que realmente importavam</h3><article class="etape"><div class="tt">Nomeie a armadilha sem inventar uma tentativa</div><p>Nenhuma licitação foi incorreta nos três modos arquivados. A armadilha real é estrutural: conte o recipiente externo, retire o valor da passagem anterior ou perca o prefixo <code>set1.</code> e <code>set2.</code> teria destacado o valor do seu membro.</p><p>Então eu não adicionei erro de manipulação que não aparece nas validações. A única correção necessária é rastrear o novo membro quando o servidor entregar uma variante RETRY.</p></article><h3>10 · Revisão do dia</h3><article class="etape"><div class="tt">Observação, interpretação, resposta e limitação separadas</div><div class="tbl"><table><thead><tr><th>Resultado observado</th><th>Conclusão autorizada</th><th>Conclusão proibida</th></tr></thead><tbody><tr><td><code>PK 05 06</code> um deslocamento conhecido e <code>02 00</code>, <code>03 00</code>, <code>01 00</code> ou os seus equivalentes</td><td>O total de EdCD da IPZ visada é 2, 3 ou 1 dependendo da entrega.</td><td>O número de membros do IPZ externo seria a resposta.</td></tr><tr><td><code>7z</code>, <code>xxd</code> e <code>eocd_reader.py</code> converger</td><td>O valor é derivado por dois caminhos independentes.</td><td>Um nome de arquivo é suficiente para produzir a resposta.</td></tr><tr><td>As linhas do veredicto são <code>CORRECT</code>com <code>ACCEPTED</code> mestrado intermédio</td><td>1/1 Simples, 2/2 Time e 2/2 Mastery Pass são validados.</td><td>Um valor de entrega pode ser copiado para outro.</td></tr></tbody></table></div><p>Considero o desafio terminado quando cada membro solicitado tem sua EOCD, valor, response_id e veredito. O campo medido é o total de entradas do IPZ alvo, e não o censo do recipiente.</p></article></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Especialista</h2><div class="public"><b>[2] ESPECIALISTA</b> · EOCD, pouco-endian, IPZ entrelaçado e fonte de respostas.</div><div class="chiffres"><div><b>MÁGICA</b><span>PK 05 06</span></div><div><b>ÂMBITO DE APLICAÇÃO</b><span>EDC +10</span></div><div><b>ENDIAN</b><span>pequeno</span></div><div><b>RESULTADOS</b><span>2 · 3 · 1 · 4 · 5 · 2 · 3</span></div></div><h3>Cadeia de contratos e provas</h3><p>O contrato exige um total decimal sem unidade para <code>zip.eocd_total_entries</code>. A cadeia de provas é <code>archive externe → archive interne éventuelle → ZIP ciblé → EOCD → champ +10 → answer_id</code>.</p><div class="tbl"><table><thead><tr><th>Moda</th><th>estado</th><th>Deslocamento EOCD</th><th>valor</th><th>validação</th></tr></thead><tbody><tr><td>Solteiro</td><td>evidence-drop-001.zip</td><td><code>0x184</code></td><td>2</td><td><code>CORRECT</code> · 16:46:34 UTC</td></tr><tr><td>Hora DE INÍCIO</td><td>evidence-drop-002.zip</td><td><code>0x246</code></td><td>3</td><td><code>CORRECT</code> · 16:47:10 UTC</td></tr><tr><td>RETIRADA DO TEMPO</td><td>evidence-drop-005.zip</td><td><code>0xc2</code></td><td>1</td><td><code>CORRECT</code> · 16:47:10 UTC</td></tr><tr><td>Conjunto de maestria 1</td><td>evidence-drop-006.zip</td><td><code>0x184</code></td><td>2</td><td><code>ACCEPTED</code> então <code>CORRECT</code></td></tr><tr><td>Conjunto de maestria 2</td><td>evidence-drop-007.zip</td><td><code>0x246</code></td><td>3</td><td><code>ACCEPTED</code> então <code>CORRECT</code></td></tr></tbody></table></div><h3>Argumentos realmente utilizados</h3><p><code>file</code> identificar o tipo sem abrir o conteúdo. <code>stat -c</code> impõe tamanho como verificação de identidade. <code>sha256sum</code> distingue cada entrega. <code>unzip -Z1</code> listar nomes sem extrair. <code>unzip -p</code> extrair o membro-alvo para um nome neutro. <code>7z l -slt</code> mostra a lista técnica e tamanhos. <code>xxd -g 1 -s -l</code> mostra os bytes na compensação EdC. <code>python3 -I</code> lança o analisador pequeno sem adicionar um caminho implícito em Python.</p><h3>O analisador é executado</h3><details class="script"><summary>eocd reader.py · script completo</summary><pre class="language-python">#!/usr/bin/env python3
+"""Read the ZIP EOCD entry count without trusting the filename or extension."""
+from __future__ import annotations
+
+import struct
+import sys
+import zipfile
+from pathlib import Path
+
+
+def main(path: str) -&gt; None:
+    target = Path(path)
+    raw = target.read_bytes()
+    eocd = raw.rfind(b"PK\x05\x06")
+    if eocd &lt; 0 or eocd + 22 &gt; len(raw):
+        raise SystemExit("EOCD absent or truncated")
+    signature = raw[eocd:eocd + 4].hex()
+    entries_disk, entries_total = struct.unpack_from("&lt;HH", raw, eocd + 8)
+    with zipfile.ZipFile(target) as archive:
+        names = archive.namelist()
+    print(f"file={target.name}")
+    print(f"eocd_offset=0x{eocd:x}")
+    print(f"signature={signature}")
+    print(f"entries_on_disk={entries_disk}")
+    print(f"total_entries={entries_total}")
+    print("names=" + ",".join(names))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: eocd_reader.py &lt;zip&gt;")
+    main(sys.argv[1])
+</pre></details><h3>O PoC de Correr</h3><details class="script"><summary>poc.py · script completo para Single e Time Trial</summary><pre class="language-python">"""Huntress CTF — Day 07 / Seven-Zip, No Relation — SINGLE + TIME TRIAL.
+
+solve(context) -&gt; {answer_id GM exact: valeur calculee}. Aucun HTTP, token,
+SUBMIT, START, RETRY ou extraction sur disque : ces operations restent dans GM.py.
+Le ZIP attribue (fichier ou RAM) est analyse par ses octets, sans noms fixes.
+Le module est egalement reutilise par poc_mastery.py pour Mastery.
+
+NB : le compteur EOCD est une declaration structurelle ; ne JAMAIS le
+remplacer par len(zipfile.infolist()), car les deux peuvent differer.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import re
+import stat
+import struct
+import zlib
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-07-seven-zip-no-relation"
+SUPPORTED_MODES = {"single_solve", "time_trial"}
+NEEDS_ARTIFACT = True
+POC_VERSION = "seven-zip-2026-10-19-v1"
+
+MAX_ARTIFACT = 32 * 1024 * 1024
+MAX_MEMBER = 32 * 1024 * 1024
+MAX_TOTAL = 96 * 1024 * 1024
+MAX_ENTRIES = 2048
+MAX_DEPTH = 6
+MAX_ARCHIVES = 128
+
+# EOCD (22 o) : signature, disk, disk_cd, entries_disk, entries_total,
+# size_cd, offset_cd, comment_length (little endian).
+EOCD = struct.Struct("&lt;4s4H2IH")
+CD_HEADER = struct.Struct("&lt;4s6H3I5H2I")  # Central Directory (46 o)
+LOCAL_HEADER = struct.Struct("&lt;4s5H3I2H")  # Local File Header (30 o)
+ZIP64_LOCATOR = struct.Struct("&lt;4sIQI")
+ZIP64_EOCD = struct.Struct("&lt;4sQ2H2I4Q")
+
+
+def require(condition: bool, message: str) -&gt; None:
+    if not condition:
+        raise ValueError(message)
+
+
+def trace(ctx: dict, msg: str) -&gt; None:
+    if not ctx.get("defer_answer_dump_to_gm"):
+        print(f"    [SEVEN-ZIP] {msg}")
+
+
+def _artifact_bytes(artifact: dict) -&gt; bytes:
+    """N'utiliser QUE le contenu de la livraison assignee par le GM."""
+    require(isinstance(artifact, dict), "Artefact GM absent")
+    data = next((artifact[k] for k in ("data", "bytes", "raw_bytes", "content")
+                 if isinstance(artifact.get(k), (bytes, bytearray, memoryview))), None)
+    if data is None and isinstance(artifact.get("buffer"), io.BytesIO):
+        data = artifact["buffer"].getvalue()
+    if data is None and isinstance(artifact.get("path"), (str, Path)):
+        path = Path(artifact["path"])
+        require(path.is_file() and path.stat().st_size &lt;= MAX_ARTIFACT,
+                "Fichier GM introuvable ou trop volumineux")
+        data = path.read_bytes()
+    require(data is not None, "Aucun octet disponible dans la livraison GM")
+    data = bytes(data)
+    require(0 &lt; len(data) &lt;= MAX_ARTIFACT, "Artefact GM vide ou trop volumineux")
+    expected = artifact.get("sha256") or artifact.get("assigned_sha256")
+    if expected is not None:
+        require(isinstance(expected, str) and re.fullmatch(r"[0-9a-fA-F]{64}", expected),
+                "SHA-256 officiel malforme")
+        require(hashlib.sha256(data).hexdigest() == expected.lower(),
+                "SHA-256 de l'artefact different de START/RETRY")
+    return data
+
+
+def _eocd(raw: bytes) -&gt; tuple[int, tuple]:
+    """Identifier l'EOCD physique, jusqu'a 65535 octets de commentaire.
+
+    Les signatures dans le commentaire ne deviennent pas arbitrairement un
+    EOCD : en presence de plusieurs fins plausibles, privilegier l'unique
+    candidat qui pointe vers une vraie Central Directory, sinon refuser.
+    """
+    first = max(0, len(raw) - (22 + 65535))
+    candidates = []
+    cursor = len(raw) - EOCD.size
+    while cursor &gt;= first:
+        pos = raw.rfind(b"PK\x05\x06", first, cursor + 4)
+        if pos &lt; 0:
+            break
+        fields = EOCD.unpack_from(raw, pos)
+        if pos + EOCD.size + fields[7] == len(raw):
+            candidates.append((pos, fields))
+        cursor = pos - 1
+    if len(candidates) &gt; 1:
+        structural = []
+        for pos, fields in candidates:
+            size = fields[5]
+            start = pos - size
+            if (0 &lt; size &lt; 0xffffffff and start &gt;= 0 and
+                    raw[start:start + 4] == b"PK\x01\x02"):
+                structural.append((pos, fields))
+        if len(structural) == 1:
+            candidates = structural
+    require(len(candidates) == 1, f"EOCD absent ou ambigu : {len(candidates)} candidat(s)")
+    return candidates[0]
+
+
+def _is_zip(raw: bytes) -&gt; bool:
+    try:
+        _eocd(raw)
+    except ValueError:
+        return False
+    return True
+
+
+def _name(raw: bytes, flags: int) -&gt; str:
+    return raw.decode("utf-8" if flags &amp; 0x800 else "cp437")
+
+
+def _safe_name(name: str) -&gt; str:
+    result = name.replace("\\", "/")
+    parts = PurePosixPath(result).parts
+    require(bool(parts) and not result.startswith("/") and ".." not in parts
+            and ":" not in parts[0] and "\x00" not in result,
+            f"Nom d'entree ZIP dangereux : {name!r}")
+    return result
+
+
+def _zip64(raw: bytes, eocd_pos: int, classic: tuple) -&gt; tuple[int, int, int, int]:
+    """Retourne (entrees_disque, entrees_total, taille_CD, offset_CD).
+
+    Les valeurs 0xffff/0xffffffff du ZIP classique sont des sentinelles ZIP64.
+    """
+    disk_entries, total_entries, cd_size, cd_offset = classic[3:7]
+    if (disk_entries, total_entries, cd_size, cd_offset).count(0xffff) == 0 and not (
+            cd_size == 0xffffffff or cd_offset == 0xffffffff):
+        return disk_entries, total_entries, cd_size, cd_offset
+    require(eocd_pos &gt;= ZIP64_LOCATOR.size, "Localisateur ZIP64 manquant")
+    locator = ZIP64_LOCATOR.unpack_from(raw, eocd_pos - ZIP64_LOCATOR.size)
+    require(locator[0] == b"PK\x06\x07" and locator[3] == 1,
+            "Localisateur ZIP64 absent / archive multi-disques")
+    z64_pos = locator[2]
+    require(z64_pos + ZIP64_EOCD.size &lt;= len(raw), "EOCD ZIP64 hors limites")
+    big = ZIP64_EOCD.unpack_from(raw, z64_pos)
+    require(big[0] == b"PK\x06\x06" and big[1] &gt;= 44,
+            "EOCD ZIP64 invalide")
+    return int(big[6]), int(big[7]), int(big[8]), int(big[9])
+
+
+@dataclass(frozen=True)
+class Member:
+    name: str
+    flags: int
+    method: int
+    crc32: int
+    compressed: int
+    uncompressed: int
+    local_offset: int
+    external_attr: int
+
+    @property
+    def is_dir(self) -&gt; bool:
+        return self.name.endswith("/") or ((self.external_attr &gt;&gt; 16) &amp; 0o170000) == stat.S_IFDIR
+
+
+@dataclass(frozen=True)
+class Archive:
+    origin: str
+    name: str
+    raw: bytes
+    eocd_fields: tuple
+    cd_entries: tuple[Member, ...]
+    actual_cd_size: int
+    effective_cd_offset: int
+    base_offset: int
+    zip64_entries: int
+    verified_locals: int
+
+    @property
+    def discrepancy(self) -&gt; bool:
+        return self.zip64_entries != len(self.cd_entries)
+
+    @property
+    def directories(self) -&gt; tuple[set[str], set[str]]:
+        """(tous les dossiers, explicitement presents dans la CD).
+
+        Un chemin "room/a.txt" implique le dossier "room/", meme sans
+        entree "room/". Une entree de fichier vide reste une preuve de fichier.
+        """
+        inferred: set[str] = set()
+        explicit: set[str] = set()
+        for member in self.cd_entries:
+            parts = member.name.rstrip("/").split("/")
+            for count in range(1, len(parts)):
+                inferred.add("/".join(parts[:count]) + "/")
+            if member.is_dir:
+                explicit.add(member.name if member.name.endswith("/") else member.name + "/")
+        return inferred | explicit, explicit
+
+    @property
+    def empty_directories(self) -&gt; set[str]:
+        folders, _ = self.directories
+        files = [m.name for m in self.cd_entries if not m.is_dir]
+        return {folder for folder in folders if not any(path.startswith(folder) for path in files)}
+
+
+@dataclass(frozen=True)
+class LooseFile:
+    origin: str
+    name: str
+    raw: bytes
+
+
+def _read_archive(raw: bytes, origin: str) -&gt; Archive:
+    """Decoder les structures ZIP SANS faire confiance au compteur EOCD.
+
+    En particulier, meme si le compteur de l'EOCD vaut 0 et que la CD contient
+    deux fichiers, le lecteur doit compter les DEUX signatures centrales.
+    """
+    pos, meta = _eocd(raw)
+    require(meta[1] == 0 and meta[2] == 0,
+            "ZIP multi-disques non supporte par ce solveur")
+    current_disk, claimed, size, offset = _zip64(raw, pos, meta)
+    require(current_disk &gt;= 0 and claimed &gt;= 0 and size &gt;= 0 and offset &gt;= 0,
+            "Numeration ZIP invalide")
+    cd_end = pos
+    # Une archive ZIP64 contient entre la CD et l'EOCD classique un EOCD ZIP64
+    # suivi d'un localisateur. Le localisateur est juste avant l'EOCD normal.
+    if meta[4] == 0xffff or meta[5] == 0xffffffff or meta[6] == 0xffffffff:
+        locator = ZIP64_LOCATOR.unpack_from(raw, pos - ZIP64_LOCATOR.size)
+        cd_end = locator[2]
+    cd_start = cd_end - size
+    require(0 &lt;= cd_start &lt;= cd_end &lt;= len(raw), "Plage de Central Directory hors limites")
+    base = cd_start - offset  # prefixes SFX ou octets prependus admis
+    require(base &gt;= 0, "Offset Central Directory incoherent")
+    cursor = cd_start
+    members: list[Member] = []
+    while cursor &lt; cd_end:
+        require(len(members) &lt; MAX_ENTRIES, "Trop d'entrees dans la Central Directory")
+        require(cursor + CD_HEADER.size &lt;= cd_end, "Entree Central Directory tronquee")
+        h = CD_HEADER.unpack_from(raw, cursor)
+        require(h[0] == b"PK\x01\x02", "Central Directory structurellement incoherente")
+        fname, extra, comment = h[10:13]
+        end = cursor + CD_HEADER.size + fname + extra + comment
+        require(end &lt;= cd_end, "Champs Central Directory hors limites")
+        name = _safe_name(_name(raw[cursor + CD_HEADER.size:cursor + CD_HEADER.size + fname], h[3]))
+        require(not (h[8] == 0xffffffff or h[9] == 0xffffffff or h[16] == 0xffffffff),
+                "Champ ZIP64 par entree non implemente : aucune valeur devinee")
+        members.append(Member(name, h[3], h[4], h[7], h[8], h[9], h[16], h[15]))
+        cursor = end
+    # Les offsets locaux referencent des structures, jamais une substring
+    # quelconque pouvant figurer dans du texte ou dans un contenu compresse.
+    valid = 0
+    for m in members:
+        start = base + m.local_offset
+        require(0 &lt;= start and start + LOCAL_HEADER.size &lt;= cd_start,
+                f"Local Header absent pour {m.name!r}")
+        local = LOCAL_HEADER.unpack_from(raw, start)
+        require(local[0] == b"PK\x03\x04" and local[2] == m.flags and local[3] == m.method,
+                f"Local Header/CD contradictoires pour {m.name!r}")
+        local_fname_len, local_extra_len = local[9], local[10]
+        require(start + LOCAL_HEADER.size + local_fname_len + local_extra_len + m.compressed &lt;= cd_start,
+                f"Contenu local hors limites pour {m.name!r}")
+        local_name = _name(raw[start + LOCAL_HEADER.size:start + LOCAL_HEADER.size + local_fname_len], m.flags)
+        require(_safe_name(local_name) == m.name,
+                f"Nom Local Header/CD different : {m.name!r}")
+        valid += 1
+    return Archive(origin, PurePosixPath(origin.split("!")[-1]).name, raw, meta,
+                   tuple(members), size, cd_start, base, claimed, valid)
+
+
+def _member_bytes(archive: Archive, member: Member, budget: list[int]) -&gt; bytes:
+    require(member.uncompressed &lt;= MAX_MEMBER and budget[0] + member.uncompressed &lt;= MAX_TOTAL,
+            "Limite anti-zip-bomb atteinte")
+    require(not member.flags &amp; 1, f"Membre chiffre non lisible : {member.name}")
+    start = archive.base_offset + member.local_offset
+    local = LOCAL_HEADER.unpack_from(archive.raw, start)
+    data_pos = start + LOCAL_HEADER.size + local[9] + local[10]
+    packed = archive.raw[data_pos:data_pos + member.compressed]
+    require(len(packed) == member.compressed, "Taille de contenu compresse invalide")
+    if member.method == 0:
+        result = packed
+    elif member.method == 8:
+        inflater = zlib.decompressobj(-15)
+        result = inflater.decompress(packed, member.uncompressed + 1)
+        require(inflater.eof and not inflater.unconsumed_tail and not inflater.unused_data,
+                f"Flux DEFLATE corrompu : {member.name}")
+        result += inflater.flush()
+    else:
+        raise ValueError(f"Compression ZIP non prise en charge ({member.method}): {member.name}")
+    require(len(result) == member.uncompressed and (zlib.crc32(result) &amp; 0xffffffff) == member.crc32,
+            f"Taille/CRC incoherents : {member.name}")
+    budget[0] += len(result)
+    return result
+
+
+def _walk(raw: bytes, origin: str, depth: int, budget: list[int],
+          archives: list[Archive], loose: list[LooseFile]) -&gt; None:
+    require(depth &lt;= MAX_DEPTH, "ZIP imbriques trop profondement")
+    if not _is_zip(raw):
+        loose.append(LooseFile(origin, PurePosixPath(origin.rsplit("!", 1)[-1]).name, raw))
+        return
+    require(depth &lt; MAX_DEPTH and len(archives) &lt; MAX_ARCHIVES,
+            "Limite d'archives ZIP imbriquees atteinte")
+    parsed = _read_archive(raw, origin)
+    archives.append(parsed)
+    budget[1] += len(parsed.cd_entries)
+    require(budget[1] &lt;= MAX_ENTRIES, "Nombre total d'entrees ZIP excessif")
+    for member in parsed.cd_entries:
+        if member.is_dir:
+            continue
+        content = _member_bytes(parsed, member, budget)
+        _walk(content, origin + "!" + member.name, depth + 1, budget, archives, loose)
+
+
+def _inventory(artifact: dict, cache: dict) -&gt; tuple[list[Archive], list[LooseFile]]:
+    raw = _artifact_bytes(artifact)
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest not in cache:
+        archives: list[Archive] = []
+        loose: list[LooseFile] = []
+        _walk(raw, str(artifact.get("filename") or "assigned_artifact"), 0,
+              [0, 0], archives, loose)
+        require(bool(archives), "Aucune archive ZIP dans l'artefact attribue")
+        cache[digest] = archives, loose
+    return cache[digest]
+
+
+def _specs(context: dict) -&gt; dict[str, dict]:
+    available = context.get("answer_specs")
+    if isinstance(available, dict) and available:
+        return {key: value for key, value in available.items()
+                if isinstance(key, str) and isinstance(value, dict)}
+    start = context.get("start") or {}
+    if isinstance(start.get("assignment"), dict):
+        start = start["assignment"]
+    questions = context.get("questions") or start.get("questions") or []
+    return {q.get("answer_id") or q.get("id"): q for q in questions
+            if isinstance(q, dict) and isinstance(q.get("answer_id") or q.get("id"), str)}
+
+
+def _field(aid: str, spec: dict) -&gt; str:
+    for key in ("field", "property", "key"):
+        value = spec.get(key)
+        if isinstance(value, str) and re.fullmatch(r"zip[.][a-z0-9_.]+", value, re.I):
+            return value[4:].replace(".", "_").lower()
+    content = " ".join(str(spec.get(k) or "") for k in ("question", "prompt", "description"))
+    matches = {v.lower().replace(".", "_") for v in
+               re.findall(r"(?&lt;![\w.])zip\.([a-z][a-z0-9_.]*)\b", content, re.I)}
+    require(len(matches) &lt;= 1, f"{aid}: plusieurs champs ZIP dans la question")
+    if matches:
+        return next(iter(matches))
+    match = list(re.finditer(r"(?:^|[._-])zip[-_.]([a-z][a-z0-9_.-]*)$", aid, re.I))
+    require(bool(match), f"{aid}: champ zip.* non identifie")
+    return match[-1].group(1).lower().replace("-", "_").replace(".", "_")
+
+
+def _mentions(name: str, content: str) -&gt; bool:
+    # Ne pas prendre evidence-001.zip pour evidence-001.zip.bak.
+    return bool(re.search(r"(?&lt;![\w.-])" + re.escape(name) + r"(?![\w-]|\.(?=[\w]))", content, re.I))
+
+
+def _target(archives: list[Archive], aid: str, spec: dict,
+            *, global_field: bool = False) -&gt; Archive | None:
+    def select_in(text: str) -&gt; set[int]:
+        return {i for i, arc in enumerate(archives) if _mentions(arc.name, text)}
+    # La question est prioritaire sur le nom du ZIP externe mentionne dans artifact.
+    direct = set()
+    for key in ("question", "prompt", "description", "file", "filename", "path", "source"):
+        val = spec.get(key)
+        if isinstance(val, str):
+            direct |= select_in(val)
+    require(len(direct) &lt;= 1, f"{aid}: nom cible ambigu dans la question")
+    if direct:
+        return archives[next(iter(direct))]
+    source = spec.get("artifact")
+    if isinstance(source, dict):
+        source = source.get("filename") or source.get("path") or source.get("file")
+    if isinstance(source, str) and "-&gt;" in source:
+        name = source.rsplit("-&gt;", 1)[-1].strip()
+        matches = select_in(name)
+        require(len(matches) &lt;= 1, f"{aid}: reference d'artefact ambigue")
+        if matches:
+            return archives[next(iter(matches))]
+    # Le numero de l'ID est une association possible UNIQUEMENT si son nom
+    # est effectivement present, et si la correspondance est unique.
+    if global_field:
+        return None
+    numbered = re.search(r"(?:^|[-_.])zip[-_]0*(\d+)(?:[-_.]|$)", aid, re.I)
+    if numbered:
+        number = int(numbered.group(1))
+        matches = [a for a in archives if any(int(num) == number for num in
+                   re.findall(r"(?&lt;!\d)(\d+)(?=\.zip$)", a.name, re.I))]
+        require(len(matches) &lt;= 1, f"{aid}: numero ZIP ambigu")
+        if matches:
+            return matches[0]
+    # Cas d'une seule archive brute sans enveloppe, ou d'un wrapper avec un
+    # unique ZIP interne : celui-ci est le seul fichier ZIP d'evidence.
+    if len(archives) == 1:
+        return archives[0]
+    if len(archives) == 2 and archives[1].origin.startswith(archives[0].origin + "!"):
+        return archives[1]
+    raise ValueError(f"{aid}: plusieurs archives sans identification certaine")
+
+
+_GLOBAL = {
+    "census_mismatch_filename", "census_mismatch_archive", "mismatched_census_filename",
+    "entry_count_mismatch_filename", "eocd_mismatch_filename", "count_mismatch_filename",
+    "inconsistent_archive_filename", "incorrect_entry_count_filename",
+}
+
+
+def _value(field: str, target: Archive | None, archives: list[Archive]) -&gt; str:
+    if field in _GLOBAL and target is None:
+        wrong = [a.name for a in archives if a.discrepancy]
+        require(len(wrong) == 1, f"{field}: {len(wrong)} archives discordantes")
+        return wrong[0]
+    require(target is not None, f"Cible ZIP manquante pour zip.{field}")
+    a = target
+    entries = a.cd_entries
+    files = [m for m in entries if not m.is_dir]
+    dirs, explicit = a.directories
+    nums = {
+        "eocd_total_entries": a.eocd_fields[4],
+        "eocd_entries_this_disk": a.eocd_fields[3],
+        "eocd_disk_entries": a.eocd_fields[3],
+        "eocd_disk_number": a.eocd_fields[1],
+        "eocd_cd_start_disk": a.eocd_fields[2],
+        "eocd_central_directory_size": a.eocd_fields[5],
+        "eocd_cd_size": a.eocd_fields[5],
+        "eocd_central_directory_offset": a.eocd_fields[6],
+        "eocd_cd_offset": a.eocd_fields[6],
+        "eocd_comment_length": a.eocd_fields[7],
+        "zip64_total_entries": a.zip64_entries,
+        "central_directory_entries": len(entries),
+        "central_directory_entry_count": len(entries),
+        "central_directory_count": len(entries),
+        "cd_entries": len(entries),
+        "cd_entry_count": len(entries),
+        "cd_total_entries": len(entries),
+        "central_directory_record_count": len(entries),
+        "central_directory_records": len(entries),
+        "entry_count": len(entries),
+        "entries_count": len(entries),
+        "total_entries": len(entries),
+        "file_entries": len(files),
+        "file_entry_count": len(files),
+        "file_count": len(files),
+        "directory_entries": len(explicit),
+        "directory_entry_count": len(explicit),
+        "dir_entry_count": len(explicit),
+        "dir_entries": len(explicit),
+        "explicit_directory_count": len(explicit),
+        "implicit_directory_count": len(dirs - explicit),
+        "all_directory_count": len(dirs),
+        "empty_directory_count": len(a.empty_directories),
+        "empty_directories": len(a.empty_directories),
+        "empty_dir_count": len(a.empty_directories),
+        "nonempty_directory_count": len(dirs - a.empty_directories),
+        "empty_file_count": sum(m.uncompressed == 0 for m in files),
+        "empty_files": sum(m.uncompressed == 0 for m in files),
+        "zero_byte_file_count": sum(m.uncompressed == 0 for m in files),
+        "nonempty_file_count": sum(m.uncompressed &gt; 0 for m in files),
+        "local_header_count": a.verified_locals,
+        "local_file_header_count": a.verified_locals,
+        "local_headers": a.verified_locals,
+        "central_directory_size_bytes": a.actual_cd_size,
+        "central_directory_offset": a.eocd_fields[6],
+        "compressed_size_bytes": sum(m.compressed for m in files),
+        "uncompressed_size_bytes": sum(m.uncompressed for m in files),
+        "total_compressed_bytes": sum(m.compressed for m in files),
+        "total_uncompressed_bytes": sum(m.uncompressed for m in files),
+        "size_bytes": len(a.raw),
+        "archive_size_bytes": len(a.raw),
+        "eocd_cd_entry_count_difference": a.zip64_entries - len(entries),
+        "entry_count_difference": a.zip64_entries - len(entries),
+        "eocd_central_directory_difference": a.zip64_entries - len(entries),
+    }
+    if field in nums:
+        return str(nums[field])
+    if field in ("filename", "archive_filename", "name"):
+        return a.name
+    if field == "md5":
+        return hashlib.md5(a.raw).hexdigest()
+    if field == "sha1":
+        return hashlib.sha1(a.raw).hexdigest()
+    if field == "sha256":
+        return hashlib.sha256(a.raw).hexdigest()
+    if field in ("eocd_entry_count_mismatch", "eocd_cd_count_mismatch",
+                 "census_mismatch", "entry_count_mismatch", "eocd_total_entries_mismatch"):
+        return str(a.discrepancy).lower()
+    if field in _GLOBAL:
+        return a.name if a.discrepancy else "none"
+    raise ValueError(f"Champ non documente zip.{field} : aucun SUBMIT invente")
+
+
+def _format(value: str, spec: dict, aid: str) -&gt; str:
+    fmt = spec.get("answer_format")
+    if not isinstance(fmt, dict):
+        return value
+    if fmt.get("kind") == "integer":
+        require(bool(re.fullmatch(r"-?(?:0|[1-9][0-9]*)", value)),
+                f"{aid}: valeur non entiere pour answer_format=integer")
+    if fmt.get("kind") == "enum":
+        options = fmt.get("accepted_values") or fmt.get("values")
+        if isinstance(options, list):
+            similar = [str(option) for option in options if str(option).casefold() == value.casefold()]
+            if not similar and value in {"true", "false"}:
+                alternatives = {"true": {"true", "yes", "1"},
+                                "false": {"false", "no", "0"}}[value]
+                similar = [str(option) for option in options if str(option).casefold() in alternatives]
+            require(len(similar) == 1, f"{aid}: reponse incompatible avec l'enum officiel")
+            return similar[0]
+    return value
+
+
+def _solve(context: dict[str, Any], *, modes: set[str]) -&gt; dict[str, str]:
+    require(isinstance(context, dict), "Contexte GM invalide")
+    cid = str(context.get("challenge_id") or "")
+    base, _, suffix = cid.partition("/")
+    mode = (context.get("challenge") or {}).get("mode") or suffix or "single_solve"
+    require(base == CHALLENGE_ID and mode in modes and (not suffix or suffix == mode),
+            f"Challenge ou mode incompatible : {cid}/{mode}")
+    ids = context.get("answer_ids")
+    require(isinstance(ids, list) and ids and all(isinstance(i, str) and i for i in ids)
+            and len(ids) == len(set(ids)), "answer_ids officiels manquants ou dupliques")
+    specs = _specs(context)
+    supplies = context.get("artifacts") or ([context["artifact"]] if context.get("artifact") else [])
+    require(isinstance(supplies, list) and supplies and all(isinstance(a, dict) for a in supplies),
+            "Aucun artefact binaire attribue par le GM")
+    bindings = context.get("artifact_by_answer_id") or {}
+    require(isinstance(bindings, dict), "Associations de livraisons invalides")
+    current = context.get("current_answer_id")
+    if current is not None:
+        require(current in ids, "current_answer_id non attribue par START")
+    accepted = (context.get("start") or {}).get("accepted_ids") or []
+    accepted = set(accepted) if isinstance(accepted, (list, tuple, set)) else set()
+    targets = ([current] if (mode == "mastery" and context.get("mastery_sequential") and current)
+               else ids)
+    cache: dict = {}
+    answers: dict[str, str] = {}
+    for aid in targets:
+        if aid in accepted:
+            continue
+        spec = specs.get(aid, {})
+        target_artifact = bindings.get(aid)
+        if not isinstance(target_artifact, dict):
+            require(len(supplies) == 1, f"{aid}: livraison non associee par le GM")
+            target_artifact = supplies[0]
+        archives, loose = _inventory(target_artifact, cache)
+        field = _field(aid, spec)
+        archive = _target(archives, aid, spec, global_field=field in _GLOBAL)
+        val = _format(_value(field, archive, archives), spec, aid)
+        require(bool(val), f"{aid}: valeur vide")
+        answers[aid] = val
+        trace(context, f"{aid} = {val!r}" + (f" [{archive.origin}]" if archive else ""))
+    require(answers, "Aucune nouvelle reponse certaine")
+    if mode != "mastery":
+        require(len(answers) + len(accepted &amp; set(ids)) == len(ids),
+                "Lot de reponses incomplet : aucun SUBMIT partiel")
+    if mode == "mastery" and current and current not in accepted:
+        require(current in answers, "Question Mastery courante non resolue")
+    return answers
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    return _solve(context, modes=SUPPORTED_MODES)
+</pre></details><details class="script"><summary>poc masty.py · script completo usado para Mastery</summary><pre class="language-python">"""Seven-Zip, No Relation — MASTERY.
+
+Reutilise le meme parseur ZIP statique que poc.py. Le GM reste responsable
+START/RETRY/GET artifact/SUBMIT, y compris des livraisons sequentielles.
+Aucun jeton, reseau ou fichier ZIP extrait par ce module.
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-07-seven-zip-no-relation/mastery"
+SUPPORTED_MODES = {"mastery"}
+NEEDS_ARTIFACT = True
+POC_VERSION = "seven-zip-2026-10-19-v1"
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    if not isinstance(context, dict) or context.get("challenge_id") != CHALLENGE_ID:
+        raise ValueError("Mastery : challenge_id invalide")
+    if (context.get("challenge") or {}).get("mode") != "mastery":
+        raise ValueError("Mastery : mode invalide")
+    source = Path(__file__).with_name("poc.py")
+    if not source.is_file():
+        raise FileNotFoundError("Placer poc.py dans le meme dossier que poc_mastery.py")
+    module_name = "huntress_seven_zip_shared_solver"
+    module = sys.modules.get(module_name)
+    if module is None or Path(module.__file__).resolve() != source.resolve():
+        spec = importlib.util.spec_from_file_location(module_name, source)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Impossible de charger poc.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = module
+        try:
+            spec.loader.exec_module(module)
+        except BaseException:
+            sys.modules.pop(module_name, None)
+            raise
+    return module._solve(context, modes=SUPPORTED_MODES)
+</pre></details><h3>Auditorias independentes</h3><p><code>7z</code> indicar o número e os nomes das entradas, <code>xxd</code> mostra os dois pequenos bytes endianos e o analisador recalcula o mesmo todo. O PoC adiciona guardas contra a ambiguidade da EdCD, caminhos perigosos, cabeçalhos locais incoerentes e limites arquivísticos aninhados. Nenhum destes cheques substitui a linha do veredicto.</p><h3>Estrutura do registo EdC</h3><p>O registro começa com quatro bytes de assinatura, em seguida, dois campos de disco, dois metros de entrada, o tamanho do diretório central, seu deslocamento e o comprimento do comentário. O campo útil é o segundo contador de entrada: quatro bytes de assinatura + quatro bytes de discos, depois dois bytes para <code>+8</code> e dois bytes para <code>+10</code>A leitura de hoje é sobre <code>+10</code>, no todo não assinado pouco-endian.</p><div class="tbl"><table><thead><tr><th>Deslocamento relativo</th><th>Tamanho</th><th>Campo</th><th>Função</th></tr></thead><tbody><tr><td><code>0</code></td><td>4</td><td>assinatura</td><td><code>PK 05 06</code></td></tr><tr><td><code>+8</code></td><td>2</td><td>entrar no disco</td><td>controle de disco atual</td></tr><tr><td><code>+10</code></td><td>2</td><td>total</td><td>valor solicitado</td></tr><tr><td><code>+12</code></td><td>4</td><td>tamanho da pasta central</td><td>verificação de consistência</td></tr><tr><td><code>+16</code></td><td>4</td><td>deslocamento de diretório central</td><td>posição do diretório</td></tr></tbody></table></div><h3>Leitura Única Completa</h3><p>O Single é o caso de referência porque torna visível toda a cadeia sem conjunto intermediário. O arquivo externo é identificado separadamente, então o membro é tratado como um novo arquivo. O valor é usado apenas após o inventário, os bytes e o analisador convergem.</p><pre class="language-bash">$ file single/target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES</b></p><pre class="language-output">single/target.zip: Zip archive data, made by v2.0 UNIX, extract using at least v2.0, last modified Oct 01 2026 09:00:00, uncompressed size 48, method=store</pre><p>`file` lê a assinatura e o tipo anunciados pelo recipiente sem extrair ou executar o seu conteúdo.</p><pre class="language-bash">$ 7z l -slt single/target.zip | grep -E "^(Path|Size|Folder|Headers Size|Physical Size) ="</pre><p class="sortie-label"><b>OBTENTADO</b></p><pre class="language-output">Path = single/target.zip
+Physical Size = 410
+Path = room-01/item-1.txt
+Folder = -
+Size = 48
+Path = room-02/item-1.txt
+Folder = -
+Size = 48</pre><p>`a lista do arquivo e `slt` pede a forma técnica, útil aqui para confrontar nomes e tamanhos.</p><pre class="language-bash">$ xxd -g 1 -s 0x184 -l 22 single/target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · Discos simples</b></p><pre class="language-output">00000184: 50 4b 05 06 00 00 00 00 02 00 02 00 92 00 00 00  PK..............
+00000194: f2 00 00 00 00 00                                ......</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py single/target.zip</pre><p class="sortie-label"><b>DESEMPENHO OBTENTADO · Decodificação única</b></p><pre class="language-output">file=target.zip
+eocd_offset=0x184
+signature=504b0506
+entries_on_disk=2
+total_entries=2
+names=room-01/item-1.txt,room-02/item-1.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><div class="boite" data-annotation-kind="validation"><span class="t">LEIA CONVERGENTE</span><p><code>7z</code> listar duas entradas, a porta OECCD <code>02 00</code> à <code>+10</code> e o analisador retorna <code>total_entries=2</code>. O campo e a resposta_id estão, portanto, ligados ao mesmo membro 410-byte.</p></div><h3>Time Trial: mesmo analisador, entregas separadas</h3><p>O Time Trial não altera a definição do campo. Ele muda os bytes atribuídos, de modo que cada passagem recebe seu hash, seu offset e seu próprio valor. O primeiro membro tem três entradas; o membro RETRY usa uma.</p><pre class="language-bash">$ xxd -g 1 -s 0x246 -l 22 time/start-target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · EOCD da hora inicial</b></p><pre class="language-output">00000246: 50 4b 05 06 00 00 00 00 03 00 03 00 db 00 00 00  PK..............
+00000256: 6b 01 00 00 00 00                                k.....</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py time/start-target.zip</pre><p class="sortie-label"><b>OBTENTADO SUL · parseur do Tempo inicial</b></p><pre class="language-output">file=start-target.zip
+eocd_offset=0x246
+signature=504b0506
+entries_on_disk=3
+total_entries=3
+names=room-01/item-2.txt,room-02/item-2.txt,room-03/item-2.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><pre class="language-bash">$ xxd -g 1 -s 0xc2 -l 22 time/retry-target.zip</pre><p class="sortie-label"><b>OBSERVAÇÕES · RETIRADA DO TEMPO DE EOCD</b></p><pre class="language-output">000000c2: 50 4b 05 06 00 00 00 00 01 00 01 00 49 00 00 00  PK..........I...
+000000d2: 79 00 00 00 00 00                                y.....</pre><p>`-g 1` exibe um byte por grupo, `-shall play on the EPOCD offset e `-l 22` limita o registro ao seu tamanho mínimo.</p><pre class="language-bash">$ python3 -I eocd_reader.py time/retry-target.zip</pre><p class="sortie-label"><b>OBJECTIVO DO TEMPO</b></p><pre class="language-output">file=retry-target.zip
+eocd_offset=0xc2
+signature=504b0506
+entries_on_disk=1
+total_entries=1
+names=room-01/item-5.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p>A reconciliação dá <code>03 00 → 3 → d07-zip-002-zip-eocd-total-entries</code> então <code>01 00 → 1 → d07-zip-005-zip-eocd-total-entries</code>. O haxixe do recipiente não é suficiente para identificar o campo, pois o campo vive no membro extraído.</p><h3>Mastery: profundidade e prefixo de proveniência</h3><p>O Mastery adiciona um arquivo definido antes do ZIP alvo. Essa profundidade não altera o deslocamento relativo do registro final, mas altera o caminho de origem. O prefixo <code>set1.</code> ou <code>set2.</code> protege a associação entre valor e pergunta.</p><div class="tbl"><table><thead><tr><th>Passagem</th><th>Corrente</th><th>EOCD</th><th>Valor</th><th>Resposta</th></tr></thead><tbody><tr><td>INICIAR conjunto 1</td><td>exterior → -01.zip → evidence-drop-003.zip</td><td><code>0x308</code></td><td>4</td><td><code>set1.d07-zip-003-zip-eocd-total-entries</code></td></tr><tr><td>INICIAR conjunto 2</td><td>exterior → -02.zip → evidência-drop-004.zip</td><td><code>0x3ca</code></td><td>5</td><td><code>set2.d07-zip-004-zip-eocd-total-entries</code></td></tr><tr><td>RETRY 1</td><td>exterior → -01.zip → evidência-drop-006.zip</td><td><code>0x184</code></td><td>2</td><td><code>set1.d07-zip-006-zip-eocd-total-entries</code></td></tr><tr><td>RETRY 2</td><td>exterior → -02.zip → evidência-drop-007.zip</td><td><code>0x246</code></td><td>3</td><td><code>set2.d07-zip-007-zip-eocd-total-entries</code></td></tr></tbody></table></div><pre class="language-bash">$ python3 -I eocd_reader.py mastery/start-target1.zip</pre><p class="sortie-label"><b>OBSERVAÇÃO EXTERNA · Mastery START set 1</b></p><pre class="language-output">file=start-target1.zip
+eocd_offset=0x308
+signature=504b0506
+entries_on_disk=4
+total_entries=4
+names=room-01/item-3.txt,room-02/item-3.txt,room-03/item-3.txt,room-04/item-3.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><pre class="language-bash">$ python3 -I eocd_reader.py mastery/start-target2.zip</pre><p class="sortie-label"><b>OBSERVAÇÃO EXTERNA · Mastery START set 2</b></p><pre class="language-output">file=start-target2.zip
+eocd_offset=0x3ca
+signature=504b0506
+entries_on_disk=5
+total_entries=5
+names=room-01/item-4.txt,room-02/item-4.txt,room-03/item-4.txt,room-04/item-4.txt,room-05/item-4.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><pre class="language-bash">$ python3 -I eocd_reader.py mastery/retry-target1.zip</pre><p class="sortie-label"><b>MATÉRIA DO SUL · RETIRAGEM DE MESTRES 1</b></p><pre class="language-output">file=retry-target1.zip
+eocd_offset=0x184
+signature=504b0506
+entries_on_disk=2
+total_entries=2
+names=room-01/item-6.txt,room-02/item-6.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><pre class="language-bash">$ python3 -I eocd_reader.py mastery/retry-target2.zip</pre><p class="sortie-label"><b>DESEMPENHO SUBSTÂNCIA · RETIRAGEM DE MESTRES 2</b></p><pre class="language-output">file=retry-target2.zip
+eocd_offset=0x246
+signature=504b0506
+entries_on_disk=3
+total_entries=3
+names=room-01/item-7.txt,room-02/item-7.txt,room-03/item-7.txt</pre><p>`-Eu`sol o intérprete; o script lê o arquivo recebido, verifica `PK 05 06`, em seguida, decodifica o campo pouco-endiano para `+10`.</p><p>As saídas dão quatro e depois cinco na primeira passagem, depois dois e depois três depois de RETRY. As linhas do veredicto mantêm a mesma sequência: <code>ACCEPTED</code> para progressão intermédia, então <code>CORRECT</code> quando as duas respostas do conjunto estão terminadas.</p><h3>Fluxo interno de PoC</h3><div class="tbl"><table><thead><tr><th>Função</th><th>Controle</th><th>Efeito nos elementos de prova</th></tr></thead><tbody><tr><td><code>_artifact_bytes</code></td><td>bytes atribuídos e SHA-256 esperados</td><td>recusa uma entrega ausente ou diferente</td></tr><tr><td><code>_eocd</code></td><td>candidato único e estrutural à EdCD</td><td>recusa uma assinatura ambígua</td></tr><tr><td><code>_read_archive</code></td><td>Diretório Central e Cabeçalhos Locais</td><td>verifica se os itens anunciados correspondem às estruturas</td></tr><tr><td><code>_member_bytes</code></td><td>compressão, tamanho e CRC</td><td>reconstruir os bytes do membro sem executar o seu conteúdo</td></tr><tr><td><code>_target</code></td><td>nome do membro em causa</td><td>evita escolher um arquivo apenas porque o seu valor se adapta</td></tr><tr><td><code>_format</code></td><td>contrato total decimal</td><td>recusa uma resposta não- formatada</td></tr></tbody></table></div><p>O PoC não decide um valor porque se parece com o resultado esperado. Ele seleciona o arquivo do contrato, verifica bytes, lê o campo e imprime a associação exata. O arnês de submissão permanece separado desta função.</p><h3>Resultados observados e limitações</h3><div class="tbl"><table><thead><tr><th>Observação</th><th>Conclusão autorizada</th><th>Limite</th></tr></thead><tbody><tr><td>Assinatura EdCD e dois bytes pouco-endian concordante</td><td>Devem ser estabelecidas as entradas totais do IPZ-alvo.</td><td>O contador externo não é a resposta.</td></tr><tr><td>7z, xxd e analisador dão o mesmo valor</td><td>A leitura é cruzada por dois caminhos.</td><td>Convergence não transforma um membro mau em um bom membro.</td></tr><tr><td>resposta id e veredito correspondência entrega</td><td>A resposta está ligada ao modo certo e definido.</td><td>Um valor não transfere entre START e RETRY.</td></tr></tbody></table></div></section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notas pessoais</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">Para lembrar</span><p>Sou o ZIP solicitado até à sua própria EdCD. Li dois pequenos bytes para <code>+10</code>, então adiciono o valor ao membro correto e respondo id. O recipiente externo nunca é a resposta; um RETRY requer uma nova leitura.</p></div><div class="boite i"><span class="t">Folha de dicas</span><pre>file &lt;archive&gt;
+stat -c '%n %s bytes' &lt;archive&gt;
+sha256sum &lt;archive&gt;
+unzip -Z1 &lt;archive&gt;
+unzip -p &lt;archive&gt; &lt;membre.zip&gt; &gt; cible.zip
+7z l -slt cible.zip
+xxd -g 1 -s &lt;offset_eocd&gt; -l 22 cible.zip
+python3 -I eocd_reader.py cible.zip
+# EOCD = PK 05 06
+# total entries = EOCD + 10, uint16 little-endian
+# conteneur externe ≠ ZIP ciblé
+# set1 et set2 gardent leur propre provenance</pre></div></div><section class="mavi-reuse-card"><div class="public"><b>MEMORANDO REUTILIZÁVEL V8</b> · DIA 07 · Medidor ZIP EOCD</div><h2>O que eu reutilizo para o medidor ZIP EOCD</h2><p>Eu mantenho esta corrente: <code>ZIP ciblé → EOCD → uint16 little-endian</code>. Diz-me onde ler, qual representação transformar e qual controle deve fechar a incerteza antes de relacionar o valor ao<code>answer_id</code>.</p><p>Os comandos executados e suas saídas reais permanecem em Minhas Notas; Este cartão serve como um lembrete rápido quando eu usar o método novamente.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Pedido / receita</th><th>Argumentos e papel</th><th>Controle ou limite</th></tr></thead><tbody><tr><td><code>7z l -slt CIBLE.zip</code></td><td>inventário legível</td><td>verificação de consistência</td></tr><tr><td><code>xxd -g 1 -s OFFSET_EOCD -l 22 CIBLE.zip</code></td><td>ver PK 05 06 e seus campos</td><td>total de entradas é para EdCD+10</td></tr><tr><td><code>python3 eocd_reader.py CIBLE.zip</code></td><td>repetir o analisador limitado</td><td>recusar o DECOC ausente/ambíguo</td></tr></tbody></table></div><p><strong>PoC para encontrar:</strong> <code>_eocd / _read_archive / _value</code>. Reli primeiro esta função para compreender a sua entrada, a sua transformação e as suas salvaguardas; Não estou substituindo sua saída por um palpite.</p><div class="mavi-highlight mavi-highlight--decision"><b>Armadilhas a serem lembradas:</b> O IPZ externo não inclui o IPZ interno; deslocamentos e id de resposta mantêm a proveniência.</div></section></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Voltar ao índice de artigos</a><br><small>Fonte editorial: dia 07/metadados dia forense 07 sete zip no relation/writeup/content.json</small></footer>
+
+
+</body></html>

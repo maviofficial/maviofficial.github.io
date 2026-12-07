@@ -1,7 +1,0 @@
-<div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">Remember</span><p>The title only tells me which tool family to use. I freeze the delivery, isolate the requested member, count its bytes, calculate all three digests from that exact file and map every value to the correct <code>answer_id</code>. If something fails, I first check the hashed object: the ZIP, a rewritten copy and the extracted file are not interchangeable.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>unzip -l metadata-day-01-evidence.zip
-unzip -o metadata-day-01-evidence.zip
-stat -c '%n %s bytes' evidence-note.txt
-md5sum evidence-note.txt
-sha1sum evidence-note.txt
-sha256sum evidence-note.txt
-python3 -c "from pathlib import Path; import hashlib; b=Path('evidence-note.txt').read_bytes(); print(len(b), hashlib.md5(b).hexdigest(), hashlib.sha1(b).hexdigest(), hashlib.sha256(b).hexdigest())"</pre></div></div>

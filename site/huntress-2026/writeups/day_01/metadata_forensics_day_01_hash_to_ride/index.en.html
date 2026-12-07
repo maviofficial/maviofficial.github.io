@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>You Must Be This Hash to Ride · Huntress CTF Day 01</title><meta name="description" content="Write-up You Must Be This Hash to Ride by mavi, Huntress CTF 2026 day 01."><meta name="author" content="mavi"><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head><body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Startup log"><span class="ligne" style="animation-delay:0.10s">[ 0.000000] vi-loader 2026.11 · metadata inventory</span>
+<span class="ligne" style="animation-delay:0.35s">[0.004211] archive: metadata-day-01-evidence.zip · 372 bytes</span>
+<span class="ligne" style="animation-delay:0.60s">[0.009872] member: evidence-note.txt · 240 bytes</span>
+<span class="ligne" style="animation-delay:0.85s">[ 0.010003] MD5/SHA-1/SHA-256 calculated on exact bytes</span>
+<span class="ligne" style="animation-delay:1.10s">[0.819002] GM contract: 5 answer_ids · validation ready</span></pre><pre class="banniere ascii-compact" aria-label="YOU MUST BE THIS HASH TO RIDE">█   █  ███  █   █       █   █ █   █  ████ █████       ████  █████       █████ █   █ █████  ████       █   █  ███   ████ █   █       █████  ███        ████  █████ ████  █████
+ █ █  █   █ █   █       ██ ██ █   █ █       █         █   █ █             █   █   █   █   █           █   █ █   █ █     █   █         █   █   █       █   █   █   █   █ █
+  █   █   █ █   █ █████ █ █ █ █   █  ███    █   █████ ████  ████  █████   █   █████   █    ███  █████ █████ █████  ███  █████ █████   █   █   █ █████ ████    █   █   █ ████
+  █   █   █ █   █       █   █ █   █     █   █         █   █ █             █   █   █   █       █       █   █ █   █     █ █   █         █   █   █       █  █    █   █   █ █
+  █    ███   ███        █   █  ███  ████    █         ████  █████         █   █   █ █████ ████        █   █ █   █ ████  █   █         █    ███        █   █ █████ ████  █████</pre><p class="sous">Huntress CTF 2026 · day 01 · metadata forensics. Day 01 · metadata forensics. The name is not enough: filename, size and digests are the proof.<span class="curseur" aria-hidden="true"></span></p><p class="signe">writeup by <b>mavi</b> · machine <b>m@vi</b></p></div></header><nav class="menu" aria-label="Audience"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">you-must-be-this-hash-to-ride</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> EXPERT</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MY NOTES</button></div></nav><main><section class="mode on" data-mode="notes" id="notes">
+<div class="public"><b>[1] MY NOTES</b> · resolution, blockages, checks and results, in the order in which I really understood how it works.</div><div class="personal-notes-sequence detailed-notes"><p class="personal-note-intro">You Must Be This Hash to Ride comes right after A Little Based. At the beginning, I still believe that each challenge comes down to parsing a file and then sending a value. A Little Based forced me to understand the real circuit: I ask the Game Master for an attempt, he sends me back a JSON with the information of the attempt and the <code>answer_ids</code>, I retrieve the assigned artifact, do my analysis, then return an object <code>answers</code> under the exact keys. This metadata challenge is the first where this discovery becomes essential, because there are several answers and a good value sent under a bad key remains a bad submission.</p><article class="etape"><div class="tt"><b>01.</b><span>What A Little Based Really Taught Me</span></div><div class="cp"><p>On A Little Based, I start with the index “sixty-four” and test Base64 on the assigned file. I don't copy the string from the screen: I download the artifact, I look at its type, then I decode its bytes. The output contains a sentence that explicitly says to submit the exact answer to the Game Master. This is where I understand that the challenge does not end when I get a value in the terminal.</p><pre>wget -O a_little_based.txt &lt;URL attribuée par le Game Master&gt;
+file a_little_based.txt
+cat a_little_based.txt | base64 -d</pre><p>The important result is not just the decoded slug. This is the implicit contract: the service provides data related to my attempt, then waits for a structured submission. I therefore keep the separation between what the server assigns, what my PoC calculates and what the Game Master validates.</p></div></article><article class="etape"><div class="tt"><b>02.</b><span>Read JSON from Game Master instead of guessing</span></div><div class="cp"><p>After this realization, I no longer construct an answer from the displayed title. I start by listing then starting the challenge with the official identifier. The JSON of <code>START</code> is my source of truth: the mode, the list of questions, the artifacts, any time limits and especially the <code>answer_ids</code> come from there.</p><pre>GM_URL='http://10.0.0.219/huntress-ctf-proxy'
+curl -s "$GM_URL?op=list" | jq .
+curl -s -X POST "$GM_URL" \
+  -H 'Content-Type: application/json' \
+  -d '{"challenge":"metadata-forensics-day-01-hash-to-ride"}' | jq .</pre><p>I don't get attached to a field name that I would have imagined. I look at each question and its ID, then I build a mental table <code>answer_id → mesure demandée → objet à mesurer</code>. If the JSON prompts me for five responses, I don't attempt to merge those responses into a single sentence. If an identifier changes on another attempt, the PoC must follow the current JSON.</p></div></article><article class="etape"><div class="tt"><b>03.</b><span>My first bad reflex: hash the wrong file</span></div><div class="cp"><p>The title contains “Hash”, so my first instinct is to directly calculate the SHA-256 of the archive. This is a useful test for identifying the container, but it is not necessarily the answer. The prompt talks about ordinary files and asks for an identity constructed from bytes; the archive is only the package delivered by the Game Master. The requested file is the member inside.</p><pre>sha256sum you_must_be_this_hash_to_ride.zip
+unzip -l you_must_be_this_hash_to_ride.zip</pre><p>The ZIP is 372 bytes long and contains <code>evidence-note.txt</code>. I keep their fingerprint to verify delivery, but I don't put it under the member's fields. This archive/member distinction will be useful to me for future metadata challenges: a container fingerprint never replaces the file fingerprint that a question designates.</p></div></article><article class="etape"><div class="tt"><b>04.</b><span>Freeze the bytes before any interpretation</span></div><div class="cp"><p>I extract the limb once and check its size. I can view the text to understand the context, but I don't recreate it with an editor or copy it to a new file. A save can add a line ending or change the encoding; in this case the “visible” content seems identical while the digests change.</p><pre>unzip -o you_must_be_this_hash_to_ride.zip
+file evidence-note.txt
+stat -c '%n %s bytes' evidence-note.txt
+wc -c &lt; evidence-note.txt
+cat evidence-note.txt</pre><p>The member is exactly 240 bytes long. It contains a case marker, an endpoint, a sequence and an analyst, then a sentence indicating to preserve bytes. These lines are context data, not responses to send as is. The size is my first proof that I am working on the right object.</p></div></article><article class="etape"><div class="tt"><b>05.</b><span>Transform JSON questions into metrics</span></div><div class="cp"><p>In this variation, the five measurements are the file name, its length, then MD5, SHA-1 and SHA-256. I match the suffix of each <code>answer_id</code> to a measure: <code>filename</code>, <code>size-bytes</code>, <code>md5</code>, <code>sha1</code> or <code>sha256</code>. The prefix may identify the file, but I don't assume the prefix will always <code>evidence-note</code>. The questions and the member actually delivered remain priority.</p><div class="tbl"><table><thead><tr><th>Measurement</th><th>Verified value</th><th>Why</th></tr></thead><tbody><tr><td><code>filename</code></td><td><code>evidence-note.txt</code></td><td>The member name, without a local path.</td></tr><tr><td><code>size-bytes</code></td><td><code>240</code></td><td>Gross length, without <code>strip()</code> nor decoding.</td></tr><tr><td><code>md5</code></td><td><code>6b5074cd2b741ee5d0f0f9cae5eba7d5</code></td><td>Control requested by the server.</td></tr><tr><td><code>sha1</code></td><td><code>11f594f647b3c81bce2527c0d9f6c72a60f492d9</code></td><td>Second independent digest.</td></tr><tr><td><code>sha256</code></td><td><code>a6d2d239a6ba996a16ea585c9dd5874b9a0fcdb1e16e3f10457d5ea79e944dc6</code></td><td>Strong fingerprint of the same sequence of bytes.</td></tr></tbody></table></div></div></article><article class="etape"><div class="tt"><b>06.</b><span>Check with multiple tools, not just one output</span></div><div class="cp"><p>I calculate the three sums with the Kali tools, then I do the same operation in Python by opening the binary file. This second reading protects me against a shell error, path confusion, or text normalization.</p><pre>md5sum evidence-note.txt
+sha1sum evidence-note.txt
+sha256sum evidence-note.txt
+python3 -c "from pathlib import Path; import hashlib; b=Path('evidence-note.txt').read_bytes(); print(len(b), hashlib.md5(b).hexdigest(), hashlib.sha1(b).hexdigest(), hashlib.sha256(b).hexdigest())"</pre><p>I compare the Python length to <code>stat</code> and <code>wc -c</code>. The three digests must be exactly those in the table. If a single character differs, I return to the measured object before correcting the response: I do not modify a hash to make it “look like” the expected one.</p></div></article><article class="etape"><div class="tt"><b>07.</b><span>Finally understand the border between PoC and Game Master</span></div><div class="cp"><p>At this point I could write a script that starts, downloads and submits all by itself. But I prefer to separate responsibilities. The Game Master manages <code>LIST</code>, <code>START</code>, <code>RETRY</code>, recovery of the artifact and <code>SUBMIT</code>. The PoC receives an already assigned context and only analyzes the bytes. It returns a dictionary of answers; it has no token, no submission URL, or verdict logic.</p><pre>START JSON → contexte courant
+contexte + bytes exacts → poc.solve(context)
+answers {answer_id: valeur} → Game Master → verdict</pre><p>This boundary makes debugging possible. A network error is not a hash error; a <code>answer_id</code> unknown is not a ZIP problem; a verdict <code>incorrect</code> should not be masked by a “finished” message from the script. The PoC log displays where each answer came from, then the Game Master keeps the official verdict.</p></div></article><article class="etape"><div class="tt"><b>08.</b><span>Redo locally with real PoC</span></div><div class="cp"><p>I now replay the Single path locally, without calling the network. I give the PoC the local ZIP file, the mode and the five identifiers from the attempt contract. This replicates the deterministic part of the challenge and allows me to check my values ​​before letting the orchestrator submit.</p><pre>python3 - &lt;&lt;'PY'
+import importlib.util
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('hash_poc', 'day_01/metadata_forensics_day_01_hash_to_ride/poc.py')
+mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+ctx = {
+  'challenge_id': 'metadata-forensics-day-01-hash-to-ride',
+  'challenge': {'mode': 'single_solve'},
+  'answer_ids': [
+    'evidence-note-filename', 'evidence-note-size-bytes',
+    'evidence-note-md5', 'evidence-note-sha1', 'evidence-note-sha256'
+  ],
+  'artifact': {
+    'kind': 'file',
+    'path': str(Path('day_01/metadata_forensics_day_01_hash_to_ride/you_must_be_this_hash_to_ride.zip')),
+  },
+}
+print(mod.solve(ctx))
+PY</pre><p>The PoC inspects the ZIP, rejects dangerous paths, reads <code>evidence-note.txt</code> in memory and constructs the five values. This local test does not claim to be the verdict of the service: it verifies that the analysis part is reproducible. The real verdict remains that of the Game Master after <code>SUBMIT</code>.</p></div></article><article class="etape"><div class="tt"><b>09.</b><span>Generalize for the Time Trial</span></div><div class="cp"><p>A Little Based showed me why automation was becoming useful. In Single, I can take the time to watch each release. In Time Trial, the server starts a timer; redo manually <code>START → téléchargement → extraction → cinq commandes → soumission</code> especially increases the risk of wasting time or sending a value under the wrong key.</p><p>My orchestrator therefore keeps the JSON of the attempt in memory, retrieves the exact bytes and gives them to the same <code>solve()</code>. For the Time Trial, the PoC accepts the artifact <code>kind=memory</code> and checks its SHA-256 provided by the Game Master. It does not reread an old local file or download a second variant outside of the contract.</p><pre>start = gm.start('metadata-forensics-day-01-hash-to-ride/time_trial')
+context = gm.build_context(start)       # answer_ids + artifact RAM
+answers = poc.solve(context)            # aucune requête réseau ici
+gm.submit(start, answers)               # verdict officiel : CORRECT/ACCEPTED/incorrect</pre><p>The gain is not to remove understanding. I already know the logic of each measure; the orchestrator removes repetitive gestures and maintains the mapping <code>answer_id → valeur</code> while the clock is ticking.</p></div></article><article class="etape"><div class="tt"><b>10.</b><span>Don't lie about the Mastery: the thinking continued</span></div><div class="cp"><p>At this point, the Mastery is not yet a “finished” game in my head. I've started preparing the code, but I'm still stabilizing the model. A bundle can deliver several ZIPs, change <code>current_answer_id</code>, accept one answer then ask for the next one, or return a partial result. Reusing Single mapping would be a mistake.</p><p>The track I keep is an explicit state table: <code>answer_id → set → artefact livré → mesures calculées → statut</code>. PoC Mastery already knows how to process <code>artifact_by_answer_id</code>, nested deliveries and responses <code>ACCEPTED</code>, but I still consider the orchestrator to be under consideration until I have verified each transition against the actual server responses.</p><pre>si current_answer_id existe : ne résoudre que ce slot
+si artifact_by_answer_id existe : ne jamais mélanger les sets
+si ACCEPTED : conserver l'état, attendre la prochaine livraison
+si CORRECT : fermer la tentative
+si mapping absent : s'arrêter plutôt que deviner</pre><p>This caution is voluntary. An automated Mastery must be reliable over time, not just fast on an example. I prefer an explicit stop with an actionable trace to an invented submission that would consume an attempt.</p></div></article><article class="etape"><div class="tt"><b>11.</b><span>What I reuse on the next challenges</span></div><div class="cp"><p>I now keep a fixed sequence: identify the official attempt, read all the JSON, download the assigned bytes, calculate on the exact object, associate each result with its <code>answer_id</code>, then submit and read the verdict. Names, prefixes and order of arrival may change; the origin of the question and the bytes does not change.</p><div class="boite"><span class="t">CHECKLIST BEFORE SUBMIT</span><ul><li>the ID challenge comes from <code>LIST</code> or <code>START</code> ;</li><li>the mode and timer come from the current JSON;</li><li>the artifact is the one attributed to this attempt;</li><li>I hash the requested member, not the ZIP;</li><li>length is measured in raw bytes;</li><li>each value is under the exact key of <code>answer_ids</code> ;</li><li>the verdict displayed is that of the Game Master.</li></ul></div></div></article><div class="boite i"><span class="t">ASSESSMENT</span><p>This challenge took me from an “I find value” resolution to a traceable resolution: the Game Master assigns, the PoC measures, and the orchestrator submits. A Little Based triggered this architecture; You Must Be This Hash to Ride required me to make it generic for several questions. The Time Trial is now a controlled automation problem. The Mastery remains an ongoing reflection that I prefer to document honestly rather than presenting it as completely settled.</p></div></div>
+</section><section class="mode" data-mode="expert" id="expert">
+<div class="public"><b>[1] EXPERT</b> · efficient method, Game Master contract and controls that prevent false positives.</div><div class="chiffres"><div><b>1</b><span>ZIP member</span></div><div><b>240</b><span>exact bytes</span></div><div><b>3</b><span>digests</span></div><div><b>5</b><span>answer_id Single</span></div></div><h3>Resolution architecture</h3><div class="tbl"><table><thead><tr><th>Block</th><th>Responsibility</th><th>Prohibited</th></tr></thead><tbody><tr><td><code>Game Master</code></td><td>LIST, START/RETRY, artifact, SUBMIT, verdict</td><td>invent a question or ID</td></tr><tr><td><code>PoC</code></td><td>read the allocated bytes and calculate the measurements</td><td>token, network, submission</td></tr><tr><td><code>Orchestrateur</code></td><td>link JSON → PoC → answers, especially under chrono</td><td>reuse an old mapping</td></tr></tbody></table></div><h3>Local evidence</h3><ol><li>The container is 372 bytes long and contains <code>evidence-note.txt</code>.</li><li>The requested member is 240 bytes long; he is the one I measure.</li><li>I map the suffix of each <code>answer_id</code> to filename, size-bytes, MD5, SHA-1 or SHA-256.</li><li>I place each value under the exact key returned by the current START.</li></ol><div class="boite"><span class="t">[+] VERIFIED ANSWERS</span><div class="tbl"><table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>evidence-note-filename</td><td><code>evidence-note.txt</code></td></tr><tr><td>evidence-note-size-bytes</td><td><code>240</code></td></tr><tr><td>evidence-note-md5</td><td><code>6b5074cd2b741ee5d0f0f9cae5eba7d5</code></td></tr><tr><td>evidence-note-sha1</td><td><code>11f594f647b3c81bce2527c0d9f6c72a60f492d9</code></td></tr><tr><td>evidence-note-sha256</td><td><code>a6d2d239a6ba996a16ea585c9dd5874b9a0fcdb1e16e3f10457d5ea79e944dc6</code></td></tr></tbody></table></div></div><h3>Quick Orders</h3><div class="win"><div class="barre"><b>GM → inventory → hash</b><span>exact bytes · no editor</span></div><pre>curl -s "$GM_URL?op=list" | jq .\nunzip -l you_must_be_this_hash_to_ride.zip\nunzip -p you_must_be_this_hash_to_ride.zip evidence-note.txt &gt; evidence-note.txt\nstat -c '%n %s bytes' evidence-note.txt\nmd5sum evidence-note.txt\nsha1sum evidence-note.txt\nsha256sum evidence-note.txt</pre></div><h3>Time Trial and Mastery</h3><p>In Time Trial, the Game Master keeps the artifact in memory, the PoC calculates immediately and the orchestrator submits without repeating the manual gestures. In Mastery, I keep a state per <code>answer_id</code>/<code>set</code> and I treat <code>current_answer_id</code>, <code>artifact_by_answer_id</code> and <code>ACCEPTED</code>. This part remains in stabilization: I never infer the order of a bundle.</p><div class="boite w"><span class="t">[!] TRAPS</span><ul><li>hash the ZIP instead of the member;</li><li>rewrite the file and modify a newline;</li><li>send a phrase or a full path instead of the value;</li><li>hardcode them <code>answer_ids</code> ;</li><li>confuse a local calculation with the official verdict.</li></ul></div><div class="boite i"><span class="t">CHEATSHEET</span><p><code>LIST/START</code> → contract · <code>unzip -l</code> → inventory · <code>stat/wc -c</code> → bytes · <code>md5sum/sha1sum/sha256sum</code> → identity · <code>answer_id → valeur</code> → SUBMIT.</p></div>
+</section><footer>Huntress CTF 2026 · Day 01 · You Must Be This Hash to Ride · local source mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===id)));modes.forEach(m=>m.classList.toggle('on',m.dataset.mode===id));history.replaceState(null,'','#'+id)}buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script></main></body></html>

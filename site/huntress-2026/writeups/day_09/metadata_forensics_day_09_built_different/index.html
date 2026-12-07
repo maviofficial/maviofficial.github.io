@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Un suffixe donne une piste · write-up de Mavi pour Huntress CTF 2026">
+  <title>Un suffixe donne une piste · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Langue · Language · Idioma"><span>Français</span><a href="index.html" aria-current="page">FR</a><a href="index.en.html">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot" aria-label="DAY 09 · Built Different"><span class="ligne">HUNTRESS CTF 2026 · METADATA FORENSICS</span><span class="ligne">DAY 09 · BUILT DIFFERENT</span><span class="ligne">MZ → e_lfanew → PE → COFF Machine</span></pre><p class="sous">Un suffixe donne une piste. Les octets donnent le format et l’architecture déclarée.</p><p class="signe">write-up par <b>mavi</b> · conteneurs, en-têtes et preuve du champ</p></header>
+  <main>
+    <div class="writeup-generated-meta">Write-up complet · <code>day_09/metadata_forensics_day_09_built_different</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Mes notes</h2><div class="public"><b>[1] MES NOTES</b> · Je pars du nom de fichier, puis je vérifie le format et la structure qui portent réellement la réponse.</div>
+<section><h2>Un suffixe ne dit pas quelle machine peut lire l’image</h2><p>Le brief annonce des exécutables de plusieurs architectures et des leurres portant une extension exécutable. Je ne peux donc pas classer un membre avec son seul suffixe. Dans l’archive attribuée, je commence par voir les chemins réels et repérer le membre demandé par le champ PE.</p>
+<pre class="language-bash">m@vi:$ sha256sum metadata-day-09-evidence.zip &amp;&amp; unzip -Z1 metadata-day-09-evidence.zip
+fc8a6bedcc7ff8bd8826fd81e8aa1ecb3b82adcdcf441a7c07a8fd76b8a54962  metadata-day-09-evidence.zip
+evidence-note.txt
+camera-001.jpg
+panel-001.png
+document-001.pdf
+evidence-drop-001.zip
+telemetry-agent-001.exe</pre>
+<p><code>sha256sum</code> identifie cette livraison de 598758 octets ; <code>unzip -Z1</code> lit les noms du répertoire ZIP sans extraire les membres. Je garde leurs chemins exacts. L’EXE ciblé est un membre du ZIP, tandis que <code>evidence-drop-001.zip</code> est lui-même imbriqué : ce sont deux frontières distinctes.</p><figure class="schema" style="overflow-x:auto"><svg style="min-width:520px;max-width:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 194" role="img" aria-labelledby="d09-zip-title d09-zip-desc"><title id="d09-zip-title">Les deux frontières ZIP</title><desc id="d09-zip-desc">Le ZIP attribué contient six membres. Le membre evidence-drop-001.zip est lui-même une archive contenant deux chemins texte.</desc><defs><marker id="d09-zip-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dd3fc"></path></marker></defs><rect x="12" y="66" width="162" height="58" rx="6" fill="#102b21" stroke="#4dff7c"></rect><text x="93" y="89" fill="#e1eee6" text-anchor="middle" font-size="13">ZIP extérieur</text><text x="93" y="108" fill="#9bb2a3" text-anchor="middle" font-size="11">6 membres</text><path d="M174 95H236" stroke="#7dd3fc" marker-end="url(#d09-zip-arrow)"></path><rect x="248" y="20" width="224" height="42" rx="5" fill="#101b16" stroke="#7dd3fc"></rect><text x="360" y="46" fill="#e1eee6" text-anchor="middle" font-size="12">note · JPEG · PNG · PDF · EXE</text><rect x="248" y="86" width="224" height="52" rx="5" fill="#261d10" stroke="#fbbf24"></rect><text x="360" y="108" fill="#e1eee6" text-anchor="middle" font-size="11">evidence-drop-001.zip</text><text x="360" y="126" fill="#fbbf24" text-anchor="middle" font-size="10">un ZIP comme membre</text><path d="M472 112H532" stroke="#7dd3fc" marker-end="url(#d09-zip-arrow)"></path><rect x="544" y="46" width="204" height="40" rx="5" fill="#101b16" stroke="#c4b5fd"></rect><text x="646" y="71" fill="#e1eee6" text-anchor="middle" font-size="11">room-01/item-1.txt</text><rect x="544" y="104" width="204" height="40" rx="5" fill="#101b16" stroke="#c4b5fd"></rect><text x="646" y="129" fill="#e1eee6" text-anchor="middle" font-size="11">room-02/item-1.txt</text><text x="93" y="164" fill="#9bb2a3" text-anchor="middle" font-size="10">le listing extérieur s’arrête ici</text><text x="646" y="164" fill="#9bb2a3" text-anchor="middle" font-size="10">il faut ouvrir le membre ZIP</text></svg><figcaption>L’archive intérieure a son propre répertoire ; ses deux chemins ne sont pas des membres de premier niveau.</figcaption></figure>
+<p>Je vérifie le membre ciblé avec <code>file</code>. La signature et les structures reconnues orientent la lecture, mais sa sortie ne prouve ni l’exécution correcte ni la sûreté du programme.</p>
+<pre class="language-bash">m@vi:$ file telemetry-agent-001.exe
+telemetry-agent-001.exe: PE32 executable for MS Windows 6.01 (console), Intel i386, 7 sections</pre>
+<p><code>PE32</code> indique ici un format Portable Executable 32 bits ; <code>Intel i386</code> est l’architecture rapportée. Je remonte les offsets pour voir la source exacte du résultat.</p></section>
+<section><h2>Suivre le pointeur jusqu’au COFF Machine</h2><p>Le début DOS du PE contient à l’offset <code>0x3c</code> un entier 32 bits <code>e_lfanew</code>. Il indique, depuis le début du fichier, où chercher la signature PE. Les octets sont little-endian : le poids faible est stocké en premier.</p>
+<pre class="language-bash">m@vi:$ xxd -g1 -s 0x3c -l 20 telemetry-agent-001.exe
+0000003c: 80 00 00 00 0e 1f ba 0e 00 b4 09 cd 21 b8 01 4c  ............!..L
+0000004c: cd 21 54 68                                      .!Th
+m@vi:$ xxd -g1 -s 0x80 -l 16 telemetry-agent-001.exe
+00000080: 50 45 00 00 4c 01 07 00 00 00 00 00 00 2c 13 00  PE..L........,..</pre>
+<p>À <code>0x3c</code>, <code>80 00 00 00</code> devient <code>0x00000080</code> : le pointeur vise l’offset <code>0x80</code>. Là, <code>50 45 00 00</code> est <code>PE\0\0</code>. Le COFF File Header commence à <code>0x84</code> : ses deux premiers octets, <code>4c 01</code>, sont Machine. En little-endian, le u16 vaut <code>0x014c</code>, soit <code>0x4c + 1 × 256 = 76 + 256 = 332</code>. À <code>0x86</code>, <code>07 00</code> donne les sept sections annoncées par <code>file</code>.</p>
+<figure class="schema" style="overflow-x:auto"><svg style="min-width:520px;max-width:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 205" role="img" aria-labelledby="d09-pe-title d09-pe-desc"><title id="d09-pe-title">De MZ au champ COFF Machine</title><desc id="d09-pe-desc">À 0x3c, 80 00 00 00 donne 0x80 en little-endian. À 0x80, la signature PE précède Machine : 4c 01, qui vaut 0x014c. Les deux octets suivants donnent sept sections.</desc><defs><marker id="d09-pe-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dd3fc"></path></marker></defs><text x="18" y="29" fill="#9bb2a3" font-size="11">Début du fichier</text><rect x="18" y="44" width="98" height="48" rx="5" fill="#102b21" stroke="#4dff7c"></rect><text x="67" y="65" fill="#e1eee6" text-anchor="middle" font-size="12">0x00</text><text x="67" y="82" fill="#4dff7c" text-anchor="middle" font-size="12">4d 5a · MZ</text><path d="M116 68H182" stroke="#7dd3fc" marker-end="url(#d09-pe-arrow)"></path><rect x="193" y="44" width="154" height="48" rx="5" fill="#261d10" stroke="#fbbf24"></rect><text x="270" y="65" fill="#e1eee6" text-anchor="middle" font-size="12">0x3c · e_lfanew</text><text x="270" y="82" fill="#fbbf24" text-anchor="middle" font-size="12">80 00 00 00 → 0x80</text><path d="M347 68H416" stroke="#7dd3fc" marker-end="url(#d09-pe-arrow)"></path><rect x="428" y="28" width="118" height="80" rx="5" fill="#101b16" stroke="#7dd3fc"></rect><text x="487" y="50" fill="#e1eee6" text-anchor="middle" font-size="12">0x80</text><text x="487" y="70" fill="#7dd3fc" text-anchor="middle" font-size="12">50 45 00 00</text><text x="487" y="91" fill="#9bb2a3" text-anchor="middle" font-size="10">PE signature</text><path d="M546 68H604" stroke="#7dd3fc" marker-end="url(#d09-pe-arrow)"></path><rect x="616" y="20" width="126" height="48" rx="5" fill="#102b21" stroke="#4dff7c"></rect><text x="679" y="40" fill="#e1eee6" text-anchor="middle" font-size="11">0x84 · Machine</text><text x="679" y="57" fill="#4dff7c" text-anchor="middle" font-size="12">4c 01 → 0x014c</text><rect x="616" y="78" width="126" height="42" rx="5" fill="#101b16" stroke="#c4b5fd"></rect><text x="679" y="96" fill="#e1eee6" text-anchor="middle" font-size="10">0x86 · Sections</text><text x="679" y="112" fill="#c4b5fd" text-anchor="middle" font-size="11">07 00 → 7</text><text x="18" y="176" fill="#9bb2a3" font-size="11">Le COFF File Header commence à 0x84 ; Machine est son premier u16.</text><text x="18" y="194" fill="#fbbf24" font-size="11">76 + (1 × 256) = 332 = 0x014c</text></svg><figcaption>Le pointeur DOS mène à la signature ; le champ Machine suit immédiatement les quatre octets PE.</figcaption></figure><p>Je contrôle la lecture avec <code>objdump</code>, sans lancer l’image :</p>
+<pre class="language-bash">m@vi:$ objdump -f telemetry-agent-001.exe
+telemetry-agent-001.exe:     file format pei-i386
+architecture: i386, flags 0x0000012f:
+HAS_RELOC, EXEC_P, HAS_LINENO, HAS_DEBUG, HAS_LOCALS, D_PAGED
+start address 0x00465bd0</pre>
+<p><code>pei-i386</code> confirme la lecture x86 32 bits. Machine décrit l’architecture cible déclarée ; seul, il ne démontre ni compatibilité avec un système précis, ni dépendances présentes, ni exécution réussie.</p>
+<p>Je réécris le décodage en Python pour rendre le boutisme explicite. L’assertion vérifie le marqueur DOS et celle qui suit contrôle la signature au pointeur calculé. <code>struct.unpack_from</code> lit deux u16 sans créer de sous-chaîne : Machine puis nombre de sections.</p>
+<pre><code class="language-python">from pathlib import Path
+import struct
+
+data = Path("telemetry-agent-001.exe").read_bytes()
+assert data[:2] == bytes.fromhex("4d5a")
+pe = int.from_bytes(data[0x3c:0x40], "little")
+assert data[pe:pe + 4] == b"PE\0\0"
+machine, sections = struct.unpack_from("&lt;HH", data, pe + 4)
+print(f"offset=0x{pe:x} signature={data[pe:pe + 4].hex(' ')}")
+print(f"machine_bytes={data[pe + 4:pe + 6].hex(' ')} machine=0x{machine:04x} sections={sections}")</code></pre>
+<pre class="language-bash">m@vi:$ python3 -c 'from pathlib import Path; import struct; d=Path("telemetry-agent-001.exe").read_bytes(); p=int.from_bytes(d[60:64], "little"); assert d[:2]==bytes.fromhex("4d5a") and d[p:p+4]==bytes.fromhex("50450000"); m, n=struct.unpack_from("<hh", d,="" p+4);="" print("offset="0x%x" signature="%s" machine_bytes="%s" machine="0x%04x" sections="%d&quot;" %="" (p,="" d[p:p+4].hex("="" "),="" d[p+4:p+6].hex("="" m,="" n))'="" offset="0x80" 45="" 00="" 01="">
+<p>Le calcul Python recoupe les octets et <code>objdump</code>. Le champ reste relié à <code>d09-pe-001-pe-coff-machine-u16-hex</code>, la question qui nomme ce membre précis.</p></hh",></pre></section>
+<section><h2>Ouvrir le ZIP qui est lui-même un membre</h2><p>Le listing extérieur ne déroule pas le contenu d’une archive imbriquée. Une fois <code>evidence-drop-001.zip</code> écrit sous ce nom de travail, je lis sa propre structure :</p>
+<pre class="language-bash">m@vi:$ zipinfo -h evidence-drop-001.zip &amp;&amp; unzip -Z1 evidence-drop-001.zip
+Archive:  evidence-drop-001.zip
+Zip file size: 410 bytes, number of entries: 2
+room-01/item-1.txt
+room-02/item-1.txt</pre>
+<p><code>zipinfo -h</code> résume le conteneur intérieur ; <code>unzip -Z1</code> affiche ses chemins. Le nombre d’entrées et leurs noms proviennent de cette seconde table de répertoire.</p></section>
+<section><h2>Le parseur du PoC choisit sur signature</h2><p>Le solveur appelle <code>_signature_kind</code> à partir des octets, jamais de l’extension. Pour PE, il vérifie le marqueur DOS, la présence du pointeur, ses bornes et la signature à l’offset indiqué. <code>_pe_fields</code> lit les champs COFF avec un format explicite little-endian, puis contrôle la taille de l’en-tête optionnel et de la table des sections avant de retourner Machine formaté sur quatre chiffres hexadécimaux.</p>
+<details class="script"><summary>Extrait décisif du PoC PE</summary><pre><code class="language-python">if data.startswith(b"MZ") and len(data) &gt;= 64:
+    offset = int.from_bytes(data[0x3c:0x40], "little")
+    if 64 &lt;= offset &lt;= len(data) - 24 and data[offset:offset + 4] == b"PE\0\0":
+        return "pe"
+
+require(_signature_kind(data) == "pe", "En-tête PE/COFF absent ou invalide")
+offset = int.from_bytes(data[0x3c:0x40], "little")
+machine, sections, timestamp, symtab, symbols, optional_size, characteristics = \
+    struct.unpack_from("&lt;HHIIIHH", data, offset + 4)
+require(offset + 24 + optional_size &lt;= len(data), "Optional Header PE tronqué")
+optional_magic = struct.unpack_from("&lt;H", data, offset + 24)[0] if optional_size &gt;= 2 else None
+require(optional_magic in (None, 0x10b, 0x20b, 0x107), "Optional Header PE non reconnu")
+require(offset + 24 + optional_size + sections * 40 &lt;= len(data), "Table des sections PE tronquée")
+result["coff_machine_u16_hex"] = f"0x{machine:04x}"</code></pre></details>
+<p>Dans <code>&lt;HHIIIHH</code>, le premier <code>H</code> est Machine (u16), le second est le nombre de sections ; les trois <code>I</code> sont timestamp, pointeur vers les symboles et nombre de symboles ; les deux derniers <code>H</code> sont taille de l’en-tête optionnel et caractéristiques. Le contrôle final des sections utilise 40 octets par entrée. Le parseur refuse donc un faux marqueur, un pointeur hors fichier ou une structure tronquée.</p></section>
+<section><h2>Les variantes gardent leur provenance</h2><p>Les contrats Single Solve et Time Trial ont chacun 13 champs ; Mastery en a 65, soit cinq sets de 13. Le champ Machine reste identique dans le contrat Single, le Time Trial et les cinq sets Mastery contrôlés, mais la note et ses empreintes changent avec chaque livraison. Je conserve chaque réponse sous son ID officiel et son set.</p>
+<div class="table-scroll"><table class="tableau" style="min-width:720px"><thead><tr><th>Mode</th><th>Contrat et calcul local</th><th>Verdict conservé</th></tr></thead><tbody><tr><td><code>single_solve</code></td><td>13 ID ; archive SHA-256 <code>fc8a6bed…b54962</code> ; 13 valeurs dérivées.</td><td>Résolution Single Solve archivée : 2 points, rang 179/216. Aucun manifeste par réponse n’est conservé.</td></tr><tr><td><code>time_trial</code></td><td>13 ID ; archive distincte SHA-256 <code>8732219d…12f4e8</code> ; 13 valeurs dérivées.</td><td>Quatre manifestes <code>CORRECT</code> ; classement archivé : 3 pts, 1.442 s, #82 et #170/206.</td></tr><tr><td><code>mastery</code></td><td>65 ID sur cinq sets ; archive SHA-256 <code>aa9e3c88…a2740dc</code> ; associations conservées.</td><td>Quatre manifestes <code>CORRECT</code> ; classement archivé : 5 pts, 2.044 s, #65 et #168/204.</td></tr></tbody></table></div><p>Le classement conservé contient les résultats globaux Single Solve, Time Trial et Mastery (respectivement 2, 3 et 5 points). Un rang atteste le résultat global, pas le verdict de chacune des réponses. Je sépare donc ce constat des dérivations locales.</p><details class="script answer-list"><summary>Single Solve · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 3562cb638a784a6242fa673d89e715c6
+evidence-note-sha1 = 970c84879c6d8962185ba3f12fd0543d36f7acd6
+evidence-note-sha256 = fa578b5e3169ae69d7d06412f9c4d7ab01c632eb1107e5dc37b3d2d6750c5141
+evidence-note-magic-prefix-hex-16 = 43617365203342413933333736383441
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Time Trial · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 842dbabb8f5a7cfd302d7dff99b45a99
+evidence-note-sha1 = 4114e931f5dc49dfab904150a5b07d029d19371e
+evidence-note-sha256 = 59e365491428e5dbb3b1b1151b1de96d288802db5c5622d8e1dd7b77e190e342
+evidence-note-magic-prefix-hex-16 = 43617365204634353942353835333444
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · 5 sets × 13 champs · 65 réponses</summary><details class="script answer-list"><summary>Mastery · set 1 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = e7ce810f506904ebfe7fd87743d7b14d
+evidence-note-sha1 = 7f8f0522b215a12e5b11670e301f5c92c6db4fdf
+evidence-note-sha256 = c3c6b9abbc963a7366d375b49bb4bebcff2ccfeeb303a913a2f323d02d7d00ac
+evidence-note-magic-prefix-hex-16 = 43617365203030464443444536334242
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 2 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = cef7e57ec84d71874e8708b5b5eaefe8
+evidence-note-sha1 = 98e0ab7ffd55e0a6e23d5ceae4b09f05fb83876a
+evidence-note-sha256 = e6a04c20f7dbdd6e35fb84615c01a55bf68382854d56ed198b406305a8c7a053
+evidence-note-magic-prefix-hex-16 = 43617365204346323035443739423933
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 3 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 229793e2940a30c36b8a6c03cb6a03e7
+evidence-note-sha1 = 4c6cc48267f15db5a2eee143dda1ec1ed5f80fe0
+evidence-note-sha256 = 14f7ce993769b2ab46621857bb94c0b5682f231a60c167b4a2226d55f29d85e9
+evidence-note-magic-prefix-hex-16 = 43617365203336424239374631443444
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 4 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = ff8dcba3074b8625e1439adf434c812f
+evidence-note-sha1 = b9ed51837e1fb2fa8882a7859cfc0d5758516212
+evidence-note-sha256 = d7ed1f68e5a8394101be3113c9291d15d5ad7b39d8000ad19bd78638abe8c9e0
+evidence-note-magic-prefix-hex-16 = 43617365204542363043373936444442
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 5 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 2903cda4bf0dd4f5774d2081f11ec2e4
+evidence-note-sha1 = 4201c31892f30566cbcc925e5188316aa8326381
+evidence-note-sha256 = 8d7474ef98be9eba0008948f37c129bbee1339ca6aa7b30a8d132e71952191f7
+evidence-note-magic-prefix-hex-16 = 43617365204444333542363546453734
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details></details></section></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Expert</h2><div class="public"><b>[2] ANALYSE</b> · offsets, contrôles et limites des preuves.</div>
+<section><h2>Le contrat détermine le champ, pas son offset</h2><p>La question spécialisée demande <code>pe.coff_machine_u16_hex</code> dans <code>telemetry-agent-001.exe</code>, avec une valeur hexadécimale minuscule préfixée par <code>0x</code>. Machine est dans l’en-tête PE/COFF. Le calcul doit suivre le pointeur présent dans le membre, puis décoder un entier 16 bits little-endian. Un offset fixe serait faux si le stub DOS changeait.</p>
+<div class="table-scroll"><table class="tableau" style="min-width:720px"><thead><tr><th>Offset fichier</th><th>Taille</th><th>Octets</th><th>Lecture</th></tr></thead><tbody><tr><td><code>0x00</code></td><td>2</td><td><code>4d 5a</code></td><td>Marqueur DOS MZ.</td></tr><tr><td><code>0x3c</code></td><td>4</td><td><code>80 00 00 00</code></td><td><code>e_lfanew</code> little-endian = <code>0x80</code>.</td></tr><tr><td><code>0x80</code></td><td>4</td><td><code>50 45 00 00</code></td><td>Signature <code>PE\0\0</code>.</td></tr><tr><td><code>0x84</code></td><td>2</td><td><code>4c 01</code></td><td>Machine = <code>0x014c</code> = 332.</td></tr><tr><td><code>0x86</code></td><td>2</td><td><code>07 00</code></td><td>Nombre de sections = 7.</td></tr></tbody></table></div><figure class="schema" style="overflow-x:auto"><svg style="min-width:520px;max-width:100%" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 205" role="img" aria-labelledby="d09-expert-pe-title d09-expert-pe-desc"><title id="d09-expert-pe-title">De MZ au champ COFF Machine</title><desc id="d09-expert-pe-desc">À 0x3c, 80 00 00 00 donne 0x80 en little-endian. À 0x80, la signature PE précède Machine : 4c 01, qui vaut 0x014c. Les deux octets suivants donnent sept sections.</desc><defs><marker id="d09-expert-pe-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dd3fc"></path></marker></defs><text x="18" y="29" fill="#9bb2a3" font-size="11">Début du fichier</text><rect x="18" y="44" width="98" height="48" rx="5" fill="#102b21" stroke="#4dff7c"></rect><text x="67" y="65" fill="#e1eee6" text-anchor="middle" font-size="12">0x00</text><text x="67" y="82" fill="#4dff7c" text-anchor="middle" font-size="12">4d 5a · MZ</text><path d="M116 68H182" stroke="#7dd3fc" marker-end="url(#d09-expert-pe-arrow)"></path><rect x="193" y="44" width="154" height="48" rx="5" fill="#261d10" stroke="#fbbf24"></rect><text x="270" y="65" fill="#e1eee6" text-anchor="middle" font-size="12">0x3c · e_lfanew</text><text x="270" y="82" fill="#fbbf24" text-anchor="middle" font-size="12">80 00 00 00 → 0x80</text><path d="M347 68H416" stroke="#7dd3fc" marker-end="url(#d09-expert-pe-arrow)"></path><rect x="428" y="28" width="118" height="80" rx="5" fill="#101b16" stroke="#7dd3fc"></rect><text x="487" y="50" fill="#e1eee6" text-anchor="middle" font-size="12">0x80</text><text x="487" y="70" fill="#7dd3fc" text-anchor="middle" font-size="12">50 45 00 00</text><text x="487" y="91" fill="#9bb2a3" text-anchor="middle" font-size="10">PE signature</text><path d="M546 68H604" stroke="#7dd3fc" marker-end="url(#d09-expert-pe-arrow)"></path><rect x="616" y="20" width="126" height="48" rx="5" fill="#102b21" stroke="#4dff7c"></rect><text x="679" y="40" fill="#e1eee6" text-anchor="middle" font-size="11">0x84 · Machine</text><text x="679" y="57" fill="#4dff7c" text-anchor="middle" font-size="12">4c 01 → 0x014c</text><rect x="616" y="78" width="126" height="42" rx="5" fill="#101b16" stroke="#c4b5fd"></rect><text x="679" y="96" fill="#e1eee6" text-anchor="middle" font-size="10">0x86 · Sections</text><text x="679" y="112" fill="#c4b5fd" text-anchor="middle" font-size="11">07 00 → 7</text><text x="18" y="176" fill="#9bb2a3" font-size="11">Le COFF File Header commence à 0x84 ; Machine est son premier u16.</text><text x="18" y="194" fill="#fbbf24" font-size="11">76 + (1 × 256) = 332 = 0x014c</text></svg><figcaption>Le pointeur DOS mène à la signature ; le champ Machine suit immédiatement les quatre octets PE.</figcaption></figure><p>La signature occupe quatre octets ; le COFF File Header commence donc à <code>PE_offset + 4</code>. Machine est son premier u16 ; NumberOfSections le suit immédiatement.</p></section>
+<section><h2>Ce que protègent les validations</h2><ul><li><code>len(data) &gt;= 64</code> garantit que les octets DOS contenant <code>e_lfanew</code> existent.</li><li><code>64 &lt;= offset &lt;= len(data) - 24</code> laisse place à la signature et à l’en-tête COFF complet.</li><li>La signature exacte refuse un simple <code>MZ</code> qui ne mène pas à un en-tête PE.</li><li><code>struct.unpack_from("&lt;HHIIIHH", ...)</code> exprime le boutisme et la largeur des sept champs du COFF.</li><li>Les bornes de l’en-tête optionnel et du produit <code>sections × 40</code> refusent les structures tronquées ; le magic optionnel doit être reconnu.</li><li>Le format <code>0x{machine:04x}</code> conserve préfixe et zéros de tête attendus.</li></ul><p>Le même PoC sait reconnaître ELF, Mach-O, Mach-O universel et WebAssembly. Cela décrit les branches du code, pas ce que contient cette livraison : le membre PE inspecté et les cinq sets Mastery contrôlés rapportent tous <code>0x014c</code>. Je n’exécute pas le binaire.</p>
+<pre class="language-bash">m@vi:$ objdump -f telemetry-agent-001.exe
+telemetry-agent-001.exe:     file format pei-i386
+architecture: i386, flags 0x0000012f:
+HAS_RELOC, EXEC_P, HAS_LINENO, HAS_DEBUG, HAS_LOCALS, D_PAGED
+start address 0x00465bd0</pre><p><code>pei-i386</code> corrobore la lecture COFF. Le drapeau <code>EXEC_P</code> décrit le type selon binutils, pas un lancement réussi.</p></section>
+<section><h2>Associations complètes, résultats séparés par contrat</h2><p>Le calcul local produit autant de valeurs que le nombre d’identifiants officiels : 13 pour Single, 13 pour Time Trial et 65 pour Mastery. Aucun ID n’est manquant ou en trop. Les manifestes Time Trial et Mastery confirment chacun quatre tentatives résolues avec un submit CORRECT ; Single Solve est validé globalement (2 points, rang 179/216), sans manifeste conservé par réponse. Les tables ci-dessous montrent les associations calculées, sans étendre la portée de ces verdicts.</p><details class="script answer-list"><summary>Single Solve · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 3562cb638a784a6242fa673d89e715c6
+evidence-note-sha1 = 970c84879c6d8962185ba3f12fd0543d36f7acd6
+evidence-note-sha256 = fa578b5e3169ae69d7d06412f9c4d7ab01c632eb1107e5dc37b3d2d6750c5141
+evidence-note-magic-prefix-hex-16 = 43617365203342413933333736383441
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Time Trial · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 842dbabb8f5a7cfd302d7dff99b45a99
+evidence-note-sha1 = 4114e931f5dc49dfab904150a5b07d029d19371e
+evidence-note-sha256 = 59e365491428e5dbb3b1b1151b1de96d288802db5c5622d8e1dd7b77e190e342
+evidence-note-magic-prefix-hex-16 = 43617365204634353942353835333444
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · 5 sets × 13 champs · 65 réponses</summary><details class="script answer-list"><summary>Mastery · set 1 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = e7ce810f506904ebfe7fd87743d7b14d
+evidence-note-sha1 = 7f8f0522b215a12e5b11670e301f5c92c6db4fdf
+evidence-note-sha256 = c3c6b9abbc963a7366d375b49bb4bebcff2ccfeeb303a913a2f323d02d7d00ac
+evidence-note-magic-prefix-hex-16 = 43617365203030464443444536334242
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 2 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = cef7e57ec84d71874e8708b5b5eaefe8
+evidence-note-sha1 = 98e0ab7ffd55e0a6e23d5ceae4b09f05fb83876a
+evidence-note-sha256 = e6a04c20f7dbdd6e35fb84615c01a55bf68382854d56ed198b406305a8c7a053
+evidence-note-magic-prefix-hex-16 = 43617365204346323035443739423933
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 3 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 229793e2940a30c36b8a6c03cb6a03e7
+evidence-note-sha1 = 4c6cc48267f15db5a2eee143dda1ec1ed5f80fe0
+evidence-note-sha256 = 14f7ce993769b2ab46621857bb94c0b5682f231a60c167b4a2226d55f29d85e9
+evidence-note-magic-prefix-hex-16 = 43617365203336424239374631443444
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 4 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = ff8dcba3074b8625e1439adf434c812f
+evidence-note-sha1 = b9ed51837e1fb2fa8882a7859cfc0d5758516212
+evidence-note-sha256 = d7ed1f68e5a8394101be3113c9291d15d5ad7b39d8000ad19bd78638abe8c9e0
+evidence-note-magic-prefix-hex-16 = 43617365204542363043373936444442
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details><details class="script answer-list"><summary>Mastery · set 5 · 13 réponses</summary><pre class="language-output">evidence-note-filename = evidence-note.txt
+evidence-note-size-bytes = 33
+evidence-note-md5 = 2903cda4bf0dd4f5774d2081f11ec2e4
+evidence-note-sha1 = 4201c31892f30566cbcc925e5188316aa8326381
+evidence-note-sha256 = 8d7474ef98be9eba0008948f37c129bbee1339ca6aa7b30a8d132e71952191f7
+evidence-note-magic-prefix-hex-16 = 43617365204444333542363546453734
+evidence-note-text-utf8-bom-present = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels = 257x146
+d05-png-001-png-ihdr-dimensions-pixels = 269x153
+d06-pdf-001-pdf-header-version = 1.4
+d07-zip-001-zip-eocd-total-entries = 2
+d07-zip-001-zip-central-directory-member-names = ["room-01/item-1.txt","room-02/item-1.txt"]
+d09-pe-001-pe-coff-machine-u16-hex = 0x014c
+</pre></details></details></section></section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notes personnelles</h2><div class="public"><b>[3] NOTES PERSONNELLES</b> · classer un binaire par ses octets et garder sa provenance.</div>
+<div class="personal-notes-sequence detailed-notes"><div class="boite"><span class="t">Mon repère PE</span><p>Je suis la chaîne <code>MZ → e_lfanew → PE\0\0 → COFF Machine</code>. Le pointeur est little-endian et relatif au début du fichier. Machine est le premier u16 après la signature PE : <code>4c 01</code> devient <code>0x014c</code>. Les deux octets suivants <code>07 00</code> donnent sept sections.</p><p><code>file</code> et <code>objdump -f</code> me donnent un contrôle lisible. Ils ne prouvent ni sûreté, ni compatibilité runtime complète, ni exécution. Je lie toujours membre, offset et réponse à la même livraison.</p></div><div class="boite i"><span class="t">CHEATSHEET · PE/COFF</span><pre>sha256sum archive.zip
+unzip -Z1 archive.zip
+unzip -p archive.zip membre.exe &gt; membre.exe
+file membre.exe
+xxd -g1 -s 0x3c -l 20 membre.exe
+xxd -g1 -s 0x80 -l 16 membre.exe
+objdump -f membre.exe</pre><p><code>xxd -g1</code> affiche un octet par groupe ; <code>-s</code> choisit l’offset et <code>-l</code> borne la lecture. Ne suppose pas que PE commence toujours à <code>0x80</code> : lis <code>e_lfanew</code>. <code>unzip -p</code> écrit un membre sur stdout ; l’orientation vers un fichier convient aux outils qui attendent un chemin.</p></div><div class="boite"><span class="t">Pièges que je garde en tête</span><ul><li>Une extension .exe ne prouve pas une signature PE.</li><li>MZ seul ne prouve pas que le pointeur et la signature PE sont valides.</li><li>Ne lis pas <code>4c 01</code> en big-endian : tu obtiendrais une autre valeur.</li><li>Ne déduis pas la compatibilité d’exécution du seul champ Machine ou du compte de sections.</li><li>En Mastery, conserve le scope <code>setN</code> et la livraison hashée propre à chaque contrat.</li></ul></div></div><section class="mavi-reuse-card"><div class="public"><b>MÉMO RÉUTILISABLE V8</b> · DAY 09 · machine PE</div><h2>Ce que je réutilise pour machine PE</h2><p>Je garde cette chaîne : <code>MZ → e_lfanew → PE\0\0 → COFF Machine</code>. Elle me dit où lire, quelle représentation transformer et quel contrôle doit fermer l’incertitude avant de relier la valeur à l’<code>answer_id</code>.</p><p>Les commandes exécutées et leurs sorties réelles restent dans Mes notes ; cette carte sert de rappel rapide quand je réutilise la méthode.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Commande / recette</th><th>Arguments et rôle</th><th>Contrôle ou limite</th></tr></thead><tbody><tr><td><code>file FICHIER</code></td><td>classe et architecture annoncées</td><td>contrôle secondaire</td></tr><tr><td><code>xxd -g 1 -s 0x3c -l 8 FICHIER</code></td><td>lire e_lfanew little-endian</td><td>pointer vers la signature PE</td></tr><tr><td><code>objdump -f FICHIER</code></td><td>comparer le nom de machine</td><td>ne prouve pas l'exécution</td></tr></tbody></table></div><p><strong>PoC à retrouver :</strong> <code>_pe_fields / _binary_value</code>. Je relis d’abord cette fonction pour comprendre son entrée, sa transformation et ses garde-fous ; je ne remplace pas sa sortie par une supposition.</p><div class="mavi-highlight mavi-highlight--decision"><b>Pièges à garder :</b> RVA, offset fichier et adresse virtuelle ne sont pas interchangeables.</div></section></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Retour à l’index des write-ups</a><br><small>Source éditoriale : day_09/writeup_mavi.html</small></footer>
+
+
+</body></html>

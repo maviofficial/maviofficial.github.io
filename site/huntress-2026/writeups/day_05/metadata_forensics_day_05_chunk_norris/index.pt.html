@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="pt"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="análise forense de metadados · prova de byte · Artigo de Mavi para Huntress CTF 2026">
+  <title>análise forense de metadados · prova de byte · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav>
+  <header><pre class="boot" aria-label="Registro de inicialização"><span class="ligne">[0.000000] vi-loader 2026.11 · DIA 05 · CHUNK NORRIS</span><span class="ligne">[0.004211] pista · análise forense de metadados · leitura PNG atribuída</span><span class="ligne">[0.009872] contrato · ZIP → PNG → pedaços → IHDR → dimensões</span><span class="ligne">[0.010003] Solução única → Contra-relógio → Maestria → validações reais</span></pre><pre class="banniere ascii-compact" aria-label="DAY 05">DAY 05 // CHUNK NORRIS // PNG IHDR</pre><p class="sous">Huntress CTF 2026 · análise forense de metadados · prova de byte<span class="curseur" aria-hidden="true"></span></p><p class="signe">escrito por <b>mavi</b> · leitura estrutural · entregas separadas</p></header>
+  <main>
+    <div class="writeup-generated-meta">Redação completa · <code>day_05/metadata_forensics_day_05_chunk_norris</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Minhas anotações</h2><div class="public"><b>[1] MINHAS NOTAS</b> · Chunk Norris, leitura de PNG e envios já validados.</div><h3>00 · Li o contrato e o formato do dia</h3><article class="etape"><div class="cp"><p>Chunk Norris me fornece PNGs exibidos, mas a exibição não é uma prova. O campo solicitado é <code>png.ihdr_dimensions_pixels</code> ; Eu tenho que seguir a estrutura do PNG até <code>IHDR</code> e escreva largura e depois altura.</p><p>Os três modos permanecem separados: Porta única <code>panel-001.png</code>, o contra-relógio termina em <code>panel-005.png</code>, e a Maestria termina em <code>panel-006.png</code> então <code>panel-007.png</code>.</p><div class="tbl"><table><thead><tr><th>Moda</th><th>Membro solicitado</th><th>resposta_id</th><th>Formato</th></tr></thead><tbody><tr><td>Solução única</td><td>panel-001.png</td><td>d05-png-001-png-ihdr-dimensões-pixels</td><td>texto_exato</td></tr><tr><td>Contra-relógio final</td><td>panel-005.png</td><td>d05-png-005-png-ihdr-dimensões-pixels</td><td>texto_exato</td></tr><tr><td>Maestria set 1 final</td><td>panel-006.png</td><td>set1.d05-png-006-png-ihdr-dimensions-pixels</td><td>texto_exato</td></tr><tr><td>Maestria do conjunto 2 final</td><td>panel-007.png</td><td>set2.d05-png-007-png-ihdr-dimensions-pixels</td><td>texto_exato</td></tr></tbody></table></div></div></article><h3>01 · Primeiro congelo cada entrega</h3><article class="etape"><div class="cp"><p>Começo com as impressões digitais dos ZIPs atribuídos. O mesmo nome de arquivo retorna nos modos; SHA-256 é, portanto, o limite que evita que duas entregas sejam confundidas.</p><pre class="language-bash">$ sha256sum single.zip time_initial.zip time_final.zip mastery_initial.zip mastery_set1.zip mastery_set2.zip
+229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3  single.zip
+0e2866300ff0061a9ff3f3df6a181b5964b27bbfa41e3c223129f5638adc5b05  time_initial.zip
+1ebe16cd02f37701e06bd623e8bfddff2c4c2a69e0e6b209d3b65443578788a9  time_final.zip
+286713e78c4ce1138781f162872c69a408e4c8e12118ab97fbaf7952bac7579a  mastery_initial.zip
+ba849578903ddc81df87b3d36863c462b1397e2a02cbcae85fe122049610891a  mastery_set1.zip
+48a176e4d508859553b9198d5f58fb45ed2bd939a0383cdbdd5cc7e7dc74ca49  mastery_set2.zip</pre><p>A listagem então vincula cada arquivo ao membro solicitado. O single contém <code>panel-001.png</code>. Os arquivos finais de Maestria separados <code>panel-006.png</code> e <code>panel-007.png</code>.</p><pre class="language-output">$ unzip -Z1 &lt;archive&gt;
+panel-001.png
+panel-006.png
+panel-007.png</pre></div></article><h3>02 · Tenho lido o PNG desde que foi assinado</h3><article class="etape"><div class="cp"><p>Os primeiros bytes de <code>panel-001.png</code> são a assinatura PNG. Os seguintes bytes iniciam o primeiro pedaço: tamanho big-endian de 13, depois o tipo <code>IHDR</code>.</p><pre class="language-output">$ unzip -p single.zip panel-001.png | file -b -
+PNG image data, 269 x 153, 8-bit/color RGB, non-interlaced
+
+$ unzip -p single.zip panel-001.png | xxd -g 1 -l 32
+00000000: 89 50 4e 47 0d 0a 1a 0a 00 00 00 0d 49 48 44 52  .PNG........IHDR
+00000010: 00 00 01 0d 00 00 00 99 08 02 00 00 00 ba f0 f8  ................</pre><p>A assinatura confirma o formato real. O nome do membro é usado para a proveniência; a estrutura começa com <code>IHDR</code>.</p></div></article><h3>03 · Li os oito bytes que carregam a dimensão</h3><article class="etape"><div class="cp"><p>Os dados IHDR contêm quatro bytes para a largura e depois quatro bytes para a altura. Ligado <code>panel-001.png</code>, <code>00 00 01 0d</code> dá 269 e <code>00 00 00 99</code> dá 153.</p><pre class="language-output">$ python3 ihdr_from_member.py &lt; panel-001.png
+IHDR offset=0x08 length=13 width=269 height=153 answer=269x153</pre><p>A leitura crua e <code>file</code> portanto, dê <code>269x153</code>. O valor vem do IHDR, não do tamanho da janela.</p></div></article><h3>04 · Eu verifico a cadeia de blocos antes de responder</h3><article class="etape"><div class="cp"><p>A saída PNG mostra <code>IHDR → IDAT → IEND</code>. <code>pngcheck</code> encontra geometria 269 × 153 e não relata erros.</p><pre class="language-output">$ unzip -p single.zip panel-001.png &gt; panel-001.png; pngcheck -v panel-001.png
+File: /tmp/chunk-norris-panel-001.png (414 bytes)
+  chunk IHDR at offset 0x0000c, length 13
+    269 x 153 image, 24-bit RGB, non-interlaced
+  chunk IDAT at offset 0x00025, length 357
+    zlib: deflated, 32K window, maximum compression
+  chunk IEND at offset 0x00196, length 0
+No errors detected in /tmp/chunk-norris-panel-001.png (3 chunks, 99.7% compression).</pre><p>A CDC, <code>IDAT</code>, <code>IEND</code> e o final do arquivo são consistentes. <code>IDAT</code> carrega dados compactados; ele não substitui o campo IHDR solicitado.</p></div></article><h3>05 · Fecho as respostas do formato do dia</h3><article class="etape"><div class="cp"><p>O campo permanece o mesmo em todos os três modos, mas o membro e<code>answer_id</code> mudar. Anexo cada valor à sua entrega.</p><div class="tbl"><table><thead><tr><th>Moda</th><th>Membro</th><th>Valor IHDR</th><th>resposta_id</th></tr></thead><tbody><tr><td>Solução única</td><td>panel-001.png</td><td>269x153</td><td>d05-png-001-png-ihdr-dimensões-pixels</td></tr><tr><td>Contra-relógio final</td><td>panel-005.png</td><td>321x189</td><td>d05-png-005-png-ihdr-dimensões-pixels</td></tr><tr><td>Maestria set 1 final</td><td>panel-006.png</td><td>334x198</td><td>set1.d05-png-006-png-ihdr-dimensions-pixels</td></tr><tr><td>Maestria do conjunto 2 final</td><td>panel-007.png</td><td>347x207</td><td>set2.d05-png-007-png-ihdr-dimensions-pixels</td></tr></tbody></table></div><p>Nenhum valor ultrapassa o escopo de um modo ou conjunto.</p></div></article><h3>06 · Mantenho os formatos já demonstrados em seus devidos lugares</h3><article class="etape"><div class="cp"><p>As entregas validadas de Time Trial e Mastery permanecem focadas nos PNGs atribuídos. Nenhum membro de texto, JPEG, PDF ou outro formato legado produz uma resposta nesses contratos. Não concluo esta etapa com uma lista de formatos ausentes nos artefatos afetados.</p><p>A única profundidade adicional vem do primeiro Mastery: dois ZIPs internos carregados <code>panel-003.png</code> e <code>panel-004.png</code>. Essas ainda são variantes PNG da época.</p><pre class="language-output">$ python3 png_batch_report.py
+[time_initial.zip] panel-002.png
+PNG image data, 282 x 162, 8-bit/color RGB, non-interlaced
+File: /tmp/chunk-norris-member.png (438 bytes)
+  chunk IHDR at offset 0x0000c, length 13
+    282 x 162 image, 24-bit RGB, non-interlaced
+  chunk IDAT at offset 0x00025, length 381
+  chunk IEND at offset 0x001ae, length 0
+No errors detected in /tmp/chunk-norris-member.png (3 chunks, 99.7% compression).
+[time_final.zip] panel-005.png
+PNG image data, 321 x 189, 8-bit/color RGB, non-interlaced
+File: /tmp/chunk-norris-member.png (513 bytes)
+  chunk IHDR at offset 0x0000c, length 13
+    321 x 189 image, 24-bit RGB, non-interlaced
+  chunk IDAT at offset 0x00025, length 456
+  chunk IEND at offset 0x001f9, length 0
+No errors detected in /tmp/chunk-norris-member.png (3 chunks, 99.7% compression).
+[mastery_set1.zip] panel-006.png
+PNG image data, 334 x 198, 8-bit/color RGB, non-interlaced
+File: /tmp/chunk-norris-member.png (539 bytes)
+  chunk IHDR at offset 0x0000c, length 13
+    334 x 198 image, 24-bit RGB, non-interlaced
+  chunk IDAT at offset 0x00025, length 482
+  chunk IEND at offset 0x00213, length 0
+No errors detected in /tmp/chunk-norris-member.png (3 chunks, 99.7% compression).
+[mastery_set2.zip] panel-007.png
+PNG image data, 347 x 207, 8-bit/color RGB, non-interlaced
+File: /tmp/chunk-norris-member.png (591 bytes)
+  chunk IHDR at offset 0x0000c, length 13
+    347 x 207 image, 24-bit RGB, non-interlaced
+  chunk IDAT at offset 0x00025, length 534
+  chunk IEND at offset 0x00247, length 0
+No errors detected in /tmp/chunk-norris-member.png (3 chunks, 99.7% compression).
+ARCHIVE 01_metadata-forensics-day-05-chunk-norris-mastery.zip size=1035 sha256=286713e78c4ce1138781f162872c69a408e4c8e12118ab97fbaf7952bac7579a
+ PNG metadata-day-05-evidence-01.zip!panel-003.png size=463 sha256=955a170a3df5d8409bc352738f049cde0fb74ead2ed05efecc0b3cf8ace4f9e2
+  dimensions=295x171 chunks=[('IHDR', 13, 8), ('IDAT', 406, 33), ('IEND', 0, 451)] trailer=0
+ PNG metadata-day-05-evidence-02.zip!panel-004.png size=488 sha256=523d69674d025c9ec40dd53b572f23f082f784046558b476e4eb18ea4184e331
+  dimensions=308x180 chunks=[('IHDR', 13, 8), ('IDAT', 431, 33), ('IEND', 0, 476)] trailer=0
+ARCHIVE 02_metadata-forensics-day-05-chunk-norris-mastery.zip size=1035 sha256=286713e78c4ce1138781f162872c69a408e4c8e12118ab97fbaf7952bac7579a
+ PNG metadata-day-05-evidence-01.zip!panel-003.png size=463 sha256=955a170a3df5d8409bc352738f049cde0fb74ead2ed05efecc0b3cf8ace4f9e2
+  dimensions=295x171 chunks=[('IHDR', 13, 8), ('IDAT', 406, 33), ('IEND', 0, 451)] trailer=0
+ PNG metadata-day-05-evidence-02.zip!panel-004.png size=488 sha256=523d69674d025c9ec40dd53b572f23f082f784046558b476e4eb18ea4184e331
+  dimensions=308x180 chunks=[('IHDR', 13, 8), ('IDAT', 431, 33), ('IEND', 0, 476)] trailer=0
+ARCHIVE 01_metadata-day-05-evidence.zip size=371 sha256=ba849578903ddc81df87b3d36863c462b1397e2a02cbcae85fe122049610891a
+ PNG panel-006.png size=539 sha256=d3eb4e97b6e5f4b5fd1eeda4a95ebe85bec0138a9666b6113a16af9e04aa817f
+  dimensions=334x198 chunks=[('IHDR', 13, 8), ('IDAT', 482, 33), ('IEND', 0, 527)] trailer=0
+ARCHIVE 02_metadata-day-05-evidence.zip size=360 sha256=48a176e4d508859553b9198d5f58fb45ed2bd939a0383cdbdd5cc7e7dc74ca49
+ PNG panel-007.png size=591 sha256=f276603b62f34a26d9fe30a028f4d24344f7411c91c9f4ba445a54281bd98fe9
+  dimensions=347x207 chunks=[('IHDR', 13, 8), ('IDAT', 534, 33), ('IEND', 0, 579)] trailer=0
+ARCHIVE metadata-day-05-evidence.zip size=367 sha256=229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3
+ PNG panel-001.png size=414 sha256=3f122dcee2b4299ed8a5438ba81ad2cb263e111035ce2bae8379ea1db5bdabff
+  dimensions=269x153 chunks=[('IHDR', 13, 8), ('IDAT', 357, 33), ('IEND', 0, 402)] trailer=0
+ARCHIVE metadata-day-05-evidence_1.zip size=367 sha256=229ca591d7e033a7deb5dee57d351c5a6d3206bbef0054423ae514278d6760f3
+ PNG panel-001.png size=414 sha256=3f122dcee2b4299ed8a5438ba81ad2cb263e111035ce2bae8379ea1db5bdabff
+  dimensions=269x153 chunks=[('IHDR', 13, 8), ('IDAT', 357, 33), ('IEND', 0, 402)] trailer=0
+ARCHIVE 01_metadata-day-05-evidence.zip size=378 sha256=0e2866300ff0061a9ff3f3df6a181b5964b27bbfa41e3c223129f5638adc5b05
+ PNG panel-002.png size=438 sha256=400e59007b7602f2732f40902c09306ec8f667602be3e8b8ea085968f1b49116
+  dimensions=282x162 chunks=[('IHDR', 13, 8), ('IDAT', 381, 33), ('IEND', 0, 426)] trailer=0
+ARCHIVE 01_metadata-day-05-evidence.zip size=388 sha256=1ebe16cd02f37701e06bd623e8bfddff2c4c2a69e0e6b209d3b65443578788a9
+ PNG panel-005.png size=513 sha256=4c6b43667115cf2135732d25b1d86e5f871f803e4cab937fcbc39e1a9df4c46e
+  dimensions=321x189 chunks=[('IHDR', 13, 8), ('IDAT', 456, 33), ('IEND', 0, 501)] trailer=0</pre></div></article><h3>07 · O PoC retoma a leitura que foi utilizada para as submissões</h3><article class="etape"><div class="cp"><p>O PoC verifica o SHA-256, verifica os ZIPs, reconhece a assinatura PNG, lê os pedaços, verifica os CRCs e a geometria e, em seguida, anexa o membro ao<code>answer_id</code> oficial. Seu diagnóstico dá as mesmas dimensões da leitura manual.</p><pre class="language-output">$ python3 poc_single_time_mastery.py
+    [CHUNK NORRIS] chunk-norris-2026-10-19-v1-dynamic | single_solve | 1 question(s)
+    [CHUNK NORRIS] PNG 'panel-001.png' : 269x153; chunks=IHDR,IDAT,IEND; inconnus=(); problemes=(); trailer=0
+    [CHUNK NORRIS] d05-png-001-png-ihdr-dimensions-pixels -&gt; '269x153' (panel-001.png)
+single {'d05-png-001-png-ihdr-dimensions-pixels': '269x153'}
+    [CHUNK NORRIS] chunk-norris-2026-10-19-v1-dynamic | time_trial | 1 question(s)
+    [CHUNK NORRIS] d05-png-005-png-ihdr-dimensions-pixels -&gt; '321x189' (panel-005.png)
+time {'d05-png-005-png-ihdr-dimensions-pixels': '321x189'}
+    [CHUNK NORRIS] chunk-norris-2026-10-19-v1-dynamic | mastery | 2 question(s)
+    [CHUNK NORRIS] set1.d05-png-006-png-ihdr-dimensions-pixels -&gt; '334x198' (panel-006.png)
+    [CHUNK NORRIS] set2.d05-png-007-png-ihdr-dimensions-pixels -&gt; '347x207' (panel-007.png)
+mastery {'set1.d05-png-006-png-ihdr-dimensions-pixels': '334x198', 'set2.d05-png-007-png-ihdr-dimensions-pixels': '347x207'}</pre><p>O cálculo explica os valores enviados. O veredicto do Game Master fecha cada modo.</p><details class="script"><summary>Fonte do analisador PNG usado</summary><pre class="language-python">"""Chunk Norris (Day 05) — analyse statique de PNG, Single Solve / Time Trial.
+
+Interface GM.py : solve(context) -&gt; {answer_id_officiel: valeur_calculee}.
+Le Game Master reste seul responsable des START, RETRY, tokens et SUBMIT.
+ZIP et PNG lus en RAM ; aucune extraction disque, aucun reseau, aucun flag code en dur.
+
+Le solveur determine la propriete depuis la question/answer_id du GM, et la
+bonne image depuis son nom officiel ou le numero explicitement reference.
+Si le champ ou l'association est ambigue, il refuse la soumission.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+import re
+import stat
+import struct
+import zipfile
+import zlib
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-05-chunk-norris"
+SUPPORTED_MODES = {"single_solve", "time_trial"}
+NEEDS_ARTIFACT = True
+POC_VERSION = "chunk-norris-2026-10-19-v1-dynamic"
+
+SIGNATURE = b"\x89PNG\r\n\x1a\n"
+MAX_ARTIFACT = 32 * 1024 * 1024
+MAX_MEMBER = 8 * 1024 * 1024
+MAX_TOTAL = 64 * 1024 * 1024
+MAX_ENTRIES = 256
+MAX_DEPTH = 4
+MAX_DECODED = 64 * 1024 * 1024
+MAX_SCANLINES = 1_000_000
+
+# Types standard PNG + extensions communes (pour ne pas signaler tEXt comme inconnu).
+KNOWN_TYPES = frozenset({
+    "IHDR", "PLTE", "IDAT", "IEND", "tRNS", "cHRM", "gAMA", "iCCP",
+    "sBIT", "sRGB", "bKGD", "hIST", "pHYs", "sPLT", "tIME", "iTXt",
+    "tEXt", "zTXt", "eXIf", "oFFs", "pCAL", "sCAL", "sTER", "acTL",
+    "fcTL", "fdAT", "cICP", "mDCv", "cLLi", "sIGn",
+})
+CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+VALID_DEPTHS = {0: {1, 2, 4, 8, 16}, 2: {8, 16}, 3: {1, 2, 4, 8},
+                4: {8, 16}, 6: {8, 16}}
+
+
+def require(ok: bool, why: str) -&gt; None:
+    if not ok:
+        raise ValueError(why)
+
+
+def trace(context: dict, mode: str, message: str, *, detail: bool = False) -&gt; None:
+    forced = context.get("chunk_norris_verbose")
+    if forced is None:
+        flag = os.environ.get("CHUNK_NORRIS_VERBOSE", "").strip().lower()
+        forced = True if flag in {"1", "true", "yes"} else False if flag in {"0", "false", "no"} else None
+    if forced is False or (forced is None and context.get("defer_answer_dump_to_gm")):
+        return
+    if detail and not (forced is True or mode == "single_solve"):
+        return
+    print(f"    [CHUNK NORRIS] {message}")
+
+
+@dataclass(frozen=True)
+class Chunk:
+    kind: str
+    size: int
+    offset: int
+    crc_ok: bool
+
+
+@dataclass(frozen=True)
+class Image:
+    source: str
+    name: str
+    width: int
+    height: int
+    depth: int
+    color: int
+    compression: int
+    filtering: int
+    interlace: int
+    chunks: tuple[Chunk, ...]
+    unknown: tuple[str, ...]
+    issues: tuple[str, ...]
+    trailing: int
+
+    @property
+    def anomalous(self) -&gt; bool:
+        return bool(self.unknown or self.issues or self.trailing)
+
+
+def _raw(artifact: dict) -&gt; bytes:
+    """Les octets viennent du GM, jamais d'un chemin d'artefact fabrique."""
+    require(isinstance(artifact, dict), "Artefact GM invalide")
+    data = next((artifact[k] for k in ("data", "bytes", "raw_bytes", "content")
+                 if isinstance(artifact.get(k), (bytes, bytearray, memoryview))), None)
+    if data is None and isinstance(artifact.get("buffer"), io.BytesIO):
+        data = artifact["buffer"].getvalue()
+    if data is None and isinstance(artifact.get("path"), (str, Path)):
+        p = Path(artifact["path"])
+        require(p.is_file() and p.stat().st_size &lt;= MAX_ARTIFACT,
+                "Fichier attribue manquant ou trop volumineux")
+        data = p.read_bytes()
+    require(data is not None, "Aucun contenu binaire attribue par le GM")
+    data = bytes(data)
+    require(0 &lt; len(data) &lt;= MAX_ARTIFACT, "Artefact vide ou trop volumineux")
+    expected = artifact.get("sha256") or artifact.get("assigned_sha256")
+    if expected:
+        require(isinstance(expected, str) and re.fullmatch(r"[0-9a-fA-F]{64}", expected),
+                "SHA-256 officiel invalide")
+        require(hashlib.sha256(data).hexdigest() == expected.lower(),
+                "Les octets ne correspondent pas au SHA-256 attribue par le GM")
+    return data
+
+
+def _safe_member(name: str) -&gt; str:
+    name = name.replace("\\", "/")
+    parts = PurePosixPath(name).parts
+    require(bool(parts) and not name.startswith("/") and ".." not in parts and
+            ":" not in parts[0], f"Chemin ZIP interdit : {name!r}")
+    return name
+
+
+def _walk(data: bytes, source: str, depth: int, budget: list[int], out: dict[str, bytes]) -&gt; None:
+    """ZIP (potentiellement imbriques) et PNG identifiés par SIGNATURE, en RAM."""
+    require(depth &lt;= MAX_DEPTH, "ZIP imbriques : profondeur excessive")
+    if zipfile.is_zipfile(io.BytesIO(data)):
+        require(depth &lt; MAX_DEPTH, "Profondeur maximale de ZIP atteinte")
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos = archive.infolist()
+            budget[1] += len(infos)
+            require(budget[1] &lt;= MAX_ENTRIES, "Trop de fichiers ZIP")
+            seen = set()
+            for info in infos:
+                name = _safe_member(info.filename)
+                key = name.casefold()
+                require(key not in seen, "Noms ZIP dupliques")
+                seen.add(key)
+                require((info.external_attr &gt;&gt; 16) &amp; 0o170000 != stat.S_IFLNK,
+                        "Lien symbolique ZIP interdit")
+                if info.is_dir():
+                    continue
+                require(not info.flag_bits &amp; 1, "ZIP chiffre : mot de passe officiel necessaire")
+                require(info.file_size &lt;= MAX_MEMBER and
+                        budget[0] + info.file_size &lt;= MAX_TOTAL, "Limite anti-zip-bomb")
+                budget[0] += info.file_size
+                raw = archive.read(info)  # ZIP CRC vérifié par zipfile.
+                require(len(raw) == info.file_size, "Taille interne ZIP incoherente")
+                _walk(raw, f"{source}!{name}", depth + 1, budget, out)
+        return
+    if data.startswith(SIGNATURE):
+        require(source not in out, "PNG duplique")
+        out[source] = data
+
+
+def _expected_geometry(w: int, h: int, depth: int, color: int, interlace: int) -&gt; tuple[int, list[tuple[int, int, int]]]:
+    """Longueur attendue du flux deflate et positions des octets de filtre.
+
+    Adam7 est reconstruit par tailles des 7 passes, sans creer de bitmap.
+    """
+    channels = CHANNELS[color]
+    passes = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8),
+              (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+    geometry = [(w, h)] if interlace == 0 else [
+        (max(0, (w - x + dx - 1) // dx), max(0, (h - y + dy - 1) // dy))
+        for x, y, dx, dy in passes]
+    total = 0
+    filters: list[tuple[int, int, int]] = []
+    rows = 0
+    for pw, ph in geometry:
+        if not pw or not ph:
+            continue
+        line = 1 + (pw * channels * depth + 7) // 8
+        rows += ph
+        if total + ph * line &gt; MAX_DECODED or rows &gt; MAX_SCANLINES:
+            return -1, []
+        filters.append((total, line, ph))
+        total += ph * line
+    return total, filters
+
+
+def _parse(source: str, data: bytes) -&gt; Image:
+    require(data.startswith(SIGNATURE), f"Signature PNG incorrecte : {source!r}")
+    offset, chunks, unknown, issues, idat = 8, [], [], [], []
+    first = None
+    ended = False
+    seen_idat = False
+    idat_closed = False
+    while offset &lt; len(data):
+        require(offset + 12 &lt;= len(data), f"Chunk tronque a 0x{offset:x}")
+        size = struct.unpack_from("&gt;I", data, offset)[0]
+        require(size &lt;= MAX_MEMBER and size &lt;= len(data) - offset - 12,
+                f"Chunk PNG tronque a 0x{offset:x}")
+        typ = data[offset + 4:offset + 8]
+        kind = typ.decode("ascii", errors="replace")
+        content = data[offset + 8:offset + 8 + size]
+        crc_stored = struct.unpack_from("&gt;I", data, offset + 8 + size)[0]
+        crc_ok = zlib.crc32(typ + content) == crc_stored
+        if not crc_ok:
+            issues.append(f"crc:{kind}")
+        if not re.fullmatch(rb"[A-Za-z]{4}", typ) or not (typ[2] &amp; 0x20 == 0):
+            issues.append(f"invalid_chunk_name:{kind}")
+        if kind not in KNOWN_TYPES and kind not in unknown:
+            unknown.append(kind)
+        if kind == "IHDR":
+            if first is not None or chunks or size != 13:
+                issues.append("ihdr_position_or_length")
+            else:
+                first = content
+        if kind == "IDAT":
+            if idat_closed:
+                issues.append("noncontiguous_idat")
+            seen_idat = True
+            idat.append(content)
+        elif seen_idat and kind != "IEND":
+            idat_closed = True
+        if kind == "IEND":
+            if size != 0:
+                issues.append("iend_not_empty")
+            ended = True
+        chunks.append(Chunk(kind, size, offset, crc_ok))
+        offset += size + 12
+        if ended:
+            break
+    require(first is not None and len(first) == 13, f"IHDR absent ou malforme : {source!r}")
+    require(chunks[0].crc_ok, f"IHDR CRC incorrect : {source!r}")
+    w, h, depth, color, compression, filtering, interlace = struct.unpack("&gt;IIBBBBB", first)
+    require(w &gt; 0 and h &gt; 0, "Dimensions IHDR nulles")
+    if depth not in VALID_DEPTHS.get(color, ()):
+        issues.append("illegal_ihdr_depth_or_color")
+    if compression != 0 or filtering != 0 or interlace not in (0, 1):
+        issues.append("invalid_ihdr_method")
+    if not seen_idat:
+        issues.append("missing_idat")
+    if not ended:
+        issues.append("missing_iend")
+    if sum(c.kind == "IHDR" for c in chunks) != 1:
+        issues.append("duplicate_ihdr")
+    if sum(c.kind == "IEND" for c in chunks) != 1:
+        issues.append("iend_count")
+    if color == 3 and not any(c.kind == "PLTE" for c in chunks):
+        issues.append("missing_palette")
+    trailing = len(data) - offset
+    # Vérifie le volume décompressé attendu pour la grille de pixels déclarée.
+    if idat and depth in VALID_DEPTHS.get(color, ()) and interlace in (0, 1):
+        expected, filter_offsets = _expected_geometry(w, h, depth, color, interlace)
+        if expected &lt; 0:
+            issues.append("geometry_too_large_to_verify")
+        else:
+            try:
+                decoder = zlib.decompressobj()
+                decoded = decoder.decompress(b"".join(idat), expected + 1)
+                decoded += decoder.flush(expected + 1 - len(decoded))
+                if (len(decoded) != expected or not decoder.eof or decoder.unused_data or
+                        any(decoded[start + row * line] &gt; 4
+                            for start, line, count in filter_offsets for row in range(count))):
+                    issues.append("geometry_or_deflate_mismatch")
+            except (zlib.error, ValueError):
+                issues.append("bad_idat_deflate")
+    return Image(source, PurePosixPath(source.rsplit("!", 1)[-1]).name,
+                 w, h, depth, color, compression, filtering, interlace,
+                 tuple(chunks), tuple(unknown), tuple(dict.fromkeys(issues)), trailing)
+
+
+def _inventory(artifact: dict, cache: dict[str, dict[str, Image]],
+               context: dict, mode: str) -&gt; dict[str, Image]:
+    raw = _raw(artifact)
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest not in cache:
+        found: dict[str, bytes] = {}
+        _walk(raw, str(artifact.get("filename") or "assigned_artifact"), 0, [0, 0], found)
+        require(found, "Aucun PNG dans l'artefact GM")
+        cache[digest] = {src: _parse(src, payload) for src, payload in found.items()}
+        for img in cache[digest].values():
+            trace(context, mode, f"PNG {img.name!r} : {img.width}x{img.height}; "
+                  f"chunks={','.join(x.kind for x in img.chunks)}; "
+                  f"inconnus={img.unknown!r}; problemes={img.issues!r}; trailer={img.trailing}", detail=True)
+    return cache[digest]
+
+
+def _specs(ctx: dict) -&gt; dict[str, dict]:
+    mapping = ctx.get("answer_specs")
+    if isinstance(mapping, dict) and mapping:
+        return {k: v for k, v in mapping.items() if isinstance(v, dict)}
+    start = ctx.get("start") or {}
+    questions = (ctx.get("questions") or start.get("questions") or
+                 (start.get("assignment") or {}).get("questions") or [])
+    return {str(q.get("answer_id") or q.get("id")): q for q in questions
+            if isinstance(q, dict) and isinstance(q.get("answer_id") or q.get("id"), str)}
+
+
+def _field(aid: str, spec: dict) -&gt; str:
+    for key in ("field", "property", "key"):
+        value = spec.get(key)
+        if isinstance(value, str) and value.startswith("png."):
+            return value.lower()
+    prompt = " ".join(str(spec.get(k) or "") for k in ("question", "prompt", "description"))
+    hits = set(x.lower() for x in re.findall(r"(?&lt;![\w.])(png\.[a-z][a-z0-9_]*)\b", prompt, re.I))
+    require(len(hits) &lt;= 1, f"Champs PNG contradictoires dans la question {aid!r}")
+    if hits:
+        return next(iter(hits))
+    # Forme observee : d05-png-001-png-ihdr-dimensions-pixels
+    # On utilise le DERNIER prefixe png, pas le numero ni le jour.
+    m = list(re.finditer(r"(?:^|[._-])png[-_.]([a-z][a-z0-9_.-]*)$", aid, re.I))
+    require(bool(m), f"Champ PNG absent de la question {aid!r}")
+    return "png." + m[-1].group(1).replace("-", "_").replace(".", "_").lower()
+
+
+def _reference(aid: str, spec: dict) -&gt; str | None:
+    values = []
+    artifact = spec.get("artifact")
+    if isinstance(artifact, dict):
+        artifact = artifact.get("filename") or artifact.get("path")
+    texts = [str(spec.get(k) or "") for k in ("question", "prompt", "description")]
+    if isinstance(artifact, str):
+        texts.append(artifact.rsplit("-&gt;", 1)[-1].strip())
+    for k in ("file", "filename", "source", "input"):
+        if isinstance(spec.get(k), str):
+            texts.append(spec[k])
+    for text in texts:
+        values.extend(re.findall(r"(?&lt;![\w.-])([\w./\\-]+\.png)(?![\w.-])", text, re.I))
+    names = {PurePosixPath(x.replace("\\", "/")).name.casefold() for x in values}
+    require(len(names) &lt;= 1, f"Fichiers PNG contradictoires : {aid!r}: {sorted(names)}")
+    return next(iter(names)) if names else None
+
+
+def _pick(images: dict[str, Image], aid: str, spec: dict) -&gt; Image:
+    ref = _reference(aid, spec)
+    found = list(images.values())
+    if ref:
+        found = [i for i in found if i.name.casefold() == ref]
+    else:
+        # Numero officiel du PNG : d05-png-001-..., jamais position dans le ZIP.
+        m = re.search(r"(?:^|[-_.])png[-_](\d+)(?:[-_.]|$)", aid, re.I)
+        if m:
+            n = int(m.group(1))
+            found = [i for i in found if any(int(x) == n for x in
+                     re.findall(r"(?:^|[-_.])(\d+)(?=\.png$)", i.name, re.I))]
+    require(len(found) == 1, f"{aid}: association PNG impossible ({len(found)} candidats)")
+    return found[0]
+
+
+def _one(values: list[str], label: str, *, absent: str = "none") -&gt; str:
+    unique = list(dict.fromkeys(values))
+    require(len(unique) &lt;= 1, f"{label}: plusieurs valeurs, refus de deviner : {unique!r}")
+    return unique[0] if unique else absent
+
+
+def _result(field: str, img: Image | None, images: dict[str, Image]) -&gt; str:
+    key = field.removeprefix("png.")
+    all_images = list(images.values())
+    if key in {
+        "unexpected_chunk_filename", "unknown_chunk_filename", "anomalous_filename",
+        "structural_anomaly_filename", "anomaly_filename", "unexpected_structural_passenger_filename",
+        "suspicious_filename", "suspicious_chunk_filename", "nonstandard_chunk_filename",
+        "extra_chunk_filename", "unexpected_filename", "chunk_anomaly_filename",
+        "unexpected_png_filename", "trailing_data_filename",
+    }:
+        if key == "trailing_data_filename":
+            suspects = [i.name for i in all_images if i.trailing]
+        elif key in {"unexpected_chunk_filename", "unknown_chunk_filename", "nonstandard_chunk_filename",
+                     "extra_chunk_filename", "suspicious_chunk_filename"}:
+            suspects = [i.name for i in all_images if i.unknown]
+        else:
+            suspects = [i.name for i in all_images if i.anomalous]
+        return _one(suspects, key)
+    if key in {"unexpected_chunk_type", "unknown_chunk_type", "nonstandard_chunk_type",
+               "extra_chunk_type", "suspicious_chunk_type", "unexpected_chunk_name"} and img is None:
+        return _one([t for i in all_images for t in i.unknown], key)
+    require(img is not None, f"Un fichier PNG est necessaire pour {field!r}")
+    kinds = [c.kind for c in img.chunks]
+    ordinary = {
+        "ihdr_dimensions_pixels": f"{img.width}x{img.height}",
+        "ihdr_dimensions": f"{img.width}x{img.height}",
+        "ihdr_width_pixels": str(img.width),
+        "ihdr_height_pixels": str(img.height),
+        "ihdr_width": str(img.width), "ihdr_height": str(img.height),
+        "width_pixels": str(img.width), "height_pixels": str(img.height),
+        "ihdr_bit_depth": str(img.depth), "ihdr_color_type": str(img.color),
+        "ihdr_compression_method": str(img.compression),
+        "ihdr_filter_method": str(img.filtering),
+        "ihdr_interlace_method": str(img.interlace),
+        "chunk_count": str(len(img.chunks)),
+        "total_chunk_count": str(len(img.chunks)),
+        "chunks_count": str(len(img.chunks)),
+        "chunk_sequence": ",".join(kinds),
+        "chunk_type_sequence": ",".join(kinds),
+        "chunk_types": ",".join(kinds),
+        "chunk_types_csv": ",".join(kinds),
+        "chunk_order": ",".join(kinds),
+        "first_chunk_type": kinds[0],
+        "last_chunk_type": kinds[-1],
+        "idat_chunk_count": str(kinds.count("IDAT")),
+        "idat_total_bytes": str(sum(c.size for c in img.chunks if c.kind == "IDAT")),
+        "idat_total_size_bytes": str(sum(c.size for c in img.chunks if c.kind == "IDAT")),
+        "trailing_bytes": str(img.trailing),
+        "trailing_data_bytes": str(img.trailing),
+        "trailing_bytes_after_iend": str(img.trailing),
+        "iend_trailing_bytes": str(img.trailing),
+        "unknown_chunk_count": str(len(img.unknown)),
+        "unexpected_chunk_count": str(len(img.unknown)),
+        "filename": img.name,
+    }
+    if key in ordinary:
+        return ordinary[key]
+    if key in {"unexpected_chunk_type", "unknown_chunk_type", "nonstandard_chunk_type",
+               "extra_chunk_type", "suspicious_chunk_type", "unexpected_chunk_name"}:
+        return _one(list(img.unknown), key)
+    if key in {"invalid_crc_chunk", "crc_mismatch_chunk"}:
+        return _one([c.kind for c in img.chunks if not c.crc_ok], key)
+    # Une demande standard "png.&lt;type&gt;_chunk_count" est calculable sans liste figée.
+    m = re.fullmatch(r"([a-zA-Z]{4})_chunk_count", key)
+    if m:
+        return str(sum(c.kind.casefold() == m.group(1).casefold() for c in img.chunks))
+    raise ValueError(f"Champ PNG non gere (pas de valeur inventee) : {field!r}")
+
+
+def _solve(context: dict[str, Any], *, modes: set[str]) -&gt; dict[str, str]:
+    require(isinstance(context, dict), "Contexte GM invalide")
+    cid = context.get("challenge_id")
+    base, _, suffix = str(cid or "").partition("/")
+    mode = (context.get("challenge") or {}).get("mode") or (suffix or "single_solve")
+    require(base == CHALLENGE_ID and mode in modes and (not suffix or suffix == mode),
+            f"Challenge/mode incompatible : {cid!r}/{mode!r}")
+    ids = context.get("answer_ids")
+    require(isinstance(ids, list) and bool(ids) and all(isinstance(i, str) and i for i in ids)
+            and len(set(ids)) == len(ids), "answer_ids officiels absents ou dupliques")
+    specs = _specs(context)
+    bindings = context.get("artifact_by_answer_id") or {}
+    artifacts = context.get("artifacts") or ([context["artifact"]] if context.get("artifact") else [])
+    require(isinstance(artifacts, list) and artifacts, "Aucun artefact GM")
+    current = context.get("current_answer_id")
+    accepted = set((context.get("start") or {}).get("accepted_ids") or [])
+    cache: dict[str, dict[str, Image]] = {}
+    results: dict[str, str] = {}
+    trace(context, mode, f"{POC_VERSION} | {mode} | {len(ids)} question(s)")
+
+    for aid in ids:
+        if aid in accepted:
+            continue
+        if mode == "mastery" and context.get("mastery_sequential") and current and aid != current:
+            # Le GM soumet les sets officiels par lots : autoriser uniquement
+            # les autres champs du MEME set, pas les livraisons encore futures.
+            def scope(v: str) -&gt; str | None:
+                m = re.search(r"(?:^|[._/-])(?:set|group|batch)[-_]?(\d+)(?=[._/-]|$)", v, re.I)
+                return m.group(1) if m else None
+            if scope(aid) is None or scope(aid) != scope(current):
+                continue
+        field = _field(aid, specs.get(aid, {}))
+        selected = bindings.get(aid) if isinstance(bindings, dict) else None
+        if not isinstance(selected, dict):
+            selected = context.get("artifact")
+        if not isinstance(selected, dict) and len(artifacts) == 1:
+            selected = artifacts[0]
+        require(isinstance(selected, dict), f"Aucune livraison GM attribuee a {aid!r}")
+        images = _inventory(selected, cache, context, mode)
+        global_field = ((field.removeprefix("png.").endswith("_filename") and
+                         field.removeprefix("png.") != "filename") or
+                        field.removeprefix("png.") in {
+                            "unexpected_chunk_type", "unknown_chunk_type", "nonstandard_chunk_type",
+                            "extra_chunk_type", "suspicious_chunk_type", "unexpected_chunk_name"})
+        # Une reference explicite prime toujours sur la recherche globale.
+        reference = _reference(aid, specs.get(aid, {}))
+        number_in_id = bool(re.search(r"(?:^|[-_.])png[-_]\d+(?:[-_.]|$)", aid, re.I))
+        scoped_type = global_field and field.removeprefix("png.").endswith(("_type", "_name")) and number_in_id
+        img = _pick(images, aid, specs.get(aid, {})) if (reference or not global_field or scoped_type) else None
+        value = _result(field, img, images)
+        require(isinstance(value, str) and value != "", f"{aid}: reponse vide")
+        fmt = specs.get(aid, {}).get("answer_format")
+        if isinstance(fmt, dict) and fmt.get("kind") == "enum":
+            options = fmt.get("accepted_values")
+            if isinstance(options, list):
+                require(value in options, f"{aid}: {value!r} hors enum GM")
+        results[aid] = value
+        trace(context, mode, f"{aid} -&gt; {value!r}" + (f" ({img.name})" if img else ""))
+    require(results, "Aucune nouvelle reponse certaine (aucun SUBMIT)")
+    if mode != "mastery":
+        require(len(results) + len(accepted) == len(ids), "Reponses incompletes")
+    if current and mode == "mastery" and current not in accepted:
+        require(current in results, "Question Mastery courante non resolue")
+    return results
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    return _solve(context, modes=SUPPORTED_MODES)</pre><pre class="language-python">"""Chunk Norris — Mastery. Reutilise le decodeur PNG de poc.py.
+
+Pas de duplication du parser et aucune requete HTTP : le GM gere les jets,
+les livraisons officielles, les RETRY et le SUBMIT.
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-05-chunk-norris/mastery"
+SUPPORTED_MODES = {"mastery"}
+NEEDS_ARTIFACT = True
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    if not isinstance(context, dict) or context.get("challenge_id") != CHALLENGE_ID:
+        raise ValueError("Mastery : challenge_id invalide")
+    if (context.get("challenge") or {}).get("mode") != "mastery":
+        raise ValueError("Mastery : mode invalide")
+    path = Path(__file__).with_name("poc.py")
+    if not path.is_file():
+        raise FileNotFoundError("Placer poc.py a cote de poc_mastery.py")
+    module_name = "chunk_norris_shared_png_decoder"
+    module = sys.modules.get(module_name)
+    if module is None or Path(module.__file__).resolve() != path.resolve():
+        spec = importlib.util.spec_from_file_location(module_name, path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Chargement de poc.py impossible")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = module
+        spec.loader.exec_module(module)
+    return module._solve(context, modes=SUPPORTED_MODES)</pre></details></div></article><h3>08 · Conto o Contra-Relógio com suas duas entregas</h3><article class="etape"><div class="cp"><p>A primeira submissão cronometrada foi para <code>panel-002.png</code>. Seu IHDR deu <code>282x162</code>. TENTE novamente fornecido <code>panel-005.png</code> e <code>321x189</code>.</p><div class="tbl"><table><thead><tr><th>Passagem</th><th>Membro</th><th>Valor</th><th>Resultado</th></tr></thead><tbody><tr><td>primeira entrega</td><td>panel-002.png</td><td>282x162</td><td>CORRETO</td></tr><tr><td>depois de tentar novamente</td><td>panel-005.png</td><td>321x189</td><td>CORRETO</td></tr></tbody></table></div><pre class="language-output">soumission_time.log:[2026-10-18T22:48:46+00:00] CORRECT metadata-forensics-day-05-chunk-norris/time_trial · d05-png-002-png-ihdr-dimensions-pixels · 282x162
+soumission_time.log:[2026-10-18T22:49:02+00:00] CORRECT metadata-forensics-day-05-chunk-norris/time_trial · SOLVED après RETRY · d05-png-005-png-ihdr-dimensions-pixels · 321x189</pre><p>O valor final da moda é <code>321x189</code> sob <code>d05-png-005-png-ihdr-dimensions-pixels</code>. O primeiro valor permanece um valor de entrega anterior.</p></div></article><h3>09 · Separo as duas passagens da Maestria</h3><article class="etape"><div class="cp"><p>O primeiro Mastery aceito <code>panel-003.png</code> à <code>295x171</code> e <code>panel-004.png</code> à <code>308x180</code>. TENTE novamente fornecido <code>panel-006.png</code> para o conjunto 1 e <code>panel-007.png</code> para o conjunto 2.</p><div class="tbl"><table><thead><tr><th>Passagem</th><th>Conjunto 1</th><th>Conjunto 2</th><th>Resultado</th></tr></thead><tbody><tr><td>primeira entrega</td><td>painel-003.png · 295x171</td><td>painel-004.png · 308x180</td><td>ACEITO e então CORRETO</td></tr><tr><td>depois de tentar novamente</td><td>painel-006.png · 334x198</td><td>painel-007.png · 347x207</td><td>ACEITO e então CORRETO</td></tr></tbody></table></div><pre class="language-output">soumission_mastery.log:[2026-10-18T22:51:27+00:00] ACCEPTED puis CORRECT metadata-forensics-day-05-chunk-norris/mastery · première livraison · panel-003.png 295x171 · panel-004.png 308x180
+soumission_mastery.log:[2026-10-18T22:51:27+00:00] ACCEPTED puis CORRECT metadata-forensics-day-05-chunk-norris/mastery · après RETRY · set1 panel-006.png 334x198 · set2 panel-007.png 347x207</pre><p>As respostas finais são <code>334x198</code> e <code>347x207</code>, sob os dois identificadores prefixados. O conjunto faz parte da proveniência.</p></div></article><h3>10 · Termino com as validações reais</h3><article class="etape"><div class="cp"><p>O Single foi validado em 18 de outubro de 2026 às 22:41:04 UTC. O contra-relógio foi validado após sua RETRY às 22:49:02 UTC. O Mastery foi validado após sua RETRY às 22:51:27 UTC, com um <code>ACCEPTED</code> parcial antes <code>CORRECT</code> definitivo.</p><pre class="language-output">soumission_single.log:[2026-10-18T22:41:04+00:00] CORRECT metadata-forensics-day-05-chunk-norris
+soumission_time.log:[2026-10-18T22:48:46+00:00] CORRECT metadata-forensics-day-05-chunk-norris/time_trial · d05-png-002-png-ihdr-dimensions-pixels · 282x162
+soumission_time.log:[2026-10-18T22:49:02+00:00] CORRECT metadata-forensics-day-05-chunk-norris/time_trial · SOLVED après RETRY · d05-png-005-png-ihdr-dimensions-pixels · 321x189
+soumission_mastery.log:[2026-10-18T22:51:27+00:00] ACCEPTED puis CORRECT metadata-forensics-day-05-chunk-norris/mastery · première livraison · panel-003.png 295x171 · panel-004.png 308x180
+soumission_mastery.log:[2026-10-18T22:51:27+00:00] ACCEPTED puis CORRECT metadata-forensics-day-05-chunk-norris/mastery · après RETRY · set1 panel-006.png 334x198 · set2 panel-007.png 347x207</pre><div class="boite w"><span class="t">O QUE OS RESULTADOS PROVAM</span><p><b>Provar:</b> O IHDR carrega as quatro dimensões publicadas, os valores são anexados aos membros atribuídos e os três modos têm um veredicto <code>CORRECT</code>.</p><p><b>Não prova:</b> uma dimensão de exibição, um valor substituído por RETRY ou uma anomalia PNG ausente nos bytes verificados.</p></div></div></article></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Especialista</h2><div class="public"><b>[2] ESPECIALISTA</b> · PNG, pedaços, IHDR, CRC, geometria e proveniência dos três modos.</div><div class="chiffres"><div><b>MÁGICA</b><span>89 50 4º 47</span></div><div><b>DIDH</b><span>13 bytes</span></div><div><b>PEDIDO</b><span>largura depois altura</span></div><div><b>MODAS</b><span>1 · 1 · 2</span></div></div><h3>Contrato e entregas</h3><p>O desafio adiciona a leitura de pedaços PNG. O campo solicitado é <code>png.ihdr_dimensions_pixels</code>. Todas as três modalidades foram enviadas em suas entregas reais e os valores abaixo são os que foram enviados.</p><div class="tbl"><table><thead><tr><th>Moda</th><th>Membro solicitado</th><th>resposta_id</th><th>Formato</th></tr></thead><tbody><tr><td>Solução única</td><td>panel-001.png</td><td>d05-png-001-png-ihdr-dimensões-pixels</td><td>texto_exato</td></tr><tr><td>Contra-relógio final</td><td>panel-005.png</td><td>d05-png-005-png-ihdr-dimensões-pixels</td><td>texto_exato</td></tr><tr><td>Maestria set 1 final</td><td>panel-006.png</td><td>set1.d05-png-006-png-ihdr-dimensions-pixels</td><td>texto_exato</td></tr><tr><td>Maestria do conjunto 2 final</td><td>panel-007.png</td><td>set2.d05-png-007-png-ihdr-dimensions-pixels</td><td>texto_exato</td></tr></tbody></table></div><h3>Estrutura PNG útil</h3><div class="tbl"><table><thead><tr><th>Elemento</th><th>Lendo</th><th>Função</th></tr></thead><tbody><tr><td>Assinatura</td><td>89 50 4e 47 0d 0a 1a 0a</td><td>identificar o PNG real</td></tr><tr><td>Pedaço</td><td>comprimento + tipo + dados + CRC</td><td>seguir em frente sem adivinhar o tamanho</td></tr><tr><td>DIDH</td><td>comprimento 13, primeiro pedaço</td><td>transportar largura e altura</td></tr><tr><td>Largura</td><td>4 bytes big endian</td><td>primeira metade da resposta</td></tr><tr><td>Altura</td><td>4 bytes big endian</td><td>segunda metade da resposta</td></tr><tr><td>IDAT / IEND</td><td>fluxo então final declarado</td><td>verifique a consistência</td></tr></tbody></table></div><h3>Cálculo aplicado</h3><pre class="language-python">member = ZipFile(BytesIO(archive_bytes)).read(explicit_member)
+assert member[:8] == b'\x89PNG\r\n\x1a\n'
+assert member[12:16] == b'IHDR'
+assert int.from_bytes(member[8:12], 'big') == 13
+width = int.from_bytes(member[16:20], 'big')
+height = int.from_bytes(member[20:24], 'big')
+answer = f'{width}x{height}'</pre><h3>Respostas e validações</h3><div class="tbl"><table><thead><tr><th>Moda</th><th>Membro</th><th>Valor</th><th>Validação</th></tr></thead><tbody><tr><td>Solução única</td><td>panel-001.png</td><td>269x153</td><td>CORRETO · 2026-10-18 22:41:04 UTC</td></tr><tr><td>Contra-relógio</td><td>panel-005.png</td><td>321x189</td><td>CORRETO após RETENTAR · 22:49:02 UTC</td></tr><tr><td>Conjunto de maestria 1</td><td>panel-006.png</td><td>334x198</td><td>ACEITO e CORRETO após RETENTAR</td></tr><tr><td>Conjunto de maestria 2</td><td>panel-007.png</td><td>347x207</td><td>ACEITO e CORRETO após RETENTAR</td></tr></tbody></table></div><details class="script"><summary>PoC usado durante envios</summary><pre class="language-python">"""Chunk Norris (Day 05) — analyse statique de PNG, Single Solve / Time Trial.
+
+Interface GM.py : solve(context) -&gt; {answer_id_officiel: valeur_calculee}.
+Le Game Master reste seul responsable des START, RETRY, tokens et SUBMIT.
+ZIP et PNG lus en RAM ; aucune extraction disque, aucun reseau, aucun flag code en dur.
+
+Le solveur determine la propriete depuis la question/answer_id du GM, et la
+bonne image depuis son nom officiel ou le numero explicitement reference.
+Si le champ ou l'association est ambigue, il refuse la soumission.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import os
+import re
+import stat
+import struct
+import zipfile
+import zlib
+from dataclasses import dataclass
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-05-chunk-norris"
+SUPPORTED_MODES = {"single_solve", "time_trial"}
+NEEDS_ARTIFACT = True
+POC_VERSION = "chunk-norris-2026-10-19-v1-dynamic"
+
+SIGNATURE = b"\x89PNG\r\n\x1a\n"
+MAX_ARTIFACT = 32 * 1024 * 1024
+MAX_MEMBER = 8 * 1024 * 1024
+MAX_TOTAL = 64 * 1024 * 1024
+MAX_ENTRIES = 256
+MAX_DEPTH = 4
+MAX_DECODED = 64 * 1024 * 1024
+MAX_SCANLINES = 1_000_000
+
+# Types standard PNG + extensions communes (pour ne pas signaler tEXt comme inconnu).
+KNOWN_TYPES = frozenset({
+    "IHDR", "PLTE", "IDAT", "IEND", "tRNS", "cHRM", "gAMA", "iCCP",
+    "sBIT", "sRGB", "bKGD", "hIST", "pHYs", "sPLT", "tIME", "iTXt",
+    "tEXt", "zTXt", "eXIf", "oFFs", "pCAL", "sCAL", "sTER", "acTL",
+    "fcTL", "fdAT", "cICP", "mDCv", "cLLi", "sIGn",
+})
+CHANNELS = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}
+VALID_DEPTHS = {0: {1, 2, 4, 8, 16}, 2: {8, 16}, 3: {1, 2, 4, 8},
+                4: {8, 16}, 6: {8, 16}}
+
+
+def require(ok: bool, why: str) -&gt; None:
+    if not ok:
+        raise ValueError(why)
+
+
+def trace(context: dict, mode: str, message: str, *, detail: bool = False) -&gt; None:
+    forced = context.get("chunk_norris_verbose")
+    if forced is None:
+        flag = os.environ.get("CHUNK_NORRIS_VERBOSE", "").strip().lower()
+        forced = True if flag in {"1", "true", "yes"} else False if flag in {"0", "false", "no"} else None
+    if forced is False or (forced is None and context.get("defer_answer_dump_to_gm")):
+        return
+    if detail and not (forced is True or mode == "single_solve"):
+        return
+    print(f"    [CHUNK NORRIS] {message}")
+
+
+@dataclass(frozen=True)
+class Chunk:
+    kind: str
+    size: int
+    offset: int
+    crc_ok: bool
+
+
+@dataclass(frozen=True)
+class Image:
+    source: str
+    name: str
+    width: int
+    height: int
+    depth: int
+    color: int
+    compression: int
+    filtering: int
+    interlace: int
+    chunks: tuple[Chunk, ...]
+    unknown: tuple[str, ...]
+    issues: tuple[str, ...]
+    trailing: int
+
+    @property
+    def anomalous(self) -&gt; bool:
+        return bool(self.unknown or self.issues or self.trailing)
+
+
+def _raw(artifact: dict) -&gt; bytes:
+    """Les octets viennent du GM, jamais d'un chemin d'artefact fabrique."""
+    require(isinstance(artifact, dict), "Artefact GM invalide")
+    data = next((artifact[k] for k in ("data", "bytes", "raw_bytes", "content")
+                 if isinstance(artifact.get(k), (bytes, bytearray, memoryview))), None)
+    if data is None and isinstance(artifact.get("buffer"), io.BytesIO):
+        data = artifact["buffer"].getvalue()
+    if data is None and isinstance(artifact.get("path"), (str, Path)):
+        p = Path(artifact["path"])
+        require(p.is_file() and p.stat().st_size &lt;= MAX_ARTIFACT,
+                "Fichier attribue manquant ou trop volumineux")
+        data = p.read_bytes()
+    require(data is not None, "Aucun contenu binaire attribue par le GM")
+    data = bytes(data)
+    require(0 &lt; len(data) &lt;= MAX_ARTIFACT, "Artefact vide ou trop volumineux")
+    expected = artifact.get("sha256") or artifact.get("assigned_sha256")
+    if expected:
+        require(isinstance(expected, str) and re.fullmatch(r"[0-9a-fA-F]{64}", expected),
+                "SHA-256 officiel invalide")
+        require(hashlib.sha256(data).hexdigest() == expected.lower(),
+                "Les octets ne correspondent pas au SHA-256 attribue par le GM")
+    return data
+
+
+def _safe_member(name: str) -&gt; str:
+    name = name.replace("\\", "/")
+    parts = PurePosixPath(name).parts
+    require(bool(parts) and not name.startswith("/") and ".." not in parts and
+            ":" not in parts[0], f"Chemin ZIP interdit : {name!r}")
+    return name
+
+
+def _walk(data: bytes, source: str, depth: int, budget: list[int], out: dict[str, bytes]) -&gt; None:
+    """ZIP (potentiellement imbriques) et PNG identifiés par SIGNATURE, en RAM."""
+    require(depth &lt;= MAX_DEPTH, "ZIP imbriques : profondeur excessive")
+    if zipfile.is_zipfile(io.BytesIO(data)):
+        require(depth &lt; MAX_DEPTH, "Profondeur maximale de ZIP atteinte")
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            infos = archive.infolist()
+            budget[1] += len(infos)
+            require(budget[1] &lt;= MAX_ENTRIES, "Trop de fichiers ZIP")
+            seen = set()
+            for info in infos:
+                name = _safe_member(info.filename)
+                key = name.casefold()
+                require(key not in seen, "Noms ZIP dupliques")
+                seen.add(key)
+                require((info.external_attr &gt;&gt; 16) &amp; 0o170000 != stat.S_IFLNK,
+                        "Lien symbolique ZIP interdit")
+                if info.is_dir():
+                    continue
+                require(not info.flag_bits &amp; 1, "ZIP chiffre : mot de passe officiel necessaire")
+                require(info.file_size &lt;= MAX_MEMBER and
+                        budget[0] + info.file_size &lt;= MAX_TOTAL, "Limite anti-zip-bomb")
+                budget[0] += info.file_size
+                raw = archive.read(info)  # ZIP CRC vérifié par zipfile.
+                require(len(raw) == info.file_size, "Taille interne ZIP incoherente")
+                _walk(raw, f"{source}!{name}", depth + 1, budget, out)
+        return
+    if data.startswith(SIGNATURE):
+        require(source not in out, "PNG duplique")
+        out[source] = data
+
+
+def _expected_geometry(w: int, h: int, depth: int, color: int, interlace: int) -&gt; tuple[int, list[tuple[int, int, int]]]:
+    """Longueur attendue du flux deflate et positions des octets de filtre.
+
+    Adam7 est reconstruit par tailles des 7 passes, sans creer de bitmap.
+    """
+    channels = CHANNELS[color]
+    passes = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8),
+              (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+    geometry = [(w, h)] if interlace == 0 else [
+        (max(0, (w - x + dx - 1) // dx), max(0, (h - y + dy - 1) // dy))
+        for x, y, dx, dy in passes]
+    total = 0
+    filters: list[tuple[int, int, int]] = []
+    rows = 0
+    for pw, ph in geometry:
+        if not pw or not ph:
+            continue
+        line = 1 + (pw * channels * depth + 7) // 8
+        rows += ph
+        if total + ph * line &gt; MAX_DECODED or rows &gt; MAX_SCANLINES:
+            return -1, []
+        filters.append((total, line, ph))
+        total += ph * line
+    return total, filters
+
+
+def _parse(source: str, data: bytes) -&gt; Image:
+    require(data.startswith(SIGNATURE), f"Signature PNG incorrecte : {source!r}")
+    offset, chunks, unknown, issues, idat = 8, [], [], [], []
+    first = None
+    ended = False
+    seen_idat = False
+    idat_closed = False
+    while offset &lt; len(data):
+        require(offset + 12 &lt;= len(data), f"Chunk tronque a 0x{offset:x}")
+        size = struct.unpack_from("&gt;I", data, offset)[0]
+        require(size &lt;= MAX_MEMBER and size &lt;= len(data) - offset - 12,
+                f"Chunk PNG tronque a 0x{offset:x}")
+        typ = data[offset + 4:offset + 8]
+        kind = typ.decode("ascii", errors="replace")
+        content = data[offset + 8:offset + 8 + size]
+        crc_stored = struct.unpack_from("&gt;I", data, offset + 8 + size)[0]
+        crc_ok = zlib.crc32(typ + content) == crc_stored
+        if not crc_ok:
+            issues.append(f"crc:{kind}")
+        if not re.fullmatch(rb"[A-Za-z]{4}", typ) or not (typ[2] &amp; 0x20 == 0):
+            issues.append(f"invalid_chunk_name:{kind}")
+        if kind not in KNOWN_TYPES and kind not in unknown:
+            unknown.append(kind)
+        if kind == "IHDR":
+            if first is not None or chunks or size != 13:
+                issues.append("ihdr_position_or_length")
+            else:
+                first = content
+        if kind == "IDAT":
+            if idat_closed:
+                issues.append("noncontiguous_idat")
+            seen_idat = True
+            idat.append(content)
+        elif seen_idat and kind != "IEND":
+            idat_closed = True
+        if kind == "IEND":
+            if size != 0:
+                issues.append("iend_not_empty")
+            ended = True
+        chunks.append(Chunk(kind, size, offset, crc_ok))
+        offset += size + 12
+        if ended:
+            break
+    require(first is not None and len(first) == 13, f"IHDR absent ou malforme : {source!r}")
+    require(chunks[0].crc_ok, f"IHDR CRC incorrect : {source!r}")
+    w, h, depth, color, compression, filtering, interlace = struct.unpack("&gt;IIBBBBB", first)
+    require(w &gt; 0 and h &gt; 0, "Dimensions IHDR nulles")
+    if depth not in VALID_DEPTHS.get(color, ()):
+        issues.append("illegal_ihdr_depth_or_color")
+    if compression != 0 or filtering != 0 or interlace not in (0, 1):
+        issues.append("invalid_ihdr_method")
+    if not seen_idat:
+        issues.append("missing_idat")
+    if not ended:
+        issues.append("missing_iend")
+    if sum(c.kind == "IHDR" for c in chunks) != 1:
+        issues.append("duplicate_ihdr")
+    if sum(c.kind == "IEND" for c in chunks) != 1:
+        issues.append("iend_count")
+    if color == 3 and not any(c.kind == "PLTE" for c in chunks):
+        issues.append("missing_palette")
+    trailing = len(data) - offset
+    # Vérifie le volume décompressé attendu pour la grille de pixels déclarée.
+    if idat and depth in VALID_DEPTHS.get(color, ()) and interlace in (0, 1):
+        expected, filter_offsets = _expected_geometry(w, h, depth, color, interlace)
+        if expected &lt; 0:
+            issues.append("geometry_too_large_to_verify")
+        else:
+            try:
+                decoder = zlib.decompressobj()
+                decoded = decoder.decompress(b"".join(idat), expected + 1)
+                decoded += decoder.flush(expected + 1 - len(decoded))
+                if (len(decoded) != expected or not decoder.eof or decoder.unused_data or
+                        any(decoded[start + row * line] &gt; 4
+                            for start, line, count in filter_offsets for row in range(count))):
+                    issues.append("geometry_or_deflate_mismatch")
+            except (zlib.error, ValueError):
+                issues.append("bad_idat_deflate")
+    return Image(source, PurePosixPath(source.rsplit("!", 1)[-1]).name,
+                 w, h, depth, color, compression, filtering, interlace,
+                 tuple(chunks), tuple(unknown), tuple(dict.fromkeys(issues)), trailing)
+
+
+def _inventory(artifact: dict, cache: dict[str, dict[str, Image]],
+               context: dict, mode: str) -&gt; dict[str, Image]:
+    raw = _raw(artifact)
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest not in cache:
+        found: dict[str, bytes] = {}
+        _walk(raw, str(artifact.get("filename") or "assigned_artifact"), 0, [0, 0], found)
+        require(found, "Aucun PNG dans l'artefact GM")
+        cache[digest] = {src: _parse(src, payload) for src, payload in found.items()}
+        for img in cache[digest].values():
+            trace(context, mode, f"PNG {img.name!r} : {img.width}x{img.height}; "
+                  f"chunks={','.join(x.kind for x in img.chunks)}; "
+                  f"inconnus={img.unknown!r}; problemes={img.issues!r}; trailer={img.trailing}", detail=True)
+    return cache[digest]
+
+
+def _specs(ctx: dict) -&gt; dict[str, dict]:
+    mapping = ctx.get("answer_specs")
+    if isinstance(mapping, dict) and mapping:
+        return {k: v for k, v in mapping.items() if isinstance(v, dict)}
+    start = ctx.get("start") or {}
+    questions = (ctx.get("questions") or start.get("questions") or
+                 (start.get("assignment") or {}).get("questions") or [])
+    return {str(q.get("answer_id") or q.get("id")): q for q in questions
+            if isinstance(q, dict) and isinstance(q.get("answer_id") or q.get("id"), str)}
+
+
+def _field(aid: str, spec: dict) -&gt; str:
+    for key in ("field", "property", "key"):
+        value = spec.get(key)
+        if isinstance(value, str) and value.startswith("png."):
+            return value.lower()
+    prompt = " ".join(str(spec.get(k) or "") for k in ("question", "prompt", "description"))
+    hits = set(x.lower() for x in re.findall(r"(?&lt;![\w.])(png\.[a-z][a-z0-9_]*)\b", prompt, re.I))
+    require(len(hits) &lt;= 1, f"Champs PNG contradictoires dans la question {aid!r}")
+    if hits:
+        return next(iter(hits))
+    # Forme observee : d05-png-001-png-ihdr-dimensions-pixels
+    # On utilise le DERNIER prefixe png, pas le numero ni le jour.
+    m = list(re.finditer(r"(?:^|[._-])png[-_.]([a-z][a-z0-9_.-]*)$", aid, re.I))
+    require(bool(m), f"Champ PNG absent de la question {aid!r}")
+    return "png." + m[-1].group(1).replace("-", "_").replace(".", "_").lower()
+
+
+def _reference(aid: str, spec: dict) -&gt; str | None:
+    values = []
+    artifact = spec.get("artifact")
+    if isinstance(artifact, dict):
+        artifact = artifact.get("filename") or artifact.get("path")
+    texts = [str(spec.get(k) or "") for k in ("question", "prompt", "description")]
+    if isinstance(artifact, str):
+        texts.append(artifact.rsplit("-&gt;", 1)[-1].strip())
+    for k in ("file", "filename", "source", "input"):
+        if isinstance(spec.get(k), str):
+            texts.append(spec[k])
+    for text in texts:
+        values.extend(re.findall(r"(?&lt;![\w.-])([\w./\\-]+\.png)(?![\w.-])", text, re.I))
+    names = {PurePosixPath(x.replace("\\", "/")).name.casefold() for x in values}
+    require(len(names) &lt;= 1, f"Fichiers PNG contradictoires : {aid!r}: {sorted(names)}")
+    return next(iter(names)) if names else None
+
+
+def _pick(images: dict[str, Image], aid: str, spec: dict) -&gt; Image:
+    ref = _reference(aid, spec)
+    found = list(images.values())
+    if ref:
+        found = [i for i in found if i.name.casefold() == ref]
+    else:
+        # Numero officiel du PNG : d05-png-001-..., jamais position dans le ZIP.
+        m = re.search(r"(?:^|[-_.])png[-_](\d+)(?:[-_.]|$)", aid, re.I)
+        if m:
+            n = int(m.group(1))
+            found = [i for i in found if any(int(x) == n for x in
+                     re.findall(r"(?:^|[-_.])(\d+)(?=\.png$)", i.name, re.I))]
+    require(len(found) == 1, f"{aid}: association PNG impossible ({len(found)} candidats)")
+    return found[0]
+
+
+def _one(values: list[str], label: str, *, absent: str = "none") -&gt; str:
+    unique = list(dict.fromkeys(values))
+    require(len(unique) &lt;= 1, f"{label}: plusieurs valeurs, refus de deviner : {unique!r}")
+    return unique[0] if unique else absent
+
+
+def _result(field: str, img: Image | None, images: dict[str, Image]) -&gt; str:
+    key = field.removeprefix("png.")
+    all_images = list(images.values())
+    if key in {
+        "unexpected_chunk_filename", "unknown_chunk_filename", "anomalous_filename",
+        "structural_anomaly_filename", "anomaly_filename", "unexpected_structural_passenger_filename",
+        "suspicious_filename", "suspicious_chunk_filename", "nonstandard_chunk_filename",
+        "extra_chunk_filename", "unexpected_filename", "chunk_anomaly_filename",
+        "unexpected_png_filename", "trailing_data_filename",
+    }:
+        if key == "trailing_data_filename":
+            suspects = [i.name for i in all_images if i.trailing]
+        elif key in {"unexpected_chunk_filename", "unknown_chunk_filename", "nonstandard_chunk_filename",
+                     "extra_chunk_filename", "suspicious_chunk_filename"}:
+            suspects = [i.name for i in all_images if i.unknown]
+        else:
+            suspects = [i.name for i in all_images if i.anomalous]
+        return _one(suspects, key)
+    if key in {"unexpected_chunk_type", "unknown_chunk_type", "nonstandard_chunk_type",
+               "extra_chunk_type", "suspicious_chunk_type", "unexpected_chunk_name"} and img is None:
+        return _one([t for i in all_images for t in i.unknown], key)
+    require(img is not None, f"Un fichier PNG est necessaire pour {field!r}")
+    kinds = [c.kind for c in img.chunks]
+    ordinary = {
+        "ihdr_dimensions_pixels": f"{img.width}x{img.height}",
+        "ihdr_dimensions": f"{img.width}x{img.height}",
+        "ihdr_width_pixels": str(img.width),
+        "ihdr_height_pixels": str(img.height),
+        "ihdr_width": str(img.width), "ihdr_height": str(img.height),
+        "width_pixels": str(img.width), "height_pixels": str(img.height),
+        "ihdr_bit_depth": str(img.depth), "ihdr_color_type": str(img.color),
+        "ihdr_compression_method": str(img.compression),
+        "ihdr_filter_method": str(img.filtering),
+        "ihdr_interlace_method": str(img.interlace),
+        "chunk_count": str(len(img.chunks)),
+        "total_chunk_count": str(len(img.chunks)),
+        "chunks_count": str(len(img.chunks)),
+        "chunk_sequence": ",".join(kinds),
+        "chunk_type_sequence": ",".join(kinds),
+        "chunk_types": ",".join(kinds),
+        "chunk_types_csv": ",".join(kinds),
+        "chunk_order": ",".join(kinds),
+        "first_chunk_type": kinds[0],
+        "last_chunk_type": kinds[-1],
+        "idat_chunk_count": str(kinds.count("IDAT")),
+        "idat_total_bytes": str(sum(c.size for c in img.chunks if c.kind == "IDAT")),
+        "idat_total_size_bytes": str(sum(c.size for c in img.chunks if c.kind == "IDAT")),
+        "trailing_bytes": str(img.trailing),
+        "trailing_data_bytes": str(img.trailing),
+        "trailing_bytes_after_iend": str(img.trailing),
+        "iend_trailing_bytes": str(img.trailing),
+        "unknown_chunk_count": str(len(img.unknown)),
+        "unexpected_chunk_count": str(len(img.unknown)),
+        "filename": img.name,
+    }
+    if key in ordinary:
+        return ordinary[key]
+    if key in {"unexpected_chunk_type", "unknown_chunk_type", "nonstandard_chunk_type",
+               "extra_chunk_type", "suspicious_chunk_type", "unexpected_chunk_name"}:
+        return _one(list(img.unknown), key)
+    if key in {"invalid_crc_chunk", "crc_mismatch_chunk"}:
+        return _one([c.kind for c in img.chunks if not c.crc_ok], key)
+    # Une demande standard "png.&lt;type&gt;_chunk_count" est calculable sans liste figée.
+    m = re.fullmatch(r"([a-zA-Z]{4})_chunk_count", key)
+    if m:
+        return str(sum(c.kind.casefold() == m.group(1).casefold() for c in img.chunks))
+    raise ValueError(f"Champ PNG non gere (pas de valeur inventee) : {field!r}")
+
+
+def _solve(context: dict[str, Any], *, modes: set[str]) -&gt; dict[str, str]:
+    require(isinstance(context, dict), "Contexte GM invalide")
+    cid = context.get("challenge_id")
+    base, _, suffix = str(cid or "").partition("/")
+    mode = (context.get("challenge") or {}).get("mode") or (suffix or "single_solve")
+    require(base == CHALLENGE_ID and mode in modes and (not suffix or suffix == mode),
+            f"Challenge/mode incompatible : {cid!r}/{mode!r}")
+    ids = context.get("answer_ids")
+    require(isinstance(ids, list) and bool(ids) and all(isinstance(i, str) and i for i in ids)
+            and len(set(ids)) == len(ids), "answer_ids officiels absents ou dupliques")
+    specs = _specs(context)
+    bindings = context.get("artifact_by_answer_id") or {}
+    artifacts = context.get("artifacts") or ([context["artifact"]] if context.get("artifact") else [])
+    require(isinstance(artifacts, list) and artifacts, "Aucun artefact GM")
+    current = context.get("current_answer_id")
+    accepted = set((context.get("start") or {}).get("accepted_ids") or [])
+    cache: dict[str, dict[str, Image]] = {}
+    results: dict[str, str] = {}
+    trace(context, mode, f"{POC_VERSION} | {mode} | {len(ids)} question(s)")
+
+    for aid in ids:
+        if aid in accepted:
+            continue
+        if mode == "mastery" and context.get("mastery_sequential") and current and aid != current:
+            # Le GM soumet les sets officiels par lots : autoriser uniquement
+            # les autres champs du MEME set, pas les livraisons encore futures.
+            def scope(v: str) -&gt; str | None:
+                m = re.search(r"(?:^|[._/-])(?:set|group|batch)[-_]?(\d+)(?=[._/-]|$)", v, re.I)
+                return m.group(1) if m else None
+            if scope(aid) is None or scope(aid) != scope(current):
+                continue
+        field = _field(aid, specs.get(aid, {}))
+        selected = bindings.get(aid) if isinstance(bindings, dict) else None
+        if not isinstance(selected, dict):
+            selected = context.get("artifact")
+        if not isinstance(selected, dict) and len(artifacts) == 1:
+            selected = artifacts[0]
+        require(isinstance(selected, dict), f"Aucune livraison GM attribuee a {aid!r}")
+        images = _inventory(selected, cache, context, mode)
+        global_field = ((field.removeprefix("png.").endswith("_filename") and
+                         field.removeprefix("png.") != "filename") or
+                        field.removeprefix("png.") in {
+                            "unexpected_chunk_type", "unknown_chunk_type", "nonstandard_chunk_type",
+                            "extra_chunk_type", "suspicious_chunk_type", "unexpected_chunk_name"})
+        # Une reference explicite prime toujours sur la recherche globale.
+        reference = _reference(aid, specs.get(aid, {}))
+        number_in_id = bool(re.search(r"(?:^|[-_.])png[-_]\d+(?:[-_.]|$)", aid, re.I))
+        scoped_type = global_field and field.removeprefix("png.").endswith(("_type", "_name")) and number_in_id
+        img = _pick(images, aid, specs.get(aid, {})) if (reference or not global_field or scoped_type) else None
+        value = _result(field, img, images)
+        require(isinstance(value, str) and value != "", f"{aid}: reponse vide")
+        fmt = specs.get(aid, {}).get("answer_format")
+        if isinstance(fmt, dict) and fmt.get("kind") == "enum":
+            options = fmt.get("accepted_values")
+            if isinstance(options, list):
+                require(value in options, f"{aid}: {value!r} hors enum GM")
+        results[aid] = value
+        trace(context, mode, f"{aid} -&gt; {value!r}" + (f" ({img.name})" if img else ""))
+    require(results, "Aucune nouvelle reponse certaine (aucun SUBMIT)")
+    if mode != "mastery":
+        require(len(results) + len(accepted) == len(ids), "Reponses incompletes")
+    if current and mode == "mastery" and current not in accepted:
+        require(current in results, "Question Mastery courante non resolue")
+    return results
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    return _solve(context, modes=SUPPORTED_MODES)</pre><pre class="language-python">"""Chunk Norris — Mastery. Reutilise le decodeur PNG de poc.py.
+
+Pas de duplication du parser et aucune requete HTTP : le GM gere les jets,
+les livraisons officielles, les RETRY et le SUBMIT.
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from typing import Any
+
+CHALLENGE_ID = "metadata-forensics-day-05-chunk-norris/mastery"
+SUPPORTED_MODES = {"mastery"}
+NEEDS_ARTIFACT = True
+
+
+def solve(context: dict[str, Any]) -&gt; dict[str, str]:
+    if not isinstance(context, dict) or context.get("challenge_id") != CHALLENGE_ID:
+        raise ValueError("Mastery : challenge_id invalide")
+    if (context.get("challenge") or {}).get("mode") != "mastery":
+        raise ValueError("Mastery : mode invalide")
+    path = Path(__file__).with_name("poc.py")
+    if not path.is_file():
+        raise FileNotFoundError("Placer poc.py a cote de poc_mastery.py")
+    module_name = "chunk_norris_shared_png_decoder"
+    module = sys.modules.get(module_name)
+    if module is None or Path(module.__file__).resolve() != path.resolve():
+        spec = importlib.util.spec_from_file_location(module_name, path)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("Chargement de poc.py impossible")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[module_name] = module
+        spec.loader.exec_module(module)
+    return module._solve(context, modes=SUPPORTED_MODES)</pre></details></section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notas pessoais</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">Para lembrar</span><p>Renderizar um PNG não é suficiente: congelo o ZIP, isolo o membro solicitado e leio o IHDR. Largura e altura são dois números inteiros big-endian; um RETRY altera a entrega, não a regra. Se não couber, primeiro verifico o SHA-256 e o ​​link entre o membro, o conjunto e o answer_id.</p></div><div class="boite i"><span class="t">Folha de dicas</span><pre>sha256sum &lt;archive&gt;
+unzip -Z1 &lt;archive&gt;
+unzip -p &lt;archive&gt; &lt;membre&gt; | file -b -
+unzip -p &lt;archive&gt; &lt;membre&gt; | xxd -g 1 -l 32
+unzip -p &lt;archive&gt; &lt;membre&gt; &gt; &lt;membre&gt;
+pngcheck -v &lt;membre&gt;
+# IHDR : width[4] puis height[4], big-endian
+# objet mesuré = membre PNG, jamais le ZIP
+# Single, Time Trial et Mastery gardent leurs livraisons
+# answer_id vérifié avant soumission</pre></div></div><section class="mavi-reuse-card"><div class="public"><b>MEMORANDO REUTILIZÁVEL V8</b> · DIA 05 · dimensões PNG</div><h2>O que eu reutilizo para dimensões PNG</h2><p>Eu mantenho esta corrente: <code>signature PNG → IHDR → deux u32 big-endian</code>. Diz-me onde ler, qual representação transformar e qual controle deve fechar a incerteza antes de relacionar o valor ao<code>answer_id</code>.</p><p>Os comandos executados e suas saídas reais permanecem em Minhas Notas; Este cartão serve como um lembrete rápido quando eu usar o método novamente.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Pedido / receita</th><th>Argumentos e papel</th><th>Controle ou limite</th></tr></thead><tbody><tr><td><code>unzip -p ARCHIVE.zip MEMBRE | xxd -g 1 -l 32</code></td><td>veja PNG e inicie IHDR</td><td>largura e depois altura em IHDR</td></tr><tr><td><code>pngcheck -v MEMBRE</code></td><td>verifique pedaços e CRC</td><td>ferramenta de controle, não de fonte única</td></tr><tr><td><code>unzip -p ARCHIVE.zip MEMBRE &gt; MEMBRE</code></td><td>fornecer um arquivo para ferramentas que o exigem</td><td>o arquivo extraído deve manter o hash do membro</td></tr></tbody></table></div><p><strong>PoC para encontrar:</strong> <code>_png_ihdr_dimensions / _expected_geometry</code>. Reli primeiro esta função para compreender a sua entrada, a sua transformação e as suas salvaguardas; Não estou substituindo sua saída por um palpite.</p><div class="mavi-highlight mavi-highlight--decision"><b>Armadilhas a serem lembradas:</b> IHDR começa após comprimento/tipo; largura e altura são big-endian e limitadas pelo pedaço.</div></section></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Voltar ao índice de artigos</a><br><small>Fonte editorial: day_05/metadata_forensics_day_05_chunk_norris/writeup/content.json</small></footer>
+
+
+</body></html>

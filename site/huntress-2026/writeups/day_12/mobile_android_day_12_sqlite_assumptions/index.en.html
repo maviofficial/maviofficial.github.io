@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="mobile android · Linux reverse and documented validations · Mavi write-up for Huntress CTF 2026">
+  <title>mobile android · reverse Linux and documented validations · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot"><span class="ligne">[ 0.000000] vi-loader 2026.11 · DAY 12 · SQLITE ASSUMPTIONS</span><span class="ligne">[0.004211] lane · mobile android · road specific to the challenge</span><span class="ligne">[0.009872] 12 steps · manifest · code · data · validation</span><span class="ligne">11 · Time Trial: an ELF, a PE, exactly the statement</span></pre><pre class="banniere ascii-compact">DAY 12 // SQLITE ASSUMPTIONS</pre><p class="sous">Huntress CTF 2026 · mobile android · reverse Linux and documented validations<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up by <b>mavi</b> · method explained · separate proofs</p></header>
+  <main>
+    <div class="writeup-generated-meta">Complete write-up · <code>day_12/mobile_android_day_12_sqlite_assumptions</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>My notes</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] MY NOTES</b> · manual reading, automation and then separate validations.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">THE THREAD OF MY INVESTIGATION · DAY 12</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>sqlite_assumptions.apk</code> : <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>The statement names a synthetic SQLite cache and a server impact: it is a lead to verify, not an observation. The APK inventory will answer the first question. If no base is shipped and the decompiled code doesn't show SQL reads, I can't tell a story about a cache decision that I didn't observe.</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf /tmp/mobile-day-12-decoded; apktool d -f 'sqlite_assumptions.apk' -o /tmp/mobile-day-12-decoded; sed -n '1,120p' /tmp/mobile-day-12-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-12-decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="12" android:versionName="1.0" package="com.huntress.mobile.d12.v4b4fa1a3235d" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 12 — SQLite Assumptions" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="12" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="client-side SQLite authorization state" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress12" android:host="sqlite-assumptions" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>This output allows me to open the following layer: The DEX exposes a SQLiteAssumptions class and the sqlite_cache marker, but the observed snippet shows neither SQLiteOpenHelper, nor SQLiteDatabase, nor SQL query. The name describes the challenge scenario; It alone does not prove that this delivery reads a table. I'm keeping this uncertainty open and looking for an actually called operation.</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-039F0D9071111050
+Time Trial · ANS-668B39E20D9A458F · Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:10:52+00:00
+Mastery · 3 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:13:19+00:00</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>The PoC reads the APK/ZIP into memory, locates the Day 12 JSON asset, applies the declared codec (hex), then rejects any result that does not respect the ANS- pattern followed by 16 uppercase hexadecimal digits. It then associates the discovery with the answer_id provided by the contract. It does not read an SQLite database and does not call any endpoint.</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract places SQLite at the center</h3></div><div class="cp"><p class="regle">From delivery and exact field before reading code</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-12-4B4FA1A323 · package com.huntress.mobile.d12.v4b4fa1a3235d · Reconstruct the authorization state described by the challenge and demonstrate the impact on the server side..</p><p>Related delivery: <code>sqlite_assumptions.apk</code> · normalization: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question of departure</span><p>The statement asks to reconstruct an authorization from a synthetic SQLite cache and demonstrate the server-side impact. I note this request as a hypothesis, then I check what the APK actually delivers: a table cannot be described before finding its bytes.</p><p>The requested field is <code>answer</code>. The expected output is <code>ANS-039F0D9071111050</code> in the official record of the case.</p></div><p>The path to demonstrate is <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the bytes and the contract</h3></div><div class="cp"><p class="regle">Authenticate the delivery before any interpretation</p><p>I start with the bytes of the Single: <code>sqlite_assumptions.apk</code>, <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1</code>.</p><pre class="language-bash">sha256sum 'sqlite_assumptions.apk'
+unzip -t 'sqlite_assumptions.apk'
+unzip -l 'sqlite_assumptions.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · structure and imprint of the Single:</span><pre class="language-output">$ sha256sum sqlite_assumptions.apk
+dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1  sqlite_assumptions.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3524  1980-01-01 00:00   AndroidManifest.xml
+      111  1980-01-01 00:00   assets/huntress_puzzle.json
+     2608  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8330                     6 files</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · assigned inventory:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | sqlite_assumptions.apk | 12704 octets | SHA256=dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1
+Time Trial · 1 champ(s)
+answer | 01_sqlite_assumptions_time_trial.apk | 12704 octets | SHA256=7e9d44988c0e3da40ed6f0d3080a2b5a13f9fddf7080d6670bf6962808303116
+Mastery · 3 champ(s)
+set1.answer | 01_sqlite_assumptions_mastery_01.apk | 12704 octets | SHA256=56eb8230c2b51ce50d4d83f7893f75ef2eca67c0c443eacc93f63fe60b1832f3
+set2.answer | 02_sqlite_assumptions_mastery_02.apk | 12704 octets | SHA256=3ecd4d483190f7a7569c2eb40c4566a755f663cc9b2787057088298902895551
+set3.answer | 03_sqlite_assumptions_mastery_03.apk | 12704 octets | SHA256=0e96089ef67c4f2fe2b17ff7d837ac7d95c15efe3f48a8182504296b1e72a1b8</pre></div><p>Each mode keeps its own bytes and its own field.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap of the line that looks like authorization</h3></div><div class="cp"><p class="regle">Formulate the hypothesis before choosing the tool</p><p>The statement directs me to SQLite, but first I need to check if the APK contains a base and if its code reads it. A client cache alone would not prove server-side authorization anyway.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>I first formulate the expected hypothesis: the code should consume an SQLite state and the answer should follow from this reading. The inventory will test it. If I can't find this link, I'm not making it up to fit the title.</p></div><pre class="language-bash">rm -rf /tmp/mobile-day-12-decoded; apktool d -f 'sqlite_assumptions.apk' -o /tmp/mobile-day-12-decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' /tmp/mobile-day-12-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-12-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · first markers in the decompiled code:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Puzzle Day 12 : sqlite_assumptions.apk!assets/huntress_puzzle.json | codec=hex | code valide
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>Manifest gives Android entries</h3></div><div class="cp"><p class="regle">Read the Android surface before tracking the data</p><p>The manifest does not point to a base: it declares a <code>MainActivity</code> launchable and a <code>ChallengeActivity</code> exported, accessible by deep link <code>huntress12://sqlite-assumptions/unlock</code>. Permission <code>INTERNET</code> indicates a declared capacity; it does not prove that a request was sent or that it was successful. The field <code>usesCleartextTraffic="false"</code> In principle, plain HTTP is prohibited for the application, subject to applicable Android and configuration rules.</p><pre class="language-bash">rm -rf /tmp/mobile-day-12-decoded; apktool d -f 'sqlite_assumptions.apk' -o /tmp/mobile-day-12-decoded; sed -n '1,120p' /tmp/mobile-day-12-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-12-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decompiled manifest:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="12" android:versionName="1.0" package="com.huntress.mobile.d12.v4b4fa1a3235d" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 12 — SQLite Assumptions" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="12" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="client-side SQLite authorization state" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress12" android:host="sqlite-assumptions" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>The input surface is now separated from the value. I continue to the class or resource indicated.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>DEX gives markers, not SQL query</h3></div><div class="cp"><p class="regle">Connect the component to the class that consumes the data</p><p>The DEX exposes a SQLiteAssumptions class and the sqlite_cache marker, but the observed snippet does not show SQLiteOpenHelper, SQLiteDatabase, or SQL query. The name describes the challenge scenario; It alone does not prove that this delivery reads a table. I'm keeping this uncertainty open and looking for an actually called operation.</p><pre class="language-bash">rm -rf /tmp/mobile-day-12-decoded; apktool d -f 'sqlite_assumptions.apk' -o /tmp/mobile-day-12-decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' /tmp/mobile-day-12-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-12-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · smali and useful markers:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · local trace:</span><pre class="language-output">Puzzle Day 12 : sqlite_assumptions.apk!assets/huntress_puzzle.json | codec=hex | code valide
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>The proofs describe three sources linked to the same APK, but the snippets do not show that the class reads the asset: manifest → components; DEX → markers; asset → bytes to decode. I keep this separation and attach the result to the only answer_id of the contract.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>I read the JSON before decoding its hex</h3></div><div class="cp"><p class="regle">Read the data and show each useful transformation</p><p>The field <code>codec</code> worth <code>hex</code> and <code>data</code> contains <code>414e532d30333946304439303731313131303530</code>. I first check its length: 40 hexadecimal digits represent 20 bytes, because each pair of digits forms a byte. The requested format has exactly 20 ASCII characters: the four characters <code>ANS-</code>, then 16 uppercase hexadecimal characters.</p><p>The field <code>data</code> is therefore the source of the answer; I don't have a SQLite line to attach to it.</p><figure class="mavi-figure" data-figure="pipeline"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" role="img" aria-labelledby="day12-pipeline-title day12-pipeline-desc"><title id="day12-pipeline-title">DAY 12 · donnée observée et frontière non prouvée</title><desc id="day12-pipeline-desc">L’inventaire de l’APK mène à deux observations distinctes : l’asset JSON se convertit de l’hex en réponse candidate ; le manifest ouvre une activité dont la logique de challenge lit des paramètres et construit une URL. Aucune base ni réponse de service n’est observée.</desc><defs><marker id="day12-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#94a3b8"></path></marker></defs><rect x="18" y="18" width="230" height="58" rx="7" fill="#00d9a6" fill-opacity=".10" stroke="#00d9a6"></rect><text x="133" y="42" fill="#00d9a6" font-size="16" text-anchor="middle">APK attribué</text><text x="133" y="62" fill="#b8cdbf" font-size="12" text-anchor="middle">manifest · DEX · assets</text><path d="M250 47H298V105H320" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#day12-pipeline-arrow)"></path><path d="M298 47V245H320" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#day12-pipeline-arrow)"></path><rect x="322" y="82" width="220" height="66" rx="7" fill="#7dd3fc" fill-opacity=".10" stroke="#7dd3fc"></rect><text x="432" y="108" fill="#7dd3fc" font-size="15" text-anchor="middle">assets/huntress_puzzle.json</text><text x="432" y="130" fill="#b8cdbf" font-size="12" text-anchor="middle">codec=hex · 40 chiffres</text><path d="M544 115H596" stroke="#94a3b8" stroke-width="2" marker-end="url(#day12-pipeline-arrow)"></path><rect x="600" y="82" width="202" height="66" rx="7" fill="#fbbf24" fill-opacity=".10" stroke="#fbbf24"></rect><text x="701" y="108" fill="#fbbf24" font-size="15" text-anchor="middle">20 octets ASCII</text><text x="701" y="130" fill="#b8cdbf" font-size="12" text-anchor="middle">bytes.fromhex → format ANS</text><rect x="600" y="164" width="202" height="44" rx="7" fill="#4ade80" fill-opacity=".10" stroke="#4ade80"></rect><text x="701" y="192" fill="#4ade80" font-size="15" text-anchor="middle">answer = candidat</text><path d="M701 150V160" stroke="#94a3b8" stroke-width="2" marker-end="url(#day12-pipeline-arrow)"></path><rect x="322" y="218" width="220" height="58" rx="7" fill="#94a3b8" fill-opacity=".08" stroke="#94a3b8"></rect><text x="432" y="242" fill="#cbd5e1" font-size="15" text-anchor="middle">ChallengeActivity</text><text x="432" y="262" fill="#b8cdbf" font-size="12" text-anchor="middle">deep link · extras · WebView</text><path d="M544 247H600" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#day12-pipeline-arrow)"></path><rect x="600" y="218" width="202" height="58" rx="7" fill="#fb7185" fill-opacity=".08" stroke="#fb7185" stroke-dasharray="5 4"></rect><text x="701" y="242" fill="#fb7185" font-size="14" text-anchor="middle">service non testé</text><text x="701" y="262" fill="#b8cdbf" font-size="11" text-anchor="middle">aucune réponse capturée</text><text x="410" y="312" fill="#b8cdbf" font-size="12" text-anchor="middle">Les branches se rejoignent dans le contrat answer ; aucun lien SQLite n’est démontré par ces artefacts.</text></svg><figcaption>The title track leads to the manifest and DEX, but the response came from the JSON. The dotted line marks behavior that was not performed or observed.</figcaption></figure><p></p><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p sqlite_assumptions.apk assets/huntress_puzzle.json | jq .</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · hex to ASCII bytes:</span><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> printf %s 414e532d30333946304439303731313131303530 | xxd -r -p | xxd -g1</pre><pre class="language-output">00000000: 41 4e 53 2d 30 33 39 46 30 44 39 30 37 31 31 31  ANS-039F0D907111
+00000010: 31 30 35 30                                      1050</pre></div><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single JSON asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 12,
+  "codec": "hex",
+  "data": "414e532d30333946304439303731313131303530"
+}</pre></div><div class="sortie"><span class="t">OBTAINED OUTCOME · Manual decoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d30333946304439303731313131303530
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x30 -&gt; '0'
+06 | 0x33 -&gt; '3'
+07 | 0x39 -&gt; '9'
+08 | 0x46 -&gt; 'F'
+09 | 0x30 -&gt; '0'
+10 | 0x44 -&gt; 'D'
+11 | 0x39 -&gt; '9'
+12 | 0x30 -&gt; '0'
+13 | 0x37 -&gt; '7'
+14 | 0x31 -&gt; '1'
+15 | 0x31 -&gt; '1'
+16 | 0x31 -&gt; '1'
+17 | 0x31 -&gt; '1'
+18 | 0x30 -&gt; '0'
+19 | 0x35 -&gt; '5'
+20 | 0x30 -&gt; '0'
+DECODED=ANS-039F0D9071111050</pre></div><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Field control:</span><pre class="language-output">DECODED=ANS-039F0D9071111050
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Click</span><p>I translate each pair of hexadecimal digits into a byte, then each byte into an ASCII character. For example <code>0x41 = 4×16 + 1 = 65</code>, either <code>A</code> ; <code>0x4E = 78</code>, either <code>N</code> ; <code>0x53 = 83</code>, either <code>S</code> ; <code>0x2D = 45</code>, either <code>-</code>. The remaining sixteen bytes are the code characters. The result must be 20 characters long and satisfy the response contract; This format check does not replace the Game Master's verdict.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>Hex conversion closes format question</h3></div><div class="cp"><p class="regle">Link the clear value to the exact field</p><p>Constants <code>CODEC="hex"</code>, <code>CONTROL="sqlite_cache"</code> and description <code>client-side SQLite authorization state</code> are metadata of <code>SQLiteAssumptions</code>. In the smali of Mastery set 1, whose package differs from the Single, <code>ChallengeActivity.onCreate</code> read the extras first <code>answer</code> and <code>case_id</code>. If a URI exists, its parameters replace the extras: the priority is URI, then extras. When both fields are present, the code applies <code>Uri.encode</code> to their values, assembles a loopback URL and calls <code>WebView.loadUrl</code>. Otherwise it displays <code>Missing challenge answer or case_id</code>. The encoding protects the syntax of the parameters, it does not encrypt their values. I don't install the APK or contact this address: I prove the static path and branch, not a request or an observed response.</p><pre class="language-bash">rm -rf /tmp/mobile-day-12-decoded; apktool d -f 'sqlite_assumptions.apk' -o /tmp/mobile-day-12-decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' /tmp/mobile-day-12-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-12-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY12:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>sqlite_assumptions.apk</code>. The result will be retained only after the check <code>ANS-039F0D9071111050</code>.</p><div class="sortie"><span class="t">OBTAINED OUTCOME · Single Transformation and Response:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d30333946304439303731313131303530
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x30 -&gt; '0'
+06 | 0x33 -&gt; '3'
+07 | 0x39 -&gt; '9'
+08 | 0x46 -&gt; 'F'
+09 | 0x30 -&gt; '0'
+10 | 0x44 -&gt; 'D'
+11 | 0x39 -&gt; '9'
+12 | 0x30 -&gt; '0'
+13 | 0x37 -&gt; '7'
+14 | 0x31 -&gt; '1'
+15 | 0x31 -&gt; '1'
+16 | 0x31 -&gt; '1'
+17 | 0x31 -&gt; '1'
+18 | 0x30 -&gt; '0'
+19 | 0x35 -&gt; '5'
+20 | 0x30 -&gt; '0'
+DECODED=ANS-039F0D9071111050
+ANSWER_ID=answer
+APK=sqlite_assumptions.apk
+SHA256=dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cases taken</span><p>The road is now closed: <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>. I do not report this value to Time Trial or Mastery; the case remains attached to its package and proof.</p></div></div></article><article class="etape"><div class="tt"><b>07.</b><h3>PoC automates local decoding</h3></div><div class="cp"><p class="regle">Automate after understanding the data</p><div class="boite" data-annotation-kind="strategy"><span class="t">Proven action</span><p>The PoC reads the APK/ZIP into memory, locates the Day 12 JSON asset, applies the declared codec (hex), then rejects any result that does not respect the ANS- pattern followed by 16 uppercase hexadecimal digits. It then associates the discovery with the answer_id provided by the contract. It does not read an SQLite database and does not call any endpoint.</p></div><p>SQLite markers indicate the announced theme; they do not change the origin of the bytes. The inventory and the smali do not provide a base file or an observable SQL query. The clear value must therefore be explained by the JSON and its declared codec.</p><pre class="language-bash">rm -rf /tmp/mobile-day-12-decoded; apktool d -f 'sqlite_assumptions.apk' -o /tmp/mobile-day-12-decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' /tmp/mobile-day-12-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-12-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY12:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>sqlite_assumptions.apk</code>. The result will be retained only after the check <code>ANS-039F0D9071111050</code>.</p><details class="script"><summary>The real hex branch of poc.py · transformation and guardrails</summary><pre class="language-python">elif codec == "hex":
+    try:
+        answer = bytes.fromhex(payload).decode("ascii")
+    except (UnicodeError, ValueError) as exc:
+        raise ValueError(f"Hexadecimal invalide : {origin}") from exc
+
+if not _ANS.fullmatch(answer):
+    raise ValueError("Code hors format ANS-[0-9A-F]{16}")
+return answer</pre><p><code>bytes.fromhex</code> groups numbers into pairs and produces bytes; <code>decode("ascii")</code> refuses a non-ASCII byte. The pattern is anchored throughout the chain: it prohibits a prefix, a suffix, a lower case or a wrong length. This function calculates a candidate; it does not prove acceptance.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · isolated call from the PoC decoder:</span><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> python3 -c 'from poc import _decode_payload; print(_decode_payload("hex", "414e532d30333946304439303731313131303530", "Single asset"))'</pre><pre class="language-output">ANS-039F0D9071111050</pre></div></details><p>451 bytes</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Time Trial: a new delivery</h3></div><div class="cp"><p class="regle">. I relate it to</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-12-8D9A4D87D5 · package com.huntress.mobile.d12.v8d9a4d87d5ad · Reconstruct the authorization state described by the challenge and demonstrate the server-side impact.</p><p>Related delivery: <code>01_sqlite_assumptions_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T22:11:40.077Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial is a separate attribution: I take its APK, its footprint and its asset instead of reusing the code of the Single.</p><p>Things to remember — Base32</p><div class="mastery-case"><h4>01 · answer · 01_sqlite_assumptions_time_trial.apk</h4><p>Delivery: <code>01_sqlite_assumptions_time_trial.apk</code> · <code>12704</code> Base32 only uses <code>7e9d44988c0e3da40ed6f0d3080a2b5a13f9fddf7080d6670bf6962808303116</code>.</p><p>, in capital letters: no <code>Cas MOB-12-8D9A4D87D5 · paquet com.huntress.mobile.d12.v8d9a4d87d5ad · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d36363842333945323044394134353846
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x36 -&gt; '6'
+06 | 0x36 -&gt; '6'
+07 | 0x38 -&gt; '8'
+08 | 0x42 -&gt; 'B'
+09 | 0x33 -&gt; '3'
+10 | 0x39 -&gt; '9'
+11 | 0x45 -&gt; 'E'
+12 | 0x32 -&gt; '2'
+13 | 0x30 -&gt; '0'
+14 | 0x44 -&gt; 'D'
+15 | 0x39 -&gt; '9'
+16 | 0x41 -&gt; 'A'
+17 | 0x34 -&gt; '4'
+18 | 0x35 -&gt; '5'
+19 | 0x38 -&gt; '8'
+20 | 0x46 -&gt; 'F'
+DECODED=ANS-668B39E20D9A458F</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-668B39E20D9A458F</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:10:52+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Mastery: each APK keeps its answer_id</h3></div><div class="cp"><p class="regle">→ “Nice” followed by a space: this is the Base32 signature of warmup messages, like</p><p>The Mastery has 3 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-12-9006E9D3DE · package com.huntress.mobile.d12.v9006e9d3de47 · Reconstruct the authorization state described by the challenge and demonstrate the server-side impact.</p><p>Related delivery: <code>01_sqlite_assumptions_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-12-2A713A3720 · package com.huntress.mobile.d12.v2a713a37204e · Reconstruct the authorization state described by the challenge and demonstrate the server-side impact.</p><p>Related delivery: <code>02_sqlite_assumptions_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-12-1E85E25BBA · package com.huntress.mobile.d12.v1e85e25bbab8 · Reconstruct the authorization state described by the challenge and demonstrate the impact on the server side..</p><p>Related delivery: <code>03_sqlite_assumptions_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T22:15:07.217Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>Each APK Mastery is controlled separately: its SHA-256, its JSON and its setN.answer field remain linked. All three codecs are the same, but the bytes and responses differ.</p><details class="script"><summary>Detailed proofs per set</summary><p>) ; another quantity would indicate a false cut.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · fingerprints and data from the three Mastery APKs:</span><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> sha256sum 01_sqlite_assumptions_mastery_01.apk 02_sqlite_assumptions_mastery_02.apk 03_sqlite_assumptions_mastery_03.apk
+<span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p 01_sqlite_assumptions_mastery_01.apk assets/huntress_puzzle.json | jq -r .data
+<span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p 02_sqlite_assumptions_mastery_02.apk assets/huntress_puzzle.json | jq -r .data
+<span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p 03_sqlite_assumptions_mastery_03.apk assets/huntress_puzzle.json | jq -r .data</pre><pre class="language-output">56eb8230c2b51ce50d4d83f7893f75ef2eca67c0c443eacc93f63fe60b1832f3  01_sqlite_assumptions_mastery_01.apk
+3ecd4d483190f7a7569c2eb40c4566a755f663cc9b2787057088298902895551  02_sqlite_assumptions_mastery_02.apk
+0e96089ef67c4f2fe2b17ff7d837ac7d95c15efe3f48a8182504296b1e72a1b8  03_sqlite_assumptions_mastery_03.apk
+414e532d43463844424432384643334336314137
+414e532d34334430304443424139373632454631
+414e532d41303841433242314132423730453631</pre></div><p><code>sha256sum</code> attaches each asset to its APK. <code>unzip -p</code> reads the requested file without extracting the archive; <code>jq -r .data</code> removes JSON decor. The three values ​​differ: same codec, three answers and three answer_id.</p><div class="mastery-case"><h4>01 · set1.answer · 01_sqlite_assumptions_mastery_01.apk</h4><p>Delivery: <code>01_sqlite_assumptions_mastery_01.apk</code> · <code>12704</code> Base32 only uses <code>56eb8230c2b51ce50d4d83f7893f75ef2eca67c0c443eacc93f63fe60b1832f3</code>.</p><p>, in capital letters: no <code>Cas MOB-12-9006E9D3DE · paquet com.huntress.mobile.d12.v9006e9d3de47 · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d43463844424432384643334336314137
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x43 -&gt; 'C'
+06 | 0x46 -&gt; 'F'
+07 | 0x38 -&gt; '8'
+08 | 0x44 -&gt; 'D'
+09 | 0x42 -&gt; 'B'
+10 | 0x44 -&gt; 'D'
+11 | 0x32 -&gt; '2'
+12 | 0x38 -&gt; '8'
+13 | 0x46 -&gt; 'F'
+14 | 0x43 -&gt; 'C'
+15 | 0x33 -&gt; '3'
+16 | 0x43 -&gt; 'C'
+17 | 0x36 -&gt; '6'
+18 | 0x31 -&gt; '1'
+19 | 0x41 -&gt; 'A'
+20 | 0x37 -&gt; '7'
+DECODED=ANS-CF8DBD28FC3C61A7</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-CF8DBD28FC3C61A7</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_sqlite_assumptions_mastery_02.apk</h4><p>Delivery: <code>02_sqlite_assumptions_mastery_02.apk</code> · <code>12704</code> Base32 only uses <code>3ecd4d483190f7a7569c2eb40c4566a755f663cc9b2787057088298902895551</code>.</p><p>, in capital letters: no <code>Cas MOB-12-2A713A3720 · paquet com.huntress.mobile.d12.v2a713a37204e · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d34334430304443424139373632454631
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x34 -&gt; '4'
+06 | 0x33 -&gt; '3'
+07 | 0x44 -&gt; 'D'
+08 | 0x30 -&gt; '0'
+09 | 0x30 -&gt; '0'
+10 | 0x44 -&gt; 'D'
+11 | 0x43 -&gt; 'C'
+12 | 0x42 -&gt; 'B'
+13 | 0x41 -&gt; 'A'
+14 | 0x39 -&gt; '9'
+15 | 0x37 -&gt; '7'
+16 | 0x36 -&gt; '6'
+17 | 0x32 -&gt; '2'
+18 | 0x45 -&gt; 'E'
+19 | 0x46 -&gt; 'F'
+20 | 0x31 -&gt; '1'
+DECODED=ANS-43D00DCBA9762EF1</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-43D00DCBA9762EF1</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_sqlite_assumptions_mastery_03.apk</h4><p>Delivery: <code>03_sqlite_assumptions_mastery_03.apk</code> · <code>12704</code> Base32 only uses <code>0e96089ef67c4f2fe2b17ff7d837ac7d95c15efe3f48a8182504296b1e72a1b8</code>.</p><p>, in capital letters: no <code>Cas MOB-12-1E85E25BBA · paquet com.huntress.mobile.d12.v1e85e25bbab8 · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d41303841433242314132423730453631
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x41 -&gt; 'A'
+06 | 0x30 -&gt; '0'
+07 | 0x38 -&gt; '8'
+08 | 0x41 -&gt; 'A'
+09 | 0x43 -&gt; 'C'
+10 | 0x32 -&gt; '2'
+11 | 0x42 -&gt; 'B'
+12 | 0x31 -&gt; '1'
+13 | 0x41 -&gt; 'A'
+14 | 0x32 -&gt; '2'
+15 | 0x42 -&gt; 'B'
+16 | 0x37 -&gt; '7'
+17 | 0x30 -&gt; '0'
+18 | 0x45 -&gt; 'E'
+19 | 0x36 -&gt; '6'
+20 | 0x31 -&gt; '1'
+DECODED=ANS-A08AC2B1A2B70E61</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-A08AC2B1A2B70E61</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:13:19+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>The backend control detour and the SQLite limit</h3></div><div class="cp"><p class="regle">Name the error that would have changed the answer</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead</span><p>My real detour was to add a backend proof condition to the PoC: START did not return a response from the local service, so the solver returned {} while the JSON already gave the candidate. I initially took this lack of application proof as a reason not to send anything back. After your correction - read and return the ANS code, period - I removed this condition and kept the integrity checks, the ANS reason and the association with the contract. The archived official journal then confirms the responses of the three modes. This detour teaches me to distinguish “calculated local candidate” from “official verdict”, without blocking the first by demanding proof of the second.</p></div><p>I also keep the separation between modes. A correct answer on another packet does not become proof by resemblance.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Summary: the asset gives the code, the DEX gives a surface</h3></div><div class="cp"><p class="regle">Close the evidence without exceeding what the bytes show</p><p>The manifest outlines the components; DEX strings expose SQLite markers and challenge code prepares a WebView navigation; the JSON asset contains the bytes which directly decode the response. I did not observe any integrated SQLite database or response from the loopback service. Official validation proves that the calculated code meets the contract; it does not transform these static observations into proof of server impact.</p><div class="boite" data-annotation-kind="validation"><span class="t">Closed chain</span><p>Assigned APK → assets/huntress_puzzle.json → hex codec → candidate ANS-039F0D9071111050 → answer</p></div></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Single Solve</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>prefix-16</b> · complete static analysis, manual demonstration, automation and then separate validations.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">THE THREAD OF MY INVESTIGATION · DAY 12</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>sqlite_assumptions.apk</code> : <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>The statement names a synthetic SQLite cache and a server impact: it is a lead to verify, not an observation. The APK inventory will answer the first question. If no base is shipped and the decompiled code doesn't show SQL reads, I can't tell a story about a cache decision that I didn't observe.</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf day12_decoded; apktool d -f 'sqlite_assumptions.apk' -o day12_decoded; sed -n '1,120p' day12_decoded/AndroidManifest.xml; rm -rf day12_decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="12" android:versionName="1.0" package="com.huntress.mobile.d12.v4b4fa1a3235d" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 12 — SQLite Assumptions" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="12" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="client-side SQLite authorization state" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress12" android:host="sqlite-assumptions" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>This output allows me to open the following layer: The DEX exposes a SQLiteAssumptions class and the sqlite_cache marker, but the observed snippet shows neither SQLiteOpenHelper, nor SQLiteDatabase, nor SQL query. The name describes the challenge scenario; It alone does not prove that this delivery reads a table. I'm keeping this uncertainty open and looking for an actually called operation.</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-039F0D9071111050
+Time Trial · ANS-668B39E20D9A458F · Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:10:52+00:00
+Mastery · 3 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:13:19+00:00</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>The PoC reads the APK/ZIP into memory, locates the Day 12 JSON asset, applies the declared codec (hex), then rejects any result that does not respect the ANS- pattern followed by 16 uppercase hexadecimal digits. It then associates the discovery with the answer_id provided by the contract. It does not read an SQLite database and does not call any endpoint.</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract places SQLite at the center</h3></div><div class="cp"><p class="regle">From delivery and exact field before reading code</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-12-4B4FA1A323 · package com.huntress.mobile.d12.v4b4fa1a3235d · Reconstruct the authorization state described by the challenge and demonstrate the impact on the server side..</p><p>Related delivery: <code>sqlite_assumptions.apk</code> · normalization: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question of departure</span><p>The statement asks to reconstruct an authorization from a synthetic SQLite cache and demonstrate the server-side impact. I note this request as a hypothesis, then I check what the APK actually delivers: a table cannot be described before finding its bytes.</p><p>The requested field is <code>answer</code>. The expected output is <code>ANS-039F0D9071111050</code> in the official record of the case.</p></div><p>The path to demonstrate is <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the bytes and the contract</h3></div><div class="cp"><p class="regle">Authenticate the delivery before any interpretation</p><p>I start with the bytes of the Single: <code>sqlite_assumptions.apk</code>, <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1</code>.</p><pre class="language-bash">sha256sum 'sqlite_assumptions.apk'
+unzip -t 'sqlite_assumptions.apk'
+unzip -l 'sqlite_assumptions.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · structure and imprint of the Single:</span><pre class="language-output">$ sha256sum sqlite_assumptions.apk
+dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1  sqlite_assumptions.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3524  1980-01-01 00:00   AndroidManifest.xml
+      111  1980-01-01 00:00   assets/huntress_puzzle.json
+     2608  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8330                     6 files</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · assigned inventory:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | sqlite_assumptions.apk | 12704 octets | SHA256=dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1
+Time Trial · 1 champ(s)
+answer | 01_sqlite_assumptions_time_trial.apk | 12704 octets | SHA256=7e9d44988c0e3da40ed6f0d3080a2b5a13f9fddf7080d6670bf6962808303116
+Mastery · 3 champ(s)
+set1.answer | 01_sqlite_assumptions_mastery_01.apk | 12704 octets | SHA256=56eb8230c2b51ce50d4d83f7893f75ef2eca67c0c443eacc93f63fe60b1832f3
+set2.answer | 02_sqlite_assumptions_mastery_02.apk | 12704 octets | SHA256=3ecd4d483190f7a7569c2eb40c4566a755f663cc9b2787057088298902895551
+set3.answer | 03_sqlite_assumptions_mastery_03.apk | 12704 octets | SHA256=0e96089ef67c4f2fe2b17ff7d837ac7d95c15efe3f48a8182504296b1e72a1b8</pre></div><p>Each mode keeps its own bytes and its own field.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap of the line that looks like authorization</h3></div><div class="cp"><p class="regle">Formulate the hypothesis before choosing the tool</p><p>The statement directs me to SQLite, but first I need to check if the APK contains a base and if its code reads it. A client cache alone would not prove server-side authorization anyway.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>I first formulate the expected hypothesis: the code should consume an SQLite state and the answer should follow from this reading. The inventory will test it. If I can't find this link, I'm not making it up to fit the title.</p></div><pre class="language-bash">rm -rf day12_decoded; apktool d -f 'sqlite_assumptions.apk' -o day12_decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' day12_decoded/smali | head -n 120; rm -rf day12_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · first markers in the decompiled code:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Puzzle Day 12 : sqlite_assumptions.apk!assets/huntress_puzzle.json | codec=hex | code valide
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>Manifest gives Android entries</h3></div><div class="cp"><p class="regle">Read the Android surface before tracking the data</p><p>The manifest does not point to a base: it declares a <code>MainActivity</code> launchable and a <code>ChallengeActivity</code> exported, accessible by deep link <code>huntress12://sqlite-assumptions/unlock</code>. Permission <code>INTERNET</code> indicates a declared capacity; it does not prove that a request was sent or that it was successful. The field <code>usesCleartextTraffic="false"</code> In principle, plain HTTP is prohibited for the application, subject to applicable Android and configuration rules.</p><pre class="language-bash">rm -rf day12_decoded; apktool d -f 'sqlite_assumptions.apk' -o day12_decoded; sed -n '1,120p' day12_decoded/AndroidManifest.xml; rm -rf day12_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decompiled manifest:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="12" android:versionName="1.0" package="com.huntress.mobile.d12.v4b4fa1a3235d" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 12 — SQLite Assumptions" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="12" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="client-side SQLite authorization state" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress12" android:host="sqlite-assumptions" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>The input surface is now separated from the value. I continue to the class or resource indicated.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>DEX gives markers, not SQL query</h3></div><div class="cp"><p class="regle">Connect the component to the class that consumes the data</p><p>The DEX exposes a SQLiteAssumptions class and the sqlite_cache marker, but the observed snippet does not show SQLiteOpenHelper, SQLiteDatabase, or SQL query. The name describes the challenge scenario; It alone does not prove that this delivery reads a table. I'm keeping this uncertainty open and looking for an actually called operation.</p><pre class="language-bash">rm -rf day12_decoded; apktool d -f 'sqlite_assumptions.apk' -o day12_decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' day12_decoded/smali | head -n 120; rm -rf day12_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · smali and useful markers:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · local trace:</span><pre class="language-output">Puzzle Day 12 : sqlite_assumptions.apk!assets/huntress_puzzle.json | codec=hex | code valide
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>The proofs describe three sources linked to the same APK, but the snippets do not show that the class reads the asset: manifest → components; DEX → markers; asset → bytes to decode. I keep this separation and attach the result to the only answer_id of the contract.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>I read the JSON before decoding its hex</h3></div><div class="cp"><p class="regle">Read the data and show each useful transformation</p><p>The field <code>codec</code> worth <code>hex</code> and <code>data</code> contains <code>414e532d30333946304439303731313131303530</code>. I first check its length: 40 hexadecimal digits represent 20 bytes, because each pair of digits forms a byte. The requested format has exactly 20 ASCII characters: the four characters <code>ANS-</code>, then 16 uppercase hexadecimal characters.</p><p>The field <code>data</code> is therefore the source of the answer; I don't have a SQLite line to attach to it.</p><figure class="mavi-figure" data-figure="pipeline"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" role="img" aria-labelledby="day12-pipeline-title day12-pipeline-desc"><title id="day12-pipeline-title">DAY 12 · donnée observée et frontière non prouvée</title><desc id="day12-pipeline-desc">L’inventaire de l’APK mène à deux observations distinctes : l’asset JSON se convertit de l’hex en réponse candidate ; le manifest ouvre une activité dont la logique de challenge lit des paramètres et construit une URL. Aucune base ni réponse de service n’est observée.</desc><defs><marker id="day12-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#94a3b8"></path></marker></defs><rect x="18" y="18" width="230" height="58" rx="7" fill="#00d9a6" fill-opacity=".10" stroke="#00d9a6"></rect><text x="133" y="42" fill="#00d9a6" font-size="16" text-anchor="middle">APK attribué</text><text x="133" y="62" fill="#b8cdbf" font-size="12" text-anchor="middle">manifest · DEX · assets</text><path d="M250 47H298V105H320" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#day12-pipeline-arrow)"></path><path d="M298 47V245H320" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#day12-pipeline-arrow)"></path><rect x="322" y="82" width="220" height="66" rx="7" fill="#7dd3fc" fill-opacity=".10" stroke="#7dd3fc"></rect><text x="432" y="108" fill="#7dd3fc" font-size="15" text-anchor="middle">assets/huntress_puzzle.json</text><text x="432" y="130" fill="#b8cdbf" font-size="12" text-anchor="middle">codec=hex · 40 chiffres</text><path d="M544 115H596" stroke="#94a3b8" stroke-width="2" marker-end="url(#day12-pipeline-arrow)"></path><rect x="600" y="82" width="202" height="66" rx="7" fill="#fbbf24" fill-opacity=".10" stroke="#fbbf24"></rect><text x="701" y="108" fill="#fbbf24" font-size="15" text-anchor="middle">20 octets ASCII</text><text x="701" y="130" fill="#b8cdbf" font-size="12" text-anchor="middle">bytes.fromhex → format ANS</text><rect x="600" y="164" width="202" height="44" rx="7" fill="#4ade80" fill-opacity=".10" stroke="#4ade80"></rect><text x="701" y="192" fill="#4ade80" font-size="15" text-anchor="middle">answer = candidat</text><path d="M701 150V160" stroke="#94a3b8" stroke-width="2" marker-end="url(#day12-pipeline-arrow)"></path><rect x="322" y="218" width="220" height="58" rx="7" fill="#94a3b8" fill-opacity=".08" stroke="#94a3b8"></rect><text x="432" y="242" fill="#cbd5e1" font-size="15" text-anchor="middle">ChallengeActivity</text><text x="432" y="262" fill="#b8cdbf" font-size="12" text-anchor="middle">deep link · extras · WebView</text><path d="M544 247H600" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#day12-pipeline-arrow)"></path><rect x="600" y="218" width="202" height="58" rx="7" fill="#fb7185" fill-opacity=".08" stroke="#fb7185" stroke-dasharray="5 4"></rect><text x="701" y="242" fill="#fb7185" font-size="14" text-anchor="middle">service non testé</text><text x="701" y="262" fill="#b8cdbf" font-size="11" text-anchor="middle">aucune réponse capturée</text><text x="410" y="312" fill="#b8cdbf" font-size="12" text-anchor="middle">Les branches se rejoignent dans le contrat answer ; aucun lien SQLite n’est démontré par ces artefacts.</text></svg><figcaption>The title track leads to the manifest and DEX, but the response came from the JSON. The dotted line marks behavior that was not performed or observed.</figcaption></figure><p></p><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p sqlite_assumptions.apk assets/huntress_puzzle.json | jq .</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · hex to ASCII bytes:</span><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> printf %s 414e532d30333946304439303731313131303530 | xxd -r -p | xxd -g1</pre><pre class="language-output">00000000: 41 4e 53 2d 30 33 39 46 30 44 39 30 37 31 31 31  ANS-039F0D907111
+00000010: 31 30 35 30                                      1050</pre></div><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single JSON asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 12,
+  "codec": "hex",
+  "data": "414e532d30333946304439303731313131303530"
+}</pre></div><div class="sortie"><span class="t">OBTAINED OUTCOME · Manual decoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d30333946304439303731313131303530
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x30 -&gt; '0'
+06 | 0x33 -&gt; '3'
+07 | 0x39 -&gt; '9'
+08 | 0x46 -&gt; 'F'
+09 | 0x30 -&gt; '0'
+10 | 0x44 -&gt; 'D'
+11 | 0x39 -&gt; '9'
+12 | 0x30 -&gt; '0'
+13 | 0x37 -&gt; '7'
+14 | 0x31 -&gt; '1'
+15 | 0x31 -&gt; '1'
+16 | 0x31 -&gt; '1'
+17 | 0x31 -&gt; '1'
+18 | 0x30 -&gt; '0'
+19 | 0x35 -&gt; '5'
+20 | 0x30 -&gt; '0'
+DECODED=ANS-039F0D9071111050</pre></div><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Field control:</span><pre class="language-output">DECODED=ANS-039F0D9071111050
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Click</span><p>I translate each pair of hexadecimal digits into a byte, then each byte into an ASCII character. For example <code>0x41 = 4×16 + 1 = 65</code>, either <code>A</code> ; <code>0x4E = 78</code>, either <code>N</code> ; <code>0x53 = 83</code>, either <code>S</code> ; <code>0x2D = 45</code>, either <code>-</code>. The remaining sixteen bytes are the code characters. The result must be 20 characters long and satisfy the response contract; This format check does not replace the Game Master's verdict.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>Hex conversion closes format question</h3></div><div class="cp"><p class="regle">Link the clear value to the exact field</p><p>Constants <code>CODEC="hex"</code>, <code>CONTROL="sqlite_cache"</code> and description <code>client-side SQLite authorization state</code> are metadata of <code>SQLiteAssumptions</code>. In the smali of Mastery set 1, whose package differs from the Single, <code>ChallengeActivity.onCreate</code> read the extras first <code>answer</code> and <code>case_id</code>. If a URI exists, its parameters replace the extras: the priority is URI, then extras. When both fields are present, the code applies <code>Uri.encode</code> to their values, assembles a loopback URL and calls <code>WebView.loadUrl</code>. Otherwise it displays <code>Missing challenge answer or case_id</code>. The encoding protects the syntax of the parameters, it does not encrypt their values. I don't install the APK or contact this address: I prove the static path and branch, not a request or an observed response.</p><pre class="language-bash">rm -rf day12_decoded; apktool d -f 'sqlite_assumptions.apk' -o day12_decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' day12_decoded/smali | head -n 120; rm -rf day12_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY12:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>sqlite_assumptions.apk</code>. The result will be retained only after the check <code>ANS-039F0D9071111050</code>.</p><div class="sortie"><span class="t">OBTAINED OUTCOME · Single Transformation and Response:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d30333946304439303731313131303530
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x30 -&gt; '0'
+06 | 0x33 -&gt; '3'
+07 | 0x39 -&gt; '9'
+08 | 0x46 -&gt; 'F'
+09 | 0x30 -&gt; '0'
+10 | 0x44 -&gt; 'D'
+11 | 0x39 -&gt; '9'
+12 | 0x30 -&gt; '0'
+13 | 0x37 -&gt; '7'
+14 | 0x31 -&gt; '1'
+15 | 0x31 -&gt; '1'
+16 | 0x31 -&gt; '1'
+17 | 0x31 -&gt; '1'
+18 | 0x30 -&gt; '0'
+19 | 0x35 -&gt; '5'
+20 | 0x30 -&gt; '0'
+DECODED=ANS-039F0D9071111050
+ANSWER_ID=answer
+APK=sqlite_assumptions.apk
+SHA256=dc892f6eb26966909fcfbfe26bd21dff96723ee5bace2e99dc0a0813e0d0e8d1</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cases taken</span><p>The road is now closed: <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>. I do not report this value to Time Trial or Mastery; the case remains attached to its package and proof.</p></div></div></article><article class="etape"><div class="tt"><b>07.</b><h3>PoC automates local decoding</h3></div><div class="cp"><p class="regle">Automate after understanding the data</p><div class="boite" data-annotation-kind="strategy"><span class="t">Proven action</span><p>The PoC reads the APK/ZIP into memory, locates the Day 12 JSON asset, applies the declared codec (hex), then rejects any result that does not respect the ANS- pattern followed by 16 uppercase hexadecimal digits. It then associates the discovery with the answer_id provided by the contract. It does not read an SQLite database and does not call any endpoint.</p></div><p>SQLite markers indicate the announced theme; they do not change the origin of the bytes. The inventory and the smali do not provide a base file or an observable SQL query. The clear value must therefore be explained by the JSON and its declared codec.</p><pre class="language-bash">rm -rf day12_decoded; apktool d -f 'sqlite_assumptions.apk' -o day12_decoded; grep -RniE 'SQLiteAssumptions|sqlite|SQLite|cache|authorization|hex|query|answer' day12_decoded/smali | head -n 120; rm -rf day12_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY12:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on sqlite_assumptions.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d12/v4b4fa1a3235d/SQLiteAssumptions;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "sqlite_cache"
+&lt;decoded&gt;:17:    const-string v0, "DAY-12:sqlite_cache:client-side SQLite authorization state"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 12\\nSQLite Assumptions\\n\\nCase reference: MOB-12-4B4FA1A323\\n\\nAnalyze the public APK and cross the client-side SQLite authorization state boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:45:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:51:    invoke-virtual {v4, v1}, Landroid/net/Uri;-&gt;getQueryParameter(Ljava/lang/String;)Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>sqlite_assumptions.apk</code>. The result will be retained only after the check <code>ANS-039F0D9071111050</code>.</p><details class="script"><summary>The real hex branch of poc.py · transformation and guardrails</summary><pre class="language-python">elif codec == "hex":
+    try:
+        answer = bytes.fromhex(payload).decode("ascii")
+    except (UnicodeError, ValueError) as exc:
+        raise ValueError(f"Hexadecimal invalide : {origin}") from exc
+
+if not _ANS.fullmatch(answer):
+    raise ValueError("Code hors format ANS-[0-9A-F]{16}")
+return answer</pre><p><code>bytes.fromhex</code> groups numbers into pairs and produces bytes; <code>decode("ascii")</code> refuses a non-ASCII byte. The pattern is anchored throughout the chain: it prohibits a prefix, a suffix, a lower case or a wrong length. This function calculates a candidate; it does not prove acceptance.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · isolated call from the PoC decoder:</span><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> python3 -c 'from poc import _decode_payload; print(_decode_payload("hex", "414e532d30333946304439303731313131303530", "Single asset"))'</pre><pre class="language-output">ANS-039F0D9071111050</pre></div></details><p>451 bytes</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Time Trial: a new delivery</h3></div><div class="cp"><p class="regle">. I relate it to</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-12-8D9A4D87D5 · package com.huntress.mobile.d12.v8d9a4d87d5ad · Reconstruct the authorization state described by the challenge and demonstrate the server-side impact.</p><p>Related delivery: <code>01_sqlite_assumptions_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T22:11:40.077Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial is a separate attribution: I take its APK, its footprint and its asset instead of reusing the code of the Single.</p><p>Things to remember — Base32</p><div class="mastery-case"><h4>01 · answer · 01_sqlite_assumptions_time_trial.apk</h4><p>Delivery: <code>01_sqlite_assumptions_time_trial.apk</code> · <code>12704</code> Base32 only uses <code>7e9d44988c0e3da40ed6f0d3080a2b5a13f9fddf7080d6670bf6962808303116</code>.</p><p>, in capital letters: no <code>Cas MOB-12-8D9A4D87D5 · paquet com.huntress.mobile.d12.v8d9a4d87d5ad · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d36363842333945323044394134353846
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x36 -&gt; '6'
+06 | 0x36 -&gt; '6'
+07 | 0x38 -&gt; '8'
+08 | 0x42 -&gt; 'B'
+09 | 0x33 -&gt; '3'
+10 | 0x39 -&gt; '9'
+11 | 0x45 -&gt; 'E'
+12 | 0x32 -&gt; '2'
+13 | 0x30 -&gt; '0'
+14 | 0x44 -&gt; 'D'
+15 | 0x39 -&gt; '9'
+16 | 0x41 -&gt; 'A'
+17 | 0x34 -&gt; '4'
+18 | 0x35 -&gt; '5'
+19 | 0x38 -&gt; '8'
+20 | 0x46 -&gt; 'F'
+DECODED=ANS-668B39E20D9A458F</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-668B39E20D9A458F</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:10:52+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Mastery: each APK keeps its answer_id</h3></div><div class="cp"><p class="regle">→ “Nice” followed by a space: this is the Base32 signature of warmup messages, like</p><p>The Mastery has 3 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-12-9006E9D3DE · package com.huntress.mobile.d12.v9006e9d3de47 · Reconstruct the authorization state described by the challenge and demonstrate the server-side impact.</p><p>Related delivery: <code>01_sqlite_assumptions_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-12-2A713A3720 · package com.huntress.mobile.d12.v2a713a37204e · Reconstruct the authorization state described by the challenge and demonstrate the server-side impact.</p><p>Related delivery: <code>02_sqlite_assumptions_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-12-1E85E25BBA · package com.huntress.mobile.d12.v1e85e25bbab8 · Reconstruct the authorization state described by the challenge and demonstrate the impact on the server side..</p><p>Related delivery: <code>03_sqlite_assumptions_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T22:15:07.217Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>Each APK Mastery is controlled separately: its SHA-256, its JSON and its setN.answer field remain linked. All three codecs are the same, but the bytes and responses differ.</p><details class="script"><summary>Detailed proofs per set</summary><p>) ; another quantity would indicate a false cut.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · fingerprints and data from the three Mastery APKs:</span><pre class="language-bash"><span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> sha256sum 01_sqlite_assumptions_mastery_01.apk 02_sqlite_assumptions_mastery_02.apk 03_sqlite_assumptions_mastery_03.apk
+<span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p 01_sqlite_assumptions_mastery_01.apk assets/huntress_puzzle.json | jq -r .data
+<span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p 02_sqlite_assumptions_mastery_02.apk assets/huntress_puzzle.json | jq -r .data
+<span class="writeup-shell-prompt" style="color:var(--acc);user-select:none">m@vi:$</span> unzip -p 03_sqlite_assumptions_mastery_03.apk assets/huntress_puzzle.json | jq -r .data</pre><pre class="language-output">56eb8230c2b51ce50d4d83f7893f75ef2eca67c0c443eacc93f63fe60b1832f3  01_sqlite_assumptions_mastery_01.apk
+3ecd4d483190f7a7569c2eb40c4566a755f663cc9b2787057088298902895551  02_sqlite_assumptions_mastery_02.apk
+0e96089ef67c4f2fe2b17ff7d837ac7d95c15efe3f48a8182504296b1e72a1b8  03_sqlite_assumptions_mastery_03.apk
+414e532d43463844424432384643334336314137
+414e532d34334430304443424139373632454631
+414e532d41303841433242314132423730453631</pre></div><p><code>sha256sum</code> attaches each asset to its APK. <code>unzip -p</code> reads the requested file without extracting the archive; <code>jq -r .data</code> removes JSON decor. The three values ​​differ: same codec, three answers and three answer_id.</p><div class="mastery-case"><h4>01 · set1.answer · 01_sqlite_assumptions_mastery_01.apk</h4><p>Delivery: <code>01_sqlite_assumptions_mastery_01.apk</code> · <code>12704</code> Base32 only uses <code>56eb8230c2b51ce50d4d83f7893f75ef2eca67c0c443eacc93f63fe60b1832f3</code>.</p><p>, in capital letters: no <code>Cas MOB-12-9006E9D3DE · paquet com.huntress.mobile.d12.v9006e9d3de47 · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d43463844424432384643334336314137
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x43 -&gt; 'C'
+06 | 0x46 -&gt; 'F'
+07 | 0x38 -&gt; '8'
+08 | 0x44 -&gt; 'D'
+09 | 0x42 -&gt; 'B'
+10 | 0x44 -&gt; 'D'
+11 | 0x32 -&gt; '2'
+12 | 0x38 -&gt; '8'
+13 | 0x46 -&gt; 'F'
+14 | 0x43 -&gt; 'C'
+15 | 0x33 -&gt; '3'
+16 | 0x43 -&gt; 'C'
+17 | 0x36 -&gt; '6'
+18 | 0x31 -&gt; '1'
+19 | 0x41 -&gt; 'A'
+20 | 0x37 -&gt; '7'
+DECODED=ANS-CF8DBD28FC3C61A7</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-CF8DBD28FC3C61A7</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_sqlite_assumptions_mastery_02.apk</h4><p>Delivery: <code>02_sqlite_assumptions_mastery_02.apk</code> · <code>12704</code> Base32 only uses <code>3ecd4d483190f7a7569c2eb40c4566a755f663cc9b2787057088298902895551</code>.</p><p>, in capital letters: no <code>Cas MOB-12-2A713A3720 · paquet com.huntress.mobile.d12.v2a713a37204e · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d34334430304443424139373632454631
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x34 -&gt; '4'
+06 | 0x33 -&gt; '3'
+07 | 0x44 -&gt; 'D'
+08 | 0x30 -&gt; '0'
+09 | 0x30 -&gt; '0'
+10 | 0x44 -&gt; 'D'
+11 | 0x43 -&gt; 'C'
+12 | 0x42 -&gt; 'B'
+13 | 0x41 -&gt; 'A'
+14 | 0x39 -&gt; '9'
+15 | 0x37 -&gt; '7'
+16 | 0x36 -&gt; '6'
+17 | 0x32 -&gt; '2'
+18 | 0x45 -&gt; 'E'
+19 | 0x46 -&gt; 'F'
+20 | 0x31 -&gt; '1'
+DECODED=ANS-43D00DCBA9762EF1</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-43D00DCBA9762EF1</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_sqlite_assumptions_mastery_03.apk</h4><p>Delivery: <code>03_sqlite_assumptions_mastery_03.apk</code> · <code>12704</code> Base32 only uses <code>0e96089ef67c4f2fe2b17ff7d837ac7d95c15efe3f48a8182504296b1e72a1b8</code>.</p><p>, in capital letters: no <code>Cas MOB-12-1E85E25BBA · paquet com.huntress.mobile.d12.v1e85e25bbab8 · Reconstituer l’état d’autorisation décrit par le challenge et démontrer l’impact côté serveur..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=12
+CODEC=hex
+HEX=414e532d41303841433242314132423730453631
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x41 -&gt; 'A'
+06 | 0x30 -&gt; '0'
+07 | 0x38 -&gt; '8'
+08 | 0x41 -&gt; 'A'
+09 | 0x43 -&gt; 'C'
+10 | 0x32 -&gt; '2'
+11 | 0x42 -&gt; 'B'
+12 | 0x31 -&gt; '1'
+13 | 0x41 -&gt; 'A'
+14 | 0x32 -&gt; '2'
+15 | 0x42 -&gt; 'B'
+16 | 0x37 -&gt; '7'
+17 | 0x30 -&gt; '0'
+18 | 0x45 -&gt; 'E'
+19 | 0x36 -&gt; '6'
+20 | 0x31 -&gt; '1'
+DECODED=ANS-A08AC2B1A2B70E61</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-A08AC2B1A2B70E61</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T22:13:19+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>The backend control detour and the SQLite limit</h3></div><div class="cp"><p class="regle">Name the error that would have changed the answer</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead</span><p>My real detour was to add a backend proof condition to the PoC: START did not return a response from the local service, so the solver returned {} while the JSON already gave the candidate. I initially took this lack of application proof as a reason not to send anything back. After your correction - read and return the ANS code, period - I removed this condition and kept the integrity checks, the ANS reason and the association with the contract. The archived official journal then confirms the responses of the three modes. This detour teaches me to distinguish “calculated local candidate” from “official verdict”, without blocking the first by demanding proof of the second.</p></div><p>I also keep the separation between modes. A correct answer on another packet does not become proof by resemblance.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Summary: the asset gives the code, the DEX gives a surface</h3></div><div class="cp"><p class="regle">Close the evidence without exceeding what the bytes show</p><p>The manifest outlines the components; DEX strings expose SQLite markers and challenge code prepares a WebView navigation; the JSON asset contains the bytes which directly decode the response. I did not observe any integrated SQLite database or response from the loopback service. Official validation proves that the calculated code meets the contract; it does not transform these static observations into proof of server impact.</p><div class="boite" data-annotation-kind="validation"><span class="t">Closed chain</span><p>Assigned APK → assets/huntress_puzzle.json → hex codec → candidate ANS-039F0D9071111050 → answer</p></div></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="style"><h2>Method</h2>.expert-restored{max-width:100% }</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Personal notes</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">To remember</span><p>I start from sqlite_assumptions.apk and its SHA-256. The manifest describes the activities; the DEX delivers markers and a challenge activity; The JSON asset contains the codec and the encoded response. I keep these sources separate as long as there is no call connecting them.</p><p>The manifest describes the Android surface; the JSON provides the actually decoded data. No SQLite cache was observed in the archive. The method does not claim to prove a network response.</p><p>The Time Trial and the Mastery remain separate from the Single, set by set.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre class="language-output">sha256sum sqlite_assumptions.apk
+unzip -t sqlite_assumptions.apk
+unzip -l sqlite_assumptions.apk
+aapt2 dump badging sqlite_assumptions.apk
+apktool d -f sqlite_assumptions.apk -o /tmp/day12
+sed -n '1,120p' /tmp/day12/AndroidManifest.xml
+unzip -p sqlite_assumptions.apk assets/huntress_puzzle.json | jq .
+unzip -p sqlite_assumptions.apk assets/huntress_puzzle.json | jq -r .data | xxd -r -p | xxd -g1
+grep -RniE 'SQLiteOpenHelper|SQLiteDatabase|rawQuery|execSQL' /tmp/day12/smali
+# hex : 2 chiffres → 1 octet → ASCII ; answer_id : answer ou setN.answer</pre></div></div></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Return to the write-ups index</a><br><small>Editorial source: day_12/mobile_android_day_12_sqlite_assumptions/writeup_mavi.html</small></footer>
+
+
+</body></html>

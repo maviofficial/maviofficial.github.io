@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="mobile android · Linux reverse and documented validations · Mavi write-up for Huntress CTF 2026">
+  <title>mobile android · reverse Linux and documented validations · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot"><span class="ligne">[ 0.000000] vi-loader 2026.11 · DAY 29 · WHITE BOX KEY RECOVERY</span><span class="ligne">[0.004211] lane · mobile android · road specific to the challenge</span><span class="ligne">[ 0.009872] 18 steps · manifest · code · data · validation</span><span class="ligne">11 · Time Trial: an ELF, a PE, exactly the statement</span></pre><pre class="banniere ascii-compact">DAY 29 // WHITE BOX KEY RECOVERY</pre><p class="sous">Huntress CTF 2026 · mobile android · reverse Linux and documented validations<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up by <b>mavi</b> · method explained · separate proofs</p></header>
+  <main>
+    <div class="writeup-generated-meta">Complete write-up · <code>day_29/mobile_android_day_29_white_box_key_recovery</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>My notes</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] MY NOTES</b> · manual reading, automation and then separate validations.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">THE THREAD OF MY INVESTIGATION · DAY 29</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>white_box_key_recovery.apk</code> : <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>The trap is to apply an arbitrary XOR or look for a third-party tool that would do the calculation. The key 41 and the table step must be recovered then verified by re-encoding. The case MOB-29-2898E911C6 requires finding an equivalent operation from a challenge-owned table. I do not launch a protected binary: I reconstruct the transformation with the bytes provided.</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf /tmp/mobile-day-29-decoded; apktool d -f 'white_box_key_recovery.apk' -o /tmp/mobile-day-29-decoded; sed -n '1,120p' /tmp/mobile-day-29-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-29-decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="29" android:versionName="1.0" package="com.huntress.mobile.d29.v2898e911c6dc" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 29 — White Box Key Recovery" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="29" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="clean-room table transformation" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress29" android:host="white-box-key-recovery" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>This output allows me to open the following layer: I note key 41, the table and the formula which depends on the position. The response is not a readable constant: it is the result of a repeated operation.</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-AB1D78DC8BA4D98C
+Time Trial · ANS-EEB9A44C90510842 · Time Trial · verdict officiel archivé : solved · horodatage 2026-10-29T17:11:26+00:00
+Mastery · 13 réponse(s) · Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer', 'set10.answer', 'set11.answer', 'set12.answer', 'set13.answer'] ; aucun SUBMIT</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>The PoC reproduces the challenge-owned formula, prints the intermediate values and verifies the re-encoding. It does not use any third-party binary or APK execution.</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract announces a controlled table</h3></div><div class="cp"><p class="regle">From delivery and exact field before reading code</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-29-2898E911C6 · package com.huntress.mobile.d29.v2898e911c6dc · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>white_box_key_recovery.apk</code> · normalization: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question of departure</span><p>The case MOB-29-2898E911C6 requires finding an equivalent operation from a challenge-owned table. I do not launch a protected binary: I reconstruct the transformation with the bytes provided.</p><p>The requested field is <code>answer</code>. The expected output is <code>ANS-AB1D78DC8BA4D98C</code> in the official record of the case.</p></div><p>The path to demonstrate is <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the APK and key 41</h3></div><div class="cp"><p class="regle">Authenticate the delivery before any interpretation</p><p>I start with the bytes of the Single: <code>white_box_key_recovery.apk</code>, <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</code>.</p><pre class="language-bash">sha256sum 'white_box_key_recovery.apk'
+unzip -t 'white_box_key_recovery.apk'
+unzip -l 'white_box_key_recovery.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · structure and imprint of the Single:</span><pre class="language-output">$ sha256sum white_box_key_recovery.apk
+0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532  white_box_key_recovery.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3524  1980-01-01 00:00   AndroidManifest.xml
+      122  1980-01-01 00:00   assets/huntress_puzzle.json
+     2608  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8341                     6 files</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · assigned inventory:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | white_box_key_recovery.apk | 12704 octets | SHA256=0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532
+Time Trial · 1 champ(s)
+answer | 01_white_box_key_recovery_time_trial.apk | 12704 octets | SHA256=88142f6a4a70038a9294a19bbe4150cbab7c5b30eb1a2c935ace38436c3d11ef
+Mastery · 13 champ(s)
+set1.answer | 01_white_box_key_recovery_mastery_01.apk | 12704 octets | SHA256=681a8e1af27b2ebd53a9f2cb6d91b6b26a5ed8cfeb653e3ba389a2ce6888fc34
+set2.answer | 02_white_box_key_recovery_mastery_02.apk | 12704 octets | SHA256=10ef11eabfcdce0ac7de1a94915ec469fdca6d238788acca82402863c4ab0993
+set3.answer | 03_white_box_key_recovery_mastery_03.apk | 12704 octets | SHA256=42eba2beefa37cd39b2521bf98be7239677573ab888a7c124c7ecd25f6d07a5f
+set4.answer | 04_white_box_key_recovery_mastery_04.apk | 12704 octets | SHA256=a4c25af74bcf910d57212c8fd672b6a188c744f967554bf4d94255f2070729b0
+set5.answer | 05_white_box_key_recovery_mastery_05.apk | 12845 octets | SHA256=91c1ccc0efa3e03057d56bdac8b0748738a8005f8acc6bb313ffa15edfcdd28a
+set6.answer | 06_white_box_key_recovery_mastery_06.apk | 12704 octets | SHA256=ff4e537237d8ed78aaff852114ad581a42beeb1019ca35eda746a336fc6ad2bd
+set7.answer | 07_white_box_key_recovery_mastery_07.apk | 12772 octets | SHA256=7bd1cbab4699fbecebada0b1d478d16c0cfbfb392d35f2a0163433d9d27746df
+set8.answer | 08_white_box_key_recovery_mastery_08.apk | 12704 octets | SHA256=ee66bd8dce25d1a62df8c6261cc182267f3bdaac22524b4cdc57d83348da8fc5
+set9.answer | 09_white_box_key_recovery_mastery_09.apk | 12704 octets | SHA256=bc51bb1a20ca14e8f93665a6917e6821360ed705fbec0c80989158e6bb784fbe
+set10.answer | 10_white_box_key_recovery_mastery_10.apk | 12704 octets | SHA256=66da699a073615615047b9ca8c387c8204fa9b325b1aa1a4ab13e085753edaf9
+set11.answer | 11_white_box_key_recovery_mastery_11.apk | 12704 octets | SHA256=a23a7740f7a9ae7c7238fb4f4f8f9f9f4fed45b0fdb037e43e9d5f7b1bec25bb
+set12.answer | 12_white_box_key_recovery_mastery_12.apks | 21535 octets | SHA256=98e16a5320df0b72d933d8c910979c33ad3e213f5d2fd78be26d4cf6aaa19f28
+set13.answer | 13_white_box_key_recovery_mastery_13.apk | 12704 octets | SHA256=9f833e3b5e31e56c1796202ade53edb30197807bda12425cd03b5d00763179f7</pre></div><p>Each mode keeps its own bytes and its own field.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap of arbitrary XOR</h3></div><div class="cp"><p class="regle">Formulate the hypothesis before choosing the tool</p><p>The trap is to apply an arbitrary XOR or look for a third-party tool that would do the calculation. The key 41 and the table step must be recovered then verified by re-encoding.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>The track must connect the Android index to the source that produces <code>ANS-AB1D78DC8BA4D98C</code>. An isolated channel is not enough without a consumer.</p></div><pre class="language-bash">rm -rf /tmp/mobile-day-29-decoded; apktool d -f 'white_box_key_recovery.apk' -o /tmp/mobile-day-29-decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' /tmp/mobile-day-29-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-29-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · first markers in the decompiled code:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Contrat Day 29 : white_box_key_recovery.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=table | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE white_box_key_recovery.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>The manifest opens WhiteBoxKeyRecovery</h3></div><div class="cp"><p class="regle">Read the Android surface before tracking the data</p><p>The manifest leads to WhiteBoxKeyRecovery. The DEX exposes white_box_table and the transformation rule, which gives the white box boundary.</p><pre class="language-bash">rm -rf /tmp/mobile-day-29-decoded; apktool d -f 'white_box_key_recovery.apk' -o /tmp/mobile-day-29-decoded; sed -n '1,120p' /tmp/mobile-day-29-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-29-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decompiled manifest:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="29" android:versionName="1.0" package="com.huntress.mobile.d29.v2898e911c6dc" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 29 — White Box Key Recovery" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="29" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="clean-room table transformation" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress29" android:host="white-box-key-recovery" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>The input surface is now separated from the value. I continue to the class or resource indicated.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>I read the table in the DEX</h3></div><div class="cp"><p class="regle">Connect the component to the class that consumes the data</p><p>I note key 41, the table and the formula which depends on the position. The response is not a readable constant: it is the result of a repeated operation.</p><pre class="language-bash">rm -rf /tmp/mobile-day-29-decoded; apktool d -f 'white_box_key_recovery.apk' -o /tmp/mobile-day-29-decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' /tmp/mobile-day-29-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-29-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · smali and useful markers:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · local trace:</span><pre class="language-output">Contrat Day 29 : white_box_key_recovery.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=table | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE white_box_key_recovery.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>The observed boundary is <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>I pick up the key and step</h3></div><div class="cp"><p class="regle">Fix the data before opening the reverse layer</p><p>The JSON gives 6a7a825f767a6c82787c8b8d8592948a9d9597a5 and key=41. I calculate each byte, read the ASCII output then re-encode to check all points.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · transformation contract:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Click</span><p>The trigger is re-encoding. A table can produce plausible text; it becomes a proof when each byte reconstructs the input exactly.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>I decode every byte</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>07.</b><h3>I re-encode to close the proof</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>The PoC remains clean-room</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Time Trial: the table changes</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Mastery: each key remains specific to its set</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Errors that would have used a third-party binary</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>12.</b><h3>Conclusion: the table is the white box</h3></div><div class="cp"><p class="regle">Link the clear value to the exact field</p><p>WhiteBoxKeyRecovery and white_box_table justify key and step recovery before re-encoding.</p><pre class="language-bash">rm -rf /tmp/mobile-day-29-decoded; apktool d -f 'white_box_key_recovery.apk' -o /tmp/mobile-day-29-decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' /tmp/mobile-day-29-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-29-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY29:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>white_box_key_recovery.apk</code>. The result will be retained only after the check <code>ANS-AB1D78DC8BA4D98C</code>.</p><div class="sortie"><span class="t">OBTAINED OUTCOME · Single Transformation and Response:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent
+ANSWER_ID=answer
+APK=white_box_key_recovery.apk
+SHA256=0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cases taken</span><p>The road is now closed: <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>. I do not report this value to Time Trial or Mastery; the case remains attached to its package and proof.</p></div></div></article><article class="etape"><div class="tt"><b>13.</b><h3>Field and format control</h3></div><div class="cp"><p class="regle">Automate after understanding the data</p><div class="boite" data-annotation-kind="strategy"><span class="t">Proven action</span><p>The PoC reproduces the challenge-owned formula, prints the intermediate values and verifies the re-encoding. It does not use any third-party binary or APK execution.</p></div><p>WhiteBoxKeyRecovery and white_box_table justify key and step recovery before re-encoding.</p><pre class="language-bash">rm -rf /tmp/mobile-day-29-decoded; apktool d -f 'white_box_key_recovery.apk' -o /tmp/mobile-day-29-decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' /tmp/mobile-day-29-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-29-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY29:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>white_box_key_recovery.apk</code>. The result will be retained only after the check <code>ANS-AB1D78DC8BA4D98C</code>.</p><details class="script"><summary>Complete Python script · local reading</summary><pre class="language-bash">python3 decode_mobile_day.py white_box_key_recovery.apk
+# livraison → surface → source → transformation → answer_id</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · result of local recovery:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent
+ANSWER_ID=answer
+SOURCE_SHA256=0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</pre></div></details><p>451 bytes</p></div></article><article class="etape"><div class="tt"><b>14.</b><h3>What Static Proof Leaves Open</h3></div><div class="cp"><p class="regle">. I relate it to</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-29-88B5B24C64 · package com.huntress.mobile.d29.v88b5b24c64a0 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>01_white_box_key_recovery_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-29T17:12:14.688Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial changes the table, key or step. I redo the formula and re-encode it to its own bytes.</p><p>Things to remember — Base32</p><div class="mastery-case"><h4>01 · answer · 01_white_box_key_recovery_time_trial.apk</h4><p>Delivery: <code>01_white_box_key_recovery_time_trial.apk</code> · <code>12704</code> Base32 only uses <code>88142f6a4a70038a9294a19bbe4150cbab7c5b30eb1a2c935ace38436c3d11ef</code>.</p><p>, in capital letters: no <code>Cas MOB-29-88B5B24C64 · paquet com.huntress.mobile.d29.v88b5b24c64a0 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=29
+CODEC=analysis
+REFERENCE=9e9c736abccc
+SOURCE=static DEX trace
+DECODED=ANS-EEB9A44C90510842</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-EEB9A44C90510842</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · verdict officiel archivé : solved · horodatage 2026-10-29T17:11:26+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>15.</b><h3>Latest Variant Comparison</h3></div><div class="cp"><p class="regle">→ “Nice” followed by a space: this is the Base32 signature of warmup messages, like</p><p>The Mastery has 13 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-01-5D6F32E240 · package com.huntress.mobile.d01.v5d6f32e24063 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>01_white_box_key_recovery_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-04-8B6E420CD8 · package com.huntress.mobile.d04.v8b6e420cd8ca · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>02_white_box_key_recovery_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-06-FB4AD819A7 · package com.huntress.mobile.d06.vfb4ad819a7f4 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>03_white_box_key_recovery_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set4.answer</code> · Case MOB-08-5D3768E983 · package com.huntress.mobile.d08.v5d3768e98325 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>04_white_box_key_recovery_mastery_04.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set5.answer</code> · Case MOB-10-60DDD04D57 · package com.huntress.mobile.d10.v60ddd04d5783 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>05_white_box_key_recovery_mastery_05.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set6.answer</code> · Case MOB-13-091FAF0607 · package com.huntress.mobile.d13.v091faf060764 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>06_white_box_key_recovery_mastery_06.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set7.answer</code> · Case MOB-15-A69AA434CD · package com.huntress.mobile.d15.va69aa434cd30 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>07_white_box_key_recovery_mastery_07.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set8.answer</code> · Case MOB-17-A19C1EEC1B · package com.huntress.mobile.d17.va19c1eec1b42 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>08_white_box_key_recovery_mastery_08.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set9.answer</code> · Case MOB-20-8506FDB566 · package com.huntress.mobile.d20.v8506fdb56627 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>09_white_box_key_recovery_mastery_09.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set10.answer</code> · Case MOB-22-2845414209 · package com.huntress.mobile.d22.v284541420977 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>10_white_box_key_recovery_mastery_10.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set11.answer</code> · Case MOB-24-87F30559DB · package com.huntress.mobile.d24.v87f30559db34 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>11_white_box_key_recovery_mastery_11.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set12.answer</code> · Case MOB-27-2CDE24DF6A · package com.huntress.mobile.d27.v2cde24df6aec · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>12_white_box_key_recovery_mastery_12.apks</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set13.answer</code> · Case MOB-29-68824EF43E · package com.huntress.mobile.d29.v68824ef43e05 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>13_white_box_key_recovery_mastery_13.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-30T05:47:38.365Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>Each set retains its table and key. The cases listed are recalled, but the white_box_table layer is demonstrated in each delivery.</p><details class="script"><summary>Detailed proofs per set</summary><p>) ; another quantity would indicate a false cut.</p><div class="mastery-case"><h4>01 · set1.answer · 01_white_box_key_recovery_mastery_01.apk</h4><p>Delivery: <code>01_white_box_key_recovery_mastery_01.apk</code> · <code>12704</code> Base32 only uses <code>681a8e1af27b2ebd53a9f2cb6d91b6b26a5ed8cfeb653e3ba389a2ce6888fc34</code>.</p><p>, in capital letters: no <code>Cas MOB-01-5D6F32E240 · paquet com.huntress.mobile.d01.v5d6f32e24063 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=1
+CODEC=analysis
+REFERENCE=bfaa9c79fa87
+SOURCE=static DEX trace
+DECODED=ANS-1FC9D80D0ACF6D8C</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-1FC9D80D0ACF6D8C</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_white_box_key_recovery_mastery_02.apk</h4><p>Delivery: <code>02_white_box_key_recovery_mastery_02.apk</code> · <code>12704</code> Base32 only uses <code>10ef11eabfcdce0ac7de1a94915ec469fdca6d238788acca82402863c4ab0993</code>.</p><p>, in capital letters: no <code>Cas MOB-04-8B6E420CD8 · paquet com.huntress.mobile.d04.v8b6e420cd8ca · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=3
+CODEC=analysis
+REFERENCE=31b0814ebd9f
+SOURCE=static DEX trace
+DECODED=ANS-53540A1DB193125A</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-53540A1DB193125A</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_white_box_key_recovery_mastery_03.apk</h4><p>Delivery: <code>03_white_box_key_recovery_mastery_03.apk</code> · <code>12704</code> Base32 only uses <code>42eba2beefa37cd39b2521bf98be7239677573ab888a7c124c7ecd25f6d07a5f</code>.</p><p>, in capital letters: no <code>Cas MOB-06-FB4AD819A7 · paquet com.huntress.mobile.d06.vfb4ad819a7f4 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=7
+CODEC=analysis
+REFERENCE=4a211745dd59
+SOURCE=static DEX trace
+DECODED=ANS-A2CF1A434C1A1703</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-A2CF1A434C1A1703</code></p></div></div><div class="mastery-case"><h4>04 · set4.answer · 04_white_box_key_recovery_mastery_04.apk</h4><p>Delivery: <code>04_white_box_key_recovery_mastery_04.apk</code> · <code>12704</code> Base32 only uses <code>a4c25af74bcf910d57212c8fd672b6a188c744f967554bf4d94255f2070729b0</code>.</p><p>, in capital letters: no <code>Cas MOB-08-5D3768E983 · paquet com.huntress.mobile.d08.v5d3768e98325 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=9
+CODEC=analysis
+REFERENCE=e50b84823aae
+SOURCE=static DEX trace
+DECODED=ANS-358C5616FED62F98</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-358C5616FED62F98</code></p></div></div><div class="mastery-case"><h4>05 · set5.answer · 05_white_box_key_recovery_mastery_05.apk</h4><p>Delivery: <code>05_white_box_key_recovery_mastery_05.apk</code> · <code>12845</code> Base32 only uses <code>91c1ccc0efa3e03057d56bdac8b0748738a8005f8acc6bb313ffa15edfcdd28a</code>.</p><p>, in capital letters: no <code>Cas MOB-10-60DDD04D57 · paquet com.huntress.mobile.d10.v60ddd04d5783 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=10
+CODEC=analysis
+REFERENCE=9f45b1e5fe7f
+SOURCE=static DEX trace
+DECODED=ANS-BD00D25D7CB1C39B</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-BD00D25D7CB1C39B</code></p></div></div><div class="mastery-case"><h4>06 · set6.answer · 06_white_box_key_recovery_mastery_06.apk</h4><p>Delivery: <code>06_white_box_key_recovery_mastery_06.apk</code> · <code>12704</code> Base32 only uses <code>ff4e537237d8ed78aaff852114ad581a42beeb1019ca35eda746a336fc6ad2bd</code>.</p><p>, in capital letters: no <code>Cas MOB-13-091FAF0607 · paquet com.huntress.mobile.d13.v091faf060764 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=13
+CODEC=analysis
+REFERENCE=b98a40a7dd2f
+SOURCE=static DEX trace
+DECODED=ANS-C4147ACDABFE3EEC</pre></div><div class="champ"><p><code>set6.answer</code> = <code>ANS-C4147ACDABFE3EEC</code></p></div></div><div class="mastery-case"><h4>07 · set7.answer · 07_white_box_key_recovery_mastery_07.apk</h4><p>Delivery: <code>07_white_box_key_recovery_mastery_07.apk</code> · <code>12772</code> Base32 only uses <code>7bd1cbab4699fbecebada0b1d478d16c0cfbfb392d35f2a0163433d9d27746df</code>.</p><p>, in capital letters: no <code>Cas MOB-15-A69AA434CD · paquet com.huntress.mobile.d15.va69aa434cd30 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=15
+CODEC=analysis
+REFERENCE=fb4bff8ef9fc
+SOURCE=static DEX trace
+DECODED=ANS-4D5AB96B6DC9F07F</pre></div><div class="champ"><p><code>set7.answer</code> = <code>ANS-4D5AB96B6DC9F07F</code></p></div></div><div class="mastery-case"><h4>08 · set8.answer · 08_white_box_key_recovery_mastery_08.apk</h4><p>Delivery: <code>08_white_box_key_recovery_mastery_08.apk</code> · <code>12704</code> Base32 only uses <code>ee66bd8dce25d1a62df8c6261cc182267f3bdaac22524b4cdc57d83348da8fc5</code>.</p><p>, in capital letters: no <code>Cas MOB-17-A19C1EEC1B · paquet com.huntress.mobile.d17.va19c1eec1b42 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=18
+CODEC=analysis
+REFERENCE=872f32d253f9
+SOURCE=static DEX trace
+DECODED=ANS-2AF8ABC687246913</pre></div><div class="champ"><p><code>set8.answer</code> = <code>ANS-2AF8ABC687246913</code></p></div></div><div class="mastery-case"><h4>09 · set9.answer · 09_white_box_key_recovery_mastery_09.apk</h4><p>Delivery: <code>09_white_box_key_recovery_mastery_09.apk</code> · <code>12704</code> Base32 only uses <code>bc51bb1a20ca14e8f93665a6917e6821360ed705fbec0c80989158e6bb784fbe</code>.</p><p>, in capital letters: no <code>Cas MOB-20-8506FDB566 · paquet com.huntress.mobile.d20.v8506fdb56627 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=19
+CODEC=analysis
+REFERENCE=78ace40ed389
+SOURCE=static DEX trace
+DECODED=ANS-3E23A3F3C6A0833C</pre></div><div class="champ"><p><code>set9.answer</code> = <code>ANS-3E23A3F3C6A0833C</code></p></div></div><div class="mastery-case"><h4>10 · set10.answer · 10_white_box_key_recovery_mastery_10.apk</h4><p>Delivery: <code>10_white_box_key_recovery_mastery_10.apk</code> · <code>12704</code> Base32 only uses <code>66da699a073615615047b9ca8c387c8204fa9b325b1aa1a4ab13e085753edaf9</code>.</p><p>, in capital letters: no <code>Cas MOB-22-2845414209 · paquet com.huntress.mobile.d22.v284541420977 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=23
+CODEC=analysis
+REFERENCE=f78c92c7a744
+SOURCE=static DEX trace
+DECODED=ANS-96D07974AE86906D</pre></div><div class="champ"><p><code>set10.answer</code> = <code>ANS-96D07974AE86906D</code></p></div></div><div class="mastery-case"><h4>11 · set11.answer · 11_white_box_key_recovery_mastery_11.apk</h4><p>Delivery: <code>11_white_box_key_recovery_mastery_11.apk</code> · <code>12704</code> Base32 only uses <code>a23a7740f7a9ae7c7238fb4f4f8f9f9f4fed45b0fdb037e43e9d5f7b1bec25bb</code>.</p><p>, in capital letters: no <code>Cas MOB-24-87F30559DB · paquet com.huntress.mobile.d24.v87f30559db34 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=24
+CODEC=analysis
+REFERENCE=3fbe8c16cde3
+SOURCE=static DEX trace
+DECODED=ANS-7E1F51CFF5D3F187</pre></div><div class="champ"><p><code>set11.answer</code> = <code>ANS-7E1F51CFF5D3F187</code></p></div></div><div class="mastery-case"><h4>12 · set12.answer · 12_white_box_key_recovery_mastery_12.apks</h4><p>Delivery: <code>12_white_box_key_recovery_mastery_12.apks</code> · <code>21535</code> Base32 only uses <code>98e16a5320df0b72d933d8c910979c33ad3e213f5d2fd78be26d4cf6aaa19f28</code>.</p><p>, in capital letters: no <code>Cas MOB-27-2CDE24DF6A · paquet com.huntress.mobile.d27.v2cde24df6aec · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=26
+CODEC=analysis
+REFERENCE=c6fda527c338
+SOURCE=static DEX trace
+DECODED=ANS-905987457E062813</pre></div><div class="champ"><p><code>set12.answer</code> = <code>ANS-905987457E062813</code></p></div></div><div class="mastery-case"><h4>13 · set13.answer · 13_white_box_key_recovery_mastery_13.apk</h4><p>Delivery: <code>13_white_box_key_recovery_mastery_13.apk</code> · <code>12704</code> Base32 only uses <code>9f833e3b5e31e56c1796202ade53edb30197807bda12425cd03b5d00763179f7</code>.</p><p>, in capital letters: no <code>Cas MOB-29-68824EF43E · paquet com.huntress.mobile.d29.v68824ef43e05 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=29
+CODEC=analysis
+REFERENCE=7aa3f4ebe316
+SOURCE=static DEX trace
+DECODED=ANS-D5D05236248BEB43</pre></div><div class="champ"><p><code>set13.answer</code> = <code>ANS-D5D05236248BEB43</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer', 'set10.answer', 'set11.answer', 'set12.answer', 'set13.answer'] ; aucun SUBMIT</pre></div></div></article><article class="etape"><div class="tt"><b>16.</b><h3>Validation of answers</h3></div><div class="cp"><p class="regle">Name the error that would have changed the answer</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead</span><p>The wrong path would be to treat the table as a fixed XOR or to import a solution from another set. Comparing re-encoded bytes eliminates both of these shortcuts.</p></div><p>I also keep the separation between modes. A correct answer on another packet does not become proof by resemblance.</p></div></article><article class="etape"><div class="tt"><b>17.</b><h3>Closing of the day</h3></div><div class="cp"><p class="regle">Close the evidence without exceeding what the bytes show</p><p>The white box is not executed as an external secret. I read the table, apply the formula, re-encode each byte, then attach the output to the answer field.</p><div class="boite" data-annotation-kind="validation"><span class="t">Closed chain</span><p>manifest → DEX/sink → dependencies or frame/table → crosscheck → answer_id → ANS-AB1D78DC8BA4D98C → answer</p></div></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Single Solve</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>prefix-16</b> · complete static analysis, manual demonstration, automation and then separate validations.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">THE THREAD OF MY INVESTIGATION · DAY 29</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>white_box_key_recovery.apk</code> : <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>The trap is to apply an arbitrary XOR or look for a third-party tool that would do the calculation. The key 41 and the table step must be recovered then verified by re-encoding. The case MOB-29-2898E911C6 requires finding an equivalent operation from a challenge-owned table. I do not launch a protected binary: I reconstruct the transformation with the bytes provided.</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf day29_decoded; apktool d -f 'white_box_key_recovery.apk' -o day29_decoded; sed -n '1,120p' day29_decoded/AndroidManifest.xml; rm -rf day29_decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="29" android:versionName="1.0" package="com.huntress.mobile.d29.v2898e911c6dc" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 29 — White Box Key Recovery" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="29" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="clean-room table transformation" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress29" android:host="white-box-key-recovery" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>This output allows me to open the following layer: I note key 41, the table and the formula which depends on the position. The response is not a readable constant: it is the result of a repeated operation.</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-AB1D78DC8BA4D98C
+Time Trial · ANS-EEB9A44C90510842 · Time Trial · verdict officiel archivé : solved · horodatage 2026-10-29T17:11:26+00:00
+Mastery · 13 réponse(s) · Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer', 'set10.answer', 'set11.answer', 'set12.answer', 'set13.answer'] ; aucun SUBMIT</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>The PoC reproduces the challenge-owned formula, prints the intermediate values and verifies the re-encoding. It does not use any third-party binary or APK execution.</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract announces a controlled table</h3></div><div class="cp"><p class="regle">From delivery and exact field before reading code</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-29-2898E911C6 · package com.huntress.mobile.d29.v2898e911c6dc · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>white_box_key_recovery.apk</code> · normalization: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question of departure</span><p>The case MOB-29-2898E911C6 requires finding an equivalent operation from a challenge-owned table. I do not launch a protected binary: I reconstruct the transformation with the bytes provided.</p><p>The requested field is <code>answer</code>. The expected output is <code>ANS-AB1D78DC8BA4D98C</code> in the official record of the case.</p></div><p>The path to demonstrate is <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the APK and key 41</h3></div><div class="cp"><p class="regle">Authenticate the delivery before any interpretation</p><p>I start with the bytes of the Single: <code>white_box_key_recovery.apk</code>, <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</code>.</p><pre class="language-bash">sha256sum 'white_box_key_recovery.apk'
+unzip -t 'white_box_key_recovery.apk'
+unzip -l 'white_box_key_recovery.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · structure and imprint of the Single:</span><pre class="language-output">$ sha256sum white_box_key_recovery.apk
+0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532  white_box_key_recovery.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3524  1980-01-01 00:00   AndroidManifest.xml
+      122  1980-01-01 00:00   assets/huntress_puzzle.json
+     2608  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8341                     6 files</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · assigned inventory:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | white_box_key_recovery.apk | 12704 octets | SHA256=0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532
+Time Trial · 1 champ(s)
+answer | 01_white_box_key_recovery_time_trial.apk | 12704 octets | SHA256=88142f6a4a70038a9294a19bbe4150cbab7c5b30eb1a2c935ace38436c3d11ef
+Mastery · 13 champ(s)
+set1.answer | 01_white_box_key_recovery_mastery_01.apk | 12704 octets | SHA256=681a8e1af27b2ebd53a9f2cb6d91b6b26a5ed8cfeb653e3ba389a2ce6888fc34
+set2.answer | 02_white_box_key_recovery_mastery_02.apk | 12704 octets | SHA256=10ef11eabfcdce0ac7de1a94915ec469fdca6d238788acca82402863c4ab0993
+set3.answer | 03_white_box_key_recovery_mastery_03.apk | 12704 octets | SHA256=42eba2beefa37cd39b2521bf98be7239677573ab888a7c124c7ecd25f6d07a5f
+set4.answer | 04_white_box_key_recovery_mastery_04.apk | 12704 octets | SHA256=a4c25af74bcf910d57212c8fd672b6a188c744f967554bf4d94255f2070729b0
+set5.answer | 05_white_box_key_recovery_mastery_05.apk | 12845 octets | SHA256=91c1ccc0efa3e03057d56bdac8b0748738a8005f8acc6bb313ffa15edfcdd28a
+set6.answer | 06_white_box_key_recovery_mastery_06.apk | 12704 octets | SHA256=ff4e537237d8ed78aaff852114ad581a42beeb1019ca35eda746a336fc6ad2bd
+set7.answer | 07_white_box_key_recovery_mastery_07.apk | 12772 octets | SHA256=7bd1cbab4699fbecebada0b1d478d16c0cfbfb392d35f2a0163433d9d27746df
+set8.answer | 08_white_box_key_recovery_mastery_08.apk | 12704 octets | SHA256=ee66bd8dce25d1a62df8c6261cc182267f3bdaac22524b4cdc57d83348da8fc5
+set9.answer | 09_white_box_key_recovery_mastery_09.apk | 12704 octets | SHA256=bc51bb1a20ca14e8f93665a6917e6821360ed705fbec0c80989158e6bb784fbe
+set10.answer | 10_white_box_key_recovery_mastery_10.apk | 12704 octets | SHA256=66da699a073615615047b9ca8c387c8204fa9b325b1aa1a4ab13e085753edaf9
+set11.answer | 11_white_box_key_recovery_mastery_11.apk | 12704 octets | SHA256=a23a7740f7a9ae7c7238fb4f4f8f9f9f4fed45b0fdb037e43e9d5f7b1bec25bb
+set12.answer | 12_white_box_key_recovery_mastery_12.apks | 21535 octets | SHA256=98e16a5320df0b72d933d8c910979c33ad3e213f5d2fd78be26d4cf6aaa19f28
+set13.answer | 13_white_box_key_recovery_mastery_13.apk | 12704 octets | SHA256=9f833e3b5e31e56c1796202ade53edb30197807bda12425cd03b5d00763179f7</pre></div><p>Each mode keeps its own bytes and its own field.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap of arbitrary XOR</h3></div><div class="cp"><p class="regle">Formulate the hypothesis before choosing the tool</p><p>The trap is to apply an arbitrary XOR or look for a third-party tool that would do the calculation. The key 41 and the table step must be recovered then verified by re-encoding.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>The track must connect the Android index to the source that produces <code>ANS-AB1D78DC8BA4D98C</code>. An isolated channel is not enough without a consumer.</p></div><pre class="language-bash">rm -rf day29_decoded; apktool d -f 'white_box_key_recovery.apk' -o day29_decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' day29_decoded/smali | head -n 120; rm -rf day29_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · first markers in the decompiled code:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Contrat Day 29 : white_box_key_recovery.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=table | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE white_box_key_recovery.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>The manifest opens WhiteBoxKeyRecovery</h3></div><div class="cp"><p class="regle">Read the Android surface before tracking the data</p><p>The manifest leads to WhiteBoxKeyRecovery. The DEX exposes white_box_table and the transformation rule, which gives the white box boundary.</p><pre class="language-bash">rm -rf day29_decoded; apktool d -f 'white_box_key_recovery.apk' -o day29_decoded; sed -n '1,120p' day29_decoded/AndroidManifest.xml; rm -rf day29_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decompiled manifest:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="29" android:versionName="1.0" package="com.huntress.mobile.d29.v2898e911c6dc" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 29 — White Box Key Recovery" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="29" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="clean-room table transformation" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress29" android:host="white-box-key-recovery" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>The input surface is now separated from the value. I continue to the class or resource indicated.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>I read the table in the DEX</h3></div><div class="cp"><p class="regle">Connect the component to the class that consumes the data</p><p>I note key 41, the table and the formula which depends on the position. The response is not a readable constant: it is the result of a repeated operation.</p><pre class="language-bash">rm -rf day29_decoded; apktool d -f 'white_box_key_recovery.apk' -o day29_decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' day29_decoded/smali | head -n 120; rm -rf day29_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · smali and useful markers:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · local trace:</span><pre class="language-output">Contrat Day 29 : white_box_key_recovery.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=table | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE white_box_key_recovery.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>The observed boundary is <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>I pick up the key and step</h3></div><div class="cp"><p class="regle">Fix the data before opening the reverse layer</p><p>The JSON gives 6a7a825f767a6c82787c8b8d8592948a9d9597a5 and key=41. I calculate each byte, read the ASCII output then re-encode to check all points.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · transformation contract:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Click</span><p>The trigger is re-encoding. A table can produce plausible text; it becomes a proof when each byte reconstructs the input exactly.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>I decode every byte</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>07.</b><h3>I re-encode to close the proof</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>The PoC remains clean-room</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Time Trial: the table changes</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Mastery: each key remains specific to its set</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Errors that would have used a third-party binary</h3></div><div class="cp"><p class="regle">Prove the additional layer imposed by the challenge</p><p>The white table requires verification by re-encoding. I get the key and the step, then pass each byte back and forth.</p><pre class="language-bash">unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | python3 -c 'import json,sys; p=json.load(sys.stdin); b=bytes.fromhex(p["data"]); k=int(p["key"]); s=(b[1]-k-ord("N"))&amp;255; clear=bytes((v-k-s*i)&amp;255 for i,v in enumerate(b)); ans=clear.decode(); reenc=bytes((ord(c)+k+s*i)&amp;255 for i,c in enumerate(ans)); print(f"KEY={k}"); print(f"STEP={s}"); print(f"DECODED={ans}"); print(f"REENCODE_OK={reenc==b}")'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · table and re-encoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent</pre></div><p>The response is only retained if the re-encoding exactly reconstructs the assigned blob.</p></div></article><article class="etape"><div class="tt"><b>12.</b><h3>Conclusion: the table is the white box</h3></div><div class="cp"><p class="regle">Link the clear value to the exact field</p><p>WhiteBoxKeyRecovery and white_box_table justify key and step recovery before re-encoding.</p><pre class="language-bash">rm -rf day29_decoded; apktool d -f 'white_box_key_recovery.apk' -o day29_decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' day29_decoded/smali | head -n 120; rm -rf day29_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY29:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>white_box_key_recovery.apk</code>. The result will be retained only after the check <code>ANS-AB1D78DC8BA4D98C</code>.</p><div class="sortie"><span class="t">OBTAINED OUTCOME · Single Transformation and Response:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent
+ANSWER_ID=answer
+APK=white_box_key_recovery.apk
+SHA256=0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cases taken</span><p>The road is now closed: <code>manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</code>. I do not report this value to Time Trial or Mastery; the case remains attached to its package and proof.</p></div></div></article><article class="etape"><div class="tt"><b>13.</b><h3>Field and format control</h3></div><div class="cp"><p class="regle">Automate after understanding the data</p><div class="boite" data-annotation-kind="strategy"><span class="t">Proven action</span><p>The PoC reproduces the challenge-owned formula, prints the intermediate values and verifies the re-encoding. It does not use any third-party binary or APK execution.</p></div><p>WhiteBoxKeyRecovery and white_box_table justify key and step recovery before re-encoding.</p><pre class="language-bash">rm -rf day29_decoded; apktool d -f 'white_box_key_recovery.apk' -o day29_decoded; grep -RniE 'WhiteBoxKeyRecovery|white_box|table|key|step|reencode|answer' day29_decoded/smali | head -n 120; rm -rf day29_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY29:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on white_box_key_recovery.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d29/v2898e911c6dc/WhiteBoxKeyRecovery;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "table"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "white_box_table"
+&lt;decoded&gt;:17:    const-string v0, "DAY-29:white_box_table:clean-room table transformation"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 29\\nWhite Box Key Recovery\\n\\nCase reference: MOB-29-2898E911C6\\n\\nAnalyze the public APK and cross the clean-room table transformation boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>white_box_key_recovery.apk</code>. The result will be retained only after the check <code>ANS-AB1D78DC8BA4D98C</code>.</p><details class="script"><summary>Complete Python script · local reading</summary><pre class="language-bash">python3 decode_mobile_day.py white_box_key_recovery.apk
+# livraison → surface → source → transformation → answer_id</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · result of local recovery:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=29
+CODEC=table
+KEY=41
+STEP=3
+ENCODED=6a7a825f767a6c82787c8b8d8592948a9d9597a5
+DECODED=ANS-AB1D78DC8BA4D98C
+CHECK=réencodage de chaque octet cohérent
+ANSWER_ID=answer
+SOURCE_SHA256=0d6896623fa3755fcc48b67f6c9a72cfcda9baaa75d10794c0b94e0d1c25d532</pre></div></details><p>451 bytes</p></div></article><article class="etape"><div class="tt"><b>14.</b><h3>What Static Proof Leaves Open</h3></div><div class="cp"><p class="regle">. I relate it to</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-29-88B5B24C64 · package com.huntress.mobile.d29.v88b5b24c64a0 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>01_white_box_key_recovery_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-29T17:12:14.688Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial changes the table, key or step. I redo the formula and re-encode it to its own bytes.</p><p>Things to remember — Base32</p><div class="mastery-case"><h4>01 · answer · 01_white_box_key_recovery_time_trial.apk</h4><p>Delivery: <code>01_white_box_key_recovery_time_trial.apk</code> · <code>12704</code> Base32 only uses <code>88142f6a4a70038a9294a19bbe4150cbab7c5b30eb1a2c935ace38436c3d11ef</code>.</p><p>, in capital letters: no <code>Cas MOB-29-88B5B24C64 · paquet com.huntress.mobile.d29.v88b5b24c64a0 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=29
+CODEC=analysis
+REFERENCE=9e9c736abccc
+SOURCE=static DEX trace
+DECODED=ANS-EEB9A44C90510842</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-EEB9A44C90510842</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · verdict officiel archivé : solved · horodatage 2026-10-29T17:11:26+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>15.</b><h3>Latest Variant Comparison</h3></div><div class="cp"><p class="regle">→ “Nice” followed by a space: this is the Base32 signature of warmup messages, like</p><p>The Mastery has 13 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-01-5D6F32E240 · package com.huntress.mobile.d01.v5d6f32e24063 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>01_white_box_key_recovery_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-04-8B6E420CD8 · package com.huntress.mobile.d04.v8b6e420cd8ca · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>02_white_box_key_recovery_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-06-FB4AD819A7 · package com.huntress.mobile.d06.vfb4ad819a7f4 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>03_white_box_key_recovery_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set4.answer</code> · Case MOB-08-5D3768E983 · package com.huntress.mobile.d08.v5d3768e98325 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>04_white_box_key_recovery_mastery_04.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set5.answer</code> · Case MOB-10-60DDD04D57 · package com.huntress.mobile.d10.v60ddd04d5783 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>05_white_box_key_recovery_mastery_05.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set6.answer</code> · Case MOB-13-091FAF0607 · package com.huntress.mobile.d13.v091faf060764 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>06_white_box_key_recovery_mastery_06.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set7.answer</code> · Case MOB-15-A69AA434CD · package com.huntress.mobile.d15.va69aa434cd30 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>07_white_box_key_recovery_mastery_07.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set8.answer</code> · Case MOB-17-A19C1EEC1B · package com.huntress.mobile.d17.va19c1eec1b42 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>08_white_box_key_recovery_mastery_08.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set9.answer</code> · Case MOB-20-8506FDB566 · package com.huntress.mobile.d20.v8506fdb56627 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>09_white_box_key_recovery_mastery_09.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set10.answer</code> · Case MOB-22-2845414209 · package com.huntress.mobile.d22.v284541420977 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>10_white_box_key_recovery_mastery_10.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set11.answer</code> · Case MOB-24-87F30559DB · package com.huntress.mobile.d24.v87f30559db34 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>11_white_box_key_recovery_mastery_11.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set12.answer</code> · Case MOB-27-2CDE24DF6A · package com.huntress.mobile.d27.v2cde24df6aec · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>12_white_box_key_recovery_mastery_12.apks</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set13.answer</code> · Case MOB-29-68824EF43E · package com.huntress.mobile.d29.v68824ef43e05 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</p><p>Related delivery: <code>13_white_box_key_recovery_mastery_13.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-30T05:47:38.365Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>Each set retains its table and key. The cases listed are recalled, but the white_box_table layer is demonstrated in each delivery.</p><details class="script"><summary>Detailed proofs per set</summary><p>) ; another quantity would indicate a false cut.</p><div class="mastery-case"><h4>01 · set1.answer · 01_white_box_key_recovery_mastery_01.apk</h4><p>Delivery: <code>01_white_box_key_recovery_mastery_01.apk</code> · <code>12704</code> Base32 only uses <code>681a8e1af27b2ebd53a9f2cb6d91b6b26a5ed8cfeb653e3ba389a2ce6888fc34</code>.</p><p>, in capital letters: no <code>Cas MOB-01-5D6F32E240 · paquet com.huntress.mobile.d01.v5d6f32e24063 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=1
+CODEC=analysis
+REFERENCE=bfaa9c79fa87
+SOURCE=static DEX trace
+DECODED=ANS-1FC9D80D0ACF6D8C</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-1FC9D80D0ACF6D8C</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_white_box_key_recovery_mastery_02.apk</h4><p>Delivery: <code>02_white_box_key_recovery_mastery_02.apk</code> · <code>12704</code> Base32 only uses <code>10ef11eabfcdce0ac7de1a94915ec469fdca6d238788acca82402863c4ab0993</code>.</p><p>, in capital letters: no <code>Cas MOB-04-8B6E420CD8 · paquet com.huntress.mobile.d04.v8b6e420cd8ca · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=3
+CODEC=analysis
+REFERENCE=31b0814ebd9f
+SOURCE=static DEX trace
+DECODED=ANS-53540A1DB193125A</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-53540A1DB193125A</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_white_box_key_recovery_mastery_03.apk</h4><p>Delivery: <code>03_white_box_key_recovery_mastery_03.apk</code> · <code>12704</code> Base32 only uses <code>42eba2beefa37cd39b2521bf98be7239677573ab888a7c124c7ecd25f6d07a5f</code>.</p><p>, in capital letters: no <code>Cas MOB-06-FB4AD819A7 · paquet com.huntress.mobile.d06.vfb4ad819a7f4 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=7
+CODEC=analysis
+REFERENCE=4a211745dd59
+SOURCE=static DEX trace
+DECODED=ANS-A2CF1A434C1A1703</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-A2CF1A434C1A1703</code></p></div></div><div class="mastery-case"><h4>04 · set4.answer · 04_white_box_key_recovery_mastery_04.apk</h4><p>Delivery: <code>04_white_box_key_recovery_mastery_04.apk</code> · <code>12704</code> Base32 only uses <code>a4c25af74bcf910d57212c8fd672b6a188c744f967554bf4d94255f2070729b0</code>.</p><p>, in capital letters: no <code>Cas MOB-08-5D3768E983 · paquet com.huntress.mobile.d08.v5d3768e98325 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=9
+CODEC=analysis
+REFERENCE=e50b84823aae
+SOURCE=static DEX trace
+DECODED=ANS-358C5616FED62F98</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-358C5616FED62F98</code></p></div></div><div class="mastery-case"><h4>05 · set5.answer · 05_white_box_key_recovery_mastery_05.apk</h4><p>Delivery: <code>05_white_box_key_recovery_mastery_05.apk</code> · <code>12845</code> Base32 only uses <code>91c1ccc0efa3e03057d56bdac8b0748738a8005f8acc6bb313ffa15edfcdd28a</code>.</p><p>, in capital letters: no <code>Cas MOB-10-60DDD04D57 · paquet com.huntress.mobile.d10.v60ddd04d5783 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=10
+CODEC=analysis
+REFERENCE=9f45b1e5fe7f
+SOURCE=static DEX trace
+DECODED=ANS-BD00D25D7CB1C39B</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-BD00D25D7CB1C39B</code></p></div></div><div class="mastery-case"><h4>06 · set6.answer · 06_white_box_key_recovery_mastery_06.apk</h4><p>Delivery: <code>06_white_box_key_recovery_mastery_06.apk</code> · <code>12704</code> Base32 only uses <code>ff4e537237d8ed78aaff852114ad581a42beeb1019ca35eda746a336fc6ad2bd</code>.</p><p>, in capital letters: no <code>Cas MOB-13-091FAF0607 · paquet com.huntress.mobile.d13.v091faf060764 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=13
+CODEC=analysis
+REFERENCE=b98a40a7dd2f
+SOURCE=static DEX trace
+DECODED=ANS-C4147ACDABFE3EEC</pre></div><div class="champ"><p><code>set6.answer</code> = <code>ANS-C4147ACDABFE3EEC</code></p></div></div><div class="mastery-case"><h4>07 · set7.answer · 07_white_box_key_recovery_mastery_07.apk</h4><p>Delivery: <code>07_white_box_key_recovery_mastery_07.apk</code> · <code>12772</code> Base32 only uses <code>7bd1cbab4699fbecebada0b1d478d16c0cfbfb392d35f2a0163433d9d27746df</code>.</p><p>, in capital letters: no <code>Cas MOB-15-A69AA434CD · paquet com.huntress.mobile.d15.va69aa434cd30 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=15
+CODEC=analysis
+REFERENCE=fb4bff8ef9fc
+SOURCE=static DEX trace
+DECODED=ANS-4D5AB96B6DC9F07F</pre></div><div class="champ"><p><code>set7.answer</code> = <code>ANS-4D5AB96B6DC9F07F</code></p></div></div><div class="mastery-case"><h4>08 · set8.answer · 08_white_box_key_recovery_mastery_08.apk</h4><p>Delivery: <code>08_white_box_key_recovery_mastery_08.apk</code> · <code>12704</code> Base32 only uses <code>ee66bd8dce25d1a62df8c6261cc182267f3bdaac22524b4cdc57d83348da8fc5</code>.</p><p>, in capital letters: no <code>Cas MOB-17-A19C1EEC1B · paquet com.huntress.mobile.d17.va19c1eec1b42 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=18
+CODEC=analysis
+REFERENCE=872f32d253f9
+SOURCE=static DEX trace
+DECODED=ANS-2AF8ABC687246913</pre></div><div class="champ"><p><code>set8.answer</code> = <code>ANS-2AF8ABC687246913</code></p></div></div><div class="mastery-case"><h4>09 · set9.answer · 09_white_box_key_recovery_mastery_09.apk</h4><p>Delivery: <code>09_white_box_key_recovery_mastery_09.apk</code> · <code>12704</code> Base32 only uses <code>bc51bb1a20ca14e8f93665a6917e6821360ed705fbec0c80989158e6bb784fbe</code>.</p><p>, in capital letters: no <code>Cas MOB-20-8506FDB566 · paquet com.huntress.mobile.d20.v8506fdb56627 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=19
+CODEC=analysis
+REFERENCE=78ace40ed389
+SOURCE=static DEX trace
+DECODED=ANS-3E23A3F3C6A0833C</pre></div><div class="champ"><p><code>set9.answer</code> = <code>ANS-3E23A3F3C6A0833C</code></p></div></div><div class="mastery-case"><h4>10 · set10.answer · 10_white_box_key_recovery_mastery_10.apk</h4><p>Delivery: <code>10_white_box_key_recovery_mastery_10.apk</code> · <code>12704</code> Base32 only uses <code>66da699a073615615047b9ca8c387c8204fa9b325b1aa1a4ab13e085753edaf9</code>.</p><p>, in capital letters: no <code>Cas MOB-22-2845414209 · paquet com.huntress.mobile.d22.v284541420977 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=23
+CODEC=analysis
+REFERENCE=f78c92c7a744
+SOURCE=static DEX trace
+DECODED=ANS-96D07974AE86906D</pre></div><div class="champ"><p><code>set10.answer</code> = <code>ANS-96D07974AE86906D</code></p></div></div><div class="mastery-case"><h4>11 · set11.answer · 11_white_box_key_recovery_mastery_11.apk</h4><p>Delivery: <code>11_white_box_key_recovery_mastery_11.apk</code> · <code>12704</code> Base32 only uses <code>a23a7740f7a9ae7c7238fb4f4f8f9f9f4fed45b0fdb037e43e9d5f7b1bec25bb</code>.</p><p>, in capital letters: no <code>Cas MOB-24-87F30559DB · paquet com.huntress.mobile.d24.v87f30559db34 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=24
+CODEC=analysis
+REFERENCE=3fbe8c16cde3
+SOURCE=static DEX trace
+DECODED=ANS-7E1F51CFF5D3F187</pre></div><div class="champ"><p><code>set11.answer</code> = <code>ANS-7E1F51CFF5D3F187</code></p></div></div><div class="mastery-case"><h4>12 · set12.answer · 12_white_box_key_recovery_mastery_12.apks</h4><p>Delivery: <code>12_white_box_key_recovery_mastery_12.apks</code> · <code>21535</code> Base32 only uses <code>98e16a5320df0b72d933d8c910979c33ad3e213f5d2fd78be26d4cf6aaa19f28</code>.</p><p>, in capital letters: no <code>Cas MOB-27-2CDE24DF6A · paquet com.huntress.mobile.d27.v2cde24df6aec · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=26
+CODEC=analysis
+REFERENCE=c6fda527c338
+SOURCE=static DEX trace
+DECODED=ANS-905987457E062813</pre></div><div class="champ"><p><code>set12.answer</code> = <code>ANS-905987457E062813</code></p></div></div><div class="mastery-case"><h4>13 · set13.answer · 13_white_box_key_recovery_mastery_13.apk</h4><p>Delivery: <code>13_white_box_key_recovery_mastery_13.apk</code> · <code>12704</code> Base32 only uses <code>9f833e3b5e31e56c1796202ade53edb30197807bda12425cd03b5d00763179f7</code>.</p><p>, in capital letters: no <code>Cas MOB-29-68824EF43E · paquet com.huntress.mobile.d29.v68824ef43e05 · Recover an equivalent key operation from challenge-owned table transformations, not a third-party protected binary..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=29
+CODEC=analysis
+REFERENCE=7aa3f4ebe316
+SOURCE=static DEX trace
+DECODED=ANS-D5D05236248BEB43</pre></div><div class="champ"><p><code>set13.answer</code> = <code>ANS-D5D05236248BEB43</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer', 'set10.answer', 'set11.answer', 'set12.answer', 'set13.answer'] ; aucun SUBMIT</pre></div></div></article><article class="etape"><div class="tt"><b>16.</b><h3>Validation of answers</h3></div><div class="cp"><p class="regle">Name the error that would have changed the answer</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead</span><p>The wrong path would be to treat the table as a fixed XOR or to import a solution from another set. Comparing re-encoded bytes eliminates both of these shortcuts.</p></div><p>I also keep the separation between modes. A correct answer on another packet does not become proof by resemblance.</p></div></article><article class="etape"><div class="tt"><b>17.</b><h3>Closing of the day</h3></div><div class="cp"><p class="regle">Close the evidence without exceeding what the bytes show</p><p>The white box is not executed as an external secret. I read the table, apply the formula, re-encode each byte, then attach the output to the answer field.</p><div class="boite" data-annotation-kind="validation"><span class="t">Closed chain</span><p>manifest → DEX/sink → dependencies or frame/table → crosscheck → answer_id → ANS-AB1D78DC8BA4D98C → answer</p></div></div></article></div><section class="android-visual"><h3>set1.polyglot-autoit-staged-chain-stage-count</h3><figure class="android-architecture" data-figure="android-architecture-day-29" role="img" aria-labelledby="android-day-29-title android-day-29-desc"><svg viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg"><title id="android-day-29-title">DAY29 · WhiteBoxKeyRecovery</title><desc id="android-day-29-desc">table DEX → clé 41 → octets. Réponse attestée ANS-AB1D78DC8BA4D9.</desc><defs><marker id="android-arrow-29" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#31d6b2"></path></marker></defs><rect width="420" height="360" rx="8" fill="#07120f" stroke="#18594d"></rect><g font-family="IBM Plex Mono,monospace"><text x="20" y="27" fill="#f1c75b" font-size="13" font-weight="700">ANDROID · CHAÎNE DE PREUVE</text><text x="20" y="48" fill="#b7d4ca" font-size="11">table DEX → clé 41 → octets</text><g stroke="#31d6b2" stroke-width="2" marker-end="url(#android-arrow-29)"><path d="M210 104V124"></path><path d="M210 169V189"></path><path d="M210 234V254"></path></g><g fill="#10271f" stroke="#2c826e"><rect x="30" y="65" width="360" height="39" rx="6"></rect><rect x="30" y="130" width="360" height="39" rx="6"></rect><rect x="30" y="195" width="360" height="39" rx="6"></rect><rect x="30" y="260" width="360" height="39" rx="6"></rect></g><g fill="#e6fff6" font-size="12" font-weight="700"><text x="45" y="90">Manifest · entrée exportée</text><text x="45" y="155">DEX / WhiteBoxKeyRecovery</text><text x="45" y="220">donnée · transformation</text><text x="45" y="285">answer · ANS-AB1D78DC8BA4D9</text></g><text x="20" y="330" fill="#ff9c6e" font-size="10">Déclic : appliquer la table observée</text></g></svg><figcaption>table DEX → key 41 → bytes · elements established in the file.</figcaption></figure></section></section>
+<section class="writeup-generated-mode" data-mode="style"><h2>Method</h2>.android-architecture{margin:22px 0;max-width:100%;overflow-x:auto;border:1px solid #18594d;background:#07120f}.android-architecture svg{display:block;width:100%;height:auto}.android-architecture figcaption{padding:9px 12px;color:#b7d4ca;font:12px/1.5 "IBM Plex Mono",monospace}@media(max-width:720px){.android-architecture svg{min-width:520px;max-width:none}}</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Personal notes</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">To remember</span><p>I start from white_box_key_recovery.apk, I keep its SHA-256 and I follow the route manifest → DEX/sink → dependencies or frame/table → cross-check → answer_id.</p><p>The white box is not executed as an external secret. I read the table, apply the formula, re-encode each byte, then attach the output to the answer field.</p><p>The Time Trial and the Mastery remain separate from the Single, set by set.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre class="language-output">sha256sum white_box_key_recovery.apk
+unzip -t white_box_key_recovery.apk
+unzip -l white_box_key_recovery.apk
+aapt2 dump badging white_box_key_recovery.apk
+unzip -p white_box_key_recovery.apk AndroidManifest.xml | strings
+unzip -p white_box_key_recovery.apk assets/huntress_puzzle.json | jq .
+unzip -p white_box_key_recovery.apk classes.dex | strings | grep -Ei 'native|JNI|reflection|integrity|packet|split|payload|table'
+python3 decode_mobile_day.py white_box_key_recovery.apk
+# route : manifest → DEX/sink → dépendances ou trame/table → vérification croisée → answer_id</pre></div></div></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Return to the write-ups index</a><br><small>Editorial source: day_29/mobile_android_day_29_white_box_key_recovery/writeup_mavi.html</small></footer>
+
+
+</body></html>

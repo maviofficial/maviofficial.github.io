@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Half a Turn · Day 02</title>
+<style>
+body{margin:0;background:#050805;color:#dff8e5;font:15px/1.7 ui-monospace,Consolas,monospace}main{max-width:1100px;margin:auto;padding:32px 18px 80px}h1,h2{color:#52ff80}h1{font-size:32px}h2{border-bottom:1px solid #245b34;padding-bottom:6px;margin-top:42px}h3{color:#baffc8}p,li{max-width:100ch}code,pre{background:#0b170d;border:1px solid #245b34}code{padding:1px 4px}pre{padding:13px;overflow:auto;color:#eaffef}.warn{border-left:3px solid #ffc857;padding:9px 14px;background:#171308}.ok{border-left:3px solid #52ff80;padding:9px 14px;background:#0b170d}table{border-collapse:collapse;width:100%;margin:16px 0}td,th{padding:7px 8px;border-bottom:1px dashed #245b34;text-align:left;vertical-align:top}th{color:#baffc8;text-transform:uppercase;font-size:12px}.lang{margin-top:55px}.answer{color:#52ff80}
+header{position:relative;overflow:hidden;border-bottom:1px solid #245b34;background:#000}#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.2}.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}.boot,.banniere{background:none;border:0;padding:0}.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:#86c79a;white-space:pre-wrap}.boot .ligne{display:block}.banniere{margin:0;color:#00ff41;text-shadow:0 0 8px rgba(0,255,65,.35);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}.curseur{display:inline-block;width:.6em;height:1.05em;background:#00ff41;vertical-align:-2px;margin-left:4px}.signe{margin-top:14px;font-size:12.5px;color:#86c79a}.signe b{color:#4dff7c}</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Startup log"><span class="ligne">[ 0.000000] vi-loader 2026.11 · DAY02 · warmups-day-02</span>
+<span class="ligne">[ 0.004211] HALF A TURN · static analysis from allocated bytes</span>
+<span class="ligne">[ 0.009872] Single · Time Trial · Mastery · archived validations</span>
+<span class="ligne">[0.010003] policy: no native execution · reproducible proofs</span></pre><pre class="banniere ascii-compact" aria-label="HALF A TURN">█   █  ███  █     █████        ███        █████ █   █ ████  █   █
+█   █ █   █ █     █           █   █         █   █   █ █   █ ██  █
+█████ █████ █     ████  █████ █████ █████   █   █   █ ████  █ █ █
+█   █ █   █ █     █           █   █         █   █   █ █  █  █  ██
+█   █ █   █ █████ █           █   █         █    ███  █   █ █   █</pre><p class="sous">Huntress CTF 2026 · day 02 · warmups. HALF A TURN · analysis, evidence and reproducible result.<span class="curseur" aria-hidden="true"></span></p><p class="signe">writeup by <b>mavi</b> · machine <b>m@vi</b></p></div></header><main>
+<h1>Day 02 · 👶 Half a Turn</h1>
+<p><strong>Challenge ID:</strong> <code>warmups-day-02</code> · <strong>Modes:</strong> Single Solve, Time Trial, Mastery · <strong>Result:</strong> Mastery validated <code>CORRECT</code>.</p>
+
+<section class="lang" lang="fr">
+<h2>EN · Write-up expert</h2>
+<h3>Intent of the challenge</h3>
+<p>The title gives the real clue: “Half a Turn” and the phrase “Thirteen steps forward” point to ROT13. The trap is to see a blob that looks like Base64 and stop at the first readable decode. The correct method is to take each assigned file, remove only the layout separators, decode all advertised layers, then keep the last non-blank line decoded.</p>
+<p>In the Mastery there are eight independent deliveries. Response IDs are <code>set1.message</code> à <code>set8.message</code>. Each answer should be a slug of three lowercase words separated by hyphens, followed by a hyphen and two numbers.</p>
+<h3>Reflection, bad tests and pitfalls</h3>
+<ul>
+<li><strong>Bad first thought:</strong> treat the content as pure Base64 because the alphabet contains the characters. This test sometimes produces partially readable output, but it does not validate the layer or the final instruction.</li>
+<li><strong>Bad test:</strong> take the first string that looks like a slug. The blobs contain intermediate lines and the instruction explicitly requests the last non-empty decoded line.</li>
+<li><strong>Association trap:</strong> the eight files have the same logical name, <code>blob.txt</code>. So I link each file to its <code>setN.message</code> by official delivery, never by name sorting or by order of discovery on disk.</li>
+<li><strong>Byte trap:</strong> I don't copy the strings into a script. I read the downloaded files, calculate the SHA-256, then decode those exact bytes.</li>
+</ul>
+<h3>Repeatable procedure</h3>
+<pre>Get-FileHash .\01_blob.txt -Algorithm SHA256
+py -c "import codecs,pathlib; b=pathlib.Path(r'.\\01_blob.txt').read_bytes(); print(codecs.decode(b.decode(), 'rot_13'))"</pre>
+<p>For Mastery variants, my PoC applies decoding on the full content. It ignores blank lines only when choosing output. It then validates the result with a regular expression of the type <code>^[a-z]+-[a-z]+-[a-z]+-\d{2}$</code>. This validation avoids submitting a diagnostic text or an intermediate ROT13 line.</p>
+<pre>raw = path.read_bytes()
+decoded = codecs.decode(raw.decode('utf-8'), 'rot_13')
+lines = [line.strip() for line in decoded.splitlines() if line.strip()]
+answer = lines[-1]
+assert re.fullmatch(r'[a-z]+-[a-z]+-[a-z]+-\d{2}', answer)</pre>
+<h3>Answers obtained from the eight blobs</h3>
+<table><thead><tr><th>Answer ID</th><th>SHA-256 of the blob</th><th>Slug to submit</th></tr></thead><tbody>
+<tr><td><code>set1.message</code></td><td><code>1d7aaca3694625f32db3a0ef5ff8ebc08a5b2dca715a9839e5ff31d256803bdf</code></td><td class="answer">lucky-cactus-harbor-18</td></tr>
+<tr><td><code>set2.message</code></td><td><code>0da793d985756f50391cb119d6f43c003384bec0dce5b003142735cb89bf3d11</code></td><td class="answer">proud-sailor-coral-13</td></tr>
+<tr><td><code>set3.message</code></td><td><code>32c6342e1dd76bcd955527fae36b89042b26acfd30dab98bf8fbe0740b75ba</code></td><td class="answer">witty-garden-pepper-98</td></tr>
+<tr><td><code>set4.message</code></td><td><code>b32c95fc5aa2bd40a35899c7af98413d00a4aff688c5abcf403fd13312a30797</code></td><td class="answer">handy-rocket-hazel-66</td></tr>
+<tr><td><code>set5.message</code></td><td><code>5281eb804e35217bb18ef88c735dbfded08df4266c223c08cd0a9f72dc9b74e5</code></td><td class="answer">spry-sailor-dune-75</td></tr>
+<tr><td><code>set6.message</code></td><td><code>35e5defd90b25d346859a8a9395f515ff2e9d699e07584bae2cf03b3783e7264</code></td><td class="answer">plucky-compass-flint-49</td></tr>
+<tr><td><code>set7.message</code></td><td><code>570d8dbe7bdf38e1c07b888eeb7701636180bff3313af59a93521083ea55c2a0</code></td><td class="answer">droll-meadow-wagon-37</td></tr>
+<tr><td><code>set8.message</code></td><td><code>a229b535b7dc29a87f851ef0a6c9ddb583b89b1f5c4629f06ff92005a0fc11ef</code></td><td class="answer">speedy-crater-hazel-56</td></tr>
+</tbody></table>
+<div class="ok"><strong>To remember:</strong> ROT13 is a 13 character rotation, not sufficient proof on its own. The response is the last non-empty line after complete decoding, and the file/answer_id association remains mandatory.</div>
+</section>
+
+<section class="lang" lang="en">
+<h2>EN · Expert write-up</h2>
+<p>The title and “Thirteen steps forward” indicate ROT13. The main trap is to stop after a first readable-looking transformation. I downloaded the assigned bytes, verified their SHA-256, decoded the complete content, removed only empty presentation lines, and extracted the final non-empty decoded line.</p>
+<p>Mastery contains eight independent deliveries mapped to <code>set1.message</code> through <code>set8.message</code>. I never map them by filename order: every file is bound to its official set before submitting.</p>
+<h3>What went wrong during triage</h3>
+<ul><li>A Base64-looking alphabet is not proof of Base64.</li><li>The first slug-looking line is not necessarily the answer.</li><li>Re-typing the blob defeats the integrity check and can create a one-byte error.</li><li>A correct slug under the wrong answer ID is still incorrect.</li></ul>
+<pre>raw = Path(blob).read_bytes()
+decoded = codecs.decode(raw.decode('utf-8'), 'rot_13')
+lines = [x.strip() for x in decoded.splitlines() if x.strip()]
+answer = lines[-1]
+assert re.fullmatch(r'[a-z]+-[a-z]+-[a-z]+-\d{2}', answer)</pre>
+<p>The exact eight answers are, in order: <code>lucky-cactus-harbor-18</code>, <code>proud-sailor-coral-13</code>, <code>witty-garden-pepper-98</code>, <code>handy-rocket-hazel-66</code>, <code>spry-sailor-dune-75</code>, <code>plucky-compass-flint-49</code>, <code>droll-meadow-wagon-37</code>, and <code>speedy-crater-hazel-56</code>. The Mastery submission returned <code>CORRECT</code>.</p>
+</section>
+
+<section class="lang" lang="pt">
+<h2>PT · Write-up técnico</h2>
+<p>The title and phrase “Thirteen steps forward” indicate ROT13. The error is easy to find and does not result in any legal results. We worked with the assigned bytes, checked the SHA-256, decoded the internal blob and sent it to the final line without the need to decode it.</p>
+<p>O Mastery tem oito entregas, ligadas a <code>set1.message</code> ate <code>set8.message</code>. Do not use an order of the files to make the connection: each blob file is associated with the official business.</p>
+<pre>raw = Path(blob).read_bytes()
+decoded = codecs.decode(raw.decode('utf-8'), 'rot_13')
+answer = [x.strip() for x in decoded.splitlines() if x.strip()][-1]</pre>
+<p>As above answers foram: <code>lucky-cactus-harbor-18</code>, <code>proud-sailor-coral-13</code>, <code>witty-garden-pepper-98</code>, <code>handy-rocket-hazel-66</code>, <code>spry-sailor-dune-75</code>, <code>plucky-compass-flint-49</code>, <code>droll-meadow-wagon-37</code> e <code>speedy-crater-hazel-56</code>. O servidor respondeu <code>CORRECT</code>.</p>
+</section>
+</main><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script>
+</body></html>

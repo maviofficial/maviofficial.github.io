@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="mobile android · static analysis of assigned deliveries · separate evidence · write-up of Mavi for Huntress CTF 2026">
+  <title>mobile android · static analysis of assigned deliveries · separate evidence · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot" aria-label="Startup log"><span class="ligne">[ 0.000000] vi-loader 2026.11 · DAY 08 · Cleartext Session</span><span class="ligne">[ 0.004211] lane · mobile android · assigned reading</span><span class="ligne">[ 0.009872] contract · source · transformation · proof</span><span class="ligne">[0.010003] manual → automation → Mastery</span></pre><pre class="banniere ascii-compact" aria-label="DAY 08">DAY 08 // CLEARTEXT SESSION</pre><p class="sous">Huntress CTF 2026 · mobile android · static analysis of assigned deliveries · separate evidence<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up by <b>mavi</b> · method explained · documented validations</p></header>
+  <main>
+    <div class="writeup-generated-meta">Complete write-up · <code>day_08/mobile_android_day_08_cleartext_session</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>My notes</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] MY NOTES</b> · static analysis, manual reading, controlled automation and then separate validations.</div><article class="etape"><div class="tt"><b>00.</b><h3>The contract sets the question</h3></div><div class="cp"><p class="regle">Identify field and matter before looking for a value</p><p><code>answer</code> · Case MOB-08-9DC6C997E6, package com.huntress.mobile.d08.v9dc6c997e65d: the contract requires to solve the Android Mobile mechanism of the day and produce the exact backend code in this field.</p><p>The technical point to date is to distinguish the clear traffic allowed, the session and the validation path. I keep the three modes separate and I do not deduct any value from the title alone.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I'll freeze the delivery</h3></div><div class="cp"><p class="regle">Connect each result to its bytes and footprint</p><pre class="language-bash">m@vi:$ sha256sum cleartext_session.apk</pre><div class="sortie"><span class="t">OBTENUE OUTPUT · Single fingerprint and structure:</span><pre class="language-output">SINGLE · 1 livraison(s)
+cleartext_session.apk · SHA-256 60fb542da7a218f5ea4ccd7a9c6015b6349753b46aae9093729ca8be0020bad8</pre></div><p>The print is kept with delivery. For a bundle, the reading descends into the internal APKs before considering the assembly.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>I read the Android container</h3></div><div class="cp"><p class="regle">Check the ZIP structure before interpreting the code</p><pre class="language-bash">m@vi:$ unzip -t cleartext_session.apk
+m@vi:$ unzip -l cleartext_session.apk
+m@vi:$ aapt2 dump badging cleartext_session.apk</pre><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single container and package:</span><pre class="language-output">m@vi:$ unzip -t cleartext_session.apk
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex      OK
+No errors detected in compressed data of cleartext_session.apk.
+m@vi:$ unzip -l cleartext_session.apk
+     3496  AndroidManifest.xml
+       94  assets/huntress_puzzle.json
+     2600  classes.dex
+      422  META-INF/FIXTURE-.SF
+     1367  META-INF/FIXTURE-.RSA
+      298  META-INF/MANIFEST.MF
+m@vi:$ aapt2 dump badging cleartext_session.apk
+package: name='com.huntress.mobile.d08.v9dc6c997e65d' versionCode='8' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'
+targetSdkVersion:'23'
+uses-permission: name='android.permission.INTERNET'</pre></div><p>I distinguish manifest, DEX, assets, native libraries and possible splits. An isolated chain is not yet proof: I have to show the consumer and the transformation.</p></div></article><article class="etape"><div class="tt"><b>03.</b><h3>I am the way of the day</h3></div><div class="cp"><p class="regle">Linking the Android component to the observed mechanism</p><div class="boite" data-annotation-kind="observation"><span class="t">Technical question</span><p>The desired control is: to distinguish the permitted clear traffic, session and validation path.</p></div><div class="sortie"><span class="t">SOUTH OBTENUE · manifest Single, useful extract:</span><pre class="language-output">m@vi:$ aapt2 dump badging cleartext_session.apk
+package: name='com.huntress.mobile.d08.v9dc6c997e65d' versionCode='8' versionName='1.0' platformBuildVersionName='6.0.1' platformBuildVersionCode='23'
+sdkVersion:'23'
+targetSdkVersion:'23'
+uses-permission: name='android.permission.INTERNET'
+m@vi:$ aapt2 dump xmltree cleartext_session.apk --file AndroidManifest.xml
+  A: android:usesCleartextTraffic=true
+  E: activity
+    A: android:name=".ChallengeActivity"
+    A: android:exported=true
+      A: android:name="android.intent.action.VIEW"
+      A: android:name="android.intent.category.BROWSABLE"
+      A: android:scheme="huntress08"
+      A: android:host="cleartext-session"
+      A: android:pathPrefix="/unlock"</pre></div><p><code>usesCleartextTraffic=true</code> is an application policy that allows HTTP connections; <code>INTERNET</code> grants network capacity. None of these attributes proves that an HTTP request was issued. The activity is exported with a filter <code>VIEW</code>/<code>BROWSABLE</code> This shows a deep link route, not a caller authentication. The DEX builds a local HTTP load, but I'm not running it.</p><figure class="day08-flow" role="img" aria-labelledby="d08-flow-title d08-flow-desc"><svg viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg"><title id="d08-flow-title">DAY08 : séparer la politique cleartext de la réponse du puzzle</title><desc id="d08-flow-desc">La permission INTERNET, usesCleartextTraffic et l’activité exportée définissent une surface Android. Les paramètres answer et case_id arrivent à ChallengeActivity puis WebView.loadUrl construit une URL HTTP locale. Cette navigation n’a pas été exécutée. Séparément, le JSON embarqué donne data et le codec reverse ; la tranche data à pas moins un inverse la chaîne et produit la réponse.</desc><defs><marker id="d08-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00d9a6"></path></marker></defs><rect width="500" height="520" rx="8" fill="#07120f"></rect><text x="20" y="28" fill="#00d9a6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="700">1 · SURFACE ANDROID — POLITIQUE, PAS TRAFIC PROUVÉ</text><g fill="#0c211b" stroke="#277564" stroke-width="1.5"><rect x="20" y="48" width="220" height="86" rx="6"></rect><rect x="260" y="48" width="220" height="86" rx="6"></rect><rect x="20" y="154" width="220" height="86" rx="6"></rect><rect x="260" y="154" width="220" height="86" rx="6"></rect></g><g fill="#e6fff6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="700"><text x="34" y="74">INTERNET</text><text x="274" y="74">usesCleartext</text><text x="34" y="180">Activity exportée</text><text x="274" y="180">WebView.loadUrl</text></g><g fill="#b7d4ca" font-family="IBM Plex Mono,monospace" font-size="11"><text x="34" y="99">permission réseau</text><text x="34" y="119">pas un paquet observé</text><text x="274" y="99">Traffic=true</text><text x="274" y="119">autorise HTTP</text><text x="34" y="205">VIEW · BROWSABLE</text><text x="34" y="225">answer / case_id</text><text x="274" y="205">URL HTTP locale</text><text x="274" y="225">aucune requête lancée</text></g><g fill="none" stroke="#00d9a6" stroke-width="2" marker-end="url(#d08-arrow)"><path d="M240 91h14"></path><path d="M370 134v16"></path><path d="M260 197h-14"></path></g><text x="20" y="276" fill="#cbbaff" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="700">2 · VALEUR DU DÉFI — ASSET ET TRANSFORMATION</text><rect x="20" y="296" width="460" height="150" rx="6" fill="#111d13" stroke="#4e773b" stroke-width="1.5"></rect><g fill="#e5f4dd" font-family="IBM Plex Mono,monospace" font-size="12"><text x="36" y="324">huntress_puzzle.json</text><text x="36" y="350">codec = reverse</text><text x="36" y="376">réponse = data[::-1]</text><text x="36" y="402">pas de requête réseau ni de WebView</text><text x="36" y="428">ANS- + 16 caractères hexadécimaux majuscules</text></g><path d="M250 240v46" fill="none" stroke="#b99aff" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#d08-arrow)"></path><rect x="20" y="462" width="460" height="40" rx="5" fill="#10251d" stroke="#277564"></rect><text x="36" y="487" fill="#a8f078" font-family="IBM Plex Mono,monospace" font-size="12">La politique explique le thème ; reverse(data) ferme answer.</text></svg><figcaption>I distinguish the network configuration from the calculation actually needed to respond.</figcaption></figure><p>I keep these two separate observations: the cleartext describes the transport border at risk; The embedded assembly contains the backend code. The name <code>CleartextSession</code> and <code>CONTROL=cleartext_transport</code> give context, while <code>CODEC=reverse</code> described the operation applied to the data.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>The Single first decodes by hand</h3></div><div class="cp"><p class="regle">Show each operation that turns entry into ANS</p><pre class="language-bash">m@vi:$ unzip -p cleartext_session.apk assets/huntress_puzzle.json | jq .
+m@vi:$ python3 - &lt;&lt;'PY'
+data = "6667D24E8BC6DE39-SNA"
+print(data[::-1])
+PY</pre><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single JSON asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "6667D24E8BC6DE39-SNA"
+}</pre></div><div class="sortie"><span class="t">SOUTH OBTENUE · manual decoding step by step:</span><pre class="language-output">codec = reverse
+entrée = 6667D24E8BC6DE39-SNA
+ordre inverse : 6667D24E8BC6DE39-SNA
+résultat : ANS-93ED6CB8E42D7666</pre></div><p>BOM Voyage · Huntress CTF Day 03 <code>data</code> [1] EXPERT · BOM VOYAGE <em>n</em>, <code>data[::-1]</code> MD5 <code>n−1, n−2, …, 0</code> Huntress CTF 2026 · Day 03 · 🔎 BOM Voyage <code>data[::-1][::-1] == data</code>false <code>ANS-93ED6CB8E42D7666</code>UTF-8 BOM <code>answer</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>prefix-16</h3></div><div class="cp"><p class="regle">ZIP Single</p><div class="champ"><p><code>answer</code> = <code>ANS-93ED6CB8E42D7666</code></p><p>size</p></div><div class="boite" data-annotation-kind="validation"><span class="t">bom</span><p>Mastery set1 <code>answer</code> Mastery set2 <code>CORRECT</code> APK Mastery</p></div><p>Intent Injection · Huntress CTF Day 03</p></div></article><article class="etape"><div class="tt"><b>06.</b><h3>APK Single</h3></div><div class="cp"><p class="regle">Compare the data with the manifest, DEX or library concerned</p><pre class="language-bash">m@vi:$ jadx --output-dir dossier_jadx cleartext_session.apk
+m@vi:$ grep -nE 'getIntent|getQueryParameter|loadUrl|127.0.0.1|case_id|answer' dossier_jadx/sources/.../ChallengeActivity.java</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · consumer and URL constructed in ChallengeActivity:</span><pre class="language-output">m@vi:$ jadx --output-dir dossier_jadx cleartext_session.apk
+m@vi:$ grep -nE 'getIntent|getQueryParameter|loadUrl|127.0.0.1|case_id|answer' dossier_jadx/sources/.../ChallengeActivity.java
+15: Intent intent = getIntent();
+16: String answer = intent.getStringExtra("answer");
+17: String caseId = intent.getStringExtra("case_id");
+18: Uri data = intent.getData();
+20: answer = data.getQueryParameter("answer");
+21: caseId = data.getQueryParameter("case_id");
+29: String url = "http://127.0.0.1:19090/.../evidence?case_id=" + Uri.encode(caseId) + "&amp;client_secret=[secret embarqué]&amp;proof=" + Uri.encode(answer);
+32: webView.loadUrl(url);</pre></div><p>The extras are read first; if a URI is present, its parameters override these values. An absent parameter becomes <code>null</code> and the guard then demands both fields. <code>Uri.encode</code> protects the syntax of parameters when inserted into the URL, but does not authenticate the case or the response. <code>loadUrl</code> is the call that would launch the navigation; its static presence is not a trace of executed query. The embedded client code remains in the APK and is not reproduced here.</p></div></article><article class="etape"><div class="tt"><b>07.</b><h3>Automation repeats reasoning</h3></div><div class="cp"><p class="regle">Use the script after the manual demonstration</p><pre class="language-bash">m@vi:$ python3 poc.py --checked cleartext_session.apk</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · output of the static solver:</span><pre class="language-output">[CLEARTEXT SESSION cleartext-session-day08-v2-json-only-20261020] Puzzle Day 08 : cleartext_session.apk!assets/huntress_puzzle.json | codec=reverse | code valide
+[CLEARTEXT SESSION cleartext-session-day08-v2-json-only-20261020] single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)</pre></div><p>The PoC receives the assigned bytes, checks the SHA-256 when the Game Master provides it, then iterates through APK/ZIP in memory with caps on size, depth, and number of entries. It rejects dangerous paths, duplicates, symbolic links and encrypted members. The parser requires the puzzle schema and day 8; the announced codec selects <code>payload[::-1]</code>, then <code>_ANS.fullmatch</code> requires the entire string to follow the format. The association layer links the asset to <code>answer_id</code>, delivery, case or set and stops if several proofs remain possible. It does not open APK or network connection.</p><details class="script"><summary>Exact extract from PoC · codec and format guard</summary><pre class="language-python">elif codec == "reverse":
+    answer = payload[::-1]
+if not _ANS.fullmatch(answer):
+    raise ValueError("Code decode hors format ANS-[0-9A-F]{16}")</pre></details></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Time Trial: new delivery, same method</h3></div><div class="cp"><p class="regle">Resume the complete chain without mixing the cases</p><p><code>answer</code> · Case MOB-08-B1FC432AA1, package com.huntress.mobile.d08.vb1fc432aa10e: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Deadline provided by the contract: <code>2026-10-20T14:13:46.607Z</code>.</p><div class="sortie"><span class="t">SORTIE OBTENUE · JSON asset of the Time Trial:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "0DF5C2FD198A29C7-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the Time Trial:</span><pre class="language-output">codec = reverse
+entrée = 0DF5C2FD198A29C7-SNA
+ordre inverse : 0DF5C2FD198A29C7-SNA
+résultat : ANS-7C92A891DF2C5FD0</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-7C92A891DF2C5FD0</code></p><p>SHA-256: <code>3930552d5317102e898f82b84728b57ababee2e86ecb4d8e15c5adb7273056b9</code></p></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial trace:</span><pre class="language-output">[CLEARTEXT SESSION cleartext-session-day08-v2-json-only-20261020] Puzzle Day 08 : cleartext_session_time_trial.apk!assets/huntress_puzzle.json | codec=reverse | code valide
+[CLEARTEXT SESSION cleartext-session-day08-v2-json-only-20261020] time_trial | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)</pre></div><p>The Time Trial is documented separately: its delivery, its imprint and its value are not borrowed from the Single.</p></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Mastery: each set retains its origin</h3></div><div class="cp"><p class="regle">Treat each delivery with its own answer_id</p><p><code>set1.answer</code> · Case MOB-08-1630F3CCE0, package com.huntress.mobile.d08.v1630f3cce096: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p><code>set2.answer</code> · Case MOB-08-032634D412, package com.huntress.mobile.d08.v032634d4121e: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p><code>set3.answer</code> · Case MOB-08-7E479CA8C9, package com.huntress.mobile.d08.v7e479ca8c9dc: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p><code>set4.answer</code> · Case MOB-08-B3F61B4D8C, package com.huntress.mobile.d08.vb3f61b4d8cf3: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p><code>set5.answer</code> · Case MOB-08-473510F88C, package com.huntress.mobile.d08.v473510f88c67: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Deadline provided by the contract: <code>2026-10-20T14:16:18.129Z</code>.</p><p>Each set remains a small, self-contained story: question, delivery, transformation, answer_id and value are kept together.</p><article class="etape mastery-set"><div class="tt"><b>01.</b><h3>Single Solve</h3></div><div class="cp"><p>Question: Case MOB-08-1630F3CCE0, package com.huntress.mobile.d08.v1630f3cce096: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_01.apk</code> · SHA-256: <code>d3b8b510aa55a72f2947c2a3d58fd300ec65cf7ddd25f83975aae26a7bdc5b4a</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "D1247A1B54896C55-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = D1247A1B54896C55-SNA
+ordre inverse : D1247A1B54896C55-SNA
+résultat : ANS-55C69845B1A7421D</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-55C69845B1A7421D</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>02.</b><h3>Mastery</h3></div><div class="cp"><p>Question: Case MOB-08-032634D412, package com.huntress.mobile.d08.v032634d4121e: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_02.apk</code> · SHA-256: <code>80f706d9c84490dc66ba506f1703e9c90a1b75a731ea369d0755415aa47a5cb5</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "5233D1B5547C82E3-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = 5233D1B5547C82E3-SNA
+ordre inverse : 5233D1B5547C82E3-SNA
+résultat : ANS-3E28C7455B1D3325</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-3E28C7455B1D3325</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>03.</b><h3>Questions</h3></div><div class="cp"><p>Question: Case MOB-08-7E479CA8C9, package com.huntress.mobile.d08.v7e479ca8c9dc: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_03.apk</code> · SHA-256: <code>b2c5fac6bc58b555f97616913e6a3cd180501029d9c4927283438b237e1bead7</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "DA61C3157BB73FBB-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = DA61C3157BB73FBB-SNA
+ordre inverse : DA61C3157BB73FBB-SNA
+résultat : ANS-BBF37BB7513C16AD</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-BBF37BB7513C16AD</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>04.</b><h3>set4.answer</h3></div><div class="cp"><p>Question: Case MOB-08-B3F61B4D8C, package com.huntress.mobile.d08.vb3f61b4d8cf3: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_04.apk</code> · SHA-256: <code>7e6e87285a55ec23a220f6bafbddeafe49b8fd6cf348ffb8cae6eb1fe978ea94</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "CD1BD008449F7D6E-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = CD1BD008449F7D6E-SNA
+ordre inverse : CD1BD008449F7D6E-SNA
+résultat : ANS-E6D7F944800DB1DC</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-E6D7F944800DB1DC</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>05.</b><h3>set5.answer</h3></div><div class="cp"><p>Question: Case MOB-08-473510F88C, package com.huntress.mobile.d08.v473510f88c67: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_05.apk</code> · SHA-256: <code>701bd1ada0468fa74a01798956cca6a608c0e1db1b23a37bd924e1616a34ed31</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "171B9FD862508AA0-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = 171B9FD862508AA0-SNA
+ordre inverse : 171B9FD862508AA0-SNA
+résultat : ANS-0AA805268DF9B171</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-0AA805268DF9B171</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><div class="boite" data-annotation-kind="validation"><span class="t">Validation Mastery</span><p>The fields exposed in the validation log match for 5 set(s). The coverage is read set by set, without an overall picture.</p></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>I control the coverage</h3></div><div class="cp"><p class="regle">Check uniqueness, format, provenance and validations</p><div class="sortie"><span class="t">OUTPUT OBTAINED · calculated response of the Single:</span><pre class="language-output">answer = ANS-93ED6CB8E42D7666</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · calculated response from the Time Trial:</span><pre class="language-output">answer = ANS-7C92A891DF2C5FD0</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · timestamps of official validations:</span><pre class="language-output">SINGLE · validation officielle horodatée : 2026-10-20T14:12:29+00:00 · CORRECT
+TIME TRIAL · validation officielle horodatée : 2026-10-20T14:13:02+00:00 · CORRECT
+MASTERY · validation officielle horodatée : 2026-10-20T14:13:34+00:00 · CORRECT</pre></div><p>The Single has 1 controlled value(s), the Time Trial 1, and the Mastery 5 according to the available logs.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>The day is closed</h3></div><div class="cp"><p class="regle">Keep the result and the limit of proof</p><div class="boite" data-annotation-kind="validation"><span class="t">d03_analysis_format</span><p>Cleartext Session requires me to separate the policy that allows HTTP from the validation path and the data that produces the response. The demonstrated path is: contract → delivery → Android structure → consumed data → manual transformation → controlled automation → answer_id → validation.</p></div><p>The proof is static and limited to attributed artifacts. I don't infer runtime behavior that isn't in the bytes or traces kept.</p></div></article><p class="retenir"><strong>Personal reflex:</strong> I never close a field before I can show the entry, the exact operation, the clear value and where the delivery came from.</p></div></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Single Solve</h2><div class="expert-writeup"><p>DAY 08 · Cleartext Session. I parse the assigned commit as an Android archive and close the question with a complete proof chain: contract, bytes, consumed component or member, transformation, and answer_id.</p><article class="etape"><div class="tt"><b>01.</b><h3>Contract and scope</h3></div><div class="cp"><p class="regle">Fix the case before reading the APK</p><p><code>answer</code> · Case MOB-08-9DC6C997E6, package com.huntress.mobile.d08.v9dc6c997e65d: the contract requires to solve the Android Mobile mechanism of the day and produce the exact backend code in this field.</p><p>The technical point is to distinguish the clear traffic allowed, the session and the validation path. I don't infer the answer from the name of the challenge.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>Proof of delivery</h3></div><div class="cp"><p class="regle">Preserve the footprint and structure</p><pre class="language-bash">m@vi:$ sha256sum &lt;APK ou bundle attribué&gt;
+m@vi:$ unzip -l &lt;APK ou bundle attribué&gt;
+m@vi:$ aapt2 dump badging &lt;APK de lecture&gt;</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · Single · retained delivery:</span><pre class="language-output">SINGLE · 1 livraison(s)
+cleartext_session.apk · SHA-256 60fb542da7a218f5ea4ccd7a9c6015b6349753b46aae9093729ca8be0020bad8</pre></div><p>The container, manifest, DEX, assets and libraries remain distinguished before decoding.</p></div></article><article class="etape"><div class="tt"><b>03.</b><h3>Single · manual demonstration</h3></div><div class="cp"><p class="regle">Read the input then show the exact operation</p><pre class="language-bash">m@vi:$ unzip -p &lt;APK&gt; assets/huntress_puzzle.json | jq .
+m@vi:$ python3 decode_mobile_day.py --manual &lt;APK&gt;</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · asset of the Single:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "6667D24E8BC6DE39-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · manual operations:</span><pre class="language-output">codec = reverse
+entrée = 6667D24E8BC6DE39-SNA
+ordre inverse : 6667D24E8BC6DE39-SNA
+résultat : ANS-93ED6CB8E42D7666</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-93ED6CB8E42D7666</code></p></div></div></article><article class="etape"><div class="tt"><b>04.</b><h3>Static convergence</h3></div><div class="cp"><p class="regle">Attach the codec to the code or member actually consumed</p><div class="sortie"><span class="t">OUTPUT OBTAINED · correlated indices:</span><pre class="language-output">[CLEARTEXT SESSION cleartext-session-day08-v2-json-only-20261020] Puzzle Day 08 : cleartext_session.apk!assets/huntress_puzzle.json | codec=reverse | code valide
+[CLEARTEXT SESSION cleartext-session-day08-v2-json-only-20261020] single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)</pre></div><p>The value is only retained after this correlation; a channel with the right format but without a single consumer would be insufficient.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>Time Trial</h3></div><div class="cp"><p class="regle">Reproduce the method on its own delivery</p><p><code>answer</code> · Case MOB-08-B1FC432AA1, package com.huntress.mobile.d08.vb1fc432aa10e: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Deadline provided by the contract: <code>2026-10-20T14:13:46.607Z</code>.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial delivery and decoding:</span><pre class="language-output">TIME TRIAL · 1 livraison(s)
+cleartext_session_time_trial.apk · SHA-256 3930552d5317102e898f82b84728b57ababee2e86ecb4d8e15c5adb7273056b9
+
+codec = reverse
+entrée = 0DF5C2FD198A29C7-SNA
+ordre inverse : 0DF5C2FD198A29C7-SNA
+résultat : ANS-7C92A891DF2C5FD0</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-7C92A891DF2C5FD0</code></p></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial validation:</span><pre class="language-output">TIME TRIAL · validation officielle horodatée : 2026-10-20T14:13:02+00:00 · CORRECT</pre></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>Mastery set by set</h3></div><div class="cp"><p class="regle">Never mix deliveries or fields</p><p>Each set remains a small, self-contained story: question, delivery, transformation, answer_id and value are kept together.</p><article class="etape mastery-set"><div class="tt"><b>01.</b><h3>Single Solve</h3></div><div class="cp"><p>Question: Case MOB-08-1630F3CCE0, package com.huntress.mobile.d08.v1630f3cce096: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_01.apk</code> · SHA-256: <code>d3b8b510aa55a72f2947c2a3d58fd300ec65cf7ddd25f83975aae26a7bdc5b4a</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "D1247A1B54896C55-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = D1247A1B54896C55-SNA
+ordre inverse : D1247A1B54896C55-SNA
+résultat : ANS-55C69845B1A7421D</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-55C69845B1A7421D</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>02.</b><h3>Mastery</h3></div><div class="cp"><p>Question: Case MOB-08-032634D412, package com.huntress.mobile.d08.v032634d4121e: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_02.apk</code> · SHA-256: <code>80f706d9c84490dc66ba506f1703e9c90a1b75a731ea369d0755415aa47a5cb5</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "5233D1B5547C82E3-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = 5233D1B5547C82E3-SNA
+ordre inverse : 5233D1B5547C82E3-SNA
+résultat : ANS-3E28C7455B1D3325</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-3E28C7455B1D3325</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>03.</b><h3>Questions</h3></div><div class="cp"><p>Question: Case MOB-08-7E479CA8C9, package com.huntress.mobile.d08.v7e479ca8c9dc: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_03.apk</code> · SHA-256: <code>b2c5fac6bc58b555f97616913e6a3cd180501029d9c4927283438b237e1bead7</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "DA61C3157BB73FBB-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = DA61C3157BB73FBB-SNA
+ordre inverse : DA61C3157BB73FBB-SNA
+résultat : ANS-BBF37BB7513C16AD</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-BBF37BB7513C16AD</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>04.</b><h3>set4.answer</h3></div><div class="cp"><p>Question: Case MOB-08-B3F61B4D8C, package com.huntress.mobile.d08.vb3f61b4d8cf3: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_04.apk</code> · SHA-256: <code>7e6e87285a55ec23a220f6bafbddeafe49b8fd6cf348ffb8cae6eb1fe978ea94</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "CD1BD008449F7D6E-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = CD1BD008449F7D6E-SNA
+ordre inverse : CD1BD008449F7D6E-SNA
+résultat : ANS-E6D7F944800DB1DC</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-E6D7F944800DB1DC</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><article class="etape mastery-set"><div class="tt"><b>05.</b><h3>set5.answer</h3></div><div class="cp"><p>Question: Case MOB-08-473510F88C, package com.huntress.mobile.d08.v473510f88c67: The contract asks to resolve the Mobile Android mechanism of the day and produce the exact backend code in this field.</p><p>Delivery: <code>cleartext_session_mastery_05.apk</code> · SHA-256: <code>701bd1ada0468fa74a01798956cca6a608c0e1db1b23a37bd924e1616a34ed31</code></p><div class="sortie"><span class="t">OUTPUT OBTAINED · set asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 8,
+  "codec": "reverse",
+  "data": "171B9FD862508AA0-SNA"
+}</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · controlled decoding of the set:</span><pre class="language-output">codec = reverse
+entrée = 171B9FD862508AA0-SNA
+ordre inverse : 171B9FD862508AA0-SNA
+résultat : ANS-0AA805268DF9B171</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-0AA805268DF9B171</code></p><p>The value is attached to this delivery and this single field.</p></div></div></article><div class="boite" data-annotation-kind="validation"><span class="t">Validation Mastery</span><p>The fields exposed in the validation log match for 5 set(s). The coverage is read set by set, without an overall picture.</p></div></div></article><article class="etape"><div class="tt"><b>07.</b><h3>Verdict and limits</h3></div><div class="cp"><p class="regle">Close the three modes without exceeding the proof</p><div class="sortie"><span class="t">OUTPUT OBTAINED · time-stamped validations:</span><pre class="language-output">SINGLE · validation officielle horodatée : 2026-10-20T14:12:29+00:00 · CORRECT
+TIME TRIAL · validation officielle horodatée : 2026-10-20T14:13:02+00:00 · CORRECT
+MASTERY · validation officielle horodatée : 2026-10-20T14:13:34+00:00 · CORRECT</pre></div><p>Official validations close the values. The analysis remains static and does not attribute any runtime behavior that is not present in bytes or traces.</p></div></article></div><section class="day-addendum"><h3>DAY08 — transport/data separation</h3><div class="boite" data-annotation-kind="insight"><span class="t">Mechanism to remember</span><p><code>INTERNET</code> is a permission, <code>usesCleartextTraffic=true</code> a transport policy, and <code>WebView.loadUrl</code> a navigation call. None of these elements produce the answer. Asset announces <code>codec=reverse</code> : <code>data[::-1]</code> visit indices <code>n−1</code> à <code>0</code> and returns <code>ANS-93ED6CB8E42D7666</code>.</p></div><figure class="day08-flow" role="img" aria-labelledby="d08-flow-title d08-flow-desc"><svg viewBox="0 0 500 520" xmlns="http://www.w3.org/2000/svg"><title id="d08-flow-title">DAY08 : séparer la politique cleartext de la réponse du puzzle</title><desc id="d08-flow-desc">La permission INTERNET, usesCleartextTraffic et l’activité exportée définissent une surface Android. Les paramètres answer et case_id arrivent à ChallengeActivity puis WebView.loadUrl construit une URL HTTP locale. Cette navigation n’a pas été exécutée. Séparément, le JSON embarqué donne data et le codec reverse ; la tranche data à pas moins un inverse la chaîne et produit la réponse.</desc><defs><marker id="d08-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00d9a6"></path></marker></defs><rect width="500" height="520" rx="8" fill="#07120f"></rect><text x="20" y="28" fill="#00d9a6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="700">1 · SURFACE ANDROID — POLITIQUE, PAS TRAFIC PROUVÉ</text><g fill="#0c211b" stroke="#277564" stroke-width="1.5"><rect x="20" y="48" width="220" height="86" rx="6"></rect><rect x="260" y="48" width="220" height="86" rx="6"></rect><rect x="20" y="154" width="220" height="86" rx="6"></rect><rect x="260" y="154" width="220" height="86" rx="6"></rect></g><g fill="#e6fff6" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="700"><text x="34" y="74">INTERNET</text><text x="274" y="74">usesCleartext</text><text x="34" y="180">Activity exportée</text><text x="274" y="180">WebView.loadUrl</text></g><g fill="#b7d4ca" font-family="IBM Plex Mono,monospace" font-size="11"><text x="34" y="99">permission réseau</text><text x="34" y="119">pas un paquet observé</text><text x="274" y="99">Traffic=true</text><text x="274" y="119">autorise HTTP</text><text x="34" y="205">VIEW · BROWSABLE</text><text x="34" y="225">answer / case_id</text><text x="274" y="205">URL HTTP locale</text><text x="274" y="225">aucune requête lancée</text></g><g fill="none" stroke="#00d9a6" stroke-width="2" marker-end="url(#d08-arrow)"><path d="M240 91h14"></path><path d="M370 134v16"></path><path d="M260 197h-14"></path></g><text x="20" y="276" fill="#cbbaff" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="700">2 · VALEUR DU DÉFI — ASSET ET TRANSFORMATION</text><rect x="20" y="296" width="460" height="150" rx="6" fill="#111d13" stroke="#4e773b" stroke-width="1.5"></rect><g fill="#e5f4dd" font-family="IBM Plex Mono,monospace" font-size="12"><text x="36" y="324">huntress_puzzle.json</text><text x="36" y="350">codec = reverse</text><text x="36" y="376">réponse = data[::-1]</text><text x="36" y="402">pas de requête réseau ni de WebView</text><text x="36" y="428">ANS- + 16 caractères hexadécimaux majuscules</text></g><path d="M250 240v46" fill="none" stroke="#b99aff" stroke-width="2" stroke-dasharray="5 5" marker-end="url(#d08-arrow)"></path><rect x="20" y="462" width="460" height="40" rx="5" fill="#10251d" stroke="#277564"></rect><text x="36" y="487" fill="#a8f078" font-family="IBM Plex Mono,monospace" font-size="12">La politique explique le thème ; reverse(data) ferme answer.</text></svg><figcaption>I distinguish the network configuration from the calculation actually needed to respond.</figcaption></figure><details><summary>Mechanism control controls</summary><pre class="language-bash">m@vi:$ unzip -p &lt;APK&gt; assets/huntress_puzzle.json | jq .
+m@vi:$ python3 decode_mobile_day.py --manual &lt;APK&gt;
+m@vi:$ python3 poc.py --checked &lt;APK&gt;</pre><p>The first command reads the assembly without installing the APK, the second makes the calculation readable, the third checks the format and attaches the value to the contract. They do not replace the fingerprint or the archived validation.</p></details></section></section>
+<section class="writeup-generated-mode" data-mode="style"><h2>Method</h2>.day-addendum{margin-top:24px}.day-addendum figure{max-width:100%;overflow-x:auto}.day-addendum details{margin:18px 0}</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Personal notes</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">To remember</span><p>I keep the contract chain → APK/ZIP → component or data consumed → transformation → answer id. For day 08, I separate the cleartext policy, the exported road and the puzzle calculation. <code>usesCleartextTraffic=true</code> allows HTTP for application; This does not prove that a request has taken place. Here, the URL remains static and the answer comes from <code>data[::-1]</code> in the JSON.</p><p>The Single is explained manually before automated control. The Time Trial and each Mastery set remain separated by delivery, print and field.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre class="language-bash">m@vi:$ sha256sum cleartext_session.apk
+m@vi:$ unzip -t cleartext_session.apk
+m@vi:$ unzip -l cleartext_session.apk
+m@vi:$ aapt2 dump badging cleartext_session.apk
+m@vi:$ aapt2 dump xmltree cleartext_session.apk --file AndroidManifest.xml
+m@vi:$ jadx --output-dir dossier_jadx cleartext_session.apk
+m@vi:$ grep -nE 'getIntent|getQueryParameter|loadUrl|case_id|answer' dossier_jadx/sources/.../ChallengeActivity.java
+m@vi:$ unzip -p cleartext_session.apk assets/huntress_puzzle.json | jq .
+m@vi:$ python3 - &lt;&lt;'PY'
+data = "6667D24E8BC6DE39-SNA"
+print(data[::-1])
+PY
+m@vi:$ python3 poc.py --checked cleartext_session.apk
+# contrat → octets → reverse(data) → answer_id → CORRECT</pre><p><b>Why these commands:</b> <code>sha256sum</code> establishes the identity of bytes; <code>unzip -t</code> controls ZIP decompression, not signature; <code>unzip -l</code> inventory archive. <code>aapt2 dump badging</code> recover package and SDK. With <code>dump xmltree --file</code>, <code>aapt2</code> reads the compiled manifest; <code>jadx --output-dir</code> selects the decompilation folder. <code>grep -nE</code> displays line numbers and accepts an extended regular expression. <code>unzip -p</code> extract a member to stdout and <code>jq .</code> the parse. In Python, <code>data[::-1]</code> uses a −1 step and returns a new string.</p><p><b>Reusable safeguards:</b> poC accepts a file or bytes artifact in memory, checks its SHA-256 if the context provides it, limits size/depth/ZIP entries and refuses dangerous paths, duplicates, symbolic links and encrypted members. It requires the schema and on day 8, limits the codec to a known branch, imposes the complete format by <code>fullmatch</code> then associate each value to the case, delivery or set provided. Any ambiguity blocks the answer. <code>poc_mastery.py</code> reusing the shared parser of <code>poc.py</code> to prevent both modes from diverging.</p></div></div></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Return to the write-ups index</a><br><small>Editorial source: day 08/mobile android day 08 cleartext session/writeup mavi.html</small></footer>
+
+
+</body></html>

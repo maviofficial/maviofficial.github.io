@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="forensique des métadonnées · je compte les enregistrements PCAP préservés · write-up de Mavi pour Huntress CTF 2026">
+  <title>forensique des métadonnées · je compte les enregistrements PCAP préservés · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Langue · Language · Idioma"><span>Français</span><a href="index.html" aria-current="page">FR</a><a href="index.en.html">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot" aria-label="Journal de démarrage"><span class="ligne">[ 0.000000] vi-loader 2026.11 · DAY 27 · PACKET LOSS PREVENTION</span><span class="ligne">[ 0.004211] capture-001.pcap · PCAP 2.4 · 119 octets</span><span class="ligne">[ 0.009872] 3 enregistrements · dernier caplen/origlen = 10/64</span><span class="ligne">[ 0.010003] Single CORRECT · Time Trial CORRECT · Mastery CORRECT</span></pre><p class="sous">Huntress CTF 2026 · forensique des métadonnées · je compte les enregistrements PCAP préservés.</p><p class="signe">write-up par <b>mavi</b> · entêtes, longueurs capturées et compteurs</p></header>
+  <main>
+    <div class="writeup-generated-meta">Write-up complet · <code>day_27/metadata_forensics_day_27_packet_loss_prevention</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Mes notes</h2><section class="mavi-writeup"><header><p><strong>MES NOTES</strong> · je compte les records PCAP, pas les protocoles décodés.</p></header>
+<section><h2>Le contrat me donne déjà la bonne unité</h2><p>Le Single Solve demande <code>pcap.packet_count</code> pour <code>capture-001.pcap</code>. L'ID exact est <code>d27-pcap-001-pcap-packet-count</code>, et le format accepte un entier décimal seul. Je commence par la livraison attribuée : le log Single associe à son archive de 277 octets le SHA-256 <code>3aff14dbde990236abbb1cc9ffb5f71a96b910070e1854037854336fdddc5e32</code>.</p><pre class="language-bash">m@vi:$ sha256sum metadata-day-27-evidence.zip</pre><pre class="language-output">3aff14dbde990236abbb1cc9ffb5f71a96b910070e1854037854336fdddc5e32  metadata-day-27-evidence.zip</pre><pre class="language-bash">m@vi:$ unzip -l metadata-day-27-evidence.zip</pre><pre class="language-output">Archive:  metadata-day-27-evidence.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      119  2026-01-01 01:00   capture-001.pcap
+---------                     -------
+      119                     1 file</pre><pre class="language-bash">m@vi:$ sha256sum evidence/capture-001.pcap</pre><pre class="language-output">4dbeed35c4df0dcd0caee9b2ee0357d95520ed2432df260fef5d4be40f57853d  evidence/capture-001.pcap</pre><p><span class="mavi-highlight mavi-highlight--observation">Le membre unique fait 119 octets. L'identité de l'archive et celle du membre sont deux empreintes différentes : je garde le SHA-256 du PCAP pour les lectures qui suivent.</span></p><pre class="language-bash">m@vi:$ unzip -p metadata-day-27-evidence.zip capture-001.pcap | file -</pre><pre class="language-output">/dev/stdin: pcap capture file, microsecond ts (little-endian) - version 2.4 (Private use 0, capture length 65535)</pre></section>
+<section><h2>Le format donne les bornes avant le décompte</h2><p>Le PCAP classique commence par un en-tête global fixe de 24 octets. Le magic <code>d4 c3 b2 a1</code> signifie ici little-endian et horodatages à la microseconde. Le champ de version vaut <code>2.4</code>, <code>snaplen</code> vaut <code>65535</code>, et le champ linktype vaut <code>0x93 = 147</code> : <code>USER0</code>, un type privé que tcpdump ne sait pas décoder comme Ethernet, IPv4 ou TCP.</p><p><code>xxd -g 1</code> affiche un octet par groupe; <code>-l 24</code> borne la lecture à l'en-tête, donc je n'imprime pas les données des paquets.</p><pre class="language-bash">m@vi:$ xxd -g 1 -l 24 capture-001.pcap</pre><pre class="language-output">00000000: d4 c3 b2 a1 02 00 04 00 00 00 00 00 00 00 00 00  ................
+00000010: ff ff 00 00 93 00 00 00                          ........</pre></section>
+<section><h2>Chaque record a son propre en-tête de 16 octets</h2><p>Dans un PCAP 2.4, chaque record enchaîne quatre entiers non signés de 32 bits : secondes, fraction temporelle, longueur capturée (<code>caplen</code>) et longueur originale (<code>origlen</code>). L'endianess vient du magic. Le record suivant commence après <code>16 + caplen</code> octets; je n'utilise pas <code>origlen</code> pour avancer dans le fichier, car ces octets peuvent ne pas avoir été conservés.</p><div class="table-scroll"><table class="field-data-table"><thead><tr><th>Offset du record</th><th>Octets du header</th><th>caplen</th><th>origlen</th><th>Début suivant</th></tr></thead><tbody><tr><td><code>24 (0x18)</code></td><td><code>10 21 be 6a 40 e2 01 00 10 00 00 00 10 00 00 00</code></td><td>16</td><td>16</td><td><code>24 + 16 + 16 = 56</code></td></tr><tr><td><code>56 (0x38)</code></td><td><code>11 21 be 6a 47 94 03 00 15 00 00 00 15 00 00 00</code></td><td>21</td><td>21</td><td><code>56 + 16 + 21 = 93</code></td></tr><tr><td><code>93 (0x5d)</code></td><td><code>12 21 be 6a 4e 46 05 00 0a 00 00 00 40 00 00 00</code></td><td>10</td><td>64</td><td><code>93 + 16 + 10 = 119</code></td></tr></tbody></table></div><p>Je vérifie seulement les 16 octets d'en-tête de chaque record avec <code>-s</code> (offset décimal) et <code>-l 16</code> :</p><pre class="language-bash">m@vi:$ xxd -g 1 -s 24 -l 16 capture-001.pcap</pre><pre class="language-output">00000018: 10 21 be 6a 40 e2 01 00 10 00 00 00 10 00 00 00  .!.j@...........</pre><pre class="language-bash">m@vi:$ xxd -g 1 -s 56 -l 16 capture-001.pcap</pre><pre class="language-output">00000038: 11 21 be 6a 47 94 03 00 15 00 00 00 15 00 00 00  .!.jG...........</pre><pre class="language-bash">m@vi:$ xxd -g 1 -s 93 -l 16 capture-001.pcap</pre><pre class="language-output">0000005d: 12 21 be 6a 4e 46 05 00 0a 00 00 00 40 00 00 00  .!.jNF......@...</pre><p><span class="mavi-highlight mavi-highlight--insight">Le dernier record est complet dans le fichier : 16 octets d'en-tête + 10 octets capturés terminent exactement à l'offset 119. <code>origlen = 64</code> décrit le paquet sur le réseau; <code>caplen = 10</code> décrit les octets préservés. Un paquet capturé en partie reste un record comptable.</span></p><figure class="mavi-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" role="img" aria-labelledby="d27-pcap-title d27-pcap-desc"><title id="d27-pcap-title">Disposition réelle des 119 octets du PCAP Single</title><desc id="d27-pcap-desc">L'en-tête global occupe les octets 0 à 23. Le premier record occupe 24 à 55 avec 16 octets capturés sur 16 originaux. Le deuxième record occupe 56 à 92 avec 21 sur 21. Le troisième record occupe 93 à 118 avec 10 octets capturés sur 64 originaux. Le fichier contient trois records complets.</desc><text x="24" y="25" fill="#b8cdbf" font-family="monospace" font-size="13">119 octets · blocs proportionnels aux octets (séparations visuelles)</text><g font-family="monospace" text-anchor="middle"><rect x="24" y="48" width="144" height="104" rx="5" fill="#7dd3fc" fill-opacity=".14" stroke="#7dd3fc"></rect><text x="96" y="76" fill="#7dd3fc" font-size="13">0–23 · 24 o</text><text x="96" y="103" fill="#e6eee8" font-size="13">global header</text><text x="96" y="128" fill="#b8cdbf" font-size="11">PCAP 2.4 · LE</text><rect x="178" y="48" width="192" height="104" rx="5" fill="#4ade80" fill-opacity=".1" stroke="#4ade80"></rect><rect x="178" y="48" width="96" height="104" rx="5" fill="#7dd3fc" fill-opacity=".14"></rect><text x="226" y="76" fill="#7dd3fc" font-size="12">24–39</text><text x="226" y="99" fill="#e6eee8" font-size="11">record hdr</text><text x="322" y="76" fill="#4ade80" font-size="12">40–55</text><text x="322" y="99" fill="#e6eee8" font-size="11">payload 16</text><text x="274" y="133" fill="#b8cdbf" font-size="11">caplen/orig = 16/16</text><rect x="380" y="48" width="222" height="104" rx="5" fill="#4ade80" fill-opacity=".1" stroke="#4ade80"></rect><rect x="380" y="48" width="96" height="104" rx="5" fill="#7dd3fc" fill-opacity=".14"></rect><text x="428" y="76" fill="#7dd3fc" font-size="12">56–71</text><text x="428" y="99" fill="#e6eee8" font-size="11">record hdr</text><text x="539" y="76" fill="#4ade80" font-size="12">72–92</text><text x="539" y="99" fill="#e6eee8" font-size="11">payload 21</text><text x="491" y="133" fill="#b8cdbf" font-size="11">caplen/orig = 21/21</text><rect x="612" y="48" width="156" height="104" rx="5" fill="#fbbf24" fill-opacity=".12" stroke="#fbbf24" stroke-width="2"></rect><rect x="612" y="48" width="96" height="104" rx="5" fill="#7dd3fc" fill-opacity=".14"></rect><text x="660" y="76" fill="#7dd3fc" font-size="12">93–108</text><text x="660" y="99" fill="#e6eee8" font-size="11">record hdr</text><text x="738" y="76" fill="#fbbf24" font-size="11">109–118</text><text x="738" y="99" fill="#e6eee8" font-size="10">payload 10</text><text x="690" y="133" fill="#fbbf24" font-size="11">caplen/orig = 10/64</text></g><path d="M24 176H768" stroke="#46594d" stroke-width="1"></path><g fill="#b8cdbf" font-family="monospace" font-size="11"><text x="24" y="198">0</text><text x="159" y="198">24</text><text x="360" y="198">56</text><text x="592" y="198">93</text><text x="739" y="198">119</text><text x="24" y="231" fill="#7dd3fc">bleu = en-tête</text><text x="210" y="231" fill="#4ade80">vert = données capturées</text><text x="493" y="231" fill="#fbbf24">ambre = record tronqué dans la capture</text></g></svg><figcaption>Chaque record compte dès que son en-tête de 16 octets et ses <code>caplen</code> octets sont présents. Le troisième paquet réseau est tronqué dans la capture, mais son record PCAP reste complet.</figcaption></figure><p>Le calcul ferme le fichier sans octets résiduels : <code>24 + (16 + 16) + (16 + 21) + (16 + 10) = 119</code>. Les débuts <code>24 → 56 → 93</code> concordent avec les offsets observés. Il y a donc trois records, quelle que soit l'impossibilité de décoder leur contenu réseau.</p></section>
+<section><h2><code>tcpdump</code> confirme trois records sans décodeur de couche 2</h2><p>Je lui passe directement le membre ZIP avec <code>unzip -p</code>. <code>-r -</code> lit le flux standard; <code>-nn</code> évite la résolution de noms; <code>-tt</code> garde un horodatage compact. Pour ce fichier <code>USER0</code>, chaque ligne de record porte <code>UNSUPPORTED</code>; le filtre compte uniquement ces marqueurs et n'affiche aucun payload.</p><pre class="language-bash">m@vi:$ unzip -p metadata-day-27-evidence.zip capture-001.pcap | tcpdump -nn -tt -r - 2&gt;/dev/null | grep -c UNSUPPORTED</pre><pre class="language-output">3</pre><p>Le total natif concorde avec le parcours des bornes. <code>tcpdump</code> n'interprète pas les bytes en Ethernet : il lit tout de même les en-têtes PCAP et présente trois records. Le décodeur de protocole et le compteur de records répondent à deux questions différentes.</p></section>
+<section><h2>Je reproduis le parcours avec un parseur borné</h2><p>Mon script Python lit la signature, déballe les champs avec <code>struct.unpack_from</code> et avance avec <code>16 + caplen</code>. Le format <code>&lt;HHiiII</code> fixe le little-endian observé; les quatre variantes de magic couvrent PCAP microseconde/nanoseconde et little/big-endian. Les gardes rejettent un header incomplet, une version inattendue, un caplen plus grand que <code>snaplen</code> ou <code>origlen</code>, un record tronqué dans le fichier, une fraction de temps hors plage et des octets résiduels.</p><pre class="language-bash">m@vi:$ python3 count_pcap.py evidence/capture-001.pcap</pre><pre class="language-output">global_header=24 bytes version=2.4 endian=little
+timestamp_precision=microsecond snaplen=65535 linktype=147
+record[0] header_offset=24 data_offset=40 captured=16 original=16
+record[1] header_offset=56 data_offset=72 captured=21 original=21
+record[2] header_offset=93 data_offset=109 captured=10 original=64
+pcap.packet_count=3</pre><details class="script"><summary>Code complet du parseur pédagogique</summary><p>Il compte les records PCAP classiques. Il n'extrait aucun paquet, n'interprète aucun protocole réseau et refuse les autres signatures au lieu de leur appliquer une structure supposée.</p><pre class="language-python">#!/usr/bin/env python3
+"""Count complete classic-PCAP packet records without decoding packet payloads."""
+from pathlib import Path
+import struct
+import sys
+
+MAGICS = {
+    bytes.fromhex("d4c3b2a1"): ("&lt;", 1_000_000, "little", "microsecond"),
+    bytes.fromhex("a1b2c3d4"): ("&gt;", 1_000_000, "big", "microsecond"),
+    bytes.fromhex("4d3cb2a1"): ("&lt;", 1_000_000_000, "little", "nanosecond"),
+    bytes.fromhex("a1b23c4d"): ("&gt;", 1_000_000_000, "big", "nanosecond"),
+}
+
+def count_records(path: Path) -&gt; int:
+    raw = path.read_bytes()
+    if len(raw) &lt; 24:
+        raise ValueError("global header shorter than 24 bytes")
+    magic = raw[:4]
+    if magic not in MAGICS:
+        raise ValueError("unrecognized classic-PCAP magic")
+    endian, ticks, byte_order, precision = MAGICS[magic]
+    major, minor, zone, sigfigs, snaplen, network = struct.unpack_from(endian + "HHiIII", raw, 4)
+    if (major, minor) != (2, 4):
+        raise ValueError(f"unsupported PCAP version {major}.{minor}")
+    if not 0 &lt; snaplen &lt;= 0x7fffffff:
+        raise ValueError("invalid snapshot length")
+
+    print(f"global_header=24 bytes version={major}.{minor} endian={byte_order}")
+    print(f"timestamp_precision={precision} snaplen={snaplen} linktype={network &amp; 0xffff}")
+    pos = 24
+    count = 0
+    while pos &lt; len(raw):
+        record_start = pos
+        if len(raw) - pos &lt; 16:
+            raise ValueError(f"truncated packet header at offset {pos}")
+        sec, fraction, captured, original = struct.unpack_from(endian + "IIII", raw, pos)
+        pos += 16
+        if fraction &gt;= ticks:
+            raise ValueError(f"timestamp fraction out of range at offset {record_start}")
+        if captured &gt; snaplen or captured &gt; original:
+            raise ValueError(f"invalid packet lengths at offset {record_start}")
+        if captured &gt; len(raw) - pos:
+            raise ValueError(f"truncated packet data at offset {pos}")
+        print(f"record[{count}] header_offset={record_start} data_offset={pos} captured={captured} original={original}")
+        pos += captured
+        count += 1
+    if pos != len(raw):
+        raise ValueError(f"unparsed trailing bytes at offset {pos}")
+    print(f"pcap.packet_count={count}")
+    return count
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: count_pcap.py FILE.pcap")
+    count_records(Path(sys.argv[1]))
+
+</pre></details><p>Je compare ensuite cette lecture indépendante à la fonction de champ du PoC existant, chargée localement sans solveur Game Master. Dans le code réel, <code>_d27_pcap</code> vérifie et construit <code>rows</code>; <code>_d27_capture_value</code> associe <code>packet_count</code> à <code>len(rows)</code>; enfin <code>_d27_solve</code> sélectionne le membre à partir du contrat et s'arrête si le champ, la source ou le set ne sont pas univoques.</p><details class="script"><summary>Extrait décisif du PoC réel</summary><pre class="language-python">def _d27_pcap(raw):
+    require(len(raw) &gt;= 24, 'PCAP: global header incomplet')
+    endian, ticks = _D27_PCAP_MAGICS[raw[:4]]
+    major, minor, zone, sigfigs, snaplen, network = struct.unpack_from(endian+'HHiiII', raw, 4)
+    require((major, minor) == (2, 4), ...)
+    pos = 24
+    rows = []
+    while pos &lt; len(raw):
+        require(len(raw)-pos &gt;= 16, ...)
+        sec, frac, captured, original = struct.unpack_from(endian+'IIII', raw, pos)
+        pos += 16
+        require(captured &lt;= snaplen and captured &lt;= original, ...)
+        require(captured &lt;= len(raw)-pos, ...)
+        frame = raw[pos:pos+captured]
+        rows.append(...)
+        pos += captured
+    require(pos == len(raw), 'PCAP: octets residuels')
+    return {'format':'pcap','rows':rows,...}
+
+# _d27_capture_value, champ packet_count :
+cap = _d27_read_capture(raw)
+rows = cap['rows']
+return str(len(rows))</pre><p>Le vrai PoC ajoute le parseur PCAPNG et les garde-fous de routage par <code>answer_id</code>. L'extrait est celui de la source Day 27; les ellipses marquent uniquement les expressions non pertinentes à ce champ.</p></details><p>La vérification locale donne <code>PoC = parseur indépendant</code> pour Single (<code>3</code>), Time Trial (<code>37</code>) et les 11 captures Mastery. La table complète et ses hash sont repliés pour conserver la démonstration visible sans répéter 11 résolutions dans le récit.</p><details class="script answer-list"><summary>Associations PCAP complètes · 11 sets Mastery</summary><p>Chaque archive nommée <code>evidence-NN.zip</code> est reliée au champ <code>setN.d27-pcap-001-pcap-packet-count</code> par l'ordre officiel du bundle. Les hash identifient chaque capture extraite en mémoire. Le log Mastery conserve dix verdicts <code>ACCEPTED</code> de 32 réponses, puis <code>CORRECT</code> au 11e envoi; le log expose explicitement le résultat PCAP du premier set, et l'exécution locale du vrai parseur confirme les onze valeurs ci-dessous.</p><div class="table-scroll"><table class="field-data-table"><thead><tr><th>Set</th><th>answer_id</th><th>Packets</th><th>Octets</th><th>SHA-256 de capture-001.pcap</th><th>Comparaison locale</th></tr></thead><tbody><tr><td>01</td><td><code>set1.d27-pcap-001-pcap-packet-count</code></td><td><code>4</code></td><td><code>439</code></td><td><code>387ee0d4990e9687d52cfc3e144602dcaad0e6a07ecdaeaf6d4a2a18dad03d21</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>02</td><td><code>set2.d27-pcap-001-pcap-packet-count</code></td><td><code>29</code></td><td><code>3409</code></td><td><code>11df1f803efd0c32d4a4502839e74637a17469097d2089d08ecfc1097ae0aab3</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>03</td><td><code>set3.d27-pcap-001-pcap-packet-count</code></td><td><code>7</code></td><td><code>913</code></td><td><code>b5df6524b8c5e447614470b5797ec1a99f3962de93d7ac63292ca072aba088e5</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>04</td><td><code>set4.d27-pcap-001-pcap-packet-count</code></td><td><code>13</code></td><td><code>1855</code></td><td><code>01cd403d662762accc4801b5a20c08f0af8ff99abed4170e081580a499d2baa3</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>05</td><td><code>set5.d27-pcap-001-pcap-packet-count</code></td><td><code>21</code></td><td><code>3267</code></td><td><code>6106db356ddc091820a6de20d8e1ac9f536ef548852f5a0cd38234197bc71f37</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>06</td><td><code>set6.d27-pcap-001-pcap-packet-count</code></td><td><code>18</code></td><td><code>2474</code></td><td><code>442425fe9d4098f9a05ef5298646240d4d416b6362ce250e325c081513e2e4b3</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>07</td><td><code>set7.d27-pcap-001-pcap-packet-count</code></td><td><code>15</code></td><td><code>2067</code></td><td><code>1f2125f0eaf597f904c99e2875b848b76be10639381dca380328475fb6ad8764</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>08</td><td><code>set8.d27-pcap-001-pcap-packet-count</code></td><td><code>26</code></td><td><code>3736</code></td><td><code>b6edd12168fc9ac09fd7395ce2f68e863f4bf5c57076d95705a293ee23d94100</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>09</td><td><code>set9.d27-pcap-001-pcap-packet-count</code></td><td><code>23</code></td><td><code>2991</code></td><td><code>c1841bda47c71fd1025a1715739254ca9c7d47e4cbf4fa9c961ac37ef4beaeae</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>10</td><td><code>set10.d27-pcap-001-pcap-packet-count</code></td><td><code>6</code></td><td><code>868</code></td><td><code>7a213046406d26f7277cb51236b1c8b5c1467750ef938fdc314837accf3c5d71</code></td><td><code>PoC = parseur</code></td></tr>
+<tr><td>11</td><td><code>set11.d27-pcap-001-pcap-packet-count</code></td><td><code>18</code></td><td><code>1959</code></td><td><code>ad34b91dc8c87fd16b0fd66f4191ceab1dae1f8c783296b19e0b602ab487e1c9</code></td><td><code>PoC = parseur</code></td></tr></tbody></table></div></details><div class="table-scroll"><table class="field-data-table"><thead><tr><th>Mode</th><th>Contrat</th><th>Trace archivée</th><th>Champ PCAP vérifié</th></tr></thead><tbody><tr><td>Single Solve</td><td>1 réponse · entier décimal seul</td><td><code>CORRECT</code> · Game Master</td><td><code>3</code></td></tr><tr><td>Time Trial</td><td>32 réponses</td><td><code>CORRECT</code> après <code>RETRY</code></td><td><code>37</code> · archive gagnante liée par hash</td></tr><tr><td>Mastery</td><td>11 × 32 = 352 réponses</td><td>10 × <code>ACCEPTED</code>, puis <code>CORRECT</code></td><td>11 associations détaillées ci-dessus</td></tr></tbody></table></div><p><span class="mavi-highlight mavi-highlight--validation">Pour le Single, mon log relie explicitement <code>capture-001.pcap</code>, le champ <code>pcap.packet_count</code>, la valeur <code>3</code> et l'ID exact. Les autres verdicts restent propres à leurs modes; la valeur de Time Trial et les ensembles Mastery ne se déduisent pas du PCAP Single.</span></p></section></section></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Expert</h2><section class="mavi-writeup"><header><p><strong>EXPERT</strong> · compter les records préservés, pas la longueur originale annoncée par chaque paquet.</p></header><section><h2>Le format classique PCAP</h2><p>Un fichier classique commence par 24 octets de métadonnées globales. Son magic encode l'ordre des octets et la précision d'horodatage. L'en-tête contient ensuite la version, le fuseau, les chiffres significatifs, la taille maximale capturée (<code>snaplen</code>) et le type de liaison (<code>network</code>/<code>linktype</code>). Chaque paquet enregistré est préfixé par 16 octets : seconde, fraction, nombre d'octets préservés et longueur originale. Tous les entiers PCAP héritent de l'endianess annoncée par le magic.</p><p>Un fichier PCAP compte ses enregistrements à partir de la chaîne d'en-têtes et de données capturées. Pour le record courant à l'offset <code>p</code>, le prochain en-tête est à <code>p + 16 + caplen</code>. <code>origlen</code> est descriptif : le captureur peut n'avoir conservé qu'un préfixe du paquet. Exiger <code>caplen = origlen</code> ferait donc rejeter une capture tronquée mais structurellement valide.</p></section><section><h2>Ce que les limites prouvent</h2><p>Le validateur vérifie que le record header tient dans le fichier, que la fraction de timestamp est valide pour la précision déclarée, que <code>caplen ≤ snaplen</code> et <code>caplen ≤ origlen</code>, et que les <code>caplen</code> octets suivent réellement le header. Il refuse aussi les résidus après le dernier paquet. Ces tests garantissent un parcours non ambigu de l'image; ils ne garantissent pas qu'un payload soit complet, qu'il soit Ethernet, ou que son contenu soit sûr.</p><p>Le linktype <code>147</code> correspond à <code>DLT_USER0</code>, réservé à un usage privé. <code>tcpdump</code> signale les records comme <code>UNSUPPORTED</code>, mais les en-têtes PCAP restent lisibles. Un outil qui ne décode pas les couches internes peut quand même confirmer le nombre de records du conteneur.</p></section><section><h2>Champ demandé, valeur sérialisée</h2><p>La question du Single demande un compte, pas une liste de flux, de protocoles ou de paquets originaux sur le fil. Le PoC sélectionne le parseur selon la signature réelle, résout le champ à partir de l'ID et du texte officiel, retourne <code>len(rows)</code>, puis applique le format décimal demandé. Si l'archive, le membre ou le champ ne peut pas être choisi sans ambiguïté, le garde-fou lève une erreur au lieu de fabriquer une valeur.</p></section></section></section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notes personnelles</h2><section class="mavi-writeup"><header><p><strong>NOTES PERSONNELLES</strong> · offsets, lengths et choix de parseur.</p></header><section><h2>Les repères qui m'ont servi</h2><ul><li>Les 24 premiers octets sont l'en-tête global; je confirme le magic avant d'appliquer la structure classique.</li><li>Un record a 16 octets d'en-tête. Le curseur avance de <code>16 + caplen</code>, jamais de <code>16 + origlen</code>.</li><li><code>caplen &lt; origlen</code> signale un payload capturé en partie. Il n'enlève pas le record du compte.</li><li><code>linktype 147 / USER0</code> explique le message <code>UNSUPPORTED</code> de tcpdump; cela ne rend pas les records invisibles.</li><li>Le compte de PCAP et le nombre de paquets originaux sur le réseau sont deux notions différentes quand la capture est tronquée.</li><li>Je garde trois preuves séparées : hash d'archive, hash du PCAP membre et verdict du mode.</li></ul></section><section><h2>CHEATSHEET · inspecter un PCAP sans afficher les payloads</h2><div class="table-scroll"><table class="field-data-table"><thead><tr><th>Besoin</th><th>Commande</th><th>Interprétation / piège</th></tr></thead><tbody><tr><td>Identifier la livraison</td><td><code>sha256sum evidence.zip</code></td><td>hash du conteneur, pas du membre</td></tr><tr><td>Confirmer le membre</td><td><code>unzip -l evidence.zip</code></td><td>chemin, taille, cardinalité</td></tr><tr><td>Reconnaître le capture</td><td><code>unzip -p evidence.zip capture.pcap | file -</code></td><td>signature réelle sans extraction</td></tr><tr><td>Lire l'en-tête</td><td><code>xxd -g 1 -l 24 capture.pcap</code></td><td>magic, version, snaplen, linktype; pas le payload</td></tr><tr><td>Compter les records</td><td><code>tcpdump -nn -tt -r capture.pcap</code></td><td>le décodeur de linktype peut afficher UNSUPPORTED</td></tr><tr><td>Vérifier les bornes</td><td><code>next = offset + 16 + caplen</code></td><td>origlen n'est pas la quantité d'octets présente</td></tr><tr><td>Automatiser avec garde-fous</td><td><code>struct.unpack_from('&lt;IIII', raw, offset)</code></td><td>le format endian doit venir du magic, pas d'une supposition</td></tr></tbody></table></div></section></section><section class="mavi-reuse-card"><div class="public"><b>MÉMO RÉUTILISABLE V8</b> · DAY 27 · compte de paquets PCAP</div><h2>Ce que je réutilise pour compte de paquets PCAP</h2><p>Je garde cette chaîne : <code>global header → record header → caplen</code>. Elle me dit où lire, quelle représentation transformer et quel contrôle doit fermer l’incertitude avant de relier la valeur à l’<code>answer_id</code>.</p><p>Les commandes exécutées et leurs sorties réelles restent dans Mes notes ; cette carte sert de rappel rapide quand je réutilise la méthode.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Commande / recette</th><th>Arguments et rôle</th><th>Contrôle ou limite</th></tr></thead><tbody><tr><td><code>file capture.pcap</code></td><td>distinguer PCAP/PCAPNG</td><td>le magic choisit le parseur</td></tr><tr><td><code>tcpdump -nn -r capture.pcap</code></td><td>contrôle de lecture</td><td>USER0 peut afficher unsupported sans supprimer les records</td></tr><tr><td><code>python3 pcap_count.py capture.pcap</code></td><td>avancer de 16+caplen</td><td>ne jamais utiliser origlen pour avancer</td></tr></tbody></table></div><p><strong>PoC à retrouver :</strong> <code>_d27_signature / _d27_frame / _d27_pcap / _d27_pcapng</code>. Je relis d’abord cette fonction pour comprendre son entrée, sa transformation et ses garde-fous ; je ne remplace pas sa sortie par une supposition.</p><div class="mavi-highlight mavi-highlight--decision"><b>Pièges à garder :</b> caplen peut être inférieur à origlen : le paquet reste compté, son payload est tronqué.</div></section></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Retour à l’index des write-ups</a><br><small>Source éditoriale : metadata_forensics_day_27_packet_loss_prevention/writeup_mavi.html</small></footer>
+
+
+</body></html>

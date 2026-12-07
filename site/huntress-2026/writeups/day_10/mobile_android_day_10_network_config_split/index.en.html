@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="mobile android · reverse Linux and network path proof · Mavi write-up for Huntress CTF 2026">
+  <title>, which is the most stable proof. A fallback by panic messages covers a binary stripped of the banner.</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot"><span class="ligne">EXTRACT · poc.py, lines 763 to 774:</span><span class="ligne">iterates through section names, not their bytes. The ELF version reads the ELF section table; the PE version reads the PE section table. Both apply the same rule, written once.</span><span class="ligne">A submission of 100 responses, verdict</span><span class="ligne">11 · Time Trial: an ELF, a PE, exactly the statement</span></pre><pre class="banniere ascii-compact">DAY 10 // NETWORK CONFIG SPLIT</pre><p class="sous">Attempt 1 receives an ELF Zig, attempt 2 receives the PE. This is exactly the comparison announced in the statement: two descriptors, the same source code.<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up by <b>mavi</b> · method explained · separate proofs</p></header>
+  <main>
+    <div class="writeup-generated-meta">Complete write-up · <code>day_10/mobile_android_day_10_network_config_split</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>My notes</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] MY NOTES</b> On the ELF:</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">, campaign BR10-007. On the EP:</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>network_config_split.apk</code> : <code>12845</code> 12 · Mastery: three deliveries, 300 responses <code>c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>A submission of 300 responses, verdict</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf /tmp/mobile-day-10-decoded; apktool d -f 'network_config_split.apk' -o /tmp/mobile-day-10-decoded; sed -n '1,120p' /tmp/mobile-day-10-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-10-decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on network_config_split.apk
+I: Loading resource table...
+I: Decoding AndroidManifest.xml with resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Regular manifest package...
+I: Decoding file-resources...
+I: Decoding values */* XMLs...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8" standalone="no"?&gt;&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.huntress.mobile.d10.va4b83c45132b" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET"/&gt;
+    &lt;application android:allowBackup="false" android:debuggable="false" android:label="Day 10 — Network Config Split" android:theme="@android:style/Theme.Material.Light" android:usesCleartextTraffic="true"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="10"/&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="Network Security Config exception"/&gt;
+        &lt;activity android:exported="true" android:name=".MainActivity"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN"/&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER"/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:exported="true" android:name=".ChallengeActivity"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW"/&gt;
+                &lt;category android:name="android.intent.category.DEFAULT"/&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE"/&gt;
+                &lt;data android:host="network-config-split" android:pathPrefix="/unlock" android:scheme="huntress10"/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>14 · Do everything yourself</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-49D895356C4B5B0D
+Time Trial · ANS-67B16EA61D3B7431 · Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:46:09+00:00
+Mastery · 3 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:47:15+00:00</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>and by the section</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract sets out the exemption</h3></div><div class="cp"><p class="regle">Starting from the case, the package and the field before looking for a secret</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-10-A4B83C4513 · package com.huntress.mobile.d10.va4b83c45132b · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>network_config_split.apk</code> · normalization: <code>exact</code>.</p></div><p>The title Network Config Split doesn't give the answer. It only tells me that I have to compare the network surface of the APK and the data that the challenge asks to submit.</p><p>The requested field is <code>answer</code>. I keep the artifact <code>network_config_split.apk</code> and the case <code>MOB-10-A4B83C4513</code> attached throughout the analysis.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the five deliveries</h3></div><div class="cp"><p class="regle">Authenticate bytes before interpretation</p><p>The Single measures 12845 bytes and carries <code>c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59</code>. The Time Trial and the three Mastery APKs are other deliveries; their hashes must not be replaced by that of the Single.</p><pre class="language-bash">sha256sum network_config_split.apk network_config_split_time_trial.apk network_config_split_mastery_01.apk network_config_split_mastery_02.apk network_config_split_mastery_03.apk
+unzip -t network_config_split.apk</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · fingerprints and archive:</span><pre class="language-output">network_config_split.apk  c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59
+01_network_config_split_time_trial.apk  a5e4b45dfdfd8e1a5d2f1248a98a48de34f545cca1783b2e6fa0466f0d61a00b
+01_network_config_split_mastery_01.apk  b7d3c21d3a2b5c53359d1d36052d6b7381115966482ebb2cb6aa7da9f7e320e0
+02_network_config_split_mastery_02.apk  741d9206e7406f293ecd32e2ab995cb90a9c1a50bb5b3313ae74605ba896f97c
+03_network_config_split_mastery_03.apk  6075cdef42a9fba29d0184602d7435443aecc35384b99c6219c70bb227877f8b
+
+[sha256sum]
+c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59  &lt;artifact&gt;
+
+[archive-check]
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: res/xml/network_security_config.xml   OK
+    testing: resources.arsc           OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+[archive-list]
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3520  1980-01-01 00:00   AndroidManifest.xml
+      128  1980-01-01 00:00   assets/huntress_puzzle.json
+      432  1980-01-01 00:00   res/xml/network_security_config.xml
+      624  1980-01-01 00:00   resources.arsc
+     2604  1980-01-01 00:00   classes.dex
+      615  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      491  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     9781                     8 files</pre></div><p>This separation is important: an identical configuration does not make fragments or answer_ids interchangeable.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap is not yet JSON</h3></div><div class="cp"><p class="regle">Formulate the hypothesis based on the observed Android mechanism</p><p>The first lead is a transport exception: the application exposes an exported activity, accepts a deep link and seems to be able to reach a local service via HTTP. I am not turning this observation into a response; I'm looking for the complete path that connects the input to the proof.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>I check two indices separately: the Single manifest announces usesCleartextTraffic=true and the DEX shows an HTTP loopback URL consumed by WebView. Packaged XML only becomes an active policy if the manifest references it; I am not confusing the two deliveries nor the two proofs.</p></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>The manifesto opens the surface</h3></div><div class="cp"><p class="regle">Read components and deep link before tracking bytes</p><p>I decompile the APK with apktool to see the decoded manifest, not just the DEX strings. The point to check is the exported activity and the huntress10://network-config-split/unlock schema.</p><pre class="language-bash">apktool d -f network_config_split.apk -o day10_decoded
+grep -nE 'usesCleartextTraffic|uses-permission|meta-data|exported|scheme|host|pathPrefix' day10_decoded/AndroidManifest.xml</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decoded manifest:</span><pre class="language-output">MANIFEST=AndroidManifest.xml
+package=com.huntress.mobile.d10.va4b83c45132b
+android:usesCleartextTraffic="true"
+meta-data huntress.day=10
+meta-data huntress.mechanic=Network Security Config exception
+activity .MainActivity exported=true
+activity .ChallengeActivity exported=true
+data scheme=huntress10 host=network-config-split pathPrefix=/unlock
+
+NETWORK_SECURITY_CONFIG=res/xml/network_security_config.xml
+&lt;network-security-config&gt;
+    &lt;domain-config cleartextTrafficPermitted="true"&gt;
+        &lt;domain includeSubdomains="true"&gt;127.0.0.1&lt;/domain&gt;
+    &lt;/domain-config&gt;
+&lt;/network-security-config&gt;</pre></div><p>The manifest shows two exported activities and usesCleartextTraffic=true. It provides the entry surface; it still does not give the ANS- value.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>I separate the active policy from the present XML</h3></div><div class="cp"><p class="regle">A packaged resource does not prove that Android enforces it</p><p>The Single manifest explicitly sets the cleartext policy to true. The package also contains the XML resource, but first I look to see if the manifest references it. I look for the link in the manifest before assigning the XML.</p><pre class="language-bash">m@vi:$ apktool d -f network_config_split.apk -o day10_single
+m@vi:$ grep -nE 'usesCleartextTraffic|networkSecurityConfig|uses-permission|exported|scheme|host|pathPrefix' day10_single/AndroidManifest.xml</pre><div class="sortie"><span class="t">EXTRACT OF OBTAINED OUTPUT · manifest Single:</span><pre class="language-output">uses-permission android.permission.INTERNET
+application android:usesCleartextTraffic="true"
+MainActivity exported=true · MAIN · LAUNCHER
+ChallengeActivity exported=true · VIEW · DEFAULT · BROWSABLE
+data scheme=huntress10 · host=network-config-split · pathPrefix=/unlock
+Aucune référence android:networkSecurityConfig dans le manifest décodé.</pre></div><p>The XML resource present does not prove that Android enforces it. An APK Mastery is another delivery. I keep it as a comparison and check the contents of the same XML member separately:</p><pre class="language-bash">m@vi:$ apktool d -f 01_network_config_split_mastery_01.apk -o day10_mastery_01
+m@vi:$ sed -n '1,120p' day10_mastery_01/res/xml/network_security_config.xml</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery set 1 resource:</span><pre class="language-output">&lt;network-security-config&gt;
+    &lt;domain-config cleartextTrafficPermitted="true"&gt;
+        &lt;domain includeSubdomains="true"&gt;127.0.0.1&lt;/domain&gt;
+    &lt;/domain-config&gt;
+&lt;/network-security-config&gt;</pre></div><p>This variant's XML rule targets loopback, but its manifest doesn't reference it either. For Single, the active fact I can assign is the explicit flag <code>usesCleartextTraffic=true</code>; I'm not presenting the XML as the cause of the route.</p><figure class="d10-transport"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 440" role="img" aria-labelledby="d10-transport-title d10-transport-desc"><title id="d10-transport-title">Politique réseau et branche de transport observées</title><desc id="d10-transport-desc">Le manifest Single autorise le cleartext; le fichier XML est présent mais aucune référence manifest à networkSecurityConfig n'apparaît dans la capture. Une variante Mastery distincte contient une règle loopback. ChallengeActivity transmet ensuite un endpoint HTTP local à WebView.loadUrl, sans requête exécutée.</desc><defs><marker id="d10-arrow-transport" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dd3fc"></path></marker></defs><rect x="10" y="10" width="370" height="68" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="24" y="32" fill="#4dff7c" font-size="13">SINGLE · manifeste capturé</text><text x="24" y="53" fill="#e1eee6" font-size="12">INTERNET · cleartext=true · pas de lien XML</text><text x="24" y="70" fill="#9bb2a3" font-size="10">politique attestée sur l’application</text><rect x="10" y="92" width="370" height="72" rx="8" fill="#191b22" stroke="#fbbf24" stroke-dasharray="6 5"></rect><text x="24" y="115" fill="#fbbf24" font-size="13">MASTERY · set 1 séparé</text><text x="24" y="137" fill="#e1eee6" font-size="11">XML : cleartext loopback 127.0.0.1</text><text x="24" y="154" fill="#9bb2a3" font-size="10">comparaison, pas source du Single</text><text x="180" y="181" fill="#9bb2a3" font-size="10">deux preuves distinctes</text><rect x="10" y="195" width="370" height="54" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="218" fill="#7dd3fc" font-size="12">ChallengeActivity · extras ou URI</text><text x="24" y="238" fill="#e1eee6" font-size="11">answer · case_id</text><path d="M195 250V266" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="10" y="272" width="370" height="66" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="296" fill="#7dd3fc" font-size="12">URL assemblée dans le DEX</text><text x="24" y="317" fill="#e1eee6" font-size="11">http://127.0.0.1:19090/…/evidence</text><text x="24" y="333" fill="#9bb2a3" font-size="10">case_id · proof · secret masqué</text><path d="M195 339V355" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="10" y="362" width="370" height="62" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="24" y="389" fill="#4dff7c" font-size="13">WebView.loadUrl</text><text x="24" y="410" fill="#e1eee6" font-size="11">appel observé dans le smali · non exécuté</text></svg><figcaption>The XML Mastery rule does not explain the Single route: the captured manifest is enough to establish the cleartext permission, and the DEX proves the URL construction.</figcaption></figure><p>The suite must therefore link this permission to a branch of code that is actually present, without launching the APK or issuing a request.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>NetworkConfigSplit names the control</h3></div><div class="cp"><p class="regle">Link the declared mechanism to the class that carries it</p><p>The DEX contains the NetworkConfigSplit class. Its CONTROL constant is network_config and its describe() method throws DAY-10:network_config:Network Security Config exception. These are mechanism markers; they are not the answer.</p><pre class="language-bash">grep -nE 'class|CODEC|CONTROL|DAY|describe|Network Security Config' day10_decoded/smali/com/huntress/mobile/d10/va4b83c45132b/NetworkConfigSplit.smali</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · control class:</span><pre class="language-output">CLASS=com.huntress.mobile.d10.va4b83c45132b.NetworkConfigSplit
+CODEC=split
+CONTROL=network_config
+DAY=10
+DESCRIBE=DAY-10:network_config:Network Security Config exception</pre></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>ChallengeActivity assembles a local route</h3></div><div class="cp"><p class="regle">Follow inputs to the network call without provoking it</p><p>In the DEX Single, the branch reads <code>answer</code> and <code>case_id</code> from the Intent extras or in the URI parameters. It then assembles an HTTP endpoint on <code>127.0.0.1:19090</code>. ChallengeActivity passes the loopback URL to WebView.loadUrl. I see a static datapath; no HTTP response or runtime behavior results from this.</p><pre class="language-java">// Extrait des chaînes et appels smali capturés
+Intent.getStringExtra("answer")
+Intent.getStringExtra("case_id")
+Uri.getQueryParameter("answer")
+Uri.getQueryParameter("case_id")
+http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;
+WebView.loadUrl(url)</pre><div class="sortie"><span class="t">OUTPUT EXTRACT OBTAINED · search in the smali:</span><pre class="language-output">getStringExtra("answer") · getStringExtra("case_id")
+getQueryParameter("answer") · getQueryParameter("case_id")
+URL de boucle locale : http://127.0.0.1:19090/.../evidence
+paramètres assemblés : case_id · client_secret [masqué] · proof
+WebView.loadUrl(url)
+FALLBACK=Missing challenge answer or case_id</pre></div><p>The secret remains hidden. The name <code>127.0.0.1</code> designates the loopback of the Android context, not the station which consults the file. The code confirms a local attempt intended by the APK, not a service started or contacted by me.</p></div></article><article class="etape"><div class="tt"><b>07.</b><h3>The asset gives the fragments</h3></div><div class="cp"><p class="regle">Read JSON contract after understanding Android path</p><p>I now move on to the internal asset. The schema, day and codec must match DAY10 before calculating anything.</p><pre class="language-bash">unzip -p network_config_split.apk assets/huntress_puzzle.json | jq .</pre><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single JSON asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 10,
+  "codec": "split",
+  "data": "",
+  "parts": [
+    "56C4B5B0D",
+    "ANS-4",
+    "9D8953"
+  ],
+  "order": [
+    2,
+    0,
+    1
+  ]
+}</pre></div><p>The codec is split. The three fragments are 56C4B5B0D, ANS-4 and 9D8953; order=[2,0,1] means that each number gives the final position of the corresponding fragment.</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>I place each fragment at its destination</h3></div><div class="cp"><p class="regle">Read order as a source-to-slot vector</p><p>The Single data contains three fragments and <code>order=[2,0,1]</code>. order[i] is the final slot of the parts[i] fragment. parts[0] goes to slot 2, parts[1] to slot 0 and parts[2] to slot 1. I concatenate the final slots in ascending order.</p><figure class="d10-permutation"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 390" role="img" aria-labelledby="d10-split-title d10-split-desc"><title id="d10-split-title">Permutation des fragments du Single</title><desc id="d10-split-desc">parts[0] va au slot 2, parts[1] au slot 0 et parts[2] au slot 1. Les slots finaux sont concaténés dans l'ordre 0, 1, 2 pour obtenir ANS-49D895356C4B5B0D.</desc><text x="16" y="25" fill="#7dd3fc" font-size="12">FRAGMENT SOURCE</text><text x="262" y="25" fill="#7dd3fc" font-size="12">DESTINATION</text><rect x="12" y="38" width="224" height="48" rx="6" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="57" fill="#9bb2a3" font-size="10">parts[0] = 56C4B5B0D</text><text x="24" y="77" fill="#e1eee6" font-size="10">order[0] = 2</text><path d="M240 62H258" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="266" y="38" width="112" height="48" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="282" y="67" fill="#4dff7c" font-size="11">slot 2</text><rect x="12" y="96" width="224" height="48" rx="6" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="115" fill="#9bb2a3" font-size="10">parts[1] = ANS-4</text><text x="24" y="135" fill="#e1eee6" font-size="10">order[1] = 0</text><path d="M240 120H258" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="266" y="96" width="112" height="48" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="282" y="125" fill="#4dff7c" font-size="11">slot 0</text><rect x="12" y="154" width="224" height="48" rx="6" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="173" fill="#9bb2a3" font-size="10">parts[2] = 9D8953</text><text x="24" y="193" fill="#e1eee6" font-size="10">order[2] = 1</text><path d="M240 178H258" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="266" y="154" width="112" height="48" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="282" y="183" fill="#4dff7c" font-size="11">slot 1</text><text x="16" y="228" fill="#fbbf24" font-size="11">TABLEAU FINAL · concaténation 0 → 1 → 2</text><rect x="12" y="240" width="112" height="42" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="24" y="266" fill="#4dff7c" font-size="10">0 · ANS-4</text><rect x="136" y="240" width="112" height="42" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="148" y="266" fill="#4dff7c" font-size="10">1 · 9D8953</text><rect x="260" y="240" width="118" height="42" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="270" y="266" fill="#4dff7c" font-size="9">2 · 56C4B5B0D</text><text x="16" y="317" fill="#e1eee6" font-size="11">ANS-4 + 9D8953 + 56C4B5B0D</text><text x="16" y="344" fill="#4dff7c" font-size="13">= ANS-49D895356C4B5B0D</text></svg><figcaption>order is an array of destinations: order[i] places parts[i] in the final array. This is not a list of clues to read in parts.</figcaption></figure><pre class="language-python">parts = ["56C4B5B0D", "ANS-4", "9D8953"]
+order = [2, 0, 1]
+placed = [""] * len(parts)
+for piece, slot in zip(parts, order):
+    placed[slot] = piece
+answer = "".join(placed)</pre><div class="sortie"><span class="t">EXIT OBTAINED · Single placements:</span><pre class="language-output">parts[0] 56C4B5B0D -&gt; slot 2
+parts[1] ANS-4 -&gt; slot 0
+parts[2] 9D8953 -&gt; slot 1
+slots finaux = [ANS-4, 9D8953, 56C4B5B0D]
+ANS-4 + 9D8953 + 56C4B5B0D = ANS-49D895356C4B5B0D</pre></div><p>If I read naively <code>parts[i]</code> in the order of numbers, I would place the fragments in reverse of this relationship. The valid final pattern confirms the reconstruction, but it is the destination table that justifies the order.</p></div></article><article class="etape"><div class="tt"><b>09.</b><h3>The PoC validates the permutation and association</h3></div><div class="cp"><p class="regle">Reuse the actual decoder without calling the Game Master</p><p>The PoC of this sheet is a module <code>solve(context)</code>, not a standalone script. I reuse its pure function here <code>_decode_payload</code> on the captured asset: it checks the type and number of fragments, the length of <code>order</code>, the uniqueness of the slots, then the exact format <code>ANS-[0-9A-F]{16}</code>. The path <code>_solve</code> then relates the evidence to the<code>answer_id</code> via GM bindings, delivery number, file name and case identifiers; it also checks SHA-256 if the context provides it. Here, I neither call nor <code>solve()</code> nor the competition service.</p><details class="script"><summary>Split branch of real PoC · poc.py</summary><pre class="language-python">elif codec == "split":
+    if (not isinstance(parts, list) or not 1 &lt;= len(parts) &lt;= 64 or
+            any(not isinstance(piece, str) or not piece for piece in parts) or
+            not isinstance(order, list) or len(order) != len(parts) or
+            any(type(slot) is not int for slot in order) or
+            set(order) != set(range(len(parts))) or
+            sum(len(piece) for piece in parts) &gt; 128):
+        raise ValueError(f"Tableau split/order invalide : {origin}")
+    arranged = [""] * len(parts)
+    for piece, slot in zip(parts, order):
+        arranged[slot] = piece
+    answer = "".join(arranged)
+# contrôle commun après le codec
+if not _ANS.fullmatch(answer):
+    raise ValueError("Code décodé hors format ANS-…")</pre></details><pre class="language-bash">m@vi:$ python3 -c 'from poc import _decode_payload; print(_decode_payload("split", "", "asset Single capturé", parts=["56C4B5B0D", "ANS-4", "9D8953"], order=[2, 0, 1]))'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · real function of the PoC on the captured Single asset:</span><pre class="language-output">ANS-49D895356C4B5B0D</pre></div><p>The three slots concatenated give ANS-49D895356C4B5B0D. The same function was compared to the three available Mastery APKs: each SHA-256 matches its manifest and all three outputs match the fields <code>set1.answer</code> à <code>set3.answer</code> already validated. This local control clearly separates the decoding from the archived verdict.</p></div></article><article class="etape"><div class="tt"><b>10.</b><h3>I attach the Single to the answer field</h3></div><div class="cp"><p class="regle">Separate calculated value from Game Master validation</p><p>The full chain is now manifest → configuration loopback → ChallengeActivity → local endpoint → asset split → swap → answer. I only submit the value under answer, without copying the internal key or the full URL.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · Single response:</span><pre class="language-output">APK=network_config_split.apk
+SHA256=c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59
+CODEC=split
+DECODED=ANS-49D895356C4B5B0D
+ANSWER_ID=answer
+VERDICT=CORRECT archivé</pre></div><p>The verdict is separated from the derivation: the APK and the local calculation prove the candidate value; the archive manifest confirms the official validation.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Time Trial: same mechanics, other bytes</h3></div><div class="cp"><p class="regle">Redo the check on the delivery specific to the timer</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-10-F4CE2497AA · package com.huntress.mobile.d10.vf4ce2497aa01 · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>01_network_config_split_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T19:47:26.071Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial uses the same Android surface but its case, its package, its attempt path and its fragments change. I do not report Single's response.</p><p>Proof Time Trial keeps a proof by APK: hash, Android surface, JSON asset and result remain linked.</p><div class="mastery-case"><h4>01 · answer · 01_network_config_split_time_trial.apk</h4><p>01_network_config_split_time_trial.apk · 12845 bytes · SHA-256 a5e4b45dfdfd8e1a5d2f1248a98a48de34f545cca1783b2e6fa0466f0d61a00b.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v496b9a4c0723
+CASE=MOB-10-496B9A4C07
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-a01b2cfe8acd8ba7/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['61D3B7431', 'ANS-6', '7B16EA']
+ORDER=[2, 0, 1]
+fragment '61D3B7431' -&gt; position 2
+fragment 'ANS-6' -&gt; position 0
+fragment '7B16EA' -&gt; position 1
+DECODED=ANS-67B16EA61D3B7431</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-67B16EA61D3B7431</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:46:09+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>12.</b><h3>Mastery: three independent permutations</h3></div><div class="cp"><p class="regle">Associate each result with its APK and answer_id</p><p>The Mastery has 3 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-10-9AA37197AF · package com.huntress.mobile.d10.v9aa37197af2f · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>01_network_config_split_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-10-258DA0C5F3 · package com.huntress.mobile.d10.v258da0c5f330 · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>02_network_config_split_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-10-D378F6A744 · package com.huntress.mobile.d10.vd378f6a744a9 · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>03_network_config_split_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T19:49:31.500Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Mastery is checked into the test account because that's where the three APKs and the CORRECT manifest are present. Each set maintains its hash, its case, its package, its fragments and its field.</p><details class="script"><summary>Detailed proofs per set</summary><p>Proof Mastery keeps a proof by APK: hash, Android surface, JSON asset and result remain linked.</p><div class="mastery-case"><h4>01 · set1.answer · 01_network_config_split_mastery_01.apk</h4><p>01_network_config_split_mastery_01.apk · 12845 bytes · SHA-256 b7d3c21d3a2b5c53359d1d36052d6b7381115966482ebb2cb6aa7da9f7e320e0.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v33477136955c
+CASE=MOB-10-3347713695
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-16a7f13db2173a31/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['48984A354', 'ANS-F', '9F8DC2']
+ORDER=[2, 0, 1]
+fragment '48984A354' -&gt; position 2
+fragment 'ANS-F' -&gt; position 0
+fragment '9F8DC2' -&gt; position 1
+DECODED=ANS-F9F8DC248984A354</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-F9F8DC248984A354</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_network_config_split_mastery_02.apk</h4><p>02_network_config_split_mastery_02.apk · 12845 bytes · SHA-256 741d9206e7406f293ecd32e2ab995cb90a9c1a50bb5b3313ae74605ba896f97c.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v325c9975ce69
+CASE=MOB-10-325C9975CE
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-16a7f13db2173a31/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['EBC692192', 'ANS-5', '30439D']
+ORDER=[2, 0, 1]
+fragment 'EBC692192' -&gt; position 2
+fragment 'ANS-5' -&gt; position 0
+fragment '30439D' -&gt; position 1
+DECODED=ANS-530439DEBC692192</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-530439DEBC692192</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_network_config_split_mastery_03.apk</h4><p>03_network_config_split_mastery_03.apk · 12845 bytes · SHA-256 6075cdef42a9fba29d0184602d7435443aecc35384b99c6219c70bb227877f8b.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v9af3b48c4792
+CASE=MOB-10-9AF3B48C47
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-16a7f13db2173a31/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['CF007E930', 'ANS-8', '7718E0']
+ORDER=[2, 0, 1]
+fragment 'CF007E930' -&gt; position 2
+fragment 'ANS-8' -&gt; position 0
+fragment '7718E0' -&gt; position 1
+DECODED=ANS-87718E0CF007E930</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-87718E0CF007E930</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:47:15+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>13.</b><h3>Errors that would have changed the answer</h3></div><div class="cp"><p class="regle">Keep useful false leads</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead 1</span><p>Read 56C4B5B0D as a key or take ANS-4 as an answer. The JSON order shows that these texts are just fragments.</p></div><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead 2</span><p>Publish the client_secret found in the DEX. It is not necessary to explain the derivation and should remain hidden.</p></div><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead 3</span><p>Take usesCleartextTraffic=true as the answer. This is the network mechanism; the submitted value comes from the asset and the permutation.</p></div></div></article><article class="etape"><div class="tt"><b>14.</b><h3>Bottom line: configuration is not the verdict</h3></div><div class="cp"><p class="regle">Close the proof without mixing transport, data and validation</p><p>The challenge is closed by three levels: the Android surface demonstrates the HTTP loopback path, the JSON demonstrates the split permutation and the archive manifests relate the responses to the official modes.</p><div class="boite" data-annotation-kind="validation"><span class="t">Final chain</span><p>usesCleartextTraffic + 127.0.0.1 → ChallengeActivity → WebView.loadUrl → codec split → <code>ANS-49D895356C4B5B0D</code> → answer</p></div><p>The form remains static: it does not claim to install the APK or run the local service. It shows exactly what bytes and logs can reproduce.</p></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Single Solve</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>prefix-16</b> On the ELF:</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">, campaign BR10-007. On the EP:</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>network_config_split.apk</code> : <code>12845</code> 12 · Mastery: three deliveries, 300 responses <code>c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>A submission of 300 responses, verdict</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf day10_decoded; apktool d -f 'network_config_split.apk' -o day10_decoded; sed -n '1,120p' day10_decoded/AndroidManifest.xml; rm -rf day10_decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on network_config_split.apk
+I: Loading resource table...
+I: Decoding AndroidManifest.xml with resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Regular manifest package...
+I: Decoding file-resources...
+I: Decoding values */* XMLs...
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8" standalone="no"?&gt;&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.huntress.mobile.d10.va4b83c45132b" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET"/&gt;
+    &lt;application android:allowBackup="false" android:debuggable="false" android:label="Day 10 — Network Config Split" android:theme="@android:style/Theme.Material.Light" android:usesCleartextTraffic="true"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="10"/&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="Network Security Config exception"/&gt;
+        &lt;activity android:exported="true" android:name=".MainActivity"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN"/&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER"/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:exported="true" android:name=".ChallengeActivity"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW"/&gt;
+                &lt;category android:name="android.intent.category.DEFAULT"/&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE"/&gt;
+                &lt;data android:host="network-config-split" android:pathPrefix="/unlock" android:scheme="huntress10"/&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>14 · Do everything yourself</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-49D895356C4B5B0D
+Time Trial · ANS-67B16EA61D3B7431 · Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:46:09+00:00
+Mastery · 3 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:47:15+00:00</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>and by the section</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract sets out the exemption</h3></div><div class="cp"><p class="regle">Starting from the case, the package and the field before looking for a secret</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-10-A4B83C4513 · package com.huntress.mobile.d10.va4b83c45132b · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>network_config_split.apk</code> · normalization: <code>exact</code>.</p></div><p>The title Network Config Split doesn't give the answer. It only tells me that I have to compare the network surface of the APK and the data that the challenge asks to submit.</p><p>The requested field is <code>answer</code>. I keep the artifact <code>network_config_split.apk</code> and the case <code>MOB-10-A4B83C4513</code> attached throughout the analysis.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the five deliveries</h3></div><div class="cp"><p class="regle">Authenticate bytes before interpretation</p><p>The Single measures 12845 bytes and carries <code>c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59</code>. The Time Trial and the three Mastery APKs are other deliveries; their hashes must not be replaced by that of the Single.</p><pre class="language-bash">sha256sum network_config_split.apk network_config_split_time_trial.apk network_config_split_mastery_01.apk network_config_split_mastery_02.apk network_config_split_mastery_03.apk
+unzip -t network_config_split.apk</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · fingerprints and archive:</span><pre class="language-output">network_config_split.apk  c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59
+01_network_config_split_time_trial.apk  a5e4b45dfdfd8e1a5d2f1248a98a48de34f545cca1783b2e6fa0466f0d61a00b
+01_network_config_split_mastery_01.apk  b7d3c21d3a2b5c53359d1d36052d6b7381115966482ebb2cb6aa7da9f7e320e0
+02_network_config_split_mastery_02.apk  741d9206e7406f293ecd32e2ab995cb90a9c1a50bb5b3313ae74605ba896f97c
+03_network_config_split_mastery_03.apk  6075cdef42a9fba29d0184602d7435443aecc35384b99c6219c70bb227877f8b
+
+[sha256sum]
+c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59  &lt;artifact&gt;
+
+[archive-check]
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: res/xml/network_security_config.xml   OK
+    testing: resources.arsc           OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+[archive-list]
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3520  1980-01-01 00:00   AndroidManifest.xml
+      128  1980-01-01 00:00   assets/huntress_puzzle.json
+      432  1980-01-01 00:00   res/xml/network_security_config.xml
+      624  1980-01-01 00:00   resources.arsc
+     2604  1980-01-01 00:00   classes.dex
+      615  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      491  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     9781                     8 files</pre></div><p>This separation is important: an identical configuration does not make fragments or answer_ids interchangeable.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap is not yet JSON</h3></div><div class="cp"><p class="regle">Formulate the hypothesis based on the observed Android mechanism</p><p>The first lead is a transport exception: the application exposes an exported activity, accepts a deep link and seems to be able to reach a local service via HTTP. I am not turning this observation into a response; I'm looking for the complete path that connects the input to the proof.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>I check two indices separately: the Single manifest announces usesCleartextTraffic=true and the DEX shows an HTTP loopback URL consumed by WebView. Packaged XML only becomes an active policy if the manifest references it; I am not confusing the two deliveries nor the two proofs.</p></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>The manifesto opens the surface</h3></div><div class="cp"><p class="regle">Read components and deep link before tracking bytes</p><p>I decompile the APK with apktool to see the decoded manifest, not just the DEX strings. The point to check is the exported activity and the huntress10://network-config-split/unlock schema.</p><pre class="language-bash">apktool d -f network_config_split.apk -o day10_decoded
+grep -nE 'usesCleartextTraffic|uses-permission|meta-data|exported|scheme|host|pathPrefix' day10_decoded/AndroidManifest.xml</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decoded manifest:</span><pre class="language-output">MANIFEST=AndroidManifest.xml
+package=com.huntress.mobile.d10.va4b83c45132b
+android:usesCleartextTraffic="true"
+meta-data huntress.day=10
+meta-data huntress.mechanic=Network Security Config exception
+activity .MainActivity exported=true
+activity .ChallengeActivity exported=true
+data scheme=huntress10 host=network-config-split pathPrefix=/unlock
+
+NETWORK_SECURITY_CONFIG=res/xml/network_security_config.xml
+&lt;network-security-config&gt;
+    &lt;domain-config cleartextTrafficPermitted="true"&gt;
+        &lt;domain includeSubdomains="true"&gt;127.0.0.1&lt;/domain&gt;
+    &lt;/domain-config&gt;
+&lt;/network-security-config&gt;</pre></div><p>The manifest shows two exported activities and usesCleartextTraffic=true. It provides the entry surface; it still does not give the ANS- value.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>I separate the active policy from the present XML</h3></div><div class="cp"><p class="regle">A packaged resource does not prove that Android enforces it</p><p>The Single manifest explicitly sets the cleartext policy to true. The package also contains the XML resource, but first I look to see if the manifest references it. I look for the link in the manifest before assigning the XML.</p><pre class="language-bash">m@vi:$ apktool d -f network_config_split.apk -o day10_single
+m@vi:$ grep -nE 'usesCleartextTraffic|networkSecurityConfig|uses-permission|exported|scheme|host|pathPrefix' day10_single/AndroidManifest.xml</pre><div class="sortie"><span class="t">EXTRACT OF OBTAINED OUTPUT · manifest Single:</span><pre class="language-output">uses-permission android.permission.INTERNET
+application android:usesCleartextTraffic="true"
+MainActivity exported=true · MAIN · LAUNCHER
+ChallengeActivity exported=true · VIEW · DEFAULT · BROWSABLE
+data scheme=huntress10 · host=network-config-split · pathPrefix=/unlock
+Aucune référence android:networkSecurityConfig dans le manifest décodé.</pre></div><p>The XML resource present does not prove that Android enforces it. An APK Mastery is another delivery. I keep it as a comparison and check the contents of the same XML member separately:</p><pre class="language-bash">m@vi:$ apktool d -f 01_network_config_split_mastery_01.apk -o day10_mastery_01
+m@vi:$ sed -n '1,120p' day10_mastery_01/res/xml/network_security_config.xml</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery set 1 resource:</span><pre class="language-output">&lt;network-security-config&gt;
+    &lt;domain-config cleartextTrafficPermitted="true"&gt;
+        &lt;domain includeSubdomains="true"&gt;127.0.0.1&lt;/domain&gt;
+    &lt;/domain-config&gt;
+&lt;/network-security-config&gt;</pre></div><p>This variant's XML rule targets loopback, but its manifest doesn't reference it either. For Single, the active fact I can assign is the explicit flag <code>usesCleartextTraffic=true</code>; I'm not presenting the XML as the cause of the route.</p><figure class="d10-transport"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 440" role="img" aria-labelledby="d10-transport-title d10-transport-desc"><title id="d10-transport-title">Politique réseau et branche de transport observées</title><desc id="d10-transport-desc">Le manifest Single autorise le cleartext; le fichier XML est présent mais aucune référence manifest à networkSecurityConfig n'apparaît dans la capture. Une variante Mastery distincte contient une règle loopback. ChallengeActivity transmet ensuite un endpoint HTTP local à WebView.loadUrl, sans requête exécutée.</desc><defs><marker id="d10-arrow-transport" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dd3fc"></path></marker></defs><rect x="10" y="10" width="370" height="68" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="24" y="32" fill="#4dff7c" font-size="13">SINGLE · manifeste capturé</text><text x="24" y="53" fill="#e1eee6" font-size="12">INTERNET · cleartext=true · pas de lien XML</text><text x="24" y="70" fill="#9bb2a3" font-size="10">politique attestée sur l’application</text><rect x="10" y="92" width="370" height="72" rx="8" fill="#191b22" stroke="#fbbf24" stroke-dasharray="6 5"></rect><text x="24" y="115" fill="#fbbf24" font-size="13">MASTERY · set 1 séparé</text><text x="24" y="137" fill="#e1eee6" font-size="11">XML : cleartext loopback 127.0.0.1</text><text x="24" y="154" fill="#9bb2a3" font-size="10">comparaison, pas source du Single</text><text x="180" y="181" fill="#9bb2a3" font-size="10">deux preuves distinctes</text><rect x="10" y="195" width="370" height="54" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="218" fill="#7dd3fc" font-size="12">ChallengeActivity · extras ou URI</text><text x="24" y="238" fill="#e1eee6" font-size="11">answer · case_id</text><path d="M195 250V266" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="10" y="272" width="370" height="66" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="296" fill="#7dd3fc" font-size="12">URL assemblée dans le DEX</text><text x="24" y="317" fill="#e1eee6" font-size="11">http://127.0.0.1:19090/…/evidence</text><text x="24" y="333" fill="#9bb2a3" font-size="10">case_id · proof · secret masqué</text><path d="M195 339V355" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="10" y="362" width="370" height="62" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="24" y="389" fill="#4dff7c" font-size="13">WebView.loadUrl</text><text x="24" y="410" fill="#e1eee6" font-size="11">appel observé dans le smali · non exécuté</text></svg><figcaption>The XML Mastery rule does not explain the Single route: the captured manifest is enough to establish the cleartext permission, and the DEX proves the URL construction.</figcaption></figure><p>The suite must therefore link this permission to a branch of code that is actually present, without launching the APK or issuing a request.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>NetworkConfigSplit names the control</h3></div><div class="cp"><p class="regle">Link the declared mechanism to the class that carries it</p><p>The DEX contains the NetworkConfigSplit class. Its CONTROL constant is network_config and its describe() method throws DAY-10:network_config:Network Security Config exception. These are mechanism markers; they are not the answer.</p><pre class="language-bash">grep -nE 'class|CODEC|CONTROL|DAY|describe|Network Security Config' day10_decoded/smali/com/huntress/mobile/d10/va4b83c45132b/NetworkConfigSplit.smali</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · control class:</span><pre class="language-output">CLASS=com.huntress.mobile.d10.va4b83c45132b.NetworkConfigSplit
+CODEC=split
+CONTROL=network_config
+DAY=10
+DESCRIBE=DAY-10:network_config:Network Security Config exception</pre></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>ChallengeActivity assembles a local route</h3></div><div class="cp"><p class="regle">Follow inputs to the network call without provoking it</p><p>In the DEX Single, the branch reads <code>answer</code> and <code>case_id</code> from the Intent extras or in the URI parameters. It then assembles an HTTP endpoint on <code>127.0.0.1:19090</code>. ChallengeActivity passes the loopback URL to WebView.loadUrl. I see a static datapath; no HTTP response or runtime behavior results from this.</p><pre class="language-java">// Extrait des chaînes et appels smali capturés
+Intent.getStringExtra("answer")
+Intent.getStringExtra("case_id")
+Uri.getQueryParameter("answer")
+Uri.getQueryParameter("case_id")
+http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;
+WebView.loadUrl(url)</pre><div class="sortie"><span class="t">OUTPUT EXTRACT OBTAINED · search in the smali:</span><pre class="language-output">getStringExtra("answer") · getStringExtra("case_id")
+getQueryParameter("answer") · getQueryParameter("case_id")
+URL de boucle locale : http://127.0.0.1:19090/.../evidence
+paramètres assemblés : case_id · client_secret [masqué] · proof
+WebView.loadUrl(url)
+FALLBACK=Missing challenge answer or case_id</pre></div><p>The secret remains hidden. The name <code>127.0.0.1</code> designates the loopback of the Android context, not the station which consults the file. The code confirms a local attempt intended by the APK, not a service started or contacted by me.</p></div></article><article class="etape"><div class="tt"><b>07.</b><h3>The asset gives the fragments</h3></div><div class="cp"><p class="regle">Read JSON contract after understanding Android path</p><p>I now move on to the internal asset. The schema, day and codec must match DAY10 before calculating anything.</p><pre class="language-bash">unzip -p network_config_split.apk assets/huntress_puzzle.json | jq .</pre><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single JSON asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 10,
+  "codec": "split",
+  "data": "",
+  "parts": [
+    "56C4B5B0D",
+    "ANS-4",
+    "9D8953"
+  ],
+  "order": [
+    2,
+    0,
+    1
+  ]
+}</pre></div><p>The codec is split. The three fragments are 56C4B5B0D, ANS-4 and 9D8953; order=[2,0,1] means that each number gives the final position of the corresponding fragment.</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>I place each fragment at its destination</h3></div><div class="cp"><p class="regle">Read order as a source-to-slot vector</p><p>The Single data contains three fragments and <code>order=[2,0,1]</code>. order[i] is the final slot of the parts[i] fragment. parts[0] goes to slot 2, parts[1] to slot 0 and parts[2] to slot 1. I concatenate the final slots in ascending order.</p><figure class="d10-permutation"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 390" role="img" aria-labelledby="d10-split-title d10-split-desc"><title id="d10-split-title">Permutation des fragments du Single</title><desc id="d10-split-desc">parts[0] va au slot 2, parts[1] au slot 0 et parts[2] au slot 1. Les slots finaux sont concaténés dans l'ordre 0, 1, 2 pour obtenir ANS-49D895356C4B5B0D.</desc><text x="16" y="25" fill="#7dd3fc" font-size="12">FRAGMENT SOURCE</text><text x="262" y="25" fill="#7dd3fc" font-size="12">DESTINATION</text><rect x="12" y="38" width="224" height="48" rx="6" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="57" fill="#9bb2a3" font-size="10">parts[0] = 56C4B5B0D</text><text x="24" y="77" fill="#e1eee6" font-size="10">order[0] = 2</text><path d="M240 62H258" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="266" y="38" width="112" height="48" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="282" y="67" fill="#4dff7c" font-size="11">slot 2</text><rect x="12" y="96" width="224" height="48" rx="6" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="115" fill="#9bb2a3" font-size="10">parts[1] = ANS-4</text><text x="24" y="135" fill="#e1eee6" font-size="10">order[1] = 0</text><path d="M240 120H258" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="266" y="96" width="112" height="48" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="282" y="125" fill="#4dff7c" font-size="11">slot 0</text><rect x="12" y="154" width="224" height="48" rx="6" fill="#10202b" stroke="#7dd3fc"></rect><text x="24" y="173" fill="#9bb2a3" font-size="10">parts[2] = 9D8953</text><text x="24" y="193" fill="#e1eee6" font-size="10">order[2] = 1</text><path d="M240 178H258" stroke="#7dd3fc" marker-end="url(#d10-arrow-transport)"></path><rect x="266" y="154" width="112" height="48" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="282" y="183" fill="#4dff7c" font-size="11">slot 1</text><text x="16" y="228" fill="#fbbf24" font-size="11">TABLEAU FINAL · concaténation 0 → 1 → 2</text><rect x="12" y="240" width="112" height="42" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="24" y="266" fill="#4dff7c" font-size="10">0 · ANS-4</text><rect x="136" y="240" width="112" height="42" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="148" y="266" fill="#4dff7c" font-size="10">1 · 9D8953</text><rect x="260" y="240" width="118" height="42" rx="6" fill="#10251b" stroke="#4dff7c"></rect><text x="270" y="266" fill="#4dff7c" font-size="9">2 · 56C4B5B0D</text><text x="16" y="317" fill="#e1eee6" font-size="11">ANS-4 + 9D8953 + 56C4B5B0D</text><text x="16" y="344" fill="#4dff7c" font-size="13">= ANS-49D895356C4B5B0D</text></svg><figcaption>order is an array of destinations: order[i] places parts[i] in the final array. This is not a list of clues to read in parts.</figcaption></figure><pre class="language-python">parts = ["56C4B5B0D", "ANS-4", "9D8953"]
+order = [2, 0, 1]
+placed = [""] * len(parts)
+for piece, slot in zip(parts, order):
+    placed[slot] = piece
+answer = "".join(placed)</pre><div class="sortie"><span class="t">EXIT OBTAINED · Single placements:</span><pre class="language-output">parts[0] 56C4B5B0D -&gt; slot 2
+parts[1] ANS-4 -&gt; slot 0
+parts[2] 9D8953 -&gt; slot 1
+slots finaux = [ANS-4, 9D8953, 56C4B5B0D]
+ANS-4 + 9D8953 + 56C4B5B0D = ANS-49D895356C4B5B0D</pre></div><p>If I read naively <code>parts[i]</code> in the order of numbers, I would place the fragments in reverse of this relationship. The valid final pattern confirms the reconstruction, but it is the destination table that justifies the order.</p></div></article><article class="etape"><div class="tt"><b>09.</b><h3>The PoC validates the permutation and association</h3></div><div class="cp"><p class="regle">Reuse the actual decoder without calling the Game Master</p><p>The PoC of this sheet is a module <code>solve(context)</code>, not a standalone script. I reuse its pure function here <code>_decode_payload</code> on the captured asset: it checks the type and number of fragments, the length of <code>order</code>, the uniqueness of the slots, then the exact format <code>ANS-[0-9A-F]{16}</code>. The path <code>_solve</code> then relates the evidence to the<code>answer_id</code> via GM bindings, delivery number, file name and case identifiers; it also checks SHA-256 if the context provides it. Here, I neither call nor <code>solve()</code> nor the competition service.</p><details class="script"><summary>Split branch of real PoC · poc.py</summary><pre class="language-python">elif codec == "split":
+    if (not isinstance(parts, list) or not 1 &lt;= len(parts) &lt;= 64 or
+            any(not isinstance(piece, str) or not piece for piece in parts) or
+            not isinstance(order, list) or len(order) != len(parts) or
+            any(type(slot) is not int for slot in order) or
+            set(order) != set(range(len(parts))) or
+            sum(len(piece) for piece in parts) &gt; 128):
+        raise ValueError(f"Tableau split/order invalide : {origin}")
+    arranged = [""] * len(parts)
+    for piece, slot in zip(parts, order):
+        arranged[slot] = piece
+    answer = "".join(arranged)
+# contrôle commun après le codec
+if not _ANS.fullmatch(answer):
+    raise ValueError("Code décodé hors format ANS-…")</pre></details><pre class="language-bash">m@vi:$ python3 -c 'from poc import _decode_payload; print(_decode_payload("split", "", "asset Single capturé", parts=["56C4B5B0D", "ANS-4", "9D8953"], order=[2, 0, 1]))'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · real function of the PoC on the captured Single asset:</span><pre class="language-output">ANS-49D895356C4B5B0D</pre></div><p>The three slots concatenated give ANS-49D895356C4B5B0D. The same function was compared to the three available Mastery APKs: each SHA-256 matches its manifest and all three outputs match the fields <code>set1.answer</code> à <code>set3.answer</code> already validated. This local control clearly separates the decoding from the archived verdict.</p></div></article><article class="etape"><div class="tt"><b>10.</b><h3>I attach the Single to the answer field</h3></div><div class="cp"><p class="regle">Separate calculated value from Game Master validation</p><p>The full chain is now manifest → configuration loopback → ChallengeActivity → local endpoint → asset split → swap → answer. I only submit the value under answer, without copying the internal key or the full URL.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · Single response:</span><pre class="language-output">APK=network_config_split.apk
+SHA256=c4a967db659bb471bbd939b41eb97baf96e7bc8c10f8deaed0e9927522ce3a59
+CODEC=split
+DECODED=ANS-49D895356C4B5B0D
+ANSWER_ID=answer
+VERDICT=CORRECT archivé</pre></div><p>The verdict is separated from the derivation: the APK and the local calculation prove the candidate value; the archive manifest confirms the official validation.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Time Trial: same mechanics, other bytes</h3></div><div class="cp"><p class="regle">Redo the check on the delivery specific to the timer</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-10-F4CE2497AA · package com.huntress.mobile.d10.vf4ce2497aa01 · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>01_network_config_split_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T19:47:26.071Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial uses the same Android surface but its case, its package, its attempt path and its fragments change. I do not report Single's response.</p><p>Proof Time Trial keeps a proof by APK: hash, Android surface, JSON asset and result remain linked.</p><div class="mastery-case"><h4>01 · answer · 01_network_config_split_time_trial.apk</h4><p>01_network_config_split_time_trial.apk · 12845 bytes · SHA-256 a5e4b45dfdfd8e1a5d2f1248a98a48de34f545cca1783b2e6fa0466f0d61a00b.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v496b9a4c0723
+CASE=MOB-10-496B9A4C07
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-a01b2cfe8acd8ba7/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['61D3B7431', 'ANS-6', '7B16EA']
+ORDER=[2, 0, 1]
+fragment '61D3B7431' -&gt; position 2
+fragment 'ANS-6' -&gt; position 0
+fragment '7B16EA' -&gt; position 1
+DECODED=ANS-67B16EA61D3B7431</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-67B16EA61D3B7431</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:46:09+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>12.</b><h3>Mastery: three independent permutations</h3></div><div class="cp"><p class="regle">Associate each result with its APK and answer_id</p><p>The Mastery has 3 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-10-9AA37197AF · package com.huntress.mobile.d10.v9aa37197af2f · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>01_network_config_split_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-10-258DA0C5F3 · package com.huntress.mobile.d10.v258da0c5f330 · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>02_network_config_split_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-10-D378F6A744 · package com.huntress.mobile.d10.vd378f6a744a9 · Diff manifest and Network Security Config variants to locate the true transport exception..</p><p>Related delivery: <code>03_network_config_split_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-20T19:49:31.500Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Mastery is checked into the test account because that's where the three APKs and the CORRECT manifest are present. Each set maintains its hash, its case, its package, its fragments and its field.</p><details class="script"><summary>Detailed proofs per set</summary><p>Proof Mastery keeps a proof by APK: hash, Android surface, JSON asset and result remain linked.</p><div class="mastery-case"><h4>01 · set1.answer · 01_network_config_split_mastery_01.apk</h4><p>01_network_config_split_mastery_01.apk · 12845 bytes · SHA-256 b7d3c21d3a2b5c53359d1d36052d6b7381115966482ebb2cb6aa7da9f7e320e0.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v33477136955c
+CASE=MOB-10-3347713695
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-16a7f13db2173a31/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['48984A354', 'ANS-F', '9F8DC2']
+ORDER=[2, 0, 1]
+fragment '48984A354' -&gt; position 2
+fragment 'ANS-F' -&gt; position 0
+fragment '9F8DC2' -&gt; position 1
+DECODED=ANS-F9F8DC248984A354</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-F9F8DC248984A354</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_network_config_split_mastery_02.apk</h4><p>02_network_config_split_mastery_02.apk · 12845 bytes · SHA-256 741d9206e7406f293ecd32e2ab995cb90a9c1a50bb5b3313ae74605ba896f97c.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v325c9975ce69
+CASE=MOB-10-325C9975CE
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-16a7f13db2173a31/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['EBC692192', 'ANS-5', '30439D']
+ORDER=[2, 0, 1]
+fragment 'EBC692192' -&gt; position 2
+fragment 'ANS-5' -&gt; position 0
+fragment '30439D' -&gt; position 1
+DECODED=ANS-530439DEBC692192</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-530439DEBC692192</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_network_config_split_mastery_03.apk</h4><p>03_network_config_split_mastery_03.apk · 12845 bytes · SHA-256 6075cdef42a9fba29d0184602d7435443aecc35384b99c6219c70bb227877f8b.</p><div class="sortie"><span class="t">OUTPUT OBTAINED · surface and Android branch:</span><pre class="language-output">PACKAGE=com.huntress.mobile.d10.v9af3b48c4792
+CASE=MOB-10-9AF3B48C47
+MANIFEST=android:usesCleartextTraffic="true"; MainActivity exported; ChallengeActivity exported
+DEEPLINK=huntress10://network-config-split/unlock
+CONFIG=res/xml/network_security_config.xml → 127.0.0.1 cleartextTrafficPermitted=true
+CONTROL=NetworkConfigSplit.CONTROL = network_config
+ATTEMPT_PATH=/mobile/attempt/d10-16a7f13db2173a31/evidence
+PARAMETERS=Intent extras answer/case_id OR URI queryParameter(answer/case_id)
+WEBVIEW=loadUrl(http://127.0.0.1:19090/mobile/attempt/&lt;attempt&gt;/evidence?case_id=&lt;encoded&gt;&amp;client_secret=&lt;redacted&gt;&amp;proof=&lt;encoded&gt;)
+FALLBACK=Missing challenge answer or case_id</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · asset and reconstruction:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=10
+CODEC=split
+PARTS=['CF007E930', 'ANS-8', '7718E0']
+ORDER=[2, 0, 1]
+fragment 'CF007E930' -&gt; position 2
+fragment 'ANS-8' -&gt; position 0
+fragment '7718E0' -&gt; position 1
+DECODED=ANS-87718E0CF007E930</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-87718E0CF007E930</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T19:47:15+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>13.</b><h3>Errors that would have changed the answer</h3></div><div class="cp"><p class="regle">Keep useful false leads</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead 1</span><p>Read 56C4B5B0D as a key or take ANS-4 as an answer. The JSON order shows that these texts are just fragments.</p></div><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead 2</span><p>Publish the client_secret found in the DEX. It is not necessary to explain the derivation and should remain hidden.</p></div><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead 3</span><p>Take usesCleartextTraffic=true as the answer. This is the network mechanism; the submitted value comes from the asset and the permutation.</p></div></div></article><article class="etape"><div class="tt"><b>14.</b><h3>Bottom line: configuration is not the verdict</h3></div><div class="cp"><p class="regle">Close the proof without mixing transport, data and validation</p><p>The challenge is closed by three levels: the Android surface demonstrates the HTTP loopback path, the JSON demonstrates the split permutation and the archive manifests relate the responses to the official modes.</p><div class="boite" data-annotation-kind="validation"><span class="t">Final chain</span><p>usesCleartextTraffic + 127.0.0.1 → ChallengeActivity → WebView.loadUrl → codec split → <code>ANS-49D895356C4B5B0D</code> → answer</p></div><p>The form remains static: it does not claim to install the APK or run the local service. It shows exactly what bytes and logs can reproduce.</p></div></article></div></section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Personal notes</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">To remember</span><p>I distinguish the policy actually declared in the manifest from the simply packaged XML resource. The Single allows cleartext in its manifest and the DEX builds an HTTP loopback endpoint passed to WebView; the code proves the route, not an executed query.</p><p>For the split codec, order[i] is the destination of parts[i]. I place the fragments first, then I concatenate the slots; Mastery outputs remain attached to their APK, SHA-256 and answer_id.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre class="language-bash">sha256sum network_config_split.apk
+unzip -t network_config_split.apk
+unzip -l network_config_split.apk
+apktool d -f network_config_split.apk -o day10_single
+grep -nE 'usesCleartextTraffic|networkSecurityConfig|exported|scheme|host|pathPrefix' day10_single/AndroidManifest.xml
+sed -n '1,120p' day10_single/res/xml/network_security_config.xml
+unzip -p network_config_split.apk assets/huntress_puzzle.json | jq .
+# order[i] = slot final de parts[i]
+# resource XML sans android:networkSecurityConfig : ne pas la supposer active
+# ne pas lancer l'APK ni appeler l'endpoint loopback</pre></div></div></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Return to the write-ups index</a><br><small>Editorial source: day_10/mobile_android_day_10_network_config_split/writeup_mavi.html</small></footer>
+
+
+</body></html>

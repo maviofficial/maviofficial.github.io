@@ -1,7 +1,0 @@
-<div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">À retenir</span><p>Le titre m'a donné la famille de l'outil, pas la réponse. Je dois toujours figer la livraison, isoler le membre demandé, compter ses bytes, calculer les trois digests sur ce fichier exact et placer chaque résultat sous le bon <code>answer_id</code>. Si quelque chose ne colle pas, je vérifie d'abord l'objet haché : le ZIP, une copie réécrite et le fichier extrait ne sont pas interchangeables.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>unzip -l metadata-day-01-evidence.zip
-unzip -o metadata-day-01-evidence.zip
-stat -c '%n %s bytes' evidence-note.txt
-md5sum evidence-note.txt
-sha1sum evidence-note.txt
-sha256sum evidence-note.txt
-python3 -c "from pathlib import Path; import hashlib; b=Path('evidence-note.txt').read_bytes(); print(len(b), hashlib.md5(b).hexdigest(), hashlib.sha1(b).hexdigest(), hashlib.sha256(b).hexdigest())"</pre></div></div>

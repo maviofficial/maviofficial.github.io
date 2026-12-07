@@ -1,0 +1,143 @@
+{
+  "event": "NahamCon CTF 2026",
+  "platform": "HackingHub",
+  "edition": "2026",
+  "stats": {
+    "totalChallenges": 59,
+    "solved": 44,
+    "categories": 9
+  },
+  "categories": [
+    {
+      "id": "crypto",
+      "name": "Crypto",
+      "icon": "🔐",
+      "accent": "#FBBF24",
+      "challenges": [
+        {"id": "night_deposit", "name": "Night Deposit", "difficulty": 1, "solved": true, "flag": "flag{th3_0rch4rd_b4l4nc3d_but_n3v3r_c0unt3d_a71f4d28}", "tags": ["modular-arithmetic", "tree-balancing"]},
+        {"id": "coupon_vault", "name": "Coupon Vault", "difficulty": 1, "solved": true, "flag": "flag{s1gn4tur3s_4r3nt_un1111qu3333_wh3n_y0u_f0r93t_s_l0wer_l}", "tags": ["signature-forgery", "ECDSA"]},
+        {"id": "just_rsa", "name": "just RSA", "difficulty": 3, "solved": true, "flag": "flag{53376990158235031445708370525739}", "tags": ["RSA", "factorization"]},
+        {"id": "partial_recall", "name": "Partial Recall", "difficulty": 3, "solved": true, "flag": "flag{17d4a39935c3b205c8c846365327e4f7656f11}", "tags": ["RSA", "partial-key"]},
+        {"id": "rug_pull", "name": "Rug Pull", "difficulty": 3, "solved": true, "flag": "flag{d3t3rm1n1st1c_n0nc3_fr0m_th3_sch3m4_0nly_1s_4_rug_pull}", "tags": ["ECDSA", "nonce-reuse"]},
+        {"id": "infinite_garble", "name": "Infinite Garble", "difficulty": 4, "solved": true, "flag": "flag{1g3_g4rbl3s_f0rw4rd_bu7_n07_b4ckw4rd}", "tags": ["IGE", "block-cipher"]},
+        {"id": "lottery", "name": "Lottery", "difficulty": 4, "solved": true, "flag": "flag{r4nd0m_b1t3s_tw1c3_5_b1ts_4t_4_t1m3}", "tags": ["PRNG", "bit-extraction"]},
+        {"id": "rogue_committee", "name": "Rogue Committee", "difficulty": 4, "solved": true, "flag": "flag{p0p_0f_4_f1x3d_m3ss4g3_1s_n0_p0p_4t_4ll}", "tags": ["hash-collision", "committee"]},
+        {"id": "common_ground", "name": "Common Ground", "difficulty": 4, "solved": true, "flag": "flag{sh4r3d_l1mbs_m4k3_4n_1mpl1c1t_f4ct0r1ng_l4tt1c3}", "tags": ["lattice", "shared-primes"]},
+        {"id": "twisted", "name": "Twisted", "difficulty": 4, "solved": true, "flag": "flag{x_0nly_l4dd3rs_n33d_tw1st_s3cur1ty_t00}", "tags": ["ECC", "twist-attack"]},
+        {"id": "tick_tock", "name": "Tick Tock", "difficulty": 4, "solved": false, "tags": ["timing-attack"]},
+        {"id": "toxic_waste", "name": "Toxic Waste", "difficulty": 5, "solved": true, "flag": "flag{t0x1c_w4st3_l1v3s_f0r3v3r_1n_c4lld4t4}", "tags": ["trusted-setup", "ZKP"]},
+        {"id": "class_action", "name": "Class Action", "difficulty": 5, "solved": true, "flag": "flag{cl4ss_gr0up_4ct10n_m33ts_1n_th3_m1ddl3}", "tags": ["class-group", "ideal-lattice"]},
+        {"id": "rosy_outlook", "name": "ROSy Outlook", "difficulty": 5, "solved": true, "flag": "flag{0n3_m0r3_c0up0n_th4n_1ssu3d}", "tags": ["ROS-attack", "blind-signatures"]}
+      ]
+    },
+    {
+      "id": "forensics",
+      "name": "Forensics",
+      "icon": "🔍",
+      "accent": "#0EA5E9",
+      "challenges": [
+        {"id": "aethertrace", "name": "AETHERTRACE", "difficulty": 1, "solved": true, "flag": "flag{tr4c3_th3_4g3nt_8b32b5cd71d1}", "tags": ["log-analysis", "agent-tracing"]},
+        {"id": "ghostcore", "name": "GHOSTCORE", "difficulty": 3, "solved": true, "flag": "flag{ghostcore_051371534422275a}", "tags": ["memory-forensics", "process-injection"]},
+        {"id": "glass_harmonic", "name": "Glass Harmonic", "difficulty": 3, "solved": true, "flag": "flag{side_bacon_lowbyte}", "tags": ["audio-stego", "side-channel"]},
+        {"id": "dead_air", "name": "Dead Air", "difficulty": 4, "solved": true, "flag": "flag{slack_thumb_mvhd_freelist}", "tags": ["file-carving", "slack-space"]},
+        {"id": "signal_bleed", "name": "Signal Bleed", "difficulty": 4, "solved": false, "tags": ["signal-analysis"]},
+        {"id": "neetrhythm", "name": "NEETRhythm", "difficulty": 4, "solved": false, "tags": ["rhythm-game", "forensics"]},
+        {"id": "exfil_bration", "name": "Exfil-bration", "difficulty": 5, "solved": true, "flag": "flag{d33p_p4ck3t_d1v3_w1th_st3g0_sql_and_rs4}", "tags": ["pcap", "steganography", "SQLi", "RSA"]}
+      ]
+    },
+    {
+      "id": "misc",
+      "name": "Misc",
+      "icon": "🧩",
+      "accent": "#D9F99D",
+      "challenges": [
+        {"id": "pyescape", "name": "PyEscape", "difficulty": 3, "solved": true, "flag": "flag{ece40482e853ed6f5942bd3b216c7d46}", "tags": ["python-jail", "sandbox-escape"]}
+      ]
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile",
+      "icon": "📱",
+      "accent": "#00D9A6",
+      "challenges": [
+        {"id": "northbay_market", "name": "Northbay Market", "difficulty": 2, "solved": true, "flag": "flag{4e72f1f4254fa032d16b3ce86b5698c3}", "tags": ["android", "APK-analysis"]},
+        {"id": "cobaltnote", "name": "CobaltNote", "difficulty": 3, "solved": true, "flag": "flag{54f87968ed307fd87122abe70ab52846}", "tags": ["android", "sqlite", "encryption"]}
+      ]
+    },
+    {
+      "id": "osint",
+      "name": "OSINT",
+      "icon": "🌐",
+      "accent": "#A3E635",
+      "challenges": [
+        {"id": "blue_mist", "name": "Blue Mist", "difficulty": 1, "solved": true, "flag": "flag{960d462a2ff097154380dc6aeeb87e0f}", "tags": ["geolocation"]},
+        {"id": "blue_mist_ii", "name": "Blue Mist II", "difficulty": 2, "solved": true, "flag": "flag{d66f752e63db2e81e7012dcb2628878e}", "tags": ["geolocation", "advanced"]},
+        {"id": "in_stock_or_stroke", "name": "In Stock or Stroke?", "difficulty": 2, "solved": true, "flag": "flag{5737c6ec2e0716f3d8a7a5c4e0de0d9a}", "tags": ["image-analysis", "stock-photos"]},
+        {"id": "the_whistleblower", "name": "The Whistleblower", "difficulty": 4, "solved": true, "flag": "flag{fc4f11edf764b231bd2d79b3b918634a}", "tags": ["document-forensics", "leak"]},
+        {"id": "wind_operation", "name": "Wind Operation", "difficulty": 4, "solved": true, "flag": "flag{3aa67bbaec6454100f7b0c70536df462}", "tags": ["flight-tracking", "ADSB"]}
+      ]
+    },
+    {
+      "id": "pwn",
+      "name": "Pwn",
+      "icon": "💥",
+      "accent": "#F472B6",
+      "challenges": [
+        {"id": "baby_shellcoding", "name": "Baby-Shellcoding", "difficulty": 1, "solved": true, "flag": "flag{a78e942a6d2a8a7e20ae44458e700b4486fe182bba2caf42debf85ed90c9d2d0}", "tags": ["shellcode", "x86"]},
+        {"id": "pixpipe", "name": "pixpipe", "difficulty": 3, "solved": true, "flag": "flag{px_d0uble_fr33_0v3rlay_r3u53_r0p}", "tags": ["heap", "double-free", "ROP"]},
+        {"id": "spiral", "name": "Spiral", "difficulty": 3, "solved": false, "tags": ["format-string"]},
+        {"id": "router", "name": "Router", "difficulty": 5, "solved": true, "flag": "flag{053ab25237eb3f7b7b935dd11a94bcf17c236799efbe6c91b2e3010715db200c}", "tags": ["MIPS", "firmware", "ROP"]},
+        {"id": "lockdownipc", "name": "LockdownIPC", "difficulty": 5, "solved": true, "flag": "flag{bl1nd_r0p_d1spatch_t4ble_ent1tlement_f0rg3ry}", "tags": ["IPC", "macOS", "entitlement"]}
+      ]
+    },
+    {
+      "id": "reverse",
+      "name": "Reverse Engineering",
+      "icon": "⚙️",
+      "accent": "#00FF41",
+      "challenges": [
+        {"id": "runes", "name": "runes", "difficulty": 1, "solved": true, "flag": "flag{c37373d5d1a09c5bcacea6ac918010c04e010f7c605174ef963e0f33ee578c73}", "tags": ["basic-RE", "string-decode"]},
+        {"id": "initiate", "name": "initiate", "difficulty": 2, "solved": true, "flag": "flag{hw_bp_s3lf_ch3ck_1nv3rt_th_arx}", "tags": ["anti-debug", "hardware-breakpoints"]},
+        {"id": "vmquine", "name": "vmquine", "difficulty": 3, "solved": true, "flag": "flag{v1rtu4l_st4ck_m4ch1n3d}", "tags": ["VM", "quine", "stack-machine"]},
+        {"id": "deja_vm", "name": "Deja VM", "difficulty": 4, "solved": true, "flag": "flag{W4SM_1S_4_VM}", "tags": ["WASM", "firmware", "maze"]}
+      ]
+    },
+    {
+      "id": "sherlock",
+      "name": "Sherlock",
+      "icon": "🕵️",
+      "accent": "#3B82F6",
+      "challenges": [
+        {"id": "bs_op", "name": "BS-OP", "difficulty": 2, "solved": false, "tags": ["blue-team"]},
+        {"id": "ghostpotato", "name": "GHOSTPOTATO", "difficulty": 4, "solved": false, "tags": ["blue-team", "potato"]},
+        {"id": "goedo", "name": "Goedo", "difficulty": 4, "solved": false, "tags": ["blue-team", "malware"]},
+        {"id": "goedo_tunisie", "name": "Goedo Tunisie", "difficulty": 4, "solved": false, "tags": ["blue-team", "malware"]},
+        {"id": "phish_wire", "name": "Phish Wire", "difficulty": 4, "solved": false, "tags": ["phishing", "analysis"]},
+        {"id": "halcyon_reach", "name": "Halcyon Reach", "difficulty": 4, "solved": false, "tags": ["blue-team", "incident"]},
+        {"id": "ledger_lock", "name": "Ledger Lock", "difficulty": 4, "solved": false, "tags": ["blue-team", "accounting"]}
+      ]
+    },
+    {
+      "id": "web",
+      "name": "Web",
+      "icon": "🌍",
+      "accent": "#8066FF",
+      "challenges": [
+        {"id": "themehack", "name": "Themehack", "difficulty": 1, "solved": true, "tags": ["wordpress", "theme-exploit"]},
+        {"id": "gobythevibe", "name": "GoByTheVibe", "difficulty": 3, "solved": true, "flag": "flag{c7a1f92e6b4d0917}", "tags": ["Go", "SSRF"]},
+        {"id": "novalink", "name": "NovaLink", "difficulty": 2, "solved": true, "flag": "flag{gr4phql_1dor_t0_pg_c0py_pr0gram_rce}", "tags": ["GraphQL", "IDOR", "RCE"]},
+        {"id": "novatrade", "name": "NovaTrade", "difficulty": 3, "solved": true, "flags": ["flag{9a352dc44c007d3db74cd13754cc8bc0}", "flag{976d8270d63c1361884cd4c86fd12180}"], "tags": ["trading", "API"]},
+        {"id": "hackthebot", "name": "HackTheBot", "difficulty": 4, "solved": true, "flag": "flag{css_injection_to_csrf_for_the_win}", "tags": ["CSS-injection", "CSRF"]},
+        {"id": "ledgerline", "name": "Ledgerline", "difficulty": 3, "solved": true, "flag": "ledgerline{sspp_pathtrav3rsal_wr1te_t0_templ4te_clobb3r_rce}", "tags": ["path-traversal", "template-clobber", "RCE"]},
+        {"id": "pulse", "name": "Pulse", "difficulty": 4, "solved": true, "tags": ["websocket", "race-condition"]},
+        {"id": "landfall", "name": "Landfall", "difficulty": 4, "solved": true, "flag": "flag{s_plus_nL_scalar_malleability_a17c4f9e}", "tags": ["crypto-web", "scalar-malleability"]},
+        {"id": "skrotnisse_part2", "name": "Skrotnisse Part 2", "difficulty": 4, "solved": true, "flags": ["flag{D4ngl1ng_M4rkup_C4n_Exf1ltr4t3_C0nT3nT_Wh3n_X55_I5_N0t_Av41l4bl3}", "flag{Bl1nd_X55_I5_Fun}"], "tags": ["dangling-markup", "blind-XSS"]},
+        {"id": "treasury", "name": "Raiding the U.S. Treasury", "difficulty": 4, "solved": true, "flagCount": 8, "tags": ["multi-flag", "API-fuzzing", "auth-bypass"]},
+        {"id": "pizzahub", "name": "PizzaHub", "difficulty": 2, "solved": false, "tags": ["web-basics"]},
+        {"id": "cors_gauntlet", "name": "CORS Gauntlet", "difficulty": 2, "solved": false, "tags": ["CORS"]},
+        {"id": "sos", "name": "sos", "difficulty": 3, "solved": false, "tags": ["web"]},
+        {"id": "wings", "name": "Wings", "difficulty": 4, "solved": false, "tags": ["Svelte", "source-review"]}
+      ]
+    }
+  ]
+}

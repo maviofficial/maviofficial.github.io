@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="metadata forensics · I read the First LBA field in the disk bytes · Mavi write-up for Huntress CTF 2026">
+  <title>metadata forensics · I read the First LBA field in the disk bytes · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot" aria-label="Startup log"><span class="ligne">[ 0.000000] vi-loader 2026.11 · DAY 28 · WHERE IT ALL BEGAN</span><span class="ligne">[0.004211] GPT · sector 512 o · two validated copies</span><span class="ligne">[0.009872] image 131072 o · populated entry · start LBA 34</span><span class="ligne">COMMON</span></pre><p class="sous">Huntress CTF 2026 · metadata forensics · I read the First LBA field in the disk bytes.</p><p class="signe">write-up by <b>mavi</b> · GPT, offsets and copy validation</p></header>
+  <main>
+    <div class="writeup-generated-meta">Complete write-up · <code>day_28/metadata_forensics_day_28_where_it_all_began</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>My notes</h2><section class="mavi-writeup"><header><p><strong>MY NOTES</strong> · from the partition table to the START field, with control of the two GPT copies.</p></header>
+<section><h2>I leave the requested field</h2><p>The Single Solve contract requires <code>disk.partition_start_lba_sequence</code> for <code>disk-001.img</code>. The format imposes a compact JSON array. Before looking for a number, I must identify the table actually present, locate its populated entries and read the START field in LBA.</p>
+<pre class="language-bash">sha256sum evidence.zip
+wc -c evidence.zip
+unzip -l evidence.zip</pre><pre class="language-output">1b305bfd7e3fb5cc679b65fd8c8ac2e6344135064f6b4b70c7fa6c3c82753ce6  evidence.zip
+606 evidence.zip
+Archive:  evidence.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+   131072  2026-01-01 01:00   disk-001.img
+---------                     -------
+   131072                     1 file</pre><p><span class="mavi-highlight mavi-highlight--observation">The single member of the contract is 131072 bytes; the previous hash identifies the assigned archive, not the internal image.</span> So I keep the two levels separate.</p></section>
+<section><h2>The “EFI PART” signature is found after the MBR</h2><p><code>file</code> recognizes the protective MBR. This first read does not exclude a GPT: in a GPT disk, sector 0 contains a protective MBR and the primary GPT header begins at LBA 1. With 512 byte sectors, LBA 1 begins at offset 512.</p><pre class="language-bash">file disk-001.img
+xxd -g 1 -l 32 -s 512 disk-001.img</pre><pre class="language-output">disk-001.img: DOS/MBR boot sector; partition 1 : ID=0xee, start-CHS (0x0,0,0), end-CHS (0x0,0,0), startsector 1, 255 sectors, extended partition table (last)
+00000200: 45 46 49 20 50 41 52 54 00 00 01 00 5c 00 00 00  EFI PART....\...
+00000210: 2c 49 bb 3a 00 00 00 00 01 00 00 00 00 00 00 00  ,I.:............</pre><p><span class="mavi-highlight mavi-highlight--insight">The ASCII string <code>EFI PART</code> at offset <code>0x200</code> confirms the GPT header in LBA 1.</span> A magic string alone does not validate the entire table; it indicates which parser to use.</p></section>
+<section><h2><code>mmls</code> gives partitions in sector units</h2><p>I then move on to the Sleuth Kit tool. <code>-t gpt</code> requests an explicit GPT reading; the column <code>Start</code> is an LBA, not a byte offset.</p><pre class="language-bash">mmls -t gpt disk-001.img</pre><pre class="language-output">GUID Partition Table (EFI)
+Offset Sector: 0
+Units are in 512-byte sectors
+
+      Slot      Start        End          Length       Description
+000:  Meta      0000000000   0000000000   0000000001   Safety Table
+001:  -------   0000000000   0000000033   0000000034   Unallocated
+002:  Meta      0000000001   0000000001   0000000001   GPT Header
+003:  Meta      0000000002   0000000033   0000000032   Partition Table
+004:  000       0000000034   0000000222   0000000189   HUNTRESS EVIDENCE
+005:  -------   0000000223   0000000255   0000000033   Unallocated</pre><p>The only populated volume extends from LBA 34 to 222. The answer asks for the start, so <code>34</code>. I check the entry directly: the header places the table at LBA 2, i.e. <code>2 × 512 = 1024</code> bytes. A standard GPT entry begins with its GUIDs; its First LBA field is +32 bytes in the input, therefore at the offset <code>1024 + 32 = 1056</code>.</p><pre class="language-bash">xxd -g 1 -l 64 -s 1024 disk-001.img
+xxd -g 1 -l 8 -s 1056 disk-001.img</pre><pre class="language-output">00000400: a2 a0 d0 eb e5 b9 33 44 87 c0 68 b6 b7 26 99 c7  ......3D..h..&amp;..
+00000410: 07 46 d0 4e 48 40 58 4c bd f2 7a 24 cb 87 19 16  .F.NH@XL..z$...
+00000420: 22 00 00 00 00 00 00 00 de 00 00 00 00 00 00 00  "...............
+00000430: 00 00 00 00 00 00 00 00 48 00 55 00 4e 00 54 00  ........H.U.N.T.
+00000420: 22 00 00 00 00 00 00 00                          "....... </pre><p>The eight bytes of the field are <code>22 00 00 00 00 00 00 00</code>. GPT stores this number in 64-bit little-endian: <code>0x22 = 34</code>. The equivalent physical offset is <code>34 × 512 = 17408</code> bytes (<code>0x4400</code>); the contract wants the LBA, not this offset.</p><figure class="mavi-figure"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 250" role="img" aria-labelledby="d28-gpt-title d28-gpt-desc"><title id="d28-gpt-title">Disposition GPT relevée dans disk-001.img</title><desc id="d28-gpt-desc">Image de 256 secteurs de 512 octets. LBA 0 porte le MBR protecteur, LBA 1 l’en-tête GPT primaire, les LBA 2 à 33 le tableau primaire, la partition occupe les LBA 34 à 222, le tableau secondaire les LBA 223 à 254, et l’en-tête secondaire est au LBA 255. La partition démarre au LBA 34.</desc><text x="24" y="27" fill="#b8cdbf" font-size="13">256 secteurs × 512 octets = 131072 octets · disposition ordonnée, blocs non à l’échelle</text><g font-family="monospace" font-size="13" text-anchor="middle"><rect x="24" y="58" width="110" height="88" rx="5" fill="#fbbf24" fill-opacity=".12" stroke="#fbbf24"></rect><text x="79" y="87" fill="#fbbf24">LBA 0</text><text x="79" y="112" fill="#e6eee8">MBR</text><text x="79" y="132" fill="#b8cdbf" font-size="10">protecteur EE</text><rect x="144" y="58" width="110" height="88" rx="5" fill="#7dd3fc" fill-opacity=".12" stroke="#7dd3fc"></rect><text x="199" y="87" fill="#7dd3fc">LBA 1</text><text x="199" y="112" fill="#e6eee8">GPT primaire</text><text x="199" y="132" fill="#b8cdbf" font-size="10">en-tête · CRC OK</text><rect x="264" y="58" width="140" height="88" rx="5" fill="#7dd3fc" fill-opacity=".08" stroke="#7dd3fc"></rect><text x="334" y="87" fill="#7dd3fc">LBA 2–33</text><text x="334" y="112" fill="#e6eee8">128 × 128 o</text><text x="334" y="132" fill="#b8cdbf" font-size="10">16 KiB · CRC OK</text><rect x="414" y="58" width="192" height="88" rx="5" fill="#4ade80" fill-opacity=".13" stroke="#4ade80" stroke-width="2"></rect><text x="510" y="87" fill="#4ade80">LBA 34–222</text><text x="510" y="112" fill="#e6eee8">HUNTRESS EVIDENCE</text><text x="510" y="132" fill="#b8cdbf" font-size="10">START demandé : 34</text><rect x="616" y="58" width="140" height="88" rx="5" fill="#7dd3fc" fill-opacity=".08" stroke="#7dd3fc"></rect><text x="686" y="87" fill="#7dd3fc">LBA 223–254</text><text x="686" y="112" fill="#e6eee8">tableau secondaire</text><text x="686" y="132" fill="#b8cdbf" font-size="10">16 KiB · CRC OK</text><rect x="766" y="58" width="130" height="88" rx="5" fill="#7dd3fc" fill-opacity=".12" stroke="#7dd3fc"></rect><text x="831" y="87" fill="#7dd3fc">LBA 255</text><text x="831" y="112" fill="#e6eee8">GPT secondaire</text><text x="831" y="132" fill="#b8cdbf" font-size="10">en-tête · CRC OK</text></g><path d="M510 154V186H742" fill="none" stroke="#4ade80" stroke-width="2"></path><circle cx="510" cy="154" r="4" fill="#4ade80"></circle><rect x="742" y="169" width="154" height="36" rx="4" fill="#4ade80" fill-opacity=".12" stroke="#4ade80"></rect><text x="819" y="192" fill="#4ade80" font-family="monospace" font-size="13" text-anchor="middle">champ START = 34</text><text x="24" y="226" fill="#b8cdbf" font-size="12">LBA = index de secteur. Pour cette image : offset en octets = LBA × 512.</text></svg><figcaption>Both GPT copies are valid according to the parser. The primary table and its copy match; The response value comes from the First LBA field of the single populated entry.</figcaption></figure>
+<section><h2>The code reproduces the reading and checks the integrity</h2><p>Manual reading locates the value. The parser must also prevent a plausible field from a truncated or inconsistent table from being passed off as proof. The real PoC checks the signature, length and version of the header, sets the CRC field to zero before recalculating its CRC-32, then checks the CRC of the entire table, bounds the number and size of entries, ignores only truly zero entries, and rejects overlapping bounds or partitions.</p><pre class="language-python">table_offset = table_lba * sector
+record = table[index * entry_size:(index + 1) * entry_size]
+if record[:16] == bytes(16):
+    require(record == bytes(entry_size), "entree inutilisee non nulle")
+    continue
+first = _d28_u64(record, 32)
+last = _d28_u64(record, 40)
+require(first_usable &lt;= first &lt;= last &lt;= last_usable, "bornes invalides")
+starts = [partition["first"] for partition in parts]</pre><p>In the PoC, <code>_d28_parse_gpt</code> validates a copy and its complete table. <code>_d28_parse_disk</code> examines the primary and backup headers; if both are valid, it requires that they describe the same partitions and the same array. A valid copy can survive an unreadable copy, but two conflicting valid copies cause the parser to fail. Finally <code>_d28_disk_value</code> forms the sequence in the order of the inputs. Routing first chooses the member indicated by the contract; it does not choose “the first disk found” in a larger delivery.</p><p>The CRC-32 detects accidental corruption and helps validate the structure; it does not guarantee authenticity. The SHA-256 retained with the member identifies the bytes parsed, while the GM verdict attests to the submitted response.</p>
+<pre class="language-bash">python3 gpt_walkthrough.py</pre><pre class="language-output">image=131072 octets secteurs=256 taille_secteur=512
+signature=EFI PART header_lba=1 backup_lba=255 header_size=92
+CRC32_entete=0x3abb492c calcule=0x3abb492c valide
+table_lba=2 offset=1024 entrees=128 taille_entree=128 table_octets=16384
+CRC32_table=0xbea7cc61 calcule=0xbea7cc61 valide
+partition[0] start_octets=1056 start_LBA=34 last_LBA=222
+partition_start_lba_sequence=[34]
+PoC_copies=2 primaire_valide=True sauvegarde_valide=True
+PoC_sequence=[34]</pre><p><span class="mavi-highlight mavi-highlight--validation">Both the Python calculation and the real parser give <code>[34]</code>; both headers and both tables pass PoC checks.</span> The demo code reads the bytes, checks the CRCs, and rereads the result with the solver's parsing functions. The CRCs displayed are calculated, not copied as constants.</p><details class="script"><summary>Complete GPT Verification Python Script</summary><p>The script rejects an unaligned sector, missing signature, out-of-bounds lengths, truncated array, divergent CRC, and inconsistent partition bounds.</p><pre class="language-python">from pathlib import Path
+import hashlib
+import struct
+import zlib
+
+image = Path("disk-001.img").read_bytes()
+sector = 512
+if len(image) % sector:
+    raise SystemExit("image non alignee sur des secteurs de 512 octets")
+header_lba = 1
+header_offset = header_lba * sector
+if image[header_offset:header_offset + 8] != b"EFI PART":
+    raise SystemExit("signature GPT absente au LBA 1")
+header_size = struct.unpack_from("&lt;I", image, header_offset + 12)[0]
+if not 92 &lt;= header_size &lt;= sector:
+    raise SystemExit(f"taille d'en-tete invalide: {header_size}")
+header = bytearray(image[header_offset:header_offset + header_size])
+stored_header_crc = struct.unpack_from("&lt;I", header, 16)[0]
+header[16:20] = bytes(4)
+actual_header_crc = zlib.crc32(header) &amp; 0xFFFFFFFF
+if actual_header_crc != stored_header_crc:
+    raise SystemExit("CRC de l'en-tete incorrect")
+current_lba, backup_lba, first_usable, last_usable = struct.unpack_from("&lt;QQQQ", image, header_offset + 24)
+table_lba = struct.unpack_from("&lt;Q", image, header_offset + 72)[0]
+entry_count, entry_size = struct.unpack_from("&lt;II", image, header_offset + 80)
+if not 1 &lt;= entry_count &lt;= 4096 or not 128 &lt;= entry_size &lt;= 4096 or entry_size % 8:
+    raise SystemExit("dimensions du tableau GPT invalides")
+table_offset = table_lba * sector
+table_length = entry_count * entry_size
+table = image[table_offset:table_offset + table_length]
+if len(table) != table_length:
+    raise SystemExit("tableau GPT tronque")
+stored_table_crc = struct.unpack_from("&lt;I", image, header_offset + 88)[0]
+actual_table_crc = zlib.crc32(table) &amp; 0xFFFFFFFF
+if actual_table_crc != stored_table_crc:
+    raise SystemExit("CRC du tableau GPT incorrect")
+partitions = []
+for index in range(entry_count):
+    record = table[index * entry_size:(index + 1) * entry_size]
+    if record[:16] == bytes(16):
+        if any(record):
+            raise SystemExit(f"entree inutilisee non nulle: {index}")
+        continue
+    first, last = struct.unpack_from("&lt;QQ", record, 32)
+    if not first_usable &lt;= first &lt;= last &lt;= last_usable:
+        raise SystemExit(f"bornes de partition invalides: {index}")
+    partitions.append((index, first, last))
+if not partitions:
+    raise SystemExit("aucune entree GPT peuplee")
+starts = [first for _, first, _ in partitions]
+print(f"image={len(image)} octets secteurs={len(image) // sector} taille_secteur={sector}")
+print(f"signature=EFI PART header_lba={current_lba} backup_lba={backup_lba} header_size={header_size}")
+print(f"CRC32_entete=0x{stored_header_crc:08x} calcule=0x{actual_header_crc:08x} valide")
+print(f"table_lba={table_lba} offset={table_offset} entrees={entry_count} taille_entree={entry_size} table_octets={table_length}")
+print(f"CRC32_table=0x{stored_table_crc:08x} calcule=0x{actual_table_crc:08x} valide")
+for index, first, last in partitions:
+    print(f"partition[{index}] start_octets={table_offset + index * entry_size + 32} start_LBA={first} last_LBA={last}")
+print(f"partition_start_lba_sequence={starts}")
+import sys
+sys.path.insert(0, "/mnt/c/Users/mva/Desktop/Programmation/codex/huntress_2027/day_28/metadata_forensics_day_28_where_it_all_began")
+import poc
+verified = poc._d28_parse_disk(image)
+print(f"PoC_copies={verified['copies']} primaire_valide={verified['primary_valid']} sauvegarde_valide={verified['backup_valid']}")
+print("PoC_sequence=" + poc._d28_disk_value("partition_start_lba_sequence", verified, image))
+</pre></details></section>
+<section><h2>The three modes keep their own proofs</h2><p>Contracts differ by volume, not by field meaning. Each Mastery set designates its own disk: the numbers change because the artifacts change.</p><table class="field-data-table"><thead><tr><th>Fashion</th><th>Archived contract</th><th>Reusable marker: an anagram of the expected message signals a transposition; different characters, a substitution.</th><th>Field-related evidence</th></tr></thead><tbody><tr><td>Single Solve</td><td>1 question · <code>d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>CORRECT</code></td><td><code>disk-001.img</code> · <code>[34]</code></td></tr><tr><td>Time Trial</td><td>33 questions</td><td><code>CORRECT</code> · 33 answers</td><td><code>disk-001.img</code> · <code>[144,335]</code></td></tr><tr><td>Mastery</td><td>12 sets × 33 questions = 396</td><td>11 returns <code>ACCEPTED</code>, then <code>CORRECT</code> · 33 answers from the last set</td><td>12 associated GPT fields per set, details below</td></tr></tbody></table><details class="script answer-list"><summary>Complete GPT field associations for all 12 Mastery sets</summary><p>Each value remains attached to the set identifier and the hash of the disk of this set. The final global validation confirms the Mastery series; the detailed lines of the solver establish the associations of the field.</p><div class="table-scroll"><table class="field-data-table"><thead><tr><th>Set</th><th>answer_id</th><th>partition_start_lba_sequence</th><th>SHA-256 from disk-001.img</th></tr></thead><tbody><tr><td>1</td><td><code>set1.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[60,127,223,337,354]</code></td><td><code>ed282a8289233380dd4177505e71d3e3c58e22b9a3cef6adb7d3ee84947c2ce6</code></td></tr>
+<tr><td>2</td><td><code>set2.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[80,184]</code></td><td><code>18146fe4f5460e39e945632bff2bc4bd8c6b5ebf68271177cfbd8a1e964762ea</code></td></tr>
+<tr><td>3</td><td><code>set3.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[36]</code></td><td><code>1a5bcdada1c5ae6a7525a24d0ac04d37e31e0a88e4b900135ba8ea53de015a81</code></td></tr>
+<tr><td>4</td><td><code>set4.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[68,89,111,148,183]</code></td><td><code>b043a66545eac961ceece8811149d2f4e5251917eb329529c84a30c1dba14d8f</code></td></tr>
+<tr><td>5</td><td><code>set5.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[99,409,456]</code></td><td><code>d3c8d31f7afff1570fec2954687b38be1bc8897a6ee5569b16d817e63165db28</code></td></tr>
+<tr><td>6</td><td><code>set6.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[58,94,169,242,471,478]</code></td><td><code>5018d024140ca5b8a5acf7733b72c35036d81898cc49defdd45d74784352bc59</code></td></tr>
+<tr><td>7</td><td><code>set7.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[43,208,259,363,477]</code></td><td><code>2fc331ae6495bec9b1fc63655bdcc393137915f3cc14f9c330b8c9d52a39acb8</code></td></tr>
+<tr><td>8</td><td><code>set8.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[117,211,226]</code></td><td><code>65d1bebccead496aec5250ee95d436e6432e3602e08d1632cadc39bc5055791a</code></td></tr>
+<tr><td>9</td><td><code>set9.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[120,240,294,371,422]</code></td><td><code>b91bc230c2faa1626874ca8df379d12f85b63379dbecbf3a486f23e8b5f5af3c</code></td></tr>
+<tr><td>10</td><td><code>set10.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[114,219,229,283]</code></td><td><code>4e692599f20755750b2393737556a17ead3a943f78ebd96d44575e9033796565</code></td></tr>
+<tr><td>11</td><td><code>set11.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[87,162]</code></td><td><code>fbdc47a6db8c3a5f69fc0ff29328d4ccd1ef8e20e540313e05e93cba36f5344e</code></td></tr>
+<tr><td>12</td><td><code>set12.d28-disk-001-disk-partition-start-lba-sequence</code></td><td><code>[38,58,87,114,129,154]</code></td><td><code>80c01f25ff00250674f0e8e516f01788f2cdf260c32fe86c7deccb3605610d6f</code></td></tr></tbody></table></div></details><p>I keep the overall verdict separate from a proof of association: the Single log explicitly links <code>[34]</code> to his <code>answer_id</code>; the traces per set do the same for the Mastery tables. I don't present the success of a batch as the hash of a particular file.</p></section></section></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Single Solve</h2><section class="mavi-writeup"><header><p><strong>Single Solve</strong> · the LBA is neither a physical address nor an offset in bytes.</p></header>
+<section><h2>What an LBA number designates</h2><p>A disk image is a linear sequence of sectors. In this image, each sector is 512 bytes and the LBA numbers these sectors starting from zero. The sector byte offset <em>n</em> is therefore worth <code>n × 512</code>. Here the GPT entry has the number 34 in <code>First LBA</code>; the corresponding location in the file starts at the offset <code>0x4400</code>. The field remains a starting logical sector, even if we can calculate the corresponding offset.</p></section>
+<section><h2>Why two copies and two CRCs</h2><p>GPT maintains a header and primary table near the beginning of the disk, and a backup copy near the end. The header gives the starting LBA, the number and size of the entries, then the CRC-32 of the table. Its own CRC covers the declared length of the header with the CRC field replaced by zero. These sums check that the structures correspond to their declared checksums. They are not cryptographic signatures.</p><p>The PoC calculates the size of the array by <code>entry_count × entry_size</code>, checks that the range fits in the image, validates its CRC, then reads First LBA and Last LBA as 64-bit little-endian unsigned integers at offsets 32 and 40 of each entry. It controls the usable range, rejects non-zero unused entries and overlapping partitions. If both GPT copies are valid, their entries and the table hash must match.</p></section>
+<section><h2>A local property, not an interpretation of the content</h2><p>The sequence <code>[34]</code> responds to the requested partition field. It does not describe the contents of the volume, does not prove that a file system is intact, and does not mean an offset in bytes. A hash of the ZIP archive would be yet another property. The proof chain remains: contract → assigned member → valid GPT copy → populated entry → First LBA field → JSON.</p></section></section></section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Personal notes</h2><section class="mavi-writeup"><header><p><strong>PERSONAL NOTES</strong> · sectors, bytes and GPT copies.</p></header><section><h2>What I remember</h2><p>I distinguish the offset where I read a structure from the value it contains. The header is at LBA 1 (offset 512); the table is at LBA 2 (offset 1024); First LBA is 32 bytes after the start of the populated entry (offset 1056). Bytes <code>22 00 …</code> encode 34 in little-endian. To convert the start of partition to file offset, I multiply by 512; However, I am not changing the unit requested by the contract.</p><p><code>mmls</code> speeds up inventory and makes sectors readable. I'm comparing it to bytes because a tool result alone doesn't show which GPT copy was retained. The parser checks the CRCs of the two copies and their agreement. CRC-32 checks for accidental inconsistency; SHA-256 identifies the member; the GM verdict confirms the response sent. These evidences have different roles.</p></section><section><h2>CHEATSHEET · GPT score</h2><table class="field-data-table"><thead><tr><th>Need</th><th>Order / calculation</th><th>What I check</th></tr></thead><tbody><tr><td>Inventory the container</td><td><code>unzip -l evidence.zip</code></td><td>exact name of member and cardinality</td></tr><tr><td>Recognize GPT</td><td><code>xxd -g 1 -l 32 -s 512 disk.img</code></td><td>signature at LBA 1, offset 512</td></tr><tr><td>Read the scores</td><td><code>mmls -t gpt disk.img</code></td><td>Start/End are LBAs</td></tr><tr><td>Inspect an entrance</td><td><code>xxd -g 1 -l 64 -s 1024 disk.img</code></td><td>First LBA at +32, little-endian value</td></tr><tr><td>Convert to offset</td><td><code>offset = LBA × taille_secteur</code></td><td>do not respond in bytes if the contract requires LBA</td></tr><tr><td>Validate the structure</td><td><code>CRC en-tête + CRC table + copies primaire/secondaire</code></td><td>Valid CRC does not mean signature or authenticity</td></tr></tbody></table></section></section><section class="mavi-reuse-card"><div class="public"><b>REUSABLE MEMO V8</b> · DAY 28 · start of GPT partition</div><h2>What I reuse for start of GPT partition</h2><p>I keep this chain: <code>LBA 1 → entries LBA 2 → First LBA</code>. It tells me where to read, which representation to transform and which control must close the uncertainty before relating the value to the<code>answer_id</code>.</p><p>Executed commands and their actual outputs remain in My Notes; This card serves as a quick reminder when I use the method again.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Order / recipe</th><th>Arguments and role</th><th>Control or limit</th></tr></thead><tbody><tr><td><code>mmls image.dd</code></td><td>inventory of sectors</td><td>tool control, sector unit</td></tr><tr><td><code>xxd -g 1 -s 0x200 -l 128 image.dd</code></td><td>see GPT header</td><td>offset 512 = LBA 1</td></tr><tr><td><code>python3 parse_gpt.py image.dd</code></td><td>u64 little-endian then × sector_size</td><td>PoC function _d28_parse_gpt</td></tr></tbody></table></div><p><strong>PoC to find:</strong> <code>_d28_parse_gpt / _d28_parse_mbr / _d28_disk_value</code>. I first reread this function to understand its entry, its transformation and its safeguards; I'm not replacing its output with a guess.</p><div class="mavi-highlight mavi-highlight--decision"><b>Pitfalls to keep in mind:</b> Reading offset and contained value are different; First LBA is not yet a byte offset.</div></section></section>
+  </section></main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Return to the write-ups index</a><br><small>Editorial source: metadata_forensics_day_28_where_it_all_began/writeup_mavi.html</small></footer>
+
+
+</body></html>

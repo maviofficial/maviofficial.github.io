@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="pt"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Android móvel · Linux reverso e validações documentadas · Artigo do Mavi para Huntress CTF 2026">
+  <title>android móvel · Linux reverso e validações documentadas · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav>
+  <header><pre class="boot"><span class="ligne">[0.000000] vi-loader 2026.11 · DIA 24 · EMULADOR ALIBI</span><span class="ligne">[0.004211] pista · android móvel · estrada específica para o desafio</span><span class="ligne">[0.009872] 12 etapas · manifesto · código · dados · validação</span><span class="ligne">[0.010003] Único → Contra-relógio → Domínio · provas separadas</span></pre><pre class="banniere ascii-compact">DAY 24 // EMULATOR ALIBI</pre><p class="sous">Huntress CTF 2026 · android móvel · Linux reverso e validações documentadas<span class="curseur" aria-hidden="true"></span></p><p class="signe">escrito por <b>mavi</b> · método explicado · provas separadas</p></header>
+  <main>
+    <div class="writeup-generated-meta">Redação completa · <code>day_24/mobile_android_day_24_emulator_alibi</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Minhas anotações</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] MINHAS NOTAS</b> · leitura manual, automação e validação separada.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">O LINHA DA MINHA INVESTIGAÇÃO · DIA 24</span><p>Não começo procurando uma string ANS-. Começo pelo que vejo, formulo uma trilha e depois verifico cada mudança de camada com os bytes de desafio.</p><div class="enquete-flow-item"><h4>Observe</h4>eu começo com <code>emulator_alibi.apk</code> : <code>12704</code> bytes, SHA-256 <code>bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</code>. Quero saber o que realmente está sendo entregue antes de entender o nome do desafio.</div><div class="enquete-flow-item"><h4>Entenda</h4>O caminho que devo seguir hoje é <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>. Diz-me onde procurar a seguir, mas ainda não substitui as provas.</div><div class="enquete-flow-item"><h4>Hipotetizar</h4>A armadilha é tratar qualquer dica do emulador como uma rejeição. O desafio exige a compreensão do álibi e do ramo que dá continuidade ao cálculo. O gabinete MOB-24-D222D6F58D requer o processamento de controles do emulador no mesmo ambiente de resolução. Preciso identificar o branch ativo antes de reconstruir os fragmentos.</div><div class="enquete-flow-item"><h4>Experimentar</h4>Começo com uma leitura controlada do arquivo e da superfície do Android. O primeiro comando útil é, portanto:<pre class="language-bash">rm -rf /tmp/mobile-day-24-decoded; apktool d -f 'emulator_alibi.apk' -o /tmp/mobile-day-24-decoded; sed -n '1,120p' /tmp/mobile-day-24-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-24-decoded</pre></div><div class="enquete-flow-item"><h4>Analise os resultados</h4><div class="sortie"><span class="t">SAÍDA OBTIDA · o que a primeira passagem retorna:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="24" android:versionName="1.0" package="com.huntress.mobile.d24.vd222d6f58d31" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 24 — Emulator Alibi" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="24" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="emulator environment detection" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress24" android:host="emulator-alibi" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>Esta saída me permite abrir a seguinte camada: EmulatorAlibi mantém a decisão do ambiente. Verifico qual ramo mantém acesso ao cálculo em vez de inventar o comportamento do dispositivo.</p></div><div class="enquete-flow-item"><h4>Validar</h4><p>Só mantenho o valor quando a transformação, campo e procedência coincidem.</p><div class="sortie"><span class="t">RESULTADO OBTIDO · controle de entrega:</span><pre class="language-output">Single · answer=ANS-70755D5A67781B05
+Time Trial · ANS-C8BBDD46CCFB38C9 · Time Trial · verdict officiel archivé : solved · horodatage 2026-10-27T19:32:55+00:00
+Mastery · 8 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-27T21:35:18+00:00</pre></div></div><div class="enquete-flow-item"><h4>Automatizar</h4><p>O PoC lê os sinais estáticos, reconstrói a divisão e verifica o formato. Não modifica as propriedades do emulador.</p><p>O script chega após leitura manual: verifica o caminho, não o substitui.</p></div><div class="enquete-flow-item"><h4>Transmitir</h4><p>Termino separando a resposta do mecanismo, o Único dos demais modos e a prova do que permanece estático. É esta separação que permite que outra pessoa assuma o desafio novamente.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>O contrato define o álibi do emulador</h3></div><div class="cp"><p class="regle">Da entrega e campo exato antes de ler o código</p><p>Solução única possui 1 campo(s). O formato anunciado está correto: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Caso MOB-24-D222D6F58D · pacote com.huntress.mobile.d24.vd222d6f58d31 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo resolve oracle.</p><p>Entrega relacionada: <code>emulator_alibi.apk</code> · normalização: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Questão de partida</span><p>O gabinete MOB-24-D222D6F58D requer o processamento de controles do emulador no mesmo ambiente de resolução. Preciso identificar o branch ativo antes de reconstruir os fragmentos.</p><p>O campo solicitado é <code>answer</code>. A saída esperada é <code>ANS-70755D5A67781B05</code> no registro oficial do caso.</p></div><p>O caminho para demonstrar é <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>Eu congelo sinais ambientais</h3></div><div class="cp"><p class="regle">Autentique a entrega antes de qualquer interpretação</p><p>Começo com os bytes do Single: <code>emulator_alibi.apk</code>, <code>12704</code> bytes, SHA-256 <code>bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</code>.</p><pre class="language-bash">sha256sum 'emulator_alibi.apk'
+unzip -t 'emulator_alibi.apk'
+unzip -l 'emulator_alibi.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">RESULTADO OBTIDO · estrutura e impressão do Single:</span><pre class="language-output">$ sha256sum emulator_alibi.apk
+bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52  emulator_alibi.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3492  1980-01-01 00:00   AndroidManifest.xml
+      128  1980-01-01 00:00   assets/huntress_puzzle.json
+     2596  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8303                     6 files</pre></div><div class="sortie"><span class="t">PRODUTO OBTIDO · inventário atribuído:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | emulator_alibi.apk | 12704 octets | SHA256=bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52
+Time Trial · 1 champ(s)
+answer | 01_emulator_alibi_time_trial.apk | 12704 octets | SHA256=1d097866b17b913c5f2c93fbac0e55c3e6cf6a1b2ec7802baff49312676cdd93
+Mastery · 8 champ(s)
+set1.answer | 01_emulator_alibi_mastery_01.apk | 12704 octets | SHA256=197b7ef497b0ff7d36191e0af210ca5a4505d0d63216eca22543691bc7b2707a
+set2.answer | 02_emulator_alibi_mastery_02.apk | 12704 octets | SHA256=ee6539c6ef0b6d0227e437f00786f16d9142ac66414e5c93eed40e6bad685dad
+set3.answer | 03_emulator_alibi_mastery_03.apk | 12704 octets | SHA256=8489d9049215d0f72aa762b6d24dee261b244a7ae06121cbfb69bdbb14379e3b
+set4.answer | 04_emulator_alibi_mastery_04.apk | 12845 octets | SHA256=cca97891b8d67d3ccb73c5df9e2c3b7d057e64dbf4359e5dfcbb98f871f47a76
+set5.answer | 05_emulator_alibi_mastery_05.apk | 12772 octets | SHA256=e9133bea9dc97abac4d61a615f526ee9c04e074a6172f18b48319e19de18f9a7
+set6.answer | 06_emulator_alibi_mastery_06.apk | 12704 octets | SHA256=34badd723eb8e9ba913f3b5bbe79fee0ffc90a6f4c80497764742a8f0f5b54b5
+set7.answer | 07_emulator_alibi_mastery_07.apk | 12704 octets | SHA256=12822ab696e30ce5d56ffefdeeaa60921900391ef934acecab8efb7260c7ee94
+set8.answer | 08_emulator_alibi_mastery_08.apk | 12704 octets | SHA256=09ccfdfe43636df1a96b4338979251e0b0a68bfa47d66815ea41778903ca86c4</pre></div><p>Cada modo mantém seus próprios bytes e seu próprio campo.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>A armadilha de cada pista ser tratada como rejeição</h3></div><div class="cp"><p class="regle">Formule a hipótese antes de escolher a ferramenta</p><p>A armadilha é tratar qualquer dica do emulador como uma rejeição. O desafio exige a compreensão do álibi e do ramo que dá continuidade ao cálculo.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Hipótese inicial</span><p>A faixa deve conectar o índice do Android à fonte que produz <code>ANS-70755D5A67781B05</code>. Um canal isolado não basta sem consumidor.</p></div><pre class="language-bash">rm -rf /tmp/mobile-day-24-decoded; apktool d -f 'emulator_alibi.apk' -o /tmp/mobile-day-24-decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' /tmp/mobile-day-24-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-24-decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · primeiros marcadores no código descompilado:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"
+
+Contrat Day 24 : emulator_alibi.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=split | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE emulator_alibi.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : emulator_alibi.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>O manifesto abre o EmulatorAlibi</h3></div><div class="cp"><p class="regle">Leia a superfície do Android antes de rastrear os dados</p><p>O manifesto leva ao EmulatorAlibi e ao emulator_detection. Observo os sinais antes de ler a ordem do JSON.</p><pre class="language-bash">rm -rf /tmp/mobile-day-24-decoded; apktool d -f 'emulator_alibi.apk' -o /tmp/mobile-day-24-decoded; sed -n '1,120p' /tmp/mobile-day-24-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-24-decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · manifesto descompilado:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="24" android:versionName="1.0" package="com.huntress.mobile.d24.vd222d6f58d31" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 24 — Emulator Alibi" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="24" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="emulator environment detection" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress24" android:host="emulator-alibi" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>A superfície de entrada agora está separada do valor. Continuo para a aula ou recurso indicado.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>Eu li o ramo que continua</h3></div><div class="cp"><p class="regle">Conecte o componente à classe que consome os dados</p><p>EmulatorAlibi mantém a decisão ambiental. Verifico qual ramo mantém acesso ao cálculo em vez de inventar o comportamento do dispositivo.</p><pre class="language-bash">rm -rf /tmp/mobile-day-24-decoded; apktool d -f 'emulator_alibi.apk' -o /tmp/mobile-day-24-decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' /tmp/mobile-day-24-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-24-decoded</pre><div class="sortie"><span class="t">RESULTADO OBTIDO · marcadores pequenos e úteis:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"</pre></div><div class="sortie"><span class="t">SAÍDA OBTIDA · rastreamento local:</span><pre class="language-output">Contrat Day 24 : emulator_alibi.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=split | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE emulator_alibi.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : emulator_alibi.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>O limite observado é <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>Coloquei os fragmentos de volta após a verificação</h3></div><div class="cp"><p class="regle">Leia os dados e mostre cada transformação útil</p><p>O ativo fornece A67781B05, ANS-7 e 0755D5 com a ordem 2, 0, 1. A reconstrução produz 0755D5A67781B05ANS-7, então o campo de resposta mantém o valor esperado.</p><pre class="language-bash">unzip -p 'emulator_alibi.apk' assets/huntress_puzzle.json 2&gt;/dev/null | jq . || true</pre><div class="sortie"><span class="t">SUBSTÂNCIA · Activo JSON único:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 24,
+  "codec": "split",
+  "data": "",
+  "parts": [
+    "A67781B05",
+    "ANS-7",
+    "0755D5"
+  ],
+  "order": [
+    2,
+    0,
+    1
+  ]
+}</pre></div><div class="sortie"><span class="t">SAÍDA OBTIDA · decodificação manual:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=24
+CODEC=split
+PARTS=['A67781B05', 'ANS-7', '0755D5']
+ORDER=[2, 0, 1]
+fragment 'A67781B05' -&gt; position 2
+fragment 'ANS-7' -&gt; position 0
+fragment '0755D5' -&gt; position 1
+DECODED=ANS-70755D5A67781B05</pre></div><div class="sortie"><span class="t">RESULTADO OBTIDO · controle de campo:</span><pre class="language-output">DECODED=ANS-70755D5A67781B05
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Clique</span><p>O gatilho é manter o controle do ambiente e a ordem dos fragmentos na mesma prova. A primeira explica o caminho, a segunda dá a saída.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>A resposta vem da divisão validada</h3></div><div class="cp"><p class="regle">Vincular o valor claro ao campo exato</p><p>EmulatorAlibi e emulator_detection justificam a leitura da ramificação do ambiente antes da ordenação dos fragmentos.</p><pre class="language-bash">rm -rf /tmp/mobile-day-24-decoded; apktool d -f 'emulator_alibi.apk' -o /tmp/mobile-day-24-decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' /tmp/mobile-day-24-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-24-decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · saída real · arquivo escolhido para DIA24:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"</pre></div><p>Agora posso abrir os próximos dados ou camada <code>emulator_alibi.apk</code>. O resultado só será retido após a verificação <code>ANS-70755D5A67781B05</code>.</p><div class="sortie"><span class="t">RESULTADO OBTIDO · transformação e resposta do Single:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=24
+CODEC=split
+PARTS=['A67781B05', 'ANS-7', '0755D5']
+ORDER=[2, 0, 1]
+fragment 'A67781B05' -&gt; position 2
+fragment 'ANS-7' -&gt; position 0
+fragment '0755D5' -&gt; position 1
+DECODED=ANS-70755D5A67781B05
+ANSWER_ID=answer
+APK=emulator_alibi.apk
+SHA256=bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Caso retomado</span><p>A estrada agora está fechada: <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>. Eu não transfiro esse valor para Contra-relógio ou Maestria; o caso permanece anexado ao seu pacote e às suas provas.</p></div></div></article><article class="etape"><div class="tt"><b>07.</b><h3>PoC mantém sinais e ordem</h3></div><div class="cp"><p class="regle">Automatizar após entender os dados</p><div class="boite" data-annotation-kind="strategy"><span class="t">Acção comprovada</span><p>O PoC lê os sinais estáticos, reconstrói a divisão e verifica o formato. Não modifica as propriedades do emulador.</p></div><p>EmulatorAlibi e emulator_detection justificam a leitura da ramificação do ambiente antes da ordenação dos fragmentos.</p><pre class="language-bash">rm -rf /tmp/mobile-day-24-decoded; apktool d -f 'emulator_alibi.apk' -o /tmp/mobile-day-24-decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' /tmp/mobile-day-24-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-24-decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · saída real · arquivo escolhido para DIA24:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"</pre></div><p>Agora posso abrir os próximos dados ou camada <code>emulator_alibi.apk</code>. O resultado só será retido após a verificação <code>ANS-70755D5A67781B05</code>.</p><details class="script"><summary>Script Python completo · leitura local</summary><pre class="language-bash">python3 decode_mobile_day.py emulator_alibi.apk
+# livraison → surface → source → transformation → answer_id</pre><div class="sortie"><span class="t">RESULTADO OBTIDO · resultado da recuperação local:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=24
+CODEC=split
+PARTS=['A67781B05', 'ANS-7', '0755D5']
+ORDER=[2, 0, 1]
+fragment 'A67781B05' -&gt; position 2
+fragment 'ANS-7' -&gt; position 0
+fragment '0755D5' -&gt; position 1
+DECODED=ANS-70755D5A67781B05
+ANSWER_ID=answer
+SOURCE_SHA256=bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</pre></div></details><p>(a tabela do módulo D),</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Contra-relógio: outro ambiente</h3></div><div class="cp"><p class="regle">(armazenamento local de thread).</p><p>O contra-relógio possui 1 campo(s). O formato anunciado está correto: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Caso MOB-24-F67529E486 · pacote com.huntress.mobile.d24.vf67529e48663 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>01_emulator_alibi_time_trial.apk</code> · normalização: <code>exact</code>.</p></div><p>O servidor dá o prazo <code>2026-10-27T19:33:40.064Z</code>. Eu mantenho isso como um limite de modo, não como uma prova de decodificação.</p><p>O contra-relógio muda o álibi e os fragmentos. Verifico sua rota antes de reutilizar a lógica de reconstrução.</p><p>: o tempo de execução D faz multithreading e gerenciamento de recursos.</p><div class="mastery-case"><h4>01 · resposta · 01_emulator_alibi_time_trial.apk</h4><p>Entrega: <code>01_emulator_alibi_time_trial.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>1d097866b17b913c5f2c93fbac0e55c3e6cf6a1b2ec7802baff49312676cdd93</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-24-F67529E486 · paquet com.huntress.mobile.d24.vf67529e48663 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=24
+CODEC=analysis
+REFERENCE=e0feeb39143e
+SOURCE=static DEX trace
+DECODED=ANS-C8BBDD46CCFB38C9</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-C8BBDD46CCFB38C9</code></p></div></div><div class="sortie"><span class="t">SORTIE OBTENUE · Veredito Temporário:</span><pre class="language-output">Time Trial · verdict officiel archivé : solved · horodatage 2026-10-27T19:32:55+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Maestria: todo álibi permanece anexado</h3></div><div class="cp"><p class="regle">Mantenha cada conjunto anexado ao seu APK e answer_id</p><p>O Mastery possui 8 campo(s). O formato anunciado está correto: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Caso MOB-02-B780F43905 · pacote com.huntress.mobile.d02.vb780f43905bc · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>01_emulator_alibi_mastery_01.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Caso MOB-04-0AA08E5121 · pacote com.huntress.mobile.d04.v0aa08e51211e · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>02_emulator_alibi_mastery_02.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Caso MOB-09-B97ACFB206 · pacote com.huntress.mobile.d09.vb97acfb20603 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>03_emulator_alibi_mastery_03.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set4.answer</code> · Caso MOB-13-EAB8F8446F · pacote com.huntress.mobile.d13.veab8f8446f5d · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>04_emulator_alibi_mastery_04.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set5.answer</code> · Caso MOB-14-B827EB92AF · pacote com.huntress.mobile.d14.vb827eb92aff7 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>05_emulator_alibi_mastery_05.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set6.answer</code> · Caso MOB-17-28C22C155A · pacote com.huntress.mobile.d17.v28c22c155a00 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>06_emulator_alibi_mastery_06.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set7.answer</code> · Caso MOB-21-EDA71D569D · pacote com.huntress.mobile.d21.veda71d569d8d · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>07_emulator_alibi_mastery_07.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set8.answer</code> · Caso MOB-24-D953A66F62 · pacote com.huntress.mobile.d24.vd953a66f62fa · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>08_emulator_alibi_mastery_08.apk</code> · normalização: <code>exact</code>.</p></div><p>O servidor dá o prazo <code>2026-10-27T21:30:26.964Z</code>. Eu mantenho isso como um limite de modo, não como uma prova de decodificação.</p><p>Cada conjunto continua sendo uma entrega com seus próprios sinais e sua própria ordem. Não coloco todos os álibis numa única mesa.</p><details class="script"><summary>Provas detalhadas por conjunto</summary><p>Mastery mantém uma linha por entrega. O SHA-256 está anexado ao APK ou pacote realmente processado.</p><div class="mastery-case"><h4>01 · set1.resposta · 01_emulator_alibi_mastery_01.apk</h4><p>Entrega: <code>01_emulator_alibi_mastery_01.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>197b7ef497b0ff7d36191e0af210ca5a4505d0d63216eca22543691bc7b2707a</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-02-B780F43905 · paquet com.huntress.mobile.d02.vb780f43905bc · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=3
+CODEC=analysis
+REFERENCE=8c66acf18de7
+SOURCE=static DEX trace
+DECODED=ANS-D0BF8F135A79F6EA</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-D0BF8F135A79F6EA</code></p></div></div><div class="mastery-case"><h4>02 · set2.resposta · 02_emulator_alibi_mastery_02.apk</h4><p>Entrega: <code>02_emulator_alibi_mastery_02.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>ee6539c6ef0b6d0227e437f00786f16d9142ac66414e5c93eed40e6bad685dad</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-04-0AA08E5121 · paquet com.huntress.mobile.d04.v0aa08e51211e · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=6
+CODEC=analysis
+REFERENCE=46e49520bdbf
+SOURCE=static DEX trace
+DECODED=ANS-9D2781ABEF9A36E2</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-9D2781ABEF9A36E2</code></p></div></div><div class="mastery-case"><h4>03 · set3.resposta · 03_emulator_alibi_mastery_03.apk</h4><p>Entrega: <code>03_emulator_alibi_mastery_03.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>8489d9049215d0f72aa762b6d24dee261b244a7ae06121cbfb69bdbb14379e3b</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-09-B97ACFB206 · paquet com.huntress.mobile.d09.vb97acfb20603 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=9
+CODEC=analysis
+REFERENCE=b86a176b0452
+SOURCE=static DEX trace
+DECODED=ANS-085129BE4B2FBEF4</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-085129BE4B2FBEF4</code></p></div></div><div class="mastery-case"><h4>04 · set4.resposta · 04_emulator_alibi_mastery_04.apk</h4><p>Entrega: <code>04_emulator_alibi_mastery_04.apk</code> · <code>12845</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>cca97891b8d67d3ccb73c5df9e2c3b7d057e64dbf4359e5dfcbb98f871f47a76</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-13-EAB8F8446F · paquet com.huntress.mobile.d13.veab8f8446f5d · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=10
+CODEC=analysis
+REFERENCE=fcc8ae296295
+SOURCE=static DEX trace
+DECODED=ANS-84A1B36E8CBD1A38</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-84A1B36E8CBD1A38</code></p></div></div><div class="mastery-case"><h4>05 · set5.resposta · 05_emulator_alibi_mastery_05.apk</h4><p>Entrega: <code>05_emulator_alibi_mastery_05.apk</code> · <code>12772</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>e9133bea9dc97abac4d61a615f526ee9c04e074a6172f18b48319e19de18f9a7</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-14-B827EB92AF · paquet com.huntress.mobile.d14.vb827eb92aff7 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=15
+CODEC=analysis
+REFERENCE=a431f00edf8c
+SOURCE=static DEX trace
+DECODED=ANS-C2FBF5CE3E9D2879</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-C2FBF5CE3E9D2879</code></p></div></div><div class="mastery-case"><h4>06 · set6.resposta · 06_emulator_alibi_mastery_06.apk</h4><p>Entrega: <code>06_emulator_alibi_mastery_06.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>34badd723eb8e9ba913f3b5bbe79fee0ffc90a6f4c80497764742a8f0f5b54b5</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-17-28C22C155A · paquet com.huntress.mobile.d17.v28c22c155a00 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=17
+CODEC=analysis
+REFERENCE=cdbf79807b20
+SOURCE=static DEX trace
+DECODED=ANS-FF9FAF9C52158375</pre></div><div class="champ"><p><code>set6.answer</code> = <code>ANS-FF9FAF9C52158375</code></p></div></div><div class="mastery-case"><h4>07 · set7.resposta · 07_emulator_alibi_mastery_07.apk</h4><p>Entrega: <code>07_emulator_alibi_mastery_07.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>12822ab696e30ce5d56ffefdeeaa60921900391ef934acecab8efb7260c7ee94</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-21-EDA71D569D · paquet com.huntress.mobile.d21.veda71d569d8d · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=23
+CODEC=analysis
+REFERENCE=6436d135183c
+SOURCE=static DEX trace
+DECODED=ANS-8E96A14E174C279E</pre></div><div class="champ"><p><code>set7.answer</code> = <code>ANS-8E96A14E174C279E</code></p></div></div><div class="mastery-case"><h4>08 · set8.resposta · 08_emulator_alibi_mastery_08.apk</h4><p>Entrega: <code>08_emulator_alibi_mastery_08.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>09ccfdfe43636df1a96b4338979251e0b0a68bfa47d66815ea41778903ca86c4</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-24-D953A66F62 · paquet com.huntress.mobile.d24.vd953a66f62fa · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=24
+CODEC=analysis
+REFERENCE=4419c99e53aa
+SOURCE=static DEX trace
+DECODED=ANS-4D8AABFBBB0BD2BD</pre></div><div class="champ"><p><code>set8.answer</code> = <code>ANS-4D8AABFBBB0BD2BD</code></p></div></div></details><div class="sortie"><span class="t">RESULTADO OBTIDO · Veredicto de domínio:</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-27T21:35:18+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Erros que teriam sido rejeitados muito cedo</h3></div><div class="cp"><p class="regle">Nomeie o erro que teria mudado a resposta</p><div class="boite" data-annotation-kind="false-lead"><span class="t">Chumbo falso</span><p>O caminho errado seria rejeitar o ambiente antes de ler o branch que continua ou reutilizar a ordem do Single.</p></div><p>Também mantenho a separação entre os modos. Uma resposta correta em outro pacote não se torna prova por semelhança.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Resumindo: o ambiente escolhe a rota, não a resposta</h3></div><div class="cp"><p class="regle">Feche as evidências sem exceder o que os bytes mostram</p><p>O EmulatorAlibi escolhe a rota e a divisão fornece os dados. O meio ambiente nunca é apresentado como a resposta.</p><div class="boite" data-annotation-kind="validation"><span class="t">Cadeia fechada</span><p>manifesto → controles do Android → ramificação DEX acessível → transformação → resposta_id → ANS-70755D5A67781B05 → resposta</p></div></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Especialista</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] ESPECIALISTA</b> · análise estática completa, demonstração manual, automação e validações separadas.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">O LINHA DA MINHA INVESTIGAÇÃO · DIA 24</span><p>Não começo procurando uma string ANS-. Começo pelo que vejo, formulo uma trilha e depois verifico cada mudança de camada com os bytes de desafio.</p><div class="enquete-flow-item"><h4>Observe</h4>eu começo com <code>emulator_alibi.apk</code> : <code>12704</code> bytes, SHA-256 <code>bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</code>. Quero saber o que realmente está sendo entregue antes de entender o nome do desafio.</div><div class="enquete-flow-item"><h4>Entenda</h4>O caminho que devo seguir hoje é <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>. Diz-me onde procurar a seguir, mas ainda não substitui as provas.</div><div class="enquete-flow-item"><h4>Hipotetizar</h4>A armadilha é tratar qualquer dica do emulador como uma rejeição. O desafio exige a compreensão do álibi e do ramo que dá continuidade ao cálculo. O gabinete MOB-24-D222D6F58D requer o processamento de controles do emulador no mesmo ambiente de resolução. Preciso identificar o branch ativo antes de reconstruir os fragmentos.</div><div class="enquete-flow-item"><h4>Experimentar</h4>Começo com uma leitura controlada do arquivo e da superfície do Android. O primeiro comando útil é, portanto:<pre class="language-bash">rm -rf day24_decoded; apktool d -f 'emulator_alibi.apk' -o day24_decoded; sed -n '1,120p' day24_decoded/AndroidManifest.xml; rm -rf day24_decoded</pre></div><div class="enquete-flow-item"><h4>Analise os resultados</h4><div class="sortie"><span class="t">SAÍDA OBTIDA · o que a primeira passagem retorna:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="24" android:versionName="1.0" package="com.huntress.mobile.d24.vd222d6f58d31" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 24 — Emulator Alibi" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="24" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="emulator environment detection" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress24" android:host="emulator-alibi" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>Esta saída me permite abrir a seguinte camada: EmulatorAlibi mantém a decisão do ambiente. Verifico qual ramo mantém acesso ao cálculo em vez de inventar o comportamento do dispositivo.</p></div><div class="enquete-flow-item"><h4>Validar</h4><p>Só mantenho o valor quando a transformação, campo e procedência coincidem.</p><div class="sortie"><span class="t">RESULTADO OBTIDO · controle de entrega:</span><pre class="language-output">Single · answer=ANS-70755D5A67781B05
+Time Trial · ANS-C8BBDD46CCFB38C9 · Time Trial · verdict officiel archivé : solved · horodatage 2026-10-27T19:32:55+00:00
+Mastery · 8 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-27T21:35:18+00:00</pre></div></div><div class="enquete-flow-item"><h4>Automatizar</h4><p>O PoC lê os sinais estáticos, reconstrói a divisão e verifica o formato. Não modifica as propriedades do emulador.</p><p>O script chega após leitura manual: verifica o caminho, não o substitui.</p></div><div class="enquete-flow-item"><h4>Transmitir</h4><p>Termino separando a resposta do mecanismo, o Único dos demais modos e a prova do que permanece estático. É esta separação que permite que outra pessoa assuma o desafio novamente.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>O contrato define o álibi do emulador</h3></div><div class="cp"><p class="regle">Da entrega e campo exato antes de ler o código</p><p>Solução única possui 1 campo(s). O formato anunciado está correto: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Caso MOB-24-D222D6F58D · pacote com.huntress.mobile.d24.vd222d6f58d31 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo resolve oracle.</p><p>Entrega relacionada: <code>emulator_alibi.apk</code> · normalização: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Questão de partida</span><p>O gabinete MOB-24-D222D6F58D requer o processamento de controles do emulador no mesmo ambiente de resolução. Preciso identificar o branch ativo antes de reconstruir os fragmentos.</p><p>O campo solicitado é <code>answer</code>. A saída esperada é <code>ANS-70755D5A67781B05</code> no registro oficial do caso.</p></div><p>O caminho para demonstrar é <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>Eu congelo sinais ambientais</h3></div><div class="cp"><p class="regle">Autentique a entrega antes de qualquer interpretação</p><p>Começo com os bytes do Single: <code>emulator_alibi.apk</code>, <code>12704</code> bytes, SHA-256 <code>bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</code>.</p><pre class="language-bash">sha256sum 'emulator_alibi.apk'
+unzip -t 'emulator_alibi.apk'
+unzip -l 'emulator_alibi.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">RESULTADO OBTIDO · estrutura e impressão do Single:</span><pre class="language-output">$ sha256sum emulator_alibi.apk
+bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52  emulator_alibi.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3492  1980-01-01 00:00   AndroidManifest.xml
+      128  1980-01-01 00:00   assets/huntress_puzzle.json
+     2596  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8303                     6 files</pre></div><div class="sortie"><span class="t">PRODUTO OBTIDO · inventário atribuído:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | emulator_alibi.apk | 12704 octets | SHA256=bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52
+Time Trial · 1 champ(s)
+answer | 01_emulator_alibi_time_trial.apk | 12704 octets | SHA256=1d097866b17b913c5f2c93fbac0e55c3e6cf6a1b2ec7802baff49312676cdd93
+Mastery · 8 champ(s)
+set1.answer | 01_emulator_alibi_mastery_01.apk | 12704 octets | SHA256=197b7ef497b0ff7d36191e0af210ca5a4505d0d63216eca22543691bc7b2707a
+set2.answer | 02_emulator_alibi_mastery_02.apk | 12704 octets | SHA256=ee6539c6ef0b6d0227e437f00786f16d9142ac66414e5c93eed40e6bad685dad
+set3.answer | 03_emulator_alibi_mastery_03.apk | 12704 octets | SHA256=8489d9049215d0f72aa762b6d24dee261b244a7ae06121cbfb69bdbb14379e3b
+set4.answer | 04_emulator_alibi_mastery_04.apk | 12845 octets | SHA256=cca97891b8d67d3ccb73c5df9e2c3b7d057e64dbf4359e5dfcbb98f871f47a76
+set5.answer | 05_emulator_alibi_mastery_05.apk | 12772 octets | SHA256=e9133bea9dc97abac4d61a615f526ee9c04e074a6172f18b48319e19de18f9a7
+set6.answer | 06_emulator_alibi_mastery_06.apk | 12704 octets | SHA256=34badd723eb8e9ba913f3b5bbe79fee0ffc90a6f4c80497764742a8f0f5b54b5
+set7.answer | 07_emulator_alibi_mastery_07.apk | 12704 octets | SHA256=12822ab696e30ce5d56ffefdeeaa60921900391ef934acecab8efb7260c7ee94
+set8.answer | 08_emulator_alibi_mastery_08.apk | 12704 octets | SHA256=09ccfdfe43636df1a96b4338979251e0b0a68bfa47d66815ea41778903ca86c4</pre></div><p>Cada modo mantém seus próprios bytes e seu próprio campo.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>A armadilha de cada pista ser tratada como rejeição</h3></div><div class="cp"><p class="regle">Formule a hipótese antes de escolher a ferramenta</p><p>A armadilha é tratar qualquer dica do emulador como uma rejeição. O desafio exige a compreensão do álibi e do ramo que dá continuidade ao cálculo.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Hipótese inicial</span><p>A faixa deve conectar o índice do Android à fonte que produz <code>ANS-70755D5A67781B05</code>. Um canal isolado não basta sem consumidor.</p></div><pre class="language-bash">rm -rf day24_decoded; apktool d -f 'emulator_alibi.apk' -o day24_decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' day24_decoded/smali | head -n 120; rm -rf day24_decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · primeiros marcadores no código descompilado:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"
+
+Contrat Day 24 : emulator_alibi.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=split | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE emulator_alibi.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : emulator_alibi.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>O manifesto abre o EmulatorAlibi</h3></div><div class="cp"><p class="regle">Leia a superfície do Android antes de rastrear os dados</p><p>O manifesto leva ao EmulatorAlibi e ao emulator_detection. Observo os sinais antes de ler a ordem do JSON.</p><pre class="language-bash">rm -rf day24_decoded; apktool d -f 'emulator_alibi.apk' -o day24_decoded; sed -n '1,120p' day24_decoded/AndroidManifest.xml; rm -rf day24_decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · manifesto descompilado:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="24" android:versionName="1.0" package="com.huntress.mobile.d24.vd222d6f58d31" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 24 — Emulator Alibi" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="24" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="emulator environment detection" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress24" android:host="emulator-alibi" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>A superfície de entrada agora está separada do valor. Continuo para a aula ou recurso indicado.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>Eu li o ramo que continua</h3></div><div class="cp"><p class="regle">Conecte o componente à classe que consome os dados</p><p>EmulatorAlibi mantém a decisão ambiental. Verifico qual ramo mantém acesso ao cálculo em vez de inventar o comportamento do dispositivo.</p><pre class="language-bash">rm -rf day24_decoded; apktool d -f 'emulator_alibi.apk' -o day24_decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' day24_decoded/smali | head -n 120; rm -rf day24_decoded</pre><div class="sortie"><span class="t">RESULTADO OBTIDO · marcadores pequenos e úteis:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"</pre></div><div class="sortie"><span class="t">SAÍDA OBTIDA · rastreamento local:</span><pre class="language-output">Contrat Day 24 : emulator_alibi.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=split | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE emulator_alibi.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : emulator_alibi.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>O limite observado é <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>Coloquei os fragmentos de volta após a verificação</h3></div><div class="cp"><p class="regle">Leia os dados e mostre cada transformação útil</p><p>O ativo fornece A67781B05, ANS-7 e 0755D5 com a ordem 2, 0, 1. A reconstrução produz 0755D5A67781B05ANS-7, então o campo de resposta mantém o valor esperado.</p><pre class="language-bash">unzip -p 'emulator_alibi.apk' assets/huntress_puzzle.json 2&gt;/dev/null | jq . || true</pre><div class="sortie"><span class="t">SUBSTÂNCIA · Activo JSON único:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 24,
+  "codec": "split",
+  "data": "",
+  "parts": [
+    "A67781B05",
+    "ANS-7",
+    "0755D5"
+  ],
+  "order": [
+    2,
+    0,
+    1
+  ]
+}</pre></div><div class="sortie"><span class="t">SAÍDA OBTIDA · decodificação manual:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=24
+CODEC=split
+PARTS=['A67781B05', 'ANS-7', '0755D5']
+ORDER=[2, 0, 1]
+fragment 'A67781B05' -&gt; position 2
+fragment 'ANS-7' -&gt; position 0
+fragment '0755D5' -&gt; position 1
+DECODED=ANS-70755D5A67781B05</pre></div><div class="sortie"><span class="t">RESULTADO OBTIDO · controle de campo:</span><pre class="language-output">DECODED=ANS-70755D5A67781B05
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Clique</span><p>O gatilho é manter o controle do ambiente e a ordem dos fragmentos na mesma prova. A primeira explica o caminho, a segunda dá a saída.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>A resposta vem da divisão validada</h3></div><div class="cp"><p class="regle">Vincular o valor claro ao campo exato</p><p>EmulatorAlibi e emulator_detection justificam a leitura da ramificação do ambiente antes da ordenação dos fragmentos.</p><pre class="language-bash">rm -rf day24_decoded; apktool d -f 'emulator_alibi.apk' -o day24_decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' day24_decoded/smali | head -n 120; rm -rf day24_decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · saída real · arquivo escolhido para DIA24:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"</pre></div><p>Agora posso abrir os próximos dados ou camada <code>emulator_alibi.apk</code>. O resultado só será retido após a verificação <code>ANS-70755D5A67781B05</code>.</p><div class="sortie"><span class="t">RESULTADO OBTIDO · transformação e resposta do Single:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=24
+CODEC=split
+PARTS=['A67781B05', 'ANS-7', '0755D5']
+ORDER=[2, 0, 1]
+fragment 'A67781B05' -&gt; position 2
+fragment 'ANS-7' -&gt; position 0
+fragment '0755D5' -&gt; position 1
+DECODED=ANS-70755D5A67781B05
+ANSWER_ID=answer
+APK=emulator_alibi.apk
+SHA256=bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Caso retomado</span><p>A estrada agora está fechada: <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>. Eu não transfiro esse valor para Contra-relógio ou Maestria; o caso permanece anexado ao seu pacote e às suas provas.</p></div></div></article><article class="etape"><div class="tt"><b>07.</b><h3>PoC mantém sinais e ordem</h3></div><div class="cp"><p class="regle">Automatizar após entender os dados</p><div class="boite" data-annotation-kind="strategy"><span class="t">Acção comprovada</span><p>O PoC lê os sinais estáticos, reconstrói a divisão e verifica o formato. Não modifica as propriedades do emulador.</p></div><p>EmulatorAlibi e emulator_detection justificam a leitura da ramificação do ambiente antes da ordenação dos fragmentos.</p><pre class="language-bash">rm -rf day24_decoded; apktool d -f 'emulator_alibi.apk' -o day24_decoded; grep -RniE 'EmulatorAlibi|emulator|Build|fingerprint|split|order|answer' day24_decoded/smali | head -n 120; rm -rf day24_decoded</pre><div class="sortie"><span class="t">SAÍDA OBTIDA · saída real · arquivo escolhido para DIA24:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on emulator_alibi.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 24\\nEmulator Alibi\\n\\nCase reference: MOB-24-D222D6F58D\\n\\nAnalyze the public APK and cross the emulator environment detection boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:60:    new-instance v5, Ljava/lang/StringBuilder;
+&lt;decoded&gt;:62:    invoke-direct {v5}, Ljava/lang/StringBuilder;-&gt;&lt;init&gt;()V
+&lt;decoded&gt;:66:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:72:    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:76:    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:82:    invoke-virtual {v5, v2}, Ljava/lang/StringBuilder;-&gt;append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+&lt;decoded&gt;:84:    invoke-virtual {v5}, Ljava/lang/StringBuilder;-&gt;toString()Ljava/lang/String;
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d24/vd222d6f58d31/EmulatorAlibi;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "split"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "emulator_detection"
+&lt;decoded&gt;:17:    const-string v0, "DAY-24:emulator_detection:emulator environment detection"</pre></div><p>Agora posso abrir os próximos dados ou camada <code>emulator_alibi.apk</code>. O resultado só será retido após a verificação <code>ANS-70755D5A67781B05</code>.</p><details class="script"><summary>Script Python completo · leitura local</summary><pre class="language-bash">python3 decode_mobile_day.py emulator_alibi.apk
+# livraison → surface → source → transformation → answer_id</pre><div class="sortie"><span class="t">RESULTADO OBTIDO · resultado da recuperação local:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=24
+CODEC=split
+PARTS=['A67781B05', 'ANS-7', '0755D5']
+ORDER=[2, 0, 1]
+fragment 'A67781B05' -&gt; position 2
+fragment 'ANS-7' -&gt; position 0
+fragment '0755D5' -&gt; position 1
+DECODED=ANS-70755D5A67781B05
+ANSWER_ID=answer
+SOURCE_SHA256=bd3e6f02601670af5d131cc240d7f0dde177b0751464180598a1d18943291c52</pre></div></details><p>(a tabela do módulo D),</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Contra-relógio: outro ambiente</h3></div><div class="cp"><p class="regle">(armazenamento local de thread).</p><p>O contra-relógio possui 1 campo(s). O formato anunciado está correto: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Caso MOB-24-F67529E486 · pacote com.huntress.mobile.d24.vf67529e48663 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>01_emulator_alibi_time_trial.apk</code> · normalização: <code>exact</code>.</p></div><p>O servidor dá o prazo <code>2026-10-27T19:33:40.064Z</code>. Eu mantenho isso como um limite de modo, não como uma prova de decodificação.</p><p>O contra-relógio muda o álibi e os fragmentos. Verifico sua rota antes de reutilizar a lógica de reconstrução.</p><p>: o tempo de execução D faz multithreading e gerenciamento de recursos.</p><div class="mastery-case"><h4>01 · resposta · 01_emulator_alibi_time_trial.apk</h4><p>Entrega: <code>01_emulator_alibi_time_trial.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>1d097866b17b913c5f2c93fbac0e55c3e6cf6a1b2ec7802baff49312676cdd93</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-24-F67529E486 · paquet com.huntress.mobile.d24.vf67529e48663 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=24
+CODEC=analysis
+REFERENCE=e0feeb39143e
+SOURCE=static DEX trace
+DECODED=ANS-C8BBDD46CCFB38C9</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-C8BBDD46CCFB38C9</code></p></div></div><div class="sortie"><span class="t">SORTIE OBTENUE · Veredito Temporário:</span><pre class="language-output">Time Trial · verdict officiel archivé : solved · horodatage 2026-10-27T19:32:55+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Maestria: todo álibi permanece anexado</h3></div><div class="cp"><p class="regle">Mantenha cada conjunto anexado ao seu APK e answer_id</p><p>O Mastery possui 8 campo(s). O formato anunciado está correto: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Caso MOB-02-B780F43905 · pacote com.huntress.mobile.d02.vb780f43905bc · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>01_emulator_alibi_mastery_01.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Caso MOB-04-0AA08E5121 · pacote com.huntress.mobile.d04.v0aa08e51211e · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>02_emulator_alibi_mastery_02.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Caso MOB-09-B97ACFB206 · pacote com.huntress.mobile.d09.vb97acfb20603 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>03_emulator_alibi_mastery_03.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set4.answer</code> · Caso MOB-13-EAB8F8446F · pacote com.huntress.mobile.d13.veab8f8446f5d · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>04_emulator_alibi_mastery_04.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set5.answer</code> · Caso MOB-14-B827EB92AF · pacote com.huntress.mobile.d14.vb827eb92aff7 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>05_emulator_alibi_mastery_05.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set6.answer</code> · Caso MOB-17-28C22C155A · pacote com.huntress.mobile.d17.v28c22c155a00 · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>06_emulator_alibi_mastery_06.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set7.answer</code> · Caso MOB-21-EDA71D569D · pacote com.huntress.mobile.d21.veda71d569d8d · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>07_emulator_alibi_mastery_07.apk</code> · normalização: <code>exact</code>.</p></div><div class="champ"><p><code>set8.answer</code> · Caso MOB-24-D953A66F62 · pacote com.huntress.mobile.d24.vd953a66f62fa · Derrote as verificações do ambiente de propriedade do aplicativo no mesmo emulador fixado usado pelo solve oracle.</p><p>Entrega relacionada: <code>08_emulator_alibi_mastery_08.apk</code> · normalização: <code>exact</code>.</p></div><p>O servidor dá o prazo <code>2026-10-27T21:30:26.964Z</code>. Eu mantenho isso como um limite de modo, não como uma prova de decodificação.</p><p>Cada conjunto continua sendo uma entrega com seus próprios sinais e sua própria ordem. Não coloco todos os álibis numa única mesa.</p><details class="script"><summary>Provas detalhadas por conjunto</summary><p>Mastery mantém uma linha por entrega. O SHA-256 está anexado ao APK ou pacote realmente processado.</p><div class="mastery-case"><h4>01 · set1.resposta · 01_emulator_alibi_mastery_01.apk</h4><p>Entrega: <code>01_emulator_alibi_mastery_01.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>197b7ef497b0ff7d36191e0af210ca5a4505d0d63216eca22543691bc7b2707a</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-02-B780F43905 · paquet com.huntress.mobile.d02.vb780f43905bc · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=3
+CODEC=analysis
+REFERENCE=8c66acf18de7
+SOURCE=static DEX trace
+DECODED=ANS-D0BF8F135A79F6EA</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-D0BF8F135A79F6EA</code></p></div></div><div class="mastery-case"><h4>02 · set2.resposta · 02_emulator_alibi_mastery_02.apk</h4><p>Entrega: <code>02_emulator_alibi_mastery_02.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>ee6539c6ef0b6d0227e437f00786f16d9142ac66414e5c93eed40e6bad685dad</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-04-0AA08E5121 · paquet com.huntress.mobile.d04.v0aa08e51211e · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=6
+CODEC=analysis
+REFERENCE=46e49520bdbf
+SOURCE=static DEX trace
+DECODED=ANS-9D2781ABEF9A36E2</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-9D2781ABEF9A36E2</code></p></div></div><div class="mastery-case"><h4>03 · set3.resposta · 03_emulator_alibi_mastery_03.apk</h4><p>Entrega: <code>03_emulator_alibi_mastery_03.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>8489d9049215d0f72aa762b6d24dee261b244a7ae06121cbfb69bdbb14379e3b</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-09-B97ACFB206 · paquet com.huntress.mobile.d09.vb97acfb20603 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=9
+CODEC=analysis
+REFERENCE=b86a176b0452
+SOURCE=static DEX trace
+DECODED=ANS-085129BE4B2FBEF4</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-085129BE4B2FBEF4</code></p></div></div><div class="mastery-case"><h4>04 · set4.resposta · 04_emulator_alibi_mastery_04.apk</h4><p>Entrega: <code>04_emulator_alibi_mastery_04.apk</code> · <code>12845</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>cca97891b8d67d3ccb73c5df9e2c3b7d057e64dbf4359e5dfcbb98f871f47a76</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-13-EAB8F8446F · paquet com.huntress.mobile.d13.veab8f8446f5d · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=10
+CODEC=analysis
+REFERENCE=fcc8ae296295
+SOURCE=static DEX trace
+DECODED=ANS-84A1B36E8CBD1A38</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-84A1B36E8CBD1A38</code></p></div></div><div class="mastery-case"><h4>05 · set5.resposta · 05_emulator_alibi_mastery_05.apk</h4><p>Entrega: <code>05_emulator_alibi_mastery_05.apk</code> · <code>12772</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>e9133bea9dc97abac4d61a615f526ee9c04e074a6172f18b48319e19de18f9a7</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-14-B827EB92AF · paquet com.huntress.mobile.d14.vb827eb92aff7 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=15
+CODEC=analysis
+REFERENCE=a431f00edf8c
+SOURCE=static DEX trace
+DECODED=ANS-C2FBF5CE3E9D2879</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-C2FBF5CE3E9D2879</code></p></div></div><div class="mastery-case"><h4>06 · set6.resposta · 06_emulator_alibi_mastery_06.apk</h4><p>Entrega: <code>06_emulator_alibi_mastery_06.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>34badd723eb8e9ba913f3b5bbe79fee0ffc90a6f4c80497764742a8f0f5b54b5</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-17-28C22C155A · paquet com.huntress.mobile.d17.v28c22c155a00 · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=17
+CODEC=analysis
+REFERENCE=cdbf79807b20
+SOURCE=static DEX trace
+DECODED=ANS-FF9FAF9C52158375</pre></div><div class="champ"><p><code>set6.answer</code> = <code>ANS-FF9FAF9C52158375</code></p></div></div><div class="mastery-case"><h4>07 · set7.resposta · 07_emulator_alibi_mastery_07.apk</h4><p>Entrega: <code>07_emulator_alibi_mastery_07.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>12822ab696e30ce5d56ffefdeeaa60921900391ef934acecab8efb7260c7ee94</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-21-EDA71D569D · paquet com.huntress.mobile.d21.veda71d569d8d · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=23
+CODEC=analysis
+REFERENCE=6436d135183c
+SOURCE=static DEX trace
+DECODED=ANS-8E96A14E174C279E</pre></div><div class="champ"><p><code>set7.answer</code> = <code>ANS-8E96A14E174C279E</code></p></div></div><div class="mastery-case"><h4>08 · set8.resposta · 08_emulator_alibi_mastery_08.apk</h4><p>Entrega: <code>08_emulator_alibi_mastery_08.apk</code> · <code>12704</code> 04 · Traços D: minfo, _Dmain, 3.246 símbolos mutilados <code>09ccfdfe43636df1a96b4338979251e0b0a68bfa47d66815ea41778903ca86c4</code>.</p><p>Três evidências valem mais que um nome <code>Cas MOB-24-D953A66F62 · paquet com.huntress.mobile.d24.vd953a66f62fa · Defeat app-owned environment checks on the same pinned emulator used by the solve oracle..</code></p><div class="sortie"><span class="t">é o ponto de entrada do programa D, chamado por</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=24
+CODEC=analysis
+REFERENCE=4419c99e53aa
+SOURCE=static DEX trace
+DECODED=ANS-4D8AABFBBB0BD2BD</pre></div><div class="champ"><p><code>set8.answer</code> = <code>ANS-4D8AABFBBB0BD2BD</code></p></div></div></details><div class="sortie"><span class="t">RESULTADO OBTIDO · Veredicto de domínio:</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-27T21:35:18+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Erros que teriam sido rejeitados muito cedo</h3></div><div class="cp"><p class="regle">Nomeie o erro que teria mudado a resposta</p><div class="boite" data-annotation-kind="false-lead"><span class="t">Chumbo falso</span><p>O caminho errado seria rejeitar o ambiente antes de ler o branch que continua ou reutilizar a ordem do Single.</p></div><p>Também mantenho a separação entre os modos. Uma resposta correta em outro pacote não se torna prova por semelhança.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Resumindo: o ambiente escolhe a rota, não a resposta</h3></div><div class="cp"><p class="regle">Feche as evidências sem exceder o que os bytes mostram</p><p>O EmulatorAlibi escolhe a rota e a divisão fornece os dados. O meio ambiente nunca é apresentado como a resposta.</p><div class="boite" data-annotation-kind="validation"><span class="t">Cadeia fechada</span><p>manifesto → controles do Android → ramificação DEX acessível → transformação → resposta_id → ANS-70755D5A67781B05 → resposta</p></div></div></article></div><section class="android-visual"><h3>Mapa de caminho útil</h3><figure class="android-architecture" data-figure="android-architecture-day-24" role="img" aria-labelledby="android-day-24-title android-day-24-desc"><svg viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg"><title id="android-day-24-title">DAY24 · EmulatorAlibi</title><desc id="android-day-24-desc">indices émulateur → branche → split. Réponse attestée ANS-70755D5A67781B.</desc><defs><marker id="android-arrow-24" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#31d6b2"></path></marker></defs><rect width="420" height="360" rx="8" fill="#07120f" stroke="#18594d"></rect><g font-family="IBM Plex Mono,monospace"><text x="20" y="27" fill="#f1c75b" font-size="13" font-weight="700">ANDROID · CHAÎNE DE PREUVE</text><text x="20" y="48" fill="#b7d4ca" font-size="11">indices émulateur → branche → split</text><g stroke="#31d6b2" stroke-width="2" marker-end="url(#android-arrow-24)"><path d="M210 104V124"></path><path d="M210 169V189"></path><path d="M210 234V254"></path></g><g fill="#10271f" stroke="#2c826e"><rect x="30" y="65" width="360" height="39" rx="6"></rect><rect x="30" y="130" width="360" height="39" rx="6"></rect><rect x="30" y="195" width="360" height="39" rx="6"></rect><rect x="30" y="260" width="360" height="39" rx="6"></rect></g><g fill="#e6fff6" font-size="12" font-weight="700"><text x="45" y="90">Manifest · entrée exportée</text><text x="45" y="155">DEX / EmulatorAlibi</text><text x="45" y="220">donnée · transformation</text><text x="45" y="285">answer · ANS-70755D5A67781B</text></g><text x="20" y="330" fill="#ff9c6e" font-size="10">Déclic : un indice isolé ne rejette pas</text></g></svg><figcaption>índices do emulador → ramificação → divisão · elementos estabelecidos no arquivo.</figcaption></figure></section></section>
+<section class="writeup-generated-mode" data-mode="style"><h2>Método</h2>.android-architecture{margem:22px 0;max-width:100%;overflow-x:auto;border:1px sólido #18594d;background:#07120f}.android-architecture svg{display:block;width:100%;height:auto}.android-architecture figcaption{padding:9px 12px;cor:#b7d4ca;fonte:12px/1.5 "IBM Plex Mono",monospace}@media(largura máxima:720px){.android-architecture svg{largura mínima:520px;largura máxima:nenhuma}}</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notas pessoais</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">Para lembrar</span><p>Começo com emulator_alibi.apk, mantenho seu SHA-256 e sigo a rota manifesto → controles do Android → branch DEX acessível → transformação → answer_id.</p><p>O EmulatorAlibi escolhe a rota e a divisão fornece os dados. O meio ambiente nunca é apresentado como a resposta.</p><p>O Contra-relógio e o Mastery permanecem separados do Single, set por set.</p></div><div class="boite i"><span class="t">Folha de dicas</span><pre class="language-output">sha256sum emulator_alibi.apk
+unzip -t emulator_alibi.apk
+unzip -l emulator_alibi.apk
+aapt2 dump badging emulator_alibi.apk
+unzip -p emulator_alibi.apk AndroidManifest.xml | strings
+unzip -p emulator_alibi.apk assets/huntress_puzzle.json | jq .
+unzip -p emulator_alibi.apk classes.dex | strings | grep -Ei 'native|JNI|reflection|integrity|packet|split|payload|table'
+python3 decode_mobile_day.py emulator_alibi.apk
+# route : manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</pre></div></div></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Voltar ao índice de artigos</a><br><small>Fonte editorial: day_24/mobile_android_day_24_emulator_alibi/writeup_mavi.html</small></footer>
+
+
+</body></html>

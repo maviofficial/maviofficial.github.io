@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="../../">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050805">
+  <meta name="author" content="Mavi">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+  <meta name="description" content="A personal Android application evolved since 2017 to automate home IoT through SMS/SIM800L, BLE and Wi‑Fi, with rooms, modules, actions and local configuration." data-i18n-content="projects.metaDescription">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="SMSAutomation · Android &amp; Home IoT — Mavi">
+  <meta property="og:description" content="A personal Android application evolved since 2017 to automate home IoT through SMS/SIM800L, BLE and Wi‑Fi, with rooms, modules, actions and local configuration.">
+  <link rel="icon" type="image/svg+xml" href="huntress-2026/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="mavi.css?v=20261112-barlow2">
+  <link rel="stylesheet" href="mavi-work.css?v=20261115-family-colours2">
+  <link rel="stylesheet" href="projects/projects.css?v=20261116-huntress-template2">
+  <title>SMSAutomation · Android &amp; Home IoT — Mavi</title>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <canvas id="matrix" aria-hidden="true"></canvas><canvas id="matrixFront" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="wordmark" href="./" aria-label="Mavi — home"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation" data-i18n-aria="nav.aria"><a href="projects/" data-i18n="nav.projects">Projects</a><a href="profile/" data-i18n="nav.profile">Profile</a><a href="certifications/" data-i18n="nav.certifications">Certifications</a><a href="last_6_months/" data-i18n="nav.recent">Ces 6 derniers mois</a></nav>
+    <div class="header-tools"><div class="language-switch" role="group" aria-label="Language · Langue · Idioma" data-i18n-aria="lang.label"><button type="button" data-lang="fr" aria-pressed="false">FR</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></div><a class="header-contact" href="https://www.linkedin.com/in/mikeva/" target="_blank" rel="noopener noreferrer"><span data-i18n="nav.connect">Get in touch</span> <span aria-hidden="true">↗</span></a></div>
+  </header>
+
+  <main id="main" class="page-gutter project-detail-page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb" data-i18n-aria="projects.breadcrumb"><a href="./" data-i18n="projects.mavi">Mavi</a><span aria-hidden="true">·</span><a href="projects/" data-i18n="nav.projects">Projects</a><span aria-hidden="true">·</span><span id="breadcrumbTitle" data-i18n="projects.loading">Loading project</span></nav>
+    <div class="project-detail-layout" id="projectDetail">
+      <article class="project-article">
+        <header class="project-detail-head"><p class="section-index" id="projectEyebrow">PROJECT FILE <span>·</span> MAVI</p><h1 id="projectTitle" aria-live="polite">Loading project…</h1><p class="project-detail-summary" id="projectSummary"></p><div class="project-quick-actions" id="projectQuickActions" hidden></div><div class="project-category-list" id="projectCategories"></div></header>
+        <div class="project-sections" id="projectSections"></div>
+        <section class="project-resources" id="projectResources"><h2 data-i18n="projects.further">Further reading</h2><p data-i18n="projects.noRepo">No public repository is linked to this case study.</p><div id="resourceLinks"></div></section>
+        <section class="project-related" id="projectRelated" hidden><h2 data-i18n="projects.related">Related projects</h2><p data-i18n="projects.relatedCopy">Explore adjacent work in this Mavi archive.</p><div id="relatedProjectLinks" class="project-resource-links"></div></section>
+        <nav class="case-navigation" aria-label="Project navigation" data-i18n-aria="projects.nav"><a href="projects/" data-i18n="projects.backIndex">← Back to project index</a><a href="./"><span data-i18n="projects.backHome">Back to home</span> ↗</a></nav>
+      </article>
+      <aside class="project-side-rail" aria-label="Project details" data-i18n-aria="projects.details"><p class="rail-label" data-i18n="projects.record">PROJECT RECORD</p><dl id="projectFacts"></dl><div class="rail-tools"><h2 data-i18n="projects.tools">TOOLS & METHODS</h2><div class="tag-line" id="projectTools"></div></div><div class="rail-status"><span class="status-dot"></span><span id="projectState">Loading</span></div></aside>
+    </div>
+    <section class="project-error" id="projectError" hidden><p class="section-index">MAVI <span>·</span> PROJECT FILE</p><h1 data-i18n="projects.errorTitle">Project not found.</h1><p data-i18n="projects.errorText">This project is not part of the public archive.</p><a class="button-primary" href="projects/"><span data-i18n="projects.return">Return to the project index</span> <span aria-hidden="true">↗</span></a></section>
+  </main>
+  <footer class="site-footer page-gutter"><a class="wordmark" href="./"><span class="wordmark-symbol">M</span><span class="wordmark-type"><b>MAVI</b><small>SECURITY <i>·</i> ENGINEERING</small></span></a><p>© <span id="year">2026</span> Mavi <span>·</span> <span data-i18n="footer.copy">Built with curiosity, no shortcuts.</span></p><a href="#main" data-i18n="home.top">Back to top ↑</a></footer>
+  <script src="huntress-2026/pre-intro.js?v=20261103-shared-matrix10" defer></script>
+  <script src="huntress-2026/i18n.js?v=20261116-global-locale2" defer></script>
+    <script src="mavi-i18n.js?v=20261117-localization1" defer></script>
+    <script src="projects/project-detail.js?v=20261116-huntress-template2" defer></script>
+</body>
+</html>

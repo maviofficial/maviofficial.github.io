@@ -1,7 +1,0 @@
-<div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">A reter</span><p>O título só me indica a família de ferramentas. Fixo a entrega, isolo o membro pedido, conto os bytes, calculo os três digests no ficheiro exato e ligo cada valor ao <code>answer_id</code> correto. Se algo falhar, verifico primeiro o objeto calculado: o ZIP, uma cópia reescrita e o membro extraído não são intercambiáveis.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre>unzip -l metadata-day-01-evidence.zip
-unzip -o metadata-day-01-evidence.zip
-stat -c '%n %s bytes' evidence-note.txt
-md5sum evidence-note.txt
-sha1sum evidence-note.txt
-sha256sum evidence-note.txt
-python3 -c "from pathlib import Path; import hashlib; b=Path('evidence-note.txt').read_bytes(); print(len(b), hashlib.md5(b).hexdigest(), hashlib.sha1(b).hexdigest(), hashlib.sha256(b).hexdigest())"</pre></div></div>

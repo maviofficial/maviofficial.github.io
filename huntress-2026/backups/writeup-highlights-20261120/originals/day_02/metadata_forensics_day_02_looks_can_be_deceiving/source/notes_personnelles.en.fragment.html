@@ -1,2 +1,0 @@
-<div lang="en"><h2>Keep in mind</h2><p>Never trust the container name or extension. Extract to the requested object, then hash the exact note bytes. Hashing the outer ZIP answers the wrong question.</p><h2>CHEATSHEET</h2><p>Use <code>read_bytes()</code>; do not normalize text, line endings, or encoding before hashing.</p><pre>raw = Path('evidence-note.txt').read_bytes()
-len(raw), hashlib.md5(raw).hexdigest(), hashlib.sha1(raw).hexdigest(), hashlib.sha256(raw).hexdigest(), raw[:16].hex()</pre></div>

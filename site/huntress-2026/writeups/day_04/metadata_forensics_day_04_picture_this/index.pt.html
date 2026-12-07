@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="pt"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="mavi"><title>Imagine Isto · Caçadora CTF Dia 04</title><meta name="description" content="Artigo detalhado de Picture This por mavi, Huntress CTF 2026, dia 04."><style>
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3; --fg2:#b3e3c1; --fg3:#86c79a;
+  --acc:#4dff7c; --neon:#00ff41;
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h3{font-size:15.5px;color:#fff;margin:36px 0 10px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+h4{font-size:14.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+h5{font-size:12.5px;color:var(--acc);font-weight:600;margin:14px 0 6px;text-transform:uppercase;letter-spacing:.07em}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.35em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+pre.language-bash{border-left:3px solid var(--acc)}
+pre.language-output{border-left:3px solid var(--trait2);color:var(--fg2)}
+pre.language-python{border-left:3px solid var(--info)}
+.win pre{margin:0;border:0;background:transparent}
+.lbl-out{font-size:11.5px;color:var(--fg3);letter-spacing:.07em;text-transform:uppercase;margin:12px 0 2px}
+.interp{color:var(--fg2);margin:.8em 0;font-size:14.5px;max-width:82ch}
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:4px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+article.etape{border:1px solid var(--trait2);background:var(--bg2);margin:24px 0;padding:0}
+article.etape>.tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+article.etape>.tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+article.etape>.tt span{color:#fff}
+article.etape>.cp{padding:6px 14px 14px}
+article.etape>.cp p{margin:.5em 0}
+.note-intro{font-size:16px;color:#fff;border-left:3px solid var(--acc);padding:4px 14px;max-width:78ch;margin:20px 0 28px}
+.cloture{border:1px solid var(--trait2);background:var(--bg2);padding:14px 18px;margin:28px 0}
+.cloture h5{margin:0 0 10px}
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+@media(max-width:760px){
+  body{font-size:14.5px} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} .menu .invite{display:none!important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head><body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav>
+<header>
+<canvas id="pluie" aria-hidden="true"></canvas>
+<div class="tete">
+<pre class="boot" aria-label="Registro de inicialização"><span class="ligne" style="animation-delay:.10s">[0,000000] vi-loader 2026.11 · análise forense de metadados selecionada</span>
+<span class="ligne" style="animation-delay:.35s">[0.004211] metadata-day-04-evidence.zip: 1 membro · camera-001.jpg</span>
+<span class="ligne" style="animation-delay:.60s">[0.009872] segmentos: DQT · SOF0 @0x88 · DHT · SOS · nenhum EXIF</span>
+<span class="ligne" style="animation-delay:.85s">[0.010003] SOF0: altura 0x0092 · largura 0x0101</span>
+<span class="ligne" style="animation-delay:1.10s">[0,412900] dimensões estruturais · 257x146</span></pre>
+<pre class="banniere" aria-label="PICTURE THIS">████  █████  ████ █████ █   █ ████  █████       █████ █   █ █████  ████
+█   █   █   █       █   █   █ █   █ █             █   █   █   █   █
+████    █   █       █   █   █ ████  ████  █████   █   █████   █    ███
+█       █   █       █   █   █ █  █  █             █   █   █   █       █
+█     █████  ████   █    ███  █   █ █████         █   █   █ █████ ████</pre>
+<p class="sous">Huntress CTF 2026 · dia 04 · análise forense de metadados. Acredite na grade SOF e não na apresentação, e então decida entre duas notas gêmeas.<span class="curseur" aria-hidden="true"></span></p>
+<p class="signe">redação de <b>mavi</b> · máquina <b>m@vi</b></p>
+</div>
+</header>
+
+<nav class="menu" aria-label="Seções">
+<div class="menu-in" role="tablist">
+<span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">metadata-forensics-day-04-picture-this</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">notes</span></span>
+<button role="tab" data-go="notes" aria-selected="true"><span class="k">[1]</span> MINHAS NOTAS</button>
+<button role="tab" data-go="expert" aria-selected="false"><span class="k">[2]</span> ESPECIALISTA</button>
+</div>
+</nav>
+
+<main>
+<section class="mode on" data-mode="notes" id="notes">
+<div class="public"><b>[1] MINHAS NOTAS</b> · Solução única → Contra-relógio → Maestria · Comandos Kali e resultados reais.</div>
+
+<p class="note-intro">Picture Este é o desafio de Metadata Forensics do dia 4. A ideia central: um JPEG codifica suas verdadeiras dimensões dentro de sua estrutura binária, em um segmento chamado SOF. Essas dimensões podem diferir de tudo o que a imagem apresenta — seu nome, seus metadados EXIF, sua exibição visual. Preciso encontrar esse valor estrutural, utilizando apenas os bytes do arquivo.</p>
+
+<h3>00 · A pista e o contrato de desafio</h3>
+
+<p>A pista <strong>Análise Forense de Metadados</strong> parte de um princípio constante: um arquivo conta sua história em seus bytes, não apenas no software que o exibe. Os primeiros dias focaram em impressões digitais (dia 1), extensões enganosas (dia 2), uma lista técnica UTF-8 (dia 3). Com Picture This, passamos para as imagens.</p>
+
+<p>A declaração diz: "Uma dúzia de fotografias foram redimensionadas, renomeadas e embaralhadas. Reconstrua suas verdadeiras dimensões e encontre a imagem cuja apresentação não corresponde à sua estrutura. » A palavra-chave é <strong>estrutura</strong>. Uma foto pode ter suas dimensões declaradas em seu nome de arquivo, em suas tags EXIF ou em seu conteúdo binário interno — e essas três fontes podem estar de forma diferente. A questão pede explicitamente <code>jpeg-sof-dimensions-pixels</code> : é a estrutura interna do arquivo, o segmento SOF, que é autêntico.</p>
+
+<pre>SINGLE SOLVE — 1 answer_id  : d04-jpeg-001-jpeg-sof-dimensions-pixels
+TIME TRIAL   — 8 answer_ids : evidence-note-{filename,size-bytes,md5,sha1,sha256,
+               magic-prefix-hex-16,text-utf8-bom-present} + d04-jpeg-001-jpeg-sof-dimensions-pixels
+MASTERY      — 16 answer_ids : set1.&lt;8 mêmes&gt; + set2.&lt;8 mêmes&gt;</pre>
+
+<p>Single Solve faz apenas uma pergunta: as dimensões SOF de <code>camera-001.jpg</code>. O contra-relógio adiciona sete a um arquivo de texto entregue com a imagem. O Mastery dobra tudo com duas entregas independentes.</p>
+
+<h3>01 · Solução única: leia o SOF manualmente</h3>
+
+<article class="etape">
+<div class="tt"><b>01.</b><span>Identifique o arquivo antes de tocá-lo</span></div>
+<div class="cp">
+<p>Antes de abrir qualquer coisa quero saber o que recebi. A impressão digital SHA-256 permite verificar se o arquivo não foi corrompido durante o download e posteriormente descobrir qual tentativa corresponde a qual artefato. <code>zipinfo</code> lista o conteúdo sem extrair nada - quero ver os membros, seus tamanhos descompactados e o método de compactação, sem criar um arquivo no disco.</p>
+<pre class="language-bash">sha256sum metadata-day-04-evidence.zip
+zipinfo metadata-day-04-evidence.zip</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">27bf2675d0c7e6cbd642180cfb8edd38157f75de3c09f5001d5623487c821ba6  metadata-day-04-evidence.zip
+Archive:  metadata-day-04-evidence.zip
+Zip file size: 1698 bytes, number of entries: 1
+-rw-r--r--  2.0 unx     3025 bX defN 26-Jan-01 01:00 camera-001.jpg
+1 file, 3025 bytes uncompressed, 1538 bytes compressed:  49.2%</pre>
+<p class="interp">Arquivo de 1.698 bytes, impressão digital compatível. Apenas um membro: <code>camera-001.jpg</code>, 3.025 bytes quando descompactado. A extensão é <code>.jpg</code>, mas a extensão pode ser alterada — ainda não presumo nada sobre o formato real.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>02.</b><span>Extraia e verifique o formato real</span></div>
+<div class="cp">
+<p>Quero que o arquivo no disco inspecione seus bytes diretamente. <code>file</code> lê os primeiros bytes e os compara com uma base de assinaturas conhecidas — é ele quem decide o formato real, independentemente da extensão. <code>xxd -l 4</code> mostra os primeiros quatro bytes brutos para confirmar visualmente a assinatura JPEG.</p>
+<pre class="language-bash">unzip -o -q metadata-day-04-evidence.zip -d x/
+file x/camera-001.jpg
+xxd -l 4 x/camera-001.jpg</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">x/camera-001.jpg: JPEG image data, baseline, precision 8, 257x146, components 3
+00000000: ffd8 ffdb                                ....</pre>
+<p class="interp"><code>ff d8</code> é o SOI (Start Of Image) — assinatura universal de um JPEG válido. <code>file</code> também detecta dimensões e lê “linha de base”. Ele leu essas informações da estrutura interna (SOF). Quero entender exatamente de onde vêm esses valores, e não apenas aceitá-los.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>03.</b><span>Pesquise outras fontes de dimensão com exiftool</span></div>
+<div class="cp">
+<p>Um JPEG pode ter suas dimensões declaradas em diversos locais: em um segmento APP0 (JFIF), em um segmento APP1 (EXIF), ou apenas no SOF. Estas fontes podem contradizer-se umas às outras – esse é exactamente o tipo de armadilha que este desafio pretende criar. <code>exiftool -a -G1 -s</code> é a ferramenta perfeita para este diagnóstico: <code>-a</code> também exibe tags duplicadas, <code>-G1</code> prefixe cada tag com seu grupo de origem preciso (<code>[EXIF:IFD0]</code>, <code>[JFIF]</code>, <code>[File]</code>…), e <code>-s</code> usa nomes de tags curtos. O grupo diz quem fornece cada valor.</p>
+<pre class="language-bash">exiftool -a -G1 -s x/camera-001.jpg</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">[System]        FileName                        : camera-001.jpg
+[System]        FileSize                        : 3.0 kB
+[System]        FileModifyDate                  : 2026:01:01 01:00:00+01:00
+[System]        FilePermissions                 : -rw-r--r--
+[File]          FileType                        : JPEG
+[File]          FileTypeExtension               : jpg
+[File]          MIMEType                        : image/jpeg
+[File]          ImageWidth                      : 257
+[File]          ImageHeight                     : 146
+[File]          EncodingProcess                 : Baseline DCT, Huffman coding
+[File]          BitsPerSample                   : 8
+[File]          ColorComponents                 : 3
+[File]          YCbCrSubSampling                : YCbCr4:2:0 (2 2)
+[Composite]     ImageSize                       : 257x146
+[Composite]     Megapixels                      : 0.038</pre>
+<p class="interp">Nenhum grupo <code>[EXIF]</code>, nenhum <code>[JFIF]</code>. Etiquetas <code>ImageWidth</code> e <code>ImageHeight</code> vem apenas do grupo <code>[File]</code> - o que significa que o próprio exiftool os lê na estrutura do arquivo (o SOF). A imagem foi despojada de quaisquer camadas adicionais de metadados. Só existe uma fonte possível de verdade: SOF. Eu tenho que encontrá-lo e lê-lo sozinho.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>04.</b><span>Localize o marcador SOF0 no hexdump</span></div>
+<div class="cp">
+<p>Um JPEG é uma série de segmentos. Cada segmento começa com <code>FF</code> seguido por um código identificando o tipo. Estou procurando o SOF0, cujo código é <code>C0</code> - então o marcador é <code>FF C0</code>. Eu sei que SOF sempre vem depois das Tabelas de Quantização (DQT). Estou começando com deslocamento <code>0x80</code> e exibo apenas 32 bytes para circular a área sem precisar rolar o arquivo inteiro.</p>
+<pre class="language-bash">xxd -s 0x80 -l 32 x/camera-001.jpg</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">00000080: 1212 1212 1212 1212 ffc0 0011 0800 9201  ................
+00000090: 0103 0122 0002 1101 0311 01ff c401 a200  ..."............</pre>
+<p class="interp">Deslocamento <code>0x88</code> : <code>ff c0</code>. Este é SOF0 (início do quadro, linha de base DCT). Os bytes imediatamente seguintes são o comprimento do segmento (<code>00 11</code> = 17), então a precisão (<code>08</code> = 8 bits por componente), então dois valores de 2 bytes cada: <code>00 92</code> e <code>01 01</code>. Um é a altura, o outro é a largura – mas em que ordem?</p>
+</div>
+</article>
+
+<div class="boite w">
+<span class="t">Armadilha SOF Clássica</span>
+<p>Na SOF, <strong>altura precede largura</strong>. <code>00 92</code> = 146 linhas (altura), então <code>01 01</code> = 257 colunas (largura). Ler em ordem de aparição daria <code>146x257</code> — o formato esperado é <code>largeurxhauteur</code>, portanto <code>257x146</code> e não o contrário.</p>
+</div>
+
+<article class="etape">
+<div class="tt"><b>05.</b><span>Navegue por todos os segmentos para localizar o SOF com certeza</span></div>
+<div class="cp">
+<p>Quero uma visão completa da estrutura do arquivo antes de decodificar o SOF. Eu não estou procurando o marcador <code>ff c0</code> cegamente no arquivo — a mesma sequência de bytes pode aparecer nos dados compactados. O método correto é navegar segmento por segmento lendo os comprimentos: um segmento começa com seu marcador de 2 bytes, seguido por um comprimento de 2 bytes (big-endian, comprimento incluído na medição). Eu paro no SOS (Start Of Scan, <code>FF DA</code>), após o qual os dados compactados começam.</p>
+<pre class="language-bash">python3 - x/camera-001.jpg &lt;&lt;'PY'
+import sys
+d = open(sys.argv[1], "rb").read()
+noms = {0xDB:"DQT",0xC0:"SOF0",0xC4:"DHT",0xDA:"SOS",0xE0:"APP0/JFIF",0xE1:"APP1/EXIF"}
+print("0x0000  FFD8  SOI")
+i = 2
+while i &lt; len(d) - 3:
+    m = d[i + 1]
+    lg = int.from_bytes(d[i + 2:i + 4], "big")
+    print(f"0x{i:04x}  FF{m:02X}  {noms.get(m,'?'):12}  longueur={lg}")
+    if m == 0xDA:
+        break
+    i += 2 + lg
+PY</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">0x0000  FFD8  SOI
+0x0002  FFDB  DQT           longueur=132
+0x0088  FFC0  SOF0          longueur=17
+0x009b  FFC4  DHT           longueur=418
+0x023f  FFDA  SOS           longueur=12</pre>
+<p class="interp">Apenas quatro segmentos. DQT (tabela de quantização), SOF0 exatamente em <code>0x88</code>, DHT (tabelas Huffman) e, em seguida, SOS. Sem APP0, sem APP1. A imagem foi removida de qualquer camada de apresentação. SOF0 é a única fonte de dimensões — o que adivinhei com o exiftool é confirmado pela estrutura real.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>06.</b><span>Decodificar SOF byte por byte</span></div>
+<div class="cp">
+<p>Agora que sei onde está o SOF0 e o que cada posição contém, vou ler seus valores precisos. <code>struct.unpack</code> interpreta um bloco de bytes de acordo com um formato: <code>&gt;</code> = big-endian (byte mais significativo primeiro, como para rede), <code>H</code> = 16 bits curtos não assinados, <code>B</code> = byte não assinado 8 bits. A estrutura SOF0 após o marcador <code>FF C0</code> é: comprimento (H), precisão (B), altura (H), largura (H), número de componentes (B).</p>
+<pre class="language-bash">python3 - x/camera-001.jpg &lt;&lt;'PY'
+import struct, sys
+d = open(sys.argv[1], "rb").read()
+i = d.index(b"\xff\xc0")
+length, precision, height, width, comps = struct.unpack("&gt;HBHHB", d[i + 2:i + 10])
+print(f"SOF0 @0x{i:04x}")
+print(f"  longueur    : {length}")
+print(f"  précision   : {precision} bits")
+print(f"  hauteur     : {height} px  (0x{height:04x})")
+print(f"  largeur     : {width} px   (0x{width:04x})")
+print(f"  composantes : {comps}")
+print()
+print(f"Réponse : {width}x{height}")
+PY</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">SOF0 @0x0088
+  longueur    : 17
+  précision   : 8 bits
+  hauteur     : 146 px  (0x0092)
+  largeur     : 257 px  (0x0101)
+  composantes : 3
+
+Réponse : 257x146</pre>
+<p class="interp">Largura 257 colunas, altura 146 linhas, três componentes YCbCr 4:2:0. O formato esperado é <code>largeurxhauteur</code> : <span class="flag">257x146</span>. Três fontes concordam - <code>file</code>, exiftool e minha leitura direta — todos do mesmo SOF0, já que não há outras fontes neste arquivo. Eu me submeto.</p>
+</div>
+</article>
+
+<div class="boite">
+<span class="t">Validação de solução única</span>
+<p><code>d04-jpeg-001-jpeg-sof-dimensions-pixels</code> = <span class="flag">257x146</span> → <strong class="ok">CORRETO</strong>.</p>
+</div>
+
+<h3>02 · Contra-relógio: automação em 50 segundos</h3>
+
+<p>O Contra-relógio muda completamente a abordagem. eu tenho <strong>50 segundos</strong> para responder oito perguntas. Os primeiros sete referem-se a um arquivo de texto entregue com a imagem — <code>evidence-note.txt</code> — e solicite seu nome, seu tamanho em bytes, três impressões digitais criptográficas (MD5, SHA-1, SHA-256), seus primeiros dezesseis bytes em hexadecimal e a presença de uma lista técnica UTF-8. A oitava é novamente a dimensão SOF. Fazer tudo isso manualmente em menos de um minuto não é razoável: a única abordagem viável é um script que recebe o contrato, lê o arquivo, calcula os valores e retorna as respostas corretas com os identificadores corretos.</p>
+
+<article class="etape">
+<div class="tt"><b>07.</b><span>Leia o contrato de tentativa</span></div>
+<div class="cp">
+<p>O Game Master entrega um contrato JSON a cada tentativa. Começo entendendo exatamente quais campos calcular e em qual membro do arquivo. A classificação <code>metadata-day-04-evidence.zip -&gt; evidence-note.txt</code> é importante: as pegadas são calculadas com base no <strong>membro descompactado</strong>, não em todo o arquivo.</p>
+<pre class="language-bash">jq -r '.questions[] | "\(.id)  ←  \(.artifact)"' time/contract.json</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">evidence-note-filename              ←  metadata-day-04-evidence.zip
+evidence-note-size-bytes            ←  metadata-day-04-evidence.zip -&gt; evidence-note.txt
+evidence-note-md5                   ←  metadata-day-04-evidence.zip -&gt; evidence-note.txt
+evidence-note-sha1                  ←  metadata-day-04-evidence.zip -&gt; evidence-note.txt
+evidence-note-sha256                ←  metadata-day-04-evidence.zip -&gt; evidence-note.txt
+evidence-note-magic-prefix-hex-16   ←  metadata-day-04-evidence.zip -&gt; evidence-note.txt
+evidence-note-text-utf8-bom-present ←  metadata-day-04-evidence.zip -&gt; evidence-note.txt
+d04-jpeg-001-jpeg-sof-dimensions-pixels ← metadata-day-04-evidence.zip -&gt; camera-001.jpg</pre>
+<p class="interp">Sete perguntas sobre <code>evidence-note.txt</code>, um em <code>camera-001.jpg</code>. O contrato nomeia o membro no arquivo – tenho que fazer o hash dele, não do arquivo inteiro.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>08.</b><span>Calcule as propriedades das notas manualmente para ter uma referência</span></div>
+<div class="cp">
+<p>Antes de executar o PoC, quero calcular todos os valores manualmente. <code>unzip -p</code> grava o membro descompactado na saída padrão sem criar um arquivo no disco. Cada pipe é recalculado a partir de zero – isso é exatamente equivalente ao hash de um arquivo extraído. <code>xxd -p -l 16</code> fornece os primeiros dezesseis bytes em hexadecimal bruto. Para a lista técnica, verifico se os três primeiros bytes são exatamente <code>ef bb bf</code>.</p>
+<pre class="language-bash">Z=time/metadata-day-04-evidence.zip
+unzip -p $Z evidence-note.txt | wc -c
+unzip -p $Z evidence-note.txt | md5sum
+unzip -p $Z evidence-note.txt | sha1sum
+unzip -p $Z evidence-note.txt | sha256sum
+unzip -p $Z evidence-note.txt | xxd -p -l 16
+unzip -p $Z evidence-note.txt | head -c 3 | xxd -p
+unzip -p $Z evidence-note.txt</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">33
+f1859cbdf94612fbe9540ba3e8b412ac  -
+2a70a837dd7067089c124a62de98ea24f4581c4e  -
+2b7f6969cefc9af6a32097cc6bcd0ba42dd0abd0de82551f191b7f1678f303d2  -
+43617365203736364541343945463435
+436173
+Case 766EA49EF451 evidence note.</pre>
+<p class="interp">33 bytes, sem BOM (primeiros bytes <code>43 61 73</code> = “Caso”, não <code>ef bb bf</code>), então <code>evidence-note-text-utf8-bom-present</code> = <code>false</code>. O prefixo hexadecimal <code>43617365…</code> é a representação ASCII do "Case 766EA49EF451". Esse número de caso muda de uma tentativa para outra, fazendo com que as impressões mudem — mas não a dimensão SOF.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>09.</b><span>O coração do PoC: navegar no SOF e associar os answer_ids</span></div>
+<div class="cp">
+<p>O PoC deverá fazer em segundos o que fiz manualmente. Ele se baseia em duas funções nas quais precisei pensar cuidadosamente antes de escrevê-las.</p>
+
+<h4>Encontre e decodifique SOF - <code>_photo()</code></h4>
+<p>não consigo pesquisar <code>ff c0</code> com um simples <code>index()</code> no arquivo bruto: a mesma sequência de bytes pode ser encontrada nos dados compactados após o SOS. A única forma segura é navegar segmento por segmento seguindo os comprimentos declarados e parando no SOS.</p>
+<pre class="language-python">def _photo(data: bytes) -&gt; dict:
+    i = 2  # on saute le SOI (ff d8)
+    while i &lt; len(data) - 3:
+        if data[i] != 0xFF:
+            break
+        marker = data[i + 1]
+        length = int.from_bytes(data[i + 2 : i + 4], "big")
+        # SOF0 à SOF3 (baseline, progressif) mais pas C4 (DHT), C8 (JPEGext), CC (DAC)
+        if 0xC0 &lt;= marker &lt;= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            prec, h, w, comps = struct.unpack("&gt;BHHB", data[i + 4 : i + 10])
+            return {"width": w, "height": h, "precision": prec, "components": comps}
+        if marker == 0xDA:   # SOS : fin des segments navigables
+            break
+        i += 2 + length
+    return None</pre>
+
+<h4>Associe um answer_id à sua propriedade — <code>_field()</code></h4>
+<p>O contrato identifica cada resposta com um <code>answer_id</code>. No Mastery, esses identificadores são prefixados (<code>set1.evidence-note-md5</code>). Preciso limpar esse prefixo antes de pesquisar na partida.</p>
+<pre class="language-python">FIELD_MAP = {
+    "evidence-note-filename":            "note_filename",
+    "evidence-note-size-bytes":          "note_size_bytes",
+    "evidence-note-md5":                 "note_md5",
+    "evidence-note-sha1":                "note_sha1",
+    "evidence-note-sha256":              "note_sha256",
+    "evidence-note-magic-prefix-hex-16": "note_magic_prefix_hex_16",
+    "evidence-note-text-utf8-bom-present":"note_text_utf8_bom_present",
+}
+
+def _field(answer_id: str) -&gt; str:
+    clean = re.sub(r"^set\d+\.", "", answer_id)   # retire set1. / set2.
+    if clean in FIELD_MAP:
+        return FIELD_MAP[clean]
+    if re.match(r"d04-jpeg-\d{3}-jpeg-sof-dimensions-pixels$", clean):
+        return "jpeg.sof_dimensions_pixels"
+    raise ValueError(f"answer_id inconnu : {clean}")</pre>
+
+<p class="interp">Essas duas funções são os núcleos da resolução: uma encontra as dimensões dos bytes brutos navegando corretamente no cabeçalho, a outra sabe o que cada identificador espera. O resto do PoC é a fiação: ler o arquivo na memória, chamar essas funções, construir o dicionário de resposta.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>10.</b><span>Execute o PoC e compare com os valores manuais</span></div>
+<div class="cp">
+<pre class="language-bash">python3 poc.py time/contract.json time/metadata-day-04-evidence.zip</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">evidence-note-filename                     = evidence-note.txt
+evidence-note-size-bytes                   = 33
+evidence-note-md5                          = f1859cbdf94612fbe9540ba3e8b412ac
+evidence-note-sha1                         = 2a70a837dd7067089c124a62de98ea24f4581c4e
+evidence-note-sha256                       = 2b7f6969cefc9af6a32097cc6bcd0ba42dd0abd0de82551f191b7f1678f303d2
+evidence-note-magic-prefix-hex-16          = 43617365203736364541343945463435
+evidence-note-text-utf8-bom-present        = false
+d04-jpeg-001-jpeg-sof-dimensions-pixels    = 257x146</pre>
+<p class="interp">Os oito valores correspondem exatamente aos meus cálculos manuais na etapa 08. O PoC está pronto para o relógio.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>11.</b><span>Verifique o que muda entre as tentativas</span></div>
+<div class="cp">
+<p>Quero entender o que varia de uma tentativa para outra para saber o que o PoC deve recalcular a cada execução.</p>
+<pre class="language-bash">for t in time/*/; do
+  printf "%s  note=%s  img=%s\n" \
+    "$(basename $t)" \
+    "$(unzip -p $t/*.zip evidence-note.txt | sha256sum | cut -c1-12)" \
+    "$(unzip -p $t/*.zip camera-001.jpg | sha256sum | cut -c1-12)"
+done</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">3aeb4c84  note=2b7f6969cefc  img=bc79a152e217
+59909df1  note=5a272eaabb82  img=bc79a152e217
+9b70b5fe  note=f1b57ad5392e  img=bc79a152e217
+fe476059  note=7135d6901f6e  img=bc79a152e217</pre>
+<p class="interp">A imagem é idêntica em todas as tentativas. A classificação muda a cada entrega. Suas impressões digitais e prefixo são, portanto, diferentes a cada execução; a resposta SOF permanece <code>257x146</code>.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>12.</b><span>Veredictos arquivados – quatro tentativas CORRETO</span></div>
+<div class="cp">
+<pre class="language-bash">for t in time/*/; do
+  jq -c '{t:.attempt_id[0:8], submit:[.submits[]|{result,n:(.answer_ids|length)}]}' $t/manifest.json
+done</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">{"t":"3aeb4c84","submit":[{"result":"CORRECT","n":8}]}
+{"t":"59909df1","submit":[{"result":"CORRECT","n":8}]}
+{"t":"9b70b5fe","submit":[{"result":"CORRECT","n":8}]}
+{"t":"fe476059","submit":[{"result":"CORRECT","n":8}]}</pre>
+<p class="interp">Quatro tentativas, 8 respostas de cada vez, quatro <strong>CORRETO</strong>. A automação dura abaixo do temporizador de 50 segundos.</p>
+</div>
+</article>
+
+<h3>03 · Maestria: duas entregas, duas notas de mesmo nome</h3>
+
+<p>A Maestria dá <strong>80 segundos</strong> por dezesseis respostas. O artefato entregue é um arquivo que contém dois arquivos. E em cada um há um <code>evidence-note.txt</code> — o mesmo nome, mas conteúdo diferente. Esta é a verdadeira armadilha da Maestria.</p>
+
+<article class="etape">
+<div class="tt"><b>13.</b><span>Explorando a estrutura na memória</span></div>
+<div class="cp">
+<p>Antes de escrever o código, quero ver a estrutura exata. Abro o arquivo externo, depois cada ZIP interno, na memória com <code>io.BytesIO</code> — sem extração de disco, sem arquivos temporários.</p>
+<pre class="language-bash">python3 - mastery/metadata-forensics-day-04-picture-this-mastery.zip &lt;&lt;'PY'
+import io, sys, zipfile, hashlib
+outer = zipfile.ZipFile(sys.argv[1])
+for name in outer.namelist():
+    inner = zipfile.ZipFile(io.BytesIO(outer.read(name)))
+    print(name)
+    for info in inner.infolist():
+        data = inner.read(info)
+        print(f"  {info.filename:18}  {info.file_size:5} o  sha256={hashlib.sha256(data).hexdigest()[:16]}…")
+PY</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">metadata-day-04-evidence-01.zip
+  evidence-note.txt     33 o  sha256=8cee641479882985…
+  camera-001.jpg      3025 o  sha256=bc79a152e217a8e4…
+metadata-day-04-evidence-02.zip
+  evidence-note.txt     33 o  sha256=ee6c73d57bc6f2c1…
+  camera-001.jpg      3025 o  sha256=bc79a152e217a8e4…</pre>
+<p class="interp">Dois ZIPs internos. Dois <code>evidence-note.txt</code> com SHA-256 diferente, mesmo nome. As imagens são idênticas em ambos. Não consigo procurar “a nota” no inventário geral – tenho que identificar qual pertence a qual conjunto.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>14.</b><span>O contrato designa cada nota pelo seu CEP interno</span></div>
+<div class="cp">
+<pre class="language-bash">jq -r '.questions[] | "\(.id | split(".")[0])  \(.artifact)"' mastery/contract.json | sort -u</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">set1  metadata-day-04-evidence-01.zip
+set1  metadata-day-04-evidence-01.zip -&gt; camera-001.jpg
+set1  metadata-day-04-evidence-01.zip -&gt; evidence-note.txt
+set2  metadata-day-04-evidence-02.zip
+set2  metadata-day-04-evidence-02.zip -&gt; camera-001.jpg
+set2  metadata-day-04-evidence-02.zip -&gt; evidence-note.txt</pre>
+<p class="interp">Cada pergunta nomeia seu ZIP interno: <code>-01.zip</code> para <code>set1</code>, <code>-02.zip</code> para <code>set2</code>. É esta referência que permite escolher a nota certa, não a ordem dos membros no arquivo. O PoC deve filtrar por ZIP pai.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>15.</b><span>Adapte o PoC: filtragem por ZIP interno — <code>_note_file()</code></span></div>
+<div class="cp">
+<p>A versão Time Trial procurou a nota em todo o inventário. Em Mastery, existem dois com o mesmo nome. Preciso filtrar pelo ZIP interno que a pergunta cita. O caminho completo na árvore membro (<code>metadata-day-04-evidence-01.zip/evidence-note.txt</code>) contém as informações.</p>
+<pre class="language-python">def _note_file(members: list, inner_zip_ref: str) -&gt; bytes:
+    # members = liste de (chemin_complet_dans_arbre, données_décompressées)
+    # inner_zip_ref = "metadata-day-04-evidence-01.zip" (lu depuis la question)
+    candidates = [
+        data for path, data in members
+        if path.endswith("evidence-note.txt") and inner_zip_ref in path
+    ]
+    if len(candidates) != 1:
+        raise ValueError(
+            f"{len(candidates)} candidats pour evidence-note.txt "
+            f"dans {inner_zip_ref}"
+        )
+    return candidates[0]</pre>
+<p class="interp">Com este filtro, <code>set1</code> obter bytes do ZIP interno <code>-01</code> e <code>set2</code> os bytes do ZIP interno <code>-02</code>. Sem esta filtragem, as impressões digitais <code>set2</code> teriam sido idênticos aos de <code>set1</code>.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>16.</b><span>Execute o PoC Mastery e verifique ambos os conjuntos</span></div>
+<div class="cp">
+<pre class="language-bash">python3 poc.py mastery/contract.json mastery/metadata-forensics-day-04-picture-this-mastery.zip</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">set1.evidence-note-filename                     = evidence-note.txt
+set1.evidence-note-size-bytes                   = 33
+set1.evidence-note-md5                          = 18a3666d070ce110f86eac8561f39cc0
+set1.evidence-note-sha1                         = 2accae78d5cda42a02de4db1f554d73e20bd09be
+set1.evidence-note-sha256                       = 8cee641479882985eed198f0591a076169a4ad809e3a312381e46cd95812bfe6
+set1.evidence-note-magic-prefix-hex-16          = 43617365203441313131304231344144
+set1.evidence-note-text-utf8-bom-present        = false
+set1.d04-jpeg-001-jpeg-sof-dimensions-pixels    = 257x146
+set2.evidence-note-filename                     = evidence-note.txt
+set2.evidence-note-size-bytes                   = 33
+set2.evidence-note-md5                          = 4009608eafdf6935da7a08da55d89e1e
+set2.evidence-note-sha1                         = e621080c4d428335d9145b7860712c623d16f6ec
+set2.evidence-note-sha256                       = ee6c73d57bc6f2c1dc82b71d1e4507df55c37585d88468d20f34d3338fe14530
+set2.evidence-note-magic-prefix-hex-16          = 43617365203646393145433745433741
+set2.evidence-note-text-utf8-bom-present        = false
+set2.d04-jpeg-001-jpeg-sof-dimensions-pixels    = 257x146</pre>
+<p class="interp">Os dois conjuntos possuem impressões diferentes, cada uma em conformidade com o hash de sua própria nota. A dimensão SOF é a mesma para ambos, pois as imagens são idênticas.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>17.</b><span>Procedimento de envio: aceito então CORRETO</span></div>
+<div class="cp">
+<pre class="language-bash">jq -c '.submits[]|{result,n:(.answer_ids|length),remaining}' mastery/manifest.json</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">{"result":"accepted","n":8,"remaining":8}
+{"result":"CORRECT","n":8,"remaining":null}</pre>
+<p class="interp"><code>accepted</code> com <code>remaining: 8</code> significa que o servidor validou as oito respostas do primeiro conjunto e está aguardando mais oito. Isto não é uma rejeição – é uma absolvição parcial. Eu tenho que continuar <strong>mesma tentativa</strong> com as oito respostas restantes (<code>set2</code>). O segundo envio retorna <strong>CORRETO</strong>.</p>
+</div>
+</article>
+
+<article class="etape">
+<div class="tt"><b>18.</b><span>Variante compacta: outras imagens da dúzia</span></div>
+<div class="cp">
+<p>Outra tentativa (<code>6bf3cec1</code>) faz apenas duas perguntas, com outros números de quadros. O método permanece o mesmo.</p>
+<pre class="language-bash">jq -r '.answer_ids[]' mastery/6bf3cec1/contract.json
+for z in mastery/6bf3cec1/0*_metadata-day-04-evidence.zip; do
+  unzip -p $z camera-*.jpg | python3 -c "
+import struct,sys,io
+d=sys.stdin.buffer.read()
+i=d.index(b'\xff\xc0')
+_,_,h,w,_=struct.unpack('&gt;HBHHB',d[i+2:i+10])
+print(f'{w}x{h}')
+"
+done</pre>
+<p class="lbl-out">Resultado obtido:</p>
+<pre class="language-output">set1.d04-jpeg-006-jpeg-sof-dimensions-pixels
+set2.d04-jpeg-007-jpeg-sof-dimensions-pixels
+342x201
+359x212</pre>
+<p class="interp"><code>camera-006.jpg</code> → <span class="flag">342x201</span>, <code>camera-007.jpg</code> → <span class="flag">359x212</span>. As imagens variam dependendo das tentativas, o PoC trata todas da mesma forma.</p>
+</div>
+</article>
+
+<div class="boite">
+<span class="t">Validação global</span>
+<p>Solteiro <span class="flag">257x146</span> → <strong class="ok">CORRETO</strong> · Contra-relógio 8/8 → <strong class="ok">CORRETO ×4</strong> · Maestria 16/16 → <em>aceito</em> + <strong class="ok">CORRETO ×3</strong> · Maestria compacta 2/2 → <strong class="ok">CORRETO</strong>.</p>
+</div>
+
+<h3>04 · O que eu lembro</h3>
+<ul>
+<li>A dimensão estrutural de um JPEG está no <strong>SOF</strong> (<code>FF C0…FF CF</code> excluindo DHT/JPEGext/DAC). Nem no nome, nem em EXIF, nem em JFIF.</li>
+<li>Na SOF, <strong>altura precede largura</strong>, em big endian. A resposta está em <code>largeurxhauteur</code>.</li>
+<li>Para navegar com segurança no cabeçalho de um JPEG, você precisa pular de segmento em segmento lendo os comprimentos - sem procurar o marcador em todo o arquivo.</li>
+<li>As pegadas são calculadas <strong>membro descompactado</strong>, não no arquivo.</li>
+<li>No Mastery, quando dois arquivos têm o mesmo nome em arquivos aninhados, este é o <strong>referência no contrato</strong> (<code>-01.zip</code> vs. <code>-02.zip</code>) que permite que você escolha o caminho certo.</li>
+<li><code>accepted</code> + <code>remaining</code> = continue com a mesma tentativa. Não tente novamente.</li>
+</ul>
+
+<div class="cloture">
+<h5>Folha de dicas</h5>
+<pre># Format et dimensions
+file photo.jpg
+exiftool -a -G1 -s photo.jpg | grep -E 'Width|Height|EXIF|JFIF'
+
+# SOF à la main
+xxd -s 0x80 -l 48 photo.jpg              # repérer FF C0 visuellement
+python3 -c "
+import struct; d=open('photo.jpg','rb').read()
+i=d.index(b'\xff\xc0')
+_,_,h,w,_=struct.unpack('&gt;HBHHB',d[i+2:i+10])
+print(f'{w}x{h}')
+"
+
+# Membre de ZIP
+unzip -p archive.zip membre.txt | sha256sum
+unzip -p archive.zip membre.txt | xxd -p -l 16
+unzip -p archive.zip membre.txt | head -c3 | xxd -p  # ef bb bf = BOM</pre>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════ EXPERT ════════════════════════════ -->
+<section class="mode" data-mode="expert" id="expert">
+<div class="public"><b>[2] ESPECIALISTA</b> · Formato JPEG detalhado, integridade ZIP, contrato e resultados.</div>
+
+<div class="chiffres">
+<div><b>0x88</b><span>Deslocamento SOF0</span></div>
+<div><b>257×146</b><span>Dimensões SOF</span></div>
+<div><b>8</b><span>Respostas do contra-relógio</span></div>
+<div><b>16</b><span>Respostas de domínio</span></div>
+</div>
+
+<h3>Anatomia de um JPEG</h3>
+
+<p>Um arquivo JPEG é uma sequência de <strong>segmentos</strong>, cada um introduzido por um marcador de dois bytes: <code>FF</code> seguido por um código identificando o tipo. O cabeçalho contém as tabelas (DQT para quantificação, DHT para Huffman), metadados opcionais (APP0/JFIF, APP1/EXIF…) e descritores de estrutura (SOF). Os dados da imagem compactada vêm em seguida no SOS (Start Of Scan), após o qual a navegação por comprimento de segmento não é mais válida.</p>
+
+<div class="tbl"><table>
+<thead><tr><th>Marcador</th><th>Nome</th><th>Função</th></tr></thead>
+<tbody>
+<tr><td><code>FF D8</code></td><td>AUTO</td><td>Início da imagem – sempre os primeiros 2 bytes</td></tr>
+<tr><td><code>FF DB</code></td><td>DQT</td><td>Definir Tabela de Quantização — tabelas de redução de qualidade</td></tr>
+<tr><td><code>FF C0</code></td><td>SOF0</td><td>Linha de base do início do quadro - dimensões, precisão, componentes</td></tr>
+<tr><td><code>FF C2</code></td><td>SOF2</td><td>Início progressivo do quadro – mesmos campos, codificação diferente</td></tr>
+<tr><td><code>FF C4</code></td><td>DHT</td><td>Definir Tabela Huffman - tabelas de codificação de entropia</td></tr>
+<tr><td><code>FF E0</code></td><td>APP0/JFIF</td><td>Metadados JFIF: proporção de pixels, miniatura</td></tr>
+<tr><td><code>FF E1</code></td><td>APP1/EXIF</td><td>Metadados EXIF: dispositivo, orientação, dimensões alternativas</td></tr>
+<tr><td><code>FF DA</code></td><td>SOS</td><td>Início da varredura — início dos dados compactados</td></tr>
+<tr><td><code>FF D9</code></td><td>EOI</td><td>Fim da imagem – marcador final</td></tr>
+</tbody>
+</table></div>
+
+<h3>Por que altura antes de largura no SOF</h3>
+
+<p>O padrão ITU-T T.81 (1992) define a ordem dos campos no SOF. A altura (número de linhas) precede a largura (número de colunas). Esta convenção vem da época em que os decodificadores liam a imagem progressivamente linha por linha de uma fita magnética ou de uma conexão lenta: é mais natural alocar um buffer sabendo primeiro o número de linhas. TIFF e PNG seguem a mesma convenção.</p>
+
+<p>A confusão vem do fato de que as ferramentas (ImageMagick, exiftool, <code>file</code>) informe as dimensões em <code>largeurxhauteur</code>, a ordem usual em computação gráfica. Estas duas ordens coexistem no padrão e nas ferramentas.</p>
+
+<h3>Três fontes de dimensões, três verdades possíveis</h3>
+
+<p>Um JPEG pode incorporar suas dimensões em três locais distintos, com significados diferentes:</p>
+
+<div class="tbl"><table>
+<thead><tr><th>Fonte</th><th>Segmento</th><th>Significado</th><th>Pode mentir?</th></tr></thead>
+<tbody>
+<tr><td><strong>SOF</strong></td><td><code>FF C0…CF</code></td><td>Grade realmente codificada - esta é a estrutura binária</td><td>Não</td></tr>
+<tr><td><strong>EXIFIFD0</strong></td><td><code>FF E1</code></td><td>Dimensões declaradas pelo dispositivo ou software</td><td>Sim - pode ser diferente do SOF</td></tr>
+<tr><td><strong>APLICATIVO JFIF0</strong></td><td><code>FF E0</code></td><td>Proporção de pixels (unidades de densidade), não dimensões absolutas</td><td>n/a - é uma proporção</td></tr>
+</tbody>
+</table></div>
+
+<p>Uma ferramenta como o Lightroom que corta uma imagem pode alterar as tags EXIF para refletir o novo tamanho, mas recodificar o SOF com o tamanho original (ou vice-versa). Uma ferramenta de remoção de metadados remove o APP1 (EXIF), mas deixa o SOF intacto. Ligado <code>camera-001.jpg</code>, EXIF foi removido e apenas SOF permanece — é isso que <code>exiftool -G1</code> revela: só o grupo <code>[File]</code> (que lê o SOF) aparece.</p>
+
+<h3>Integridade ZIP: hash do membro, não do arquivo</h3>
+
+<p>Um arquivo ZIP é um envelope: adiciona cabeçalhos de diretórios locais e centrais, um comentário opcional e pode usar diferentes métodos de compressão (Store, Deflate, BZip2…). O hash do arquivo fornece a impressão digital do transporte. Pique <strong>membro descompactado</strong> dá a impressão digital do conteúdo.</p>
+
+<p>O Game Master pede prints do membro (<code>archive.zip -&gt; membre.txt</code>), não no arquivo. <code>unzip -p archive.zip membre.txt | sha256sum</code> descompacta o membro na memória e o envia para stdout - este é o mesmo fluxo de bytes como se o arquivo tivesse sido extraído e depois hash. A vantagem em Python: <code>zipfile.ZipFile.read(name)</code> retorna os bytes descompactados diretamente, sem tocar no disco.</p>
+
+<div class="boite i">
+<span class="t">Por que as impressões mudam entre as tentativas?</span>
+<p>O Game Master gera um novo número de caso para cada tentativa. O texto da nota muda, então seu conteúdo muda, então seu MD5/SHA-1/SHA-256 e seus primeiros bytes mudam. A imagem é a mesma – o SOF permanece <code>257x146</code>. O PoC deve recalcular as impressões digitais a cada execução, mas pode inferir a resposta SOF a partir da estrutura do arquivo.</p>
+</div>
+
+<h3>Contrato</h3>
+<pre>SINGLE SOLVE — answer_ids : [d04-jpeg-001-jpeg-sof-dimensions-pixels]
+  d04-jpeg-NNN-jpeg-sof-dimensions-pixels
+    artifact : metadata-day-04-evidence.zip -&gt; camera-NNN.jpg
+    format   : "{width}x{height}" (ex. 257x146)
+
+TIME TRIAL — answer_ids : [evidence-note-{filename,size-bytes,md5,sha1,sha256,
+             magic-prefix-hex-16,text-utf8-bom-present}, d04-jpeg-001-jpeg-sof-dimensions-pixels]
+  evidence-note-filename            : nom du fichier (string)
+  evidence-note-size-bytes          : longueur décompressée (int → string)
+  evidence-note-{md5,sha1,sha256}   : empreintes du membre en hex minuscule
+  evidence-note-magic-prefix-hex-16 : 16 premiers octets en hex minuscule sans espace
+  evidence-note-text-utf8-bom-present : "true" ou "false" (BOM ef bb bf ?)
+
+MASTERY — answer_ids : set1.&lt;8 mêmes&gt; + set2.&lt;8 mêmes&gt;
+  set1 ← metadata-day-04-evidence-01.zip (ZIP interne)
+  set2 ← metadata-day-04-evidence-02.zip (ZIP interne)</pre>
+
+<h3>Artefatos e integridade</h3>
+<div class="tbl"><table>
+<thead><tr><th>Arquivo</th><th>Moda</th><th>SHA-256 (truncado)</th><th>Bytes</th></tr></thead>
+<tbody>
+<tr><td><code>metadata-day-04-evidence.zip</code></td><td>Solução única</td><td><code>27bf2675…c821ba6</code></td><td>1 698</td></tr>
+<tr><td><code>01_metadata-day-04-evidence.zip</code></td><td>Hora <code>3aeb4c84</code></td><td><code>297094a6…dde4287</code></td><td>1 881</td></tr>
+<tr><td><code>01_metadata-day-04-evidence.zip</code></td><td>Hora <code>59909df1</code></td><td><code>b45b59ea…47eb803</code></td><td>1 881</td></tr>
+<tr><td><code>01_metadata-day-04-evidence.zip</code></td><td>Hora <code>9b70b5fe</code></td><td><code>8120f987…96d04d</code></td><td>1 881</td></tr>
+<tr><td><code>01_metadata-day-04-evidence.zip</code></td><td>Hora <code>fe476059</code></td><td><code>2d4c7a7a…274c4a</code></td><td>1 881</td></tr>
+<tr><td><code>01_metadata-forensics-day-04-picture-this-mastery.zip</code></td><td>Maestria <code>a7ee5b05</code></td><td><code>17d12cdf…8fe47d07</code></td><td>4 060</td></tr>
+<tr><td><code>01_metadata-forensics-day-04-picture-this-mastery.zip</code></td><td>Maestria <code>bb854393</code></td><td><code>8a205269…9e1b20f</code></td><td>4 060</td></tr>
+<tr><td><code>01_metadata-forensics-day-04-picture-this-mastery.zip</code></td><td>Maestria <code>d2fb9bc4</code></td><td><code>c292f439…da8fa620</code></td><td>4 060</td></tr>
+<tr><td><code>01_metadata-day-04-evidence.zip</code> (conjunto compacto1)</td><td>Maestria <code>6bf3cec1</code></td><td><code>5f6918da…94409333</code></td><td>1 581</td></tr>
+<tr><td><code>02_metadata-day-04-evidence.zip</code> (conjunto compacto2)</td><td>Maestria <code>6bf3cec1</code></td><td><code>0d6a9865…5871c06</code></td><td>1 821</td></tr>
+</tbody>
+</table></div>
+
+<h3>Resultados</h3>
+<div class="tbl"><table>
+<thead><tr><th>Moda</th><th>Tentativa</th><th>Respostas</th><th>Veredicto</th></tr></thead>
+<tbody>
+<tr><td>Solução única</td><td><code>46eb317a…</code></td><td><span class="flag">257x146</span></td><td><strong class="ok">CORRETO</strong></td></tr>
+<tr><td>Contra-relógio (50 seg)</td><td><code>3aeb4c84…</code> + 3</td><td>8/8</td><td><strong class="ok">CORRETO ×4</strong></td></tr>
+<tr><td>Maestria (80 seg)</td><td><code>a7ee5b05…</code></td><td>8+8</td><td><em>aceito</em> → <strong class="ok">CORRETO</strong></td></tr>
+<tr><td>Maestria (80 seg)</td><td><code>bb854393…</code></td><td>8+8</td><td><em>aceito</em> → <strong class="ok">CORRETO</strong></td></tr>
+<tr><td>Maestria (80 seg)</td><td><code>d2fb9bc4…</code></td><td>8+8</td><td><em>aceito</em> → <strong class="ok">CORRETO</strong></td></tr>
+<tr><td>Domínio compacto</td><td><code>6bf3cec1…</code></td><td>2/2 (006, 007)</td><td><strong class="ok">CORRETO</strong></td></tr>
+<tr><td>Maestria</td><td><code>1b544741…</code></td><td>—</td><td><span class="warn">exceção antes do envio</span></td></tr>
+</tbody>
+</table></div>
+
+<div class="boite i">
+<span class="t">Conclusão</span>
+<p>O método é inteiramente baseado em bytes e determinístico: navegue nos segmentos JPEG por seus comprimentos (não por pesquisa ingênua), leia os seis bytes do SOF do marcador <code>FF C0</code>, interprete altura e largura em big-endian. As impressões estão no membro descomprimido. A chave para o domínio está no nome do CEP interno que o contrato cita para cada questão – não na ordem dos membros.</p>
+</div>
+</section>
+</main>
+
+<footer>Caçadora CTF 2026 · Dia 04 · Imagine isto · fonte local mavi</footer>
+
+<script>
+document.documentElement.classList.add('js');
+const buttons=[...document.querySelectorAll('[data-go]')];
+const modes=[...document.querySelectorAll('.mode')];
+function go(id){
+  buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===id)));
+  modes.forEach(m=>m.classList.toggle('on',m.dataset.mode===id));
+  const cm=document.querySelector('.writeup-command-mode');
+  if(cm)cm.textContent=id;
+  history.replaceState(null,'','#'+id);
+}
+buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+if(location.hash)go(location.hash.slice(1));
+const c=document.getElementById('pluie');
+const x=c&&c.getContext&&c.getContext('2d');
+if(x){
+  let w,h,cols=[];
+  function size(){
+    w=c.width=innerWidth;
+    h=c.height=Math.max(220,document.querySelector('header').offsetHeight);
+    cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h);
+  }
+  function draw(){
+    x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);
+    x.fillStyle='#00ff41';x.font='12px monospace';
+    cols.forEach((y,i)=>{
+      x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);
+      cols[i]=y>h+Math.random()*80?0:y+13;
+    });
+    requestAnimationFrame(draw);
+  }
+  size();addEventListener('resize',size);draw();
+}
+</script>
+
+</body></html>

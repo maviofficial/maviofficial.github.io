@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ELF Aware · Huntress CTF Day 01</title><meta name="description" content="Write-up ELF Aware by mavi, Huntress CTF 2026 day 01."><meta name="author" content="mavi"><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head><body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Startup log"><span class="ligne" style="animation-delay:0.10s">[ 0.000000] vi-loader 2026.11 · static ELF analysis</span>
+<span class="ligne" style="animation-delay:0.35s">[ 0.004211] archive evidence.zip · symbol-orientation.elf</span>
+<span class="ligne" style="animation-delay:0.60s">[ 0.009872] ELF64 · little endian · x86-64 · ET_EXEC</span>
+<span class="ligne" style="animation-delay:0.85s">[0.010003] .huntress = BR01-SYMBOL-ORIENTATION · .symtab=true</span>
+<span class="ligne" style="animation-delay:1.10s">[0.721337] recover_code() → 1337 · entry 0x401030</span></pre><pre class="banniere ascii-compact" aria-label="ELF AWARE">█████ █     █████        ███  █   █  ███  ████  █████
+█     █     █           █   █ █   █ █   █ █   █ █
+████  █     ████  █████ █████ █ █ █ █████ ████  ████
+█     █     █           █   █ ██ ██ █   █ █  █  █
+█████ █████ █           █   █ █   █ █   █ █   █ █████</pre><p class="sous">Huntress CTF 2026 · day 01 · binary reverse engineering. Day 01 · ELF orientation. Read headers, sections and symbols before thinking reverse.<span class="curseur" aria-hidden="true"></span></p><p class="signe">writeup by <b>mavi</b> · machine <b>m@vi</b></p></div></header><nav class="menu" aria-label="Audience"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">elf-aware</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> EXPERT</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MY NOTES</button></div></nav><main><section class="mode on" data-mode="notes" id="notes">
+<div class="personal-notes-sequence detailed-notes">
+  <p class="personal-note-intro">ELF Aware is the first challenge where I have to stop looking at just the file name and start reading the format itself. The goal is not to run a binary to see what it displays: I have to prove, from the allocated bytes, what the ELF contains, where the Huntress data is located, what symbol is designated and what constant the function <code>recover_code</code> returns. So I keep a simple rule throughout the analysis: verified archive, static reading, no native launch.</p>
+  <article class="etape">
+    <div class="tt"><b>01.</b><span>Keep assigned archive and check bytes</span></div>
+    <div class="cp">
+      <p>I start with the archive received, not with a copy of binary copied into my notes. The hash is used by me to link all conclusions to the correct delivery. Before opening the member, I also check that the ZIP is readable and I look at its contents without executing anything:</p>
+      <pre>sha256sum evidence.zip
+unzip -t evidence.zip
+unzip -l evidence.zip
+unzip -p evidence.zip symbol-orientation.elf &gt; symbol-orientation.elf
+sha256sum symbol-orientation.elf</pre>
+      <p>The Single archive is done <code>1 905</code> bytes and carries SHA-256 <code>90bb41ce9d55b924436486cb123db1d0a79a885697599511c44da5c336fad9b4</code>. It contains a single member, <code>symbol-orientation.elf</code>, of <code>15 560</code> bytes. I keep the hash of the archive and that of the member separately: one identifies the GM delivery, the other identifies the ELF that I will analyze.</p>
+    </div>
+  </article>
+  <article class="etape">
+    <div class="tt"><b>02.</b><span>Read the ELF header before looking at the code</span></div>
+    <div class="cp">
+      <p>I then move on to the header. It is he who directly answers the first four questions of the Game Master; I therefore do not deduce the architecture from the name of the file or the machine on which I am working:</p>
+      <pre>readelf -h symbol-orientation.elf</pre>
+      <pre>Class:               ELF64
+Data:                2's complement, little endian
+Machine:             Advanced Micro Devices X86-64
+Type:                EXEC (Executable file)
+Entry point address: 0x401030</pre>
+      <p>I transform these fields into the exact expected format: <code>ELF64</code>, <code>little</code>, <code>x86-64</code>, <code>ET_EXEC</code> and <code>0x401030</code>. The entry point is the address where the loader begins the program; it is not automatically the address of the function that interests me. This distinction avoids answering <code>0x401030</code> instead of <code>recover_code</code>.</p>
+    </div>
+  </article>
+  <article class="etape">
+    <div class="tt"><b>03.</b><span>Link the .huntress section to the section tables</span></div>
+    <div class="cp">
+      <p>The header gives me the general type of the file, but the requested marker is in a custom section. I list the sections then I only read the one with the name <code>.huntress</code> :</p>
+      <pre>readelf -SW symbol-orientation.elf
+readelf -p .huntress symbol-orientation.elf</pre>
+      <p>Useful sections are <code>.text</code> for instructions, <code>.dynsym</code> for dynamic symbols, <code>.huntress</code> to the address <code>0x402010</code>, then <code>.symtab</code>, <code>.strtab</code> and <code>.shstrtab</code> at the end of the file. Reading of <code>.huntress</code> returns exactly <code>BR01-SYMBOL-ORIENTATION</code>.</p>
+      <p>I do not take a channel found with <code>strings</code> as proof: the challenge asks for the specific section. The PoC parser checks offsets and sizes, removes only the trailing NUL padding, requires printable UTF-8 text, and rejects an ambiguous or out-of-bounds section.</p>
+    </div>
+  </article>
+  <article class="etape">
+    <div class="tt"><b>04.</b><span>Understanding .symtab, .dynsym, and the designated symbol</span></div>
+    <div class="cp">
+      <p>I now look at the symbols. The word “exported” in the response identifier may push you to use <code>nm -D</code>, but this command only shows dynamic exports. Here, the analysis symbol is in the static table:</p>
+      <pre>readelf -Ws symbol-orientation.elf | grep -E 'recover_code|huntress|main|_start'
+nm -D symbol-orientation.elf
+nm -a symbol-orientation.elf | grep -E 'recover_code|huntress'</pre>
+      <p>The table contains <code>huntress_marker</code> as an object in <code>.huntress</code> and <code>recover_code</code> as a global function in <code>.text</code>. <code>recover_code</code> is at the address <code>0x401120</code> and has a size of six bytes. It is not necessary for it to be present in <code>.dynsym</code> to answer: the question asks for the symbol designated by the artifact, and <code>.symtab</code> keeps it.</p>
+      <p>So I separate the two answers: <code>has_symtab=true</code> describes the presence of the static table, while <code>exported_symbol=recover_code</code> designates the unique application symbol. These are not two ways of asking the same thing.</p>
+    </div>
+  </article>
+  <article class="etape">
+    <div class="tt"><b>05.</b><span>Disassemble recover_code and convert constant</span></div>
+    <div class="cp">
+      <p>I'm not looking for the answer in a decorative output: I'm precisely disassembling the function identified by its symbol:</p>
+      <pre>objdump -d -M intel --disassemble=recover_code symbol-orientation.elf</pre>
+      <pre>0000000000401120 &lt;recover_code&gt;:
+  401120: b8 39 05 00 00        mov eax,0x539
+  401125: c3                    ret</pre>
+      <p>The pattern is deliberately short. The instruction <code>mov eax,0x539</code> places a 32-bit constant in the return register used by a C function that returns an integer; <code>ret</code> immediately leaves the position. The hexadecimal value <code>0x539</code> worth <code>1337</code> in base 10. The answer <code>recover_code</code> is therefore <code>1337</code>, not the address <code>0x401120</code>.</p>
+    </div>
+  </article>
+  <article class="etape">
+    <div class="tt"><b>06.</b><span>Automate without executing and processing variants</span></div>
+    <div class="cp">
+      <p>The manual test explains the Single Solve, but you must then be able to repeat the same analysis under a timer. The PoC reads the assigned artifact, checks its SHA-256, scans the ZIPs in memory, parses the ELF structures with <code>struct</code> and only submits the identifiers present in the current contract.</p>
+      <pre>python poc.py
+python poc_mastery.py</pre>
+      <p>When <code>recover_code</code> exists in <code>.symtab</code>, the solver uses its exact address and recognizes the constant feedback. For a stripped ELF, he does not invent a name: he searches in <code>.text</code> a unique pattern type machine <code>mov eax,imm ; ret</code>, ignores functions already named and stops if several candidates remain possible. An ambiguity causes a shutdown without submission.</p>
+      <p>Single returns nine fields: <code>ELF64</code>, <code>little</code>, <code>x86-64</code>, <code>ET_EXEC</code>, <code>BR01-SYMBOL-ORIENTATION</code>, <code>true</code>, <code>recover_code</code>, <code>1337</code> and <code>0x401030</code>. In Mastery, delivery 1 is <code>stripped-profile.elf</code> : <code>.symtab=false</code>, symbol <code>none</code>, return <code>4099</code>. Delivery 2 is <code>immediate-recovery.elf</code> : symbol <code>recover_code</code>, return <code>7331</code>. Both variants keep the same ELF header and their own marker.</p>
+    </div>
+  </article>
+  <div class="boite"><span class="t">To remember</span><p>ELF Aware is not a challenge where I have to guess a constant with <code>strings</code>. I start from the bytes, I check the container, I read the header, I locate the section <code>.huntress</code>, I distinguish <code>.symtab</code> of <code>.dynsym</code>, then I disassemble only the designated function. The same reasoning remains valid when the symbols are removed: if the reason is not unique, I prefer not to submit anything rather than inventing an answer.</p></div>
+</div>
+</section><section class="mode" data-mode="expert" id="expert">
+<div class="public"><b>[1] EXPERT</b> · ELF Aware is resolved by structured reading: the archive, the header, the sections, the symbol tables and finally the targeted disassembly. The binary is never executed; each value comes from the assigned bytes and the response contract.</div>
+<div class="chiffres"><div><b>9</b><span>Single fields</span></div><div><b>26</b><span>ELF sections analyzed</span></div><div><b>0x539</b><span>machine constant</span></div><div><b>1337</b><span>recover_code value</span></div></div>
+<div class="boite"><span class="t">[+] SINGLE SOLVE ARTIFACT</span><p><code>evidence.zip</code> · 1905 bytes · SHA-256 <code>90bb41ce9d55b924436486cb123db1d0a79a885697599511c44da5c336fad9b4</code>. The only member is <code>symbol-orientation.elf</code> · 15,560 bytes. The delivery hash and member name are kept separately to avoid mixing the container and payload.</p></div>
+<h3>Single answers and associated proofs</h3>
+<div class="tbl"><table><thead><tr><th>answer_id</th><th>Value</th><th>Static proof</th></tr></thead><tbody>
+<tr><td><code>elf_class</code></td><td><code>ELF64</code></td><td>ELF class 2 identification</td></tr>
+<tr><td><code>endianness</code></td><td><code>little</code></td><td>data encoding little endian</td></tr>
+<tr><td><code>machine</code></td><td><code>x86-64</code></td><td><code>e_machine=62</code></td></tr>
+<tr><td><code>elf_type</code></td><td><code>ET_EXEC</code></td><td><code>e_type=2</code></td></tr>
+<tr><td><code>marker</code></td><td><code>BR01-SYMBOL-ORIENTATION</code></td><td>section <code>.huntress</code></td></tr>
+<tr><td><code>has_symtab</code></td><td><code>true</code></td><td>section <code>.symtab</code> presents</td></tr>
+<tr><td><code>exported_symbol</code></td><td><code>recover_code</code></td><td>global function in <code>.symtab</code></td></tr>
+<tr><td><code>recover_code</code></td><td><code>1337</code></td><td><code>mov eax,0x539 ; ret</code></td></tr>
+<tr><td><code>entry_point</code></td><td><code>0x401030</code></td><td>field <code>e_entry</code> of the header</td></tr>
+</tbody></table></div>
+<h3>Repeatable reading</h3>
+<div class="win"><div class="barre"><b>header → sections → symbols → function</b><span>local proof · no execution</span></div><pre>sha256sum evidence.zip
+unzip -t evidence.zip
+unzip -l evidence.zip
+unzip -p evidence.zip symbol-orientation.elf &gt; symbol-orientation.elf
+readelf -h symbol-orientation.elf
+readelf -SW symbol-orientation.elf
+readelf -p .huntress symbol-orientation.elf
+readelf -Ws symbol-orientation.elf | grep -E 'recover_code|huntress|main|_start'
+objdump -d -M intel --disassemble=recover_code symbol-orientation.elf</pre></div>
+<p>The header gives <code>ELF64</code>, <code>little</code>, <code>x86-64</code>, <code>ET_EXEC</code> and the entrance <code>0x401030</code>. The section <code>.huntress</code> is materialized at <code>0x402010</code> and contains the exact marker. The symbol <code>recover_code</code> is in <code>.text</code> à <code>0x401120</code>, with six bytes: <code>b8 39 05 00 00 c3</code>. In Intel, this reads <code>mov eax,0x539</code> then <code>ret</code>, therefore <code>0x539 = 1337</code>.</p>
+<div class="boite"><span class="t">[+] POC VALIDATED</span><p>The solver parses the headers and ELF sections directly with strict bounds, reads the tables <code>.symtab</code>/<code>.dynsym</code>, checks the text of <code>.huntress</code> and associates the function by its symbol. It keeps ZIPs in memory, checks SHA-256, never runs the binary, and returns all nine fields under the exact IDs. Verdict Single: <span class="flag">CORRECT</span>.</p></div>
+<h3>Mastery variants reproduced</h3>
+<div class="tbl"><table><thead><tr><th>Delivery</th><th>SHA-256 archive</th><th>Member</th><th>symtab</th><th>symbol</th><th>return</th><th>marker</th></tr></thead><tbody>
+<tr><td>01</td><td><code>0f1b9afeaef7d504563e460df9ee52ad7d010736429b5a1b137419c94f3f4978</code></td><td><code>stripped-profile.elf</code></td><td><code>false</code></td><td><code>none</code></td><td><code>4099</code></td><td><code>BR01-STRIPPED-PROFILE</code></td></tr>
+<tr><td>02</td><td><code>7151db62bad2b6865693a1e6dd9af63f8aaf14a6227a388eb44d1c7b3931ed84</code></td><td><code>immediate-recovery.elf</code></td><td><code>true</code></td><td><code>recover_code</code></td><td><code>7331</code></td><td><code>BR01-IMMEDIATE-RECOVERY</code></td></tr>
+</tbody></table></div>
+<p>The stripped variant is the interesting point: the name <code>recover_code</code> disappeared with the static table, so the solver doesn't pretend to rebuild it. He seeks a single constant return in <code>.text</code>, excludes ranges already occupied by named functions and responds <code>none</code> for the symbol. If several patterns remain possible, it stops without submitting instead of choosing the first.</p>
+<div class="boite w"><span class="t">[!] TRAPS TO REMEMBER</span><p><code>nm -D</code> only covers <code>.dynsym</code> ; <code>strings</code> proves neither the section nor its integrity; the entry point is not the address of the function; and a stripped ELF does not allow us to invent a symbol name. Here, the correct answer comes from the complete chain: format, section, symbol, instructions and constant conversion.</p></div>
+</section><footer>Huntress CTF 2026 · Day 01 · ELF Aware · local source mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(b=>b.setAttribute('aria-selected',String(b.dataset.go===id)));modes.forEach(m=>m.classList.toggle('on',m.dataset.mode===id));history.replaceState(null,'','#'+id)}buttons.forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script></main></body></html>

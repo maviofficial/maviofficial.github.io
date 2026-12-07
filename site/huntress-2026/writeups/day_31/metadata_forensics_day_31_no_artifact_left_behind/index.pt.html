@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pt"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Análise forense de metadados · gráfico de entrega · Artigo de Mavi para Huntress CTF 2026">
+  <title>Análise forense de metadados · gráfico de entrega · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav>
+  <header><pre class="boot" aria-label="Resumo de entrega verificada"><span class="ligne">DIA 31 · Solução única validada · 6.380 bytes · fonte atribuída</span><span class="ligne">case-001.zip · 22 artefatos · 21 ponteiros explícitos</span><span class="ligne">gráfico · 1 caminho aberto de 4 nós · 1 ciclo fechado de 18 nós</span><span class="ligne">Contra-relógio · 36 respostas CORRETO · Domínio · 15 × 36 respostas</span></pre><pre class="banniere ascii-compact" aria-label="DAY 31">DAY 31 // NO ARTIFACT LEFT BEHIND</pre><p class="sous">Huntress CTF 2026 · Análise forense de metadados · gráfico de entrega</p><p class="signe">escrito por <b>mavi</b> · ler ponteiros, verificar bytes</p>
+</header>
+  <main>
+    <div class="writeup-generated-meta">Redação completa · <code>day_31/metadata_forensics_day_31_no_artifact_left_behind</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Minhas anotações</h2><div class="public"><b>MINHAS NOTAS</b> · Começo no contêiner atribuído, sigo os metadados que apontam para um destino e depois verifico onde o caminho aberto termina.</div>
+
+<h2>Separo o arquivo entregue do seu conteúdo</h2>
+<p>Os nomes dos contratos únicos <code>case-001.zip</code>. O ZIP externo contém este único membro; o interior reúne 22 artefatos sob <code>artifacts/</code>. Mantenho esses níveis distintos: a impressão diz respeito ao arquivo atribuído, enquanto o gráfico é estabelecido a partir dos bytes dos membros internos.</p>
+
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">sha256sum single-evidence.zip time-evidence.zip mastery-set01.zip</span>
+f4e0bad791b6d8cfa26cbafda84ac4e391f5d75cdd221826cccd231b0a588b0a  single-evidence.zip
+5983df57882278a58462dd4ae283abd543be93843dea024b221ddf4be5122522  time-evidence.zip
+c303e75d689c336406940993b1aec3e56e49b1f35a2090c50cf16b3e44af741d  mastery-set01.zip</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">wc -c single-evidence.zip time-evidence.zip mastery-set01.zip</span>
+    6380 single-evidence.zip
+  679821 time-evidence.zip
+10265712 mastery-set01.zip
+10951913 total</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -l single-evidence.zip | tail -n 5</span>
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+    21793  2026-10-30 10:38   case-001.zip
+---------                     -------
+    21793                     1 file</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p single-evidence.zip case-001.zip &gt; case-single.zip; unzip -l case-single.zip | tail -n 5</span>
+       83  2026-09-14 12:07   artifacts/meadow-d023
+---------                     -------
+    19173                     22 files</pre>
+<p><code>unzip -p</code> grava o membro em stdout sem extrair seu caminho. No segundo terminal, o redirecionamento cria uma cópia de trabalho: os 6.380 bytes do contêiner externo são descompactados em 21.793 bytes. O inventário interno contém 22 artefatos.</p>
+
+<h2>Eu li os ponteiros sem abrir seus alvos</h2>
+<p>O primeiro artefato é o texto do PowerShell. Eu trato isso como uma gravação: <code>Invoke-Item</code> mostra o próximo nome, mas não executo o comando.</p>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/birch-bd18 | file -</span>
+/dev/stdin: ASCII text</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/birch-bd18 | strings -n 4 | head -n 3</span>
+# yarrow stage faba1c
+$ErrorActionPreference = 'Stop'
+Invoke-Item '.\nectar-1767'</pre>
+<p><code>file -</code> identifica o stream recebido no stdin; o hífen pede para não procurar um arquivo chamado “-”. <code>strings -n 4</code> retém apenas sequências imprimíveis de pelo menos quatro caracteres, e <code>head -n 3</code> limita a exibição às três primeiras linhas. O último contém um alvo exato.</p>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/nectar-1767 | file -</span>
+/dev/stdin: PNG image data, 24 x 24, 8-bit/color RGB, non-interlaced</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/nectar-1767 | strings -n 4 | head -n 3</span>
+IHDR
+tEXtComment
+next=bramble-e622</pre>
+<p>A assinatura confirma um PNG 24 × 24. A presença de <code>tEXtComment</code> me leva a ler a estrutura PNG em vez de interpretar os pixels.</p>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/bramble-e622 | strings -n 4 | head -n 3</span>
+# falcon stage 389609
+$ErrorActionPreference = 'Stop'
+Invoke-Item ".\orchard-e5bc"</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/orchard-e5bc | strings -n 4 | head -n 3</span>
+IHDR
+tEXtComment
+done a1b46417</pre>
+<p>O marcador <code>done</code> não dá uma meta. O leitor PNG procura um valor de comentário que comece com <code>next=</code> ; <code>orchard-e5bc</code> é, portanto, um poço, não uma passagem para um artefato adivinhado.</p>
+
+<h2>Os demais formatos formam um loop, sem início comprovado</h2>
+<p>Estou verificando três ramificações que o PoC está lendo em outros lugares dentro dos 22 nós. Esses ponteiros fecham o ciclo, mas não o prendem ao caminho aberto.</p>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/birch-41eb &gt; execution-map.zip; unzip -p execution-map.zip run.txt</span>
+execute tundra-269b</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/estuary-1df5 &gt; launch-queue.db; sqlite3 launch-queue.db 'SELECT target FROM launch_queue;'</span>
+xenon-cdcb</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/juniper-a409 &gt; delivery.eml; sed -n '1,22p' delivery.eml</span>
+From: ops &lt;ops@example.test&gt;
+To: desk &lt;desk@example.test&gt;
+Subject: archived prairie 984c
+Message-ID: &lt;e27b47c4f8e8af@example.test&gt;
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="huntress-41897a6647"
+
+--huntress-41897a6647
+Content-Type: text/plain; charset="utf-8"
+
+See attached routing note.
+--huntress-41897a6647
+Content-Type: text/plain
+Content-Disposition: attachment; filename="route.txt"
+Content-Transfer-Encoding: base64
+
+Zm9yd2FyZGVkIHRvOiBtZWFkb3ctZjM2NQo=
+--huntress-41897a6647--</pre>
+<p>O leitor ZIP só lê <code>run.txt</code> ; ele não joga nada. Leitor SQLite abre cópia na memória, verifica tabela <code>launch_queue</code>, a coluna <code>target</code> e aceita apenas um único valor diferente de zero. No e-mail, o anexo é codificado em Base64: <code>email.message_from_bytes(..., policy=email.policy.default)</code> então <code>get_payload(decode=True)</code> recupere seus bytes antes de decodificar o conjunto de caracteres. O texto decodificado indica <code>forwarded to: meadow-f365</code>. Este ponteiro estático não prova nenhuma transferência real.</p>
+
+<h2>Um pedaço PNG carrega o link útil</h2>
+<p>A assinatura PNG ocupa os bytes 0–7. Cada pedaço começa com quatro bytes de comprimento big-endian, seguido pelo tipo, dados e, em seguida, pelo CRC-32 de quatro bytes. Em <code>nectar-1767</code>, o pedaço <code>IHDR</code> começa no deslocamento 8, anuncia 13 bytes e termina em 33. O <code>tEXt</code> começa em 33, anuncia 26 bytes e termina em 71.</p>
+<figure class="mavi-figure" data-figure="layout">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 228" width="100%" height="228" role="img" aria-labelledby="d31-png-title d31-png-desc">
+<title id="d31-png-title">Frontière du chunk tEXt observé dans nectar-1767</title>
+<desc id="d31-png-desc">Le PNG commence par 8 octets de signature. IHDR commence à l’offset 8, longueur 13, et se termine à 33. Le chunk tEXt à l’offset 33 a une longueur 26 et se termine à 71. Son champ Comment contient next=bramble-e622 suivi d’un saut de ligne.</desc>
+<text x="24" y="26" fill="#94a3b8" font-size="12">PNG · lecture des chunks à partir de la signature de 8 octets</text>
+<g font-family="monospace" font-size="12">
+<rect x="24" y="47" width="140" height="54" rx="6" fill="#7dd3fc" fill-opacity=".08" stroke="#7dd3fc"></rect><text x="94" y="70" text-anchor="middle" fill="#7dd3fc">signature</text><text x="94" y="89" text-anchor="middle" fill="#e1eee6">8 octets</text>
+<rect x="174" y="47" width="160" height="54" rx="6" fill="#94a3b8" fill-opacity=".08" stroke="#94a3b8"></rect><text x="254" y="70" text-anchor="middle" fill="#e1eee6">IHDR · 13 octets</text><text x="254" y="89" text-anchor="middle" fill="#94a3b8">offset 8 → 33</text>
+<rect x="344" y="47" width="395" height="54" rx="6" fill="#4ade80" fill-opacity=".08" stroke="#4ade80"></rect><text x="541" y="70" text-anchor="middle" fill="#4ade80">tEXt · 26 octets · offset 33 → 71</text><text x="541" y="89" text-anchor="middle" fill="#e1eee6">Comment \0 next=bramble-e622\n</text>
+<rect x="749" y="47" width="127" height="54" rx="6" fill="#fbbf24" fill-opacity=".08" stroke="#fbbf24"></rect><text x="812" y="70" text-anchor="middle" fill="#fbbf24">CRC-32</text><text x="812" y="89" text-anchor="middle" fill="#94a3b8">4 octets</text>
+<text x="24" y="137" fill="#94a3b8">offset 33</text><text x="184" y="137" fill="#e1eee6">00 00 00 1A</text><text x="344" y="137" fill="#94a3b8">longueur BE : 0x1A = 26</text><text x="664" y="137" fill="#94a3b8">début suivant : 71</text>
+<rect x="24" y="161" width="852" height="43" rx="6" fill="#94a3b8" fill-opacity=".06" stroke="#94a3b8" stroke-dasharray="5 5"></rect><text x="450" y="187" text-anchor="middle" fill="#e1eee6">Le PoC contrôle la borne du chunk ; il ne recalcule pas son CRC.</text>
+</g></svg></figure>
+<p>O campo de texto é <code>Comment\0next=bramble-e622\n</code>. O nulo separa a chave do seu valor; a quebra de linha final é removida por <code>strip()</code> em <code>_target_id</code>. O analisador não compara o CRC-32 do pedaço. Essa soma de verificação detectaria corrupção acidental, mas não autenticaria o arquivo; aqui eu apenas provo que um valor next= está dentro dos limites declarados do pedaço.</p>
+<pre class="language-python"><code>offset = 8
+while offset + 12 &lt;= len(raw):
+    length = int.from_bytes(raw[offset:offset + 4], "big")
+    kind = raw[offset + 4:offset + 8]
+    end = offset + 12 + length
+    if end &gt; len(raw):
+        return None
+    data = raw[offset + 8:offset + 8 + length]
+    if kind == b"tEXt":
+        _, separator, text = data.partition(b"\x00")
+        if separator and text.startswith(b"next="):
+            return _target_id(text[5:].decode("latin-1"), available)
+    if kind == b"IEND":
+        break
+    offset = end</code></pre>
+<p><code>int.from_bytes(..., "big")</code> lê o comprimento na ordem da rede. <code>offset + 12 + length</code> conta os oito bytes de comprimento e tipo, os dados e depois os quatro bytes do CRC; o teste evita leitura além do membro. <code>partition(b"\x00")</code> separa a chave do texto que a segue apenas uma vez. A saída PoC corresponde ao player Linux: <code>next=bramble-e622</code>.</p>
+<pre>artifacts/nectar-1767
+  offset=8 type=IHDR length=13 end=33
+  offset=33 type=tEXt length=26 end=71 keyword=Comment value=next=bramble-e622
+  offset=71 type=IDAT length=1763 end=1846
+  offset=1846 type=IEND length=0 end=1858</pre>
+
+<h2>O gráfico separa o caminho e o loop</h2>
+<p>Os quatro nós verdes formam um componente aberto: <code>birch-bd18</code> não tem entrada, então cada ponteiro leva a um único alvo, até <code>orchard-e5bc</code>, que não declara um alvo. Os outros 18 nós têm, cada um, uma entrada e uma saída. Eles formam um ciclo; nenhum campo permite escolher o primeiro artefato.</p>
+<figure class="mavi-figure" data-figure="pipeline">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 454" width="100%" height="454" role="img" aria-labelledby="d31-graph-title d31-graph-desc">
+<title id="d31-graph-title">Chemin ouvert et cycle fermé du case-001</title>
+<desc id="d31-graph-desc">Le chemin ouvert va de birch-bd18 à orchard-e5bc en passant par nectar-1767 et bramble-e622. Deux commandes PowerShell statiques et un champ next dans un chunk PNG tEXt relient les quatre artefacts. Dix-huit autres artefacts forment un cycle fermé sans sommet source.</desc>
+<defs><marker id="d31-graph-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#7dd3fc" stroke-width="1.5"></path></marker><marker id="d31-cycle-arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#fbbf24" stroke-width="1.5"></path></marker></defs>
+<text x="24" y="27" fill="#94a3b8" font-size="13">Seul chemin ouvert : 1 source → 3 arêtes → 1 puits</text>
+<g font-family="monospace" font-size="12">
+<text x="229" y="55" text-anchor="middle" fill="#7dd3fc">Invoke-Item</text><text x="451" y="55" text-anchor="middle" fill="#7dd3fc">tEXt next=bramble-e622</text><text x="673" y="55" text-anchor="middle" fill="#7dd3fc">Invoke-Item</text>
+<rect x="24" y="66" width="188" height="72" rx="8" fill="#4ade80" fill-opacity=".08" stroke="#4ade80"></rect><text x="38" y="94" fill="#e1eee6" font-weight="700">birch-bd18</text><text x="38" y="119" fill="#94a3b8">PowerShell · texte</text>
+<rect x="246" y="66" width="188" height="72" rx="8" fill="#4ade80" fill-opacity=".08" stroke="#4ade80"></rect><text x="260" y="94" fill="#e1eee6" font-weight="700">nectar-1767</text><text x="260" y="119" fill="#94a3b8">PNG · tEXt</text>
+<rect x="468" y="66" width="188" height="72" rx="8" fill="#4ade80" fill-opacity=".08" stroke="#4ade80"></rect><text x="482" y="94" fill="#e1eee6" font-weight="700">bramble-e622</text><text x="482" y="119" fill="#94a3b8">PowerShell · texte</text>
+<rect x="690" y="66" width="188" height="72" rx="8" fill="#4ade80" fill-opacity=".08" stroke="#4ade80"></rect><text x="704" y="94" fill="#e1eee6" font-weight="700">orchard-e5bc</text><text x="704" y="119" fill="#94a3b8">PNG · sans next</text>
+<line x1="214" y1="102" x2="238" y2="102" stroke="#7dd3fc" stroke-width="2" marker-end="url(#d31-graph-arrow)"></line><line x1="436" y1="102" x2="460" y2="102" stroke="#7dd3fc" stroke-width="2" marker-end="url(#d31-graph-arrow)"></line><line x1="658" y1="102" x2="682" y2="102" stroke="#7dd3fc" stroke-width="2" marker-end="url(#d31-graph-arrow)"></line>
+<text x="450" y="228" text-anchor="middle" fill="#fbbf24" font-size="13">cycle fermé · 18 artefacts · 18 arêtes</text>
+<polyline points="450.0,260.0 473.3,264.1 493.7,275.9 508.9,294.0 517.0,316.2 517.0,339.8 508.9,362.0 493.7,380.1 473.3,391.9 450.0,396.0 426.7,391.9 406.3,380.1 391.1,362.0 383.0,339.8 383.0,316.2 391.1,294.0 406.3,275.9 426.7,264.1 450.0,260.0" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-opacity=".72" marker-end="url(#d31-cycle-arrow)"></polyline>
+<g fill="#fbbf24"><circle cx="450.0" cy="260.0" r="5"></circle><circle cx="473.3" cy="264.1" r="5"></circle><circle cx="493.7" cy="275.9" r="5"></circle><circle cx="508.9" cy="294.0" r="5"></circle><circle cx="517.0" cy="316.2" r="5"></circle><circle cx="517.0" cy="339.8" r="5"></circle><circle cx="508.9" cy="362.0" r="5"></circle><circle cx="493.7" cy="380.1" r="5"></circle><circle cx="473.3" cy="391.9" r="5"></circle><circle cx="450.0" cy="396.0" r="5"></circle><circle cx="426.7" cy="391.9" r="5"></circle><circle cx="406.3" cy="380.1" r="5"></circle><circle cx="391.1" cy="362.0" r="5"></circle><circle cx="383.0" cy="339.8" r="5"></circle><circle cx="383.0" cy="316.2" r="5"></circle><circle cx="391.1" cy="294.0" r="5"></circle><circle cx="406.3" cy="275.9" r="5"></circle><circle cx="426.7" cy="264.1" r="5"></circle></g>
+<text x="450" y="326" text-anchor="middle" fill="#e1eee6">aucun nœud</text><text x="450" y="344" text-anchor="middle" fill="#94a3b8">source</text>
+<text x="450" y="407" text-anchor="middle" fill="#94a3b8" font-size="11">Le tableau replié associe les 22 identifiants à leurs arêtes.</text>
+</g></svg></figure>
+<p>A função inverte as arestas para calcular o grau de entrada. Um loop pode ser seguido indefinidamente; <code>seen</code> impede isso. Um loop não se torna um caminho porque um nome ou marcador <code>done</code> parece definitivo. O resultado é uma relação determinística extraída de metadados, e não de telemetria de processo: não prova nem a execução das instruções nem a identidade do operador.</p>
+<details class="script"><summary>Veja os 22 artefatos e suas arestas calculadas</summary>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>ID da fonte</th><th>Leitura de metadados</th><th>Alvo explícito</th></tr></thead><tbody>
+<tr><td><code>birch-41eb</code></td><td>ZIP · run.txt</td><td><code>tundra-269b</code></td></tr>
+<tr><td><code>birch-bd18</code></td><td>PowerShell · Invocar Item</td><td><code>nectar-1767</code></td></tr>
+<tr><td><code>bramble-e622</code></td><td>PowerShell · Invocar Item</td><td><code>orchard-e5bc</code></td></tr>
+<tr><td><code>ember-4110</code></td><td>PNG · texto</td><td><code>summit-3e35</code></td></tr>
+<tr><td><code>estuary-1df5</code></td><td>SQLite · launch_queue.target</td><td><code>xenon-cdcb</code></td></tr>
+<tr><td><code>garnet-315d</code></td><td>PNG · texto</td><td><code>prairie-61bb</code></td></tr>
+<tr><td><code>jetty-62cc</code></td><td>PNG · texto</td><td><code>nimbus-7805</code></td></tr>
+<tr><td><code>juniper-a409</code></td><td>MIME · anexo</td><td><code>meadow-f365</code></td></tr>
+<tr><td><code>lagoon-792d</code></td><td>SQLite · launch_queue.target</td><td><code>meadow-d023</code></td></tr>
+<tr><td><code>meadow-d023</code></td><td>PowerShell · Invocar Item</td><td><code>jetty-62cc</code></td></tr>
+<tr><td><code>meadow-f365</code></td><td>PowerShell · Invocar Item</td><td><code>summit-d467</code></td></tr>
+<tr><td><code>nectar-1767</code></td><td>PNG · texto</td><td><code>bramble-e622</code></td></tr>
+<tr><td><code>nimbus-7805</code></td><td>SQLite · launch_queue.target</td><td><code>garnet-315d</code></td></tr>
+<tr><td><code>obsidian-383c</code></td><td>MIME · anexo</td><td><code>lagoon-792d</code></td></tr>
+<tr><td><code>orchard-e5bc</code></td><td>PNG · texto sem próximo</td><td><em>sem bordas</em></td></tr>
+<tr><td><code>prairie-61bb</code></td><td>SQLite · launch_queue.target</td><td><code>estuary-1df5</code></td></tr>
+<tr><td><code>raven-e6a1</code></td><td>MIME · anexo</td><td><code>zephyr-383e</code></td></tr>
+<tr><td><code>summit-3e35</code></td><td>PNG · texto</td><td><code>obsidian-383c</code></td></tr>
+<tr><td><code>summit-d467</code></td><td>ZIP · run.txt</td><td><code>raven-e6a1</code></td></tr>
+<tr><td><code>tundra-269b</code></td><td>SQLite · launch_queue.target</td><td><code>juniper-a409</code></td></tr>
+<tr><td><code>xenon-cdcb</code></td><td>PowerShell · Invocar Item</td><td><code>birch-41eb</code></td></tr>
+<tr><td><code>zephyr-383e</code></td><td>SQLite · launch_queue.target</td><td><code>ember-4110</code></td></tr>
+</tbody></table></div>
+<p>A tabela é ordenada por identificador para inspeção; esta ordem não é uma ordem de execução. O ciclo se fecha <code>xenon-cdcb</code> Maestria: não estou afirmando que os três traços sejam idênticos <code>birch-41eb</code>.</p></details>
+
+<h2>Eu controlo a síntese por bytes completos</h2>
+<p>O campo Time Trial fornece seis nomes de base na pergunta. Calculo o resumo do conteúdo completo de cada membro do ZIP pai. Para <code>case-001.zip</code>, então faço hash dos bytes do próprio arquivo aninhado, sem descompactá-lo. A classificação é lexical nos 64 caracteres hexadecimais, com o nome como desempate explícito.</p>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">for name in evidence-note-b044b5.txt document-001.pdf shortcut-001.lnk macos-001.bin hive-001.hiv case-001.zip; do digest=$(unzip -p time-evidence.zip "$name" | sha256sum | cut -d ' ' -f 1); printf '%s %s\n' "$digest" "$name"; done | sort</span>
+29ead1173992e8c90a6a6d33b512abead56f0f195175687337c76c8ab05d7aa3 evidence-note-b044b5.txt
+6bc26bb38d3d9d3dd9ad38bec78921b4ea15f33090ec86374f7f34b56031ef0f shortcut-001.lnk
+6c89044aa8af7e7d710328f70d444112f9bbf2960d22cb030f82fa518934ea4d hive-001.hiv
+7338765b6338f0b04c71c1f3cf25c51fedc4d07679b3825240e0d786d9e13b18 document-001.pdf
+e08470bf5ba027cbc3cd8f0b1ab047e1c0d9e66e8ea3b578786b372ae33e44a5 case-001.zip
+fae41853bdb1947340c9c03baa939f30467c3e1496d3c2d3bfa447b4b5ac4e3a macos-001.bin</pre>
+<p><code>sha256sum</code> lê o stream recebido em stdin e imprime o resumo seguido por <code>-</code> ; <code>cut -d ' ' -f 1</code> apenas mantém o resumo, e <code>sort</code> compartilham o mesmo esqueleto de VM (214 símbolos globais, 171 campos, 9.391 operações), mas desempenham três funções diferentes e apenas uma —</p>
+<pre class="language-python"><code>names = json.loads(match.group(1))
+selected = {}
+for name in names:
+    matches = by_basename.get(Path(name).name, [])
+    if len(matches) != 1:
+        raise ValueError(f"{name} absent ou ambigu dans evidence.zip")
+    selected[name] = matches[0]
+ordered = sorted(
+    names,
+    key=lambda name: (hashlib.sha256(selected[name]).hexdigest(), name),
+)
+return json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))</code></pre>
+<p>— contém HCFG. O ELF d31 adiciona seu próprio HCFG e um novo sinal: o</p>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p mastery-set01.zip evidence-01.zip &gt; mastery-evidence-01.zip; for name in evidence-note-081062.txt panel-001.png shortcut-001.lnk collector-001.elf hive-001.hiv case-001.zip; do digest=$(unzip -p mastery-evidence-01.zip "$name" | sha256sum | cut -d ' ' -f 1); printf '%s %s\n' "$digest" "$name"; done | sort</span>
+050d78d4235ece355b497a617d67c72e8392639108148542a0228e0ee2618482 panel-001.png
+29d0dcc6c215a203b94f1f901d9945fe9ceda30b60eb32f68be0718c32242991 collector-001.elf
+39853bcf59724879b66aa0fe066cff13a9a8ab5587b7756dd16edb827f44e621 hive-001.hiv
+4b6cbf65c951bbc182096c9bf5ac9698499e0ec23f02abd4bc4bfbde3456d563 evidence-note-081062.txt
+7595cc1eff82ffe83c0ed014a04bc9f67e61eda1749d31446edfb49c6c6d531a shortcut-001.lnk
+e5a3b9c5b9c246cfc49ed9fc8a3bcf9a77423e694207a2a3aba3c87d5ba673bc case-001.zip</pre>
+<p>ramo de rastreamento <code>evidence-NN.zip → fichier</code> seguido pela execução determinística, que é recalculada sem execução.</p>
+
+<h2>Provo os três SHA-256 d30 + o SHA-256 d31, identifico cada .n como NekoVM por sua assinatura, extraio o HCFG de</h2>
+<p>e d31 ELF, e deixei o PoC terminar com <strong>CORRETO</strong> saber que 406 answer_ids foram retirados dos 29 dias anteriores e que apenas 28 são novos – 14 para d30 e 14 para d31 – evita refazer o trabalho já demonstrado. <code>15 × 36 = 540</code> O Game Master apresenta Final Boss da seguinte forma: o desafio final, tudo o que você aprendeu em todas as plataformas e idiomas, em uma campanha. Reconstrua-o completamente, offline, sem pistas. Boa sorte. <strong>CORRETO</strong>434 perguntas</p>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -l mastery-set01.zip | tail -n 5</span>
+   668273  1980-01-01 00:00   evidence-13.zip
+   728636  1980-01-01 00:00   evidence-14.zip
+   699342  1980-01-01 00:00   evidence-15.zip
+---------                     -------
+ 10264100                     15 files</pre>
+<p>, 28 a mais que no dia anterior: 14 para d30 (três SHA-256 + três <code>answer_id</code> ) e 14 para d31 (um SHA-256 +</p>
+<details class="script"><summary>28 novas respostas_ids. Nenhum contrato provisório para o Dia 30 – o PoC do Dia 31 desbloqueia os dois pacotes ao mesmo tempo.</summary>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>resposta_id</th><th>Quatro arquivos d30+d31</th></tr></thead><tbody>
+<tr><td><code>set1.metadata-day-31-synthesis-sha256-order</code></td><td><code>["panel-001.png","collector-001.elf","hive-001.hiv","evidence-note-081062.txt","shortcut-001.lnk","case-001.zip"]</code></td></tr>
+<tr><td><code>set2.metadata-day-31-synthesis-sha256-order</code></td><td><code>["case-001.zip","evidence-note-112de5.txt","hive-001.hiv","shortcut-001.lnk","document-001.pdf","macos-001.bin"]</code></td></tr>
+<tr><td><code>set3.metadata-day-31-synthesis-sha256-order</code></td><td><code>["evidence-note-69d009.txt","case-001.zip","collector-001.elf","shortcut-001.lnk","hive-001.hiv","panel-001.png"]</code></td></tr>
+<tr><td><code>set4.metadata-day-31-synthesis-sha256-order</code></td><td><code>["case-001.zip","shortcut-001.lnk","collector-001.elf","hive-001.hiv","evidence-note-c1a7a1.txt","panel-001.png"]</code></td></tr>
+<tr><td><code>set5.metadata-day-31-synthesis-sha256-order</code></td><td><code>["collector-001.elf","hive-001.hiv","shortcut-001.lnk","panel-001.png","case-001.zip","evidence-note-5db494.txt"]</code></td></tr>
+<tr><td><code>set6.metadata-day-31-synthesis-sha256-order</code></td><td><code>["evidence-note-67ef47.txt","shortcut-001.lnk","case-001.zip","document-001.pdf","hive-001.hiv","macos-001.bin"]</code></td></tr>
+<tr><td><code>set7.metadata-day-31-synthesis-sha256-order</code></td><td><code>["case-001.zip","hive-001.hiv","shortcut-001.lnk","evidence-note-023be3.txt","collector-001.elf","panel-001.png"]</code></td></tr>
+<tr><td><code>set8.metadata-day-31-synthesis-sha256-order</code></td><td><code>["macos-001.bin","hive-001.hiv","shortcut-001.lnk","evidence-note-33b664.txt","case-001.zip","document-001.pdf"]</code></td></tr>
+<tr><td><code>set9.metadata-day-31-synthesis-sha256-order</code></td><td><code>["shortcut-001.lnk","evidence-note-904fd1.txt","case-001.zip","hive-001.hiv","document-001.pdf","macos-001.bin"]</code></td></tr>
+<tr><td><code>set10.metadata-day-31-synthesis-sha256-order</code></td><td><code>["document-001.pdf","hive-001.hiv","evidence-note-fa7871.txt","case-001.zip","macos-001.bin","shortcut-001.lnk"]</code></td></tr>
+<tr><td><code>set11.metadata-day-31-synthesis-sha256-order</code></td><td><code>["hive-001.hiv","collector-001.elf","shortcut-001.lnk","case-001.zip","panel-001.png","evidence-note-330481.txt"]</code></td></tr>
+<tr><td><code>set12.metadata-day-31-synthesis-sha256-order</code></td><td><code>["document-001.pdf","case-001.zip","evidence-note-8ed221.txt","shortcut-001.lnk","hive-001.hiv","macos-001.bin"]</code></td></tr>
+<tr><td><code>set13.metadata-day-31-synthesis-sha256-order</code></td><td><code>["evidence-note-8177e4.txt","hive-001.hiv","case-001.zip","document-001.pdf","macos-001.bin","shortcut-001.lnk"]</code></td></tr>
+<tr><td><code>set14.metadata-day-31-synthesis-sha256-order</code></td><td><code>["hive-001.hiv","case-001.zip","panel-001.png","collector-001.elf","evidence-note-f19a1f.txt","shortcut-001.lnk"]</code></td></tr>
+<tr><td><code>set15.metadata-day-31-synthesis-sha256-order</code></td><td><code>["shortcut-001.lnk","panel-001.png","evidence-note-a6f9ae.txt","case-001.zip","collector-001.elf","hive-001.hiv"]</code></td></tr>
+</tbody></table></div></details>
+
+<h2>quatro arquivos não publicados no mesmo arquivo exigem que sua correspondência de função SHA-256 ↔ seja decidida antes de qualquer análise posterior.</h2>
+<p>(20.880–20.916 bytes) e um</p>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>resposta_id</th><th>(506.975 bytes). Os três .n são quase do mesmo tamanho — típico da mesma VM compilando três módulos relacionados.</th></tr></thead><tbody><tr><td><code>d31-case-001-graph-execution-chain-artifact-ids</code></td><td><code>["birch-bd18","nectar-1767","bramble-e622","orchard-e5bc"]</code></td></tr></tbody></table></div>
+<p>02 · Identifique os quatro binários do dia</p>
+</section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Especialista</h2><div class="public"><b>ESPECIALISTA</b> Três NekoVMs + um ELF PIE Modula-2</div>
+
+<h2>antes de mergulhar na configuração, decida o idioma e o formato de cada peça.</h2>
+<p>O contrato de solicitação única <code>graph.execution_chain_artifact_ids</code> ligado <code>case-001.zip</code>dê uma resposta imediata para .n (NekoVM); para o d31 você deve ler as seções e símbolos para reconhecer o conjunto de ferramentas.<code>answer_id</code> <code>d31-case-001-graph-execution-chain-artifact-ids</code>Gauntlet: origem de cada resposta</p>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>Moda</th><th>Contrato arquivado</th><th>Nenhuma resposta foi recusada no dia 19. Cinco validações</th></tr></thead><tbody>
+<tr><td>Solução única</td><td>O último dia mistura três NekoVMs e um ELF Modula-2.</td><td>HERDADO</td></tr>
+<tr><td>Contra-relógio</td><td>respostas do DIA30</td><td><strong>CORRETO</strong> NOVO</td></tr>
+<tr><td>Maestria</td><td>Módulo-2 ELF</td><td>TORTA com debug_info <strong>aceito</strong>, então <strong>CORRETO</strong></td></tr>
+</tbody></table></div>
+<p>FLUTUAR <code>5983df57882278a58462dd4ae283abd543be93843dea024b221ddf4be5122522</code>iniciar → executar → terminar <code>evidence-01.zip</code> à <code>evidence-15.zip</code>rastreamento de mão e galho</p>
+
+<h2>BR31</h2>
+<p><code>poc.py</code> registrar arquivo → resposta</p>
+<div class="table-scroll"><table class="tableau"><thead><tr><th>perfeitamente idêntico no esqueleto da VM e um <code>_outgoing</code></th><th>. ELF não removido — toda a tabela de símbolos é legível.</th><th>Controle</th></tr></thead><tbody>
+<tr><td>03 · Atribuição Modula-2: d31 sai do GCC-GM2</td><td><code>run.txt</code> , domínio <code>execute …</code></td><td>, mutexes</td></tr>
+<tr><td>05 · Leia os três NekoVMs do dia 30</td><td><code>launch_queue.target</code></td><td>Três .n no mesmo cabeçalho, diferenciados por sua função escrita nas constantes</td></tr>
+<tr><td>O Dia 30 compartilha o arquivo com o Dia 31. Os três .n são o painel Campanha Multi-Binária, com configuração própria</td><td>Os primeiros 16 bytes são estritamente idênticos entre os três: magic <code>next</code></td><td>(0x4e 0x45 0x4b 0x4f), então 0xd6 = 214 globais, 0xab = 171 campos, 0x24af = 9.391 operações. Três arquivos, um único compilador Haxe-Neko, um único código-fonte configurado por função.</td></tr>
+<tr><td>e um conjunto de rastreamento JSON incorporado:</td><td>A configuração está na classe Haxe</td><td>, não na forma estrita do HCFG. PoC Day 31 extrai-o diretamente do pool constante NekoVM: campanha</td></tr>
+<tr><td>O chefe final é</td><td>dois desafios justapostos <code>tEXt</code> no mesmo arquivo. A manopla d31 é um ELF Modula-2 independente; A Campanha Multi-Binária d30 é um gráfico de três NekoVM Haxe. Ambos possuem configuração própria de HCFG/cápsula, mas a pontuação é feita com um único envio de 434 respostas. <code>next=</code></td><td>DIA 30 <code>IEND</code>formato e funções</td></tr>
+<tr><td>DIA 31</td><td>Módulo-2 <code>Invoke-Item</code>, <code>Start-Process</code> Atribuição GCC-GM2 <code>&amp;</code></td><td>manipulador de exceções</td></tr>
+</tbody></table></div>
+<p>AGRUPAMENTO <code>_target_id</code> d30 + d31 <code>id-12</code> em <code>id-123</code> não é suficiente.</p>
+
+<h2>vincule cada resposta</h2>
+<p><code>_execution_chain</code> 3 NekoVM J30 + ELF Modula-2 · iniciar → executar → finalizado · BR31-000 <code>graph[source] = target</code>Como ler o diagrama: Os três NekoVMs no dia 30 fornecem o contexto da campanha; o novo ELF Modula-2 do dia 31 traz outro formato. No ELF, init prepara o processamento, run carrega o fluxo útil e o finaliza; o manipulador de exceções conclui esta leitura estática. O HCFG XOR com chave 0xa1 é confirmado por CRC32 0x5ed06133 e identificador BR31-000. Separadamente, a leitura estática do gráfico define gauntlet_trace_branch = sucesso. Por fim, agrupo as 434 respostas de acordo com o artefato de origem; esta conclusão descreve o fluxo observado sem executar os binários.</p>
+<pre class="language-python"><code>reverse = {artifact_id: [] for artifact_id in ids}
+for source, target in graph.items():
+    if target is not None:
+        reverse[target].append(source)
+
+roots = [artifact_id for artifact_id in ids if not reverse[artifact_id]]
+paths = []
+for root in roots:
+    path, seen = [], set()
+    current = root
+    while current is not None and current not in seen:
+        path.append(current)
+        seen.add(current)
+        current = graph[current]
+    if current is None:
+        paths.append(path)
+
+if len(paths) != 1:
+    raise ValueError("Chaînes source-puits ambiguës ou absentes")
+return paths[0]</code></pre>
+<p>06 · As 28 respostas do dia · d30 + d31 <code>O(V + E)</code>d30: três NekoVMs, um HCFG · d31: ELF PIE com HCFG XOR e ramificação de rastreamento <code>V = 22</code> d30 · respostas completas · gráfico de campanha NekoVM · 14 respostas <code>E = 21</code> d31 · respostas completas · Manopla ELF · 14 respostas <code>birch-bd18</code> 07 · Demonstração dos últimos 29 dias <code>orchard-e5bc</code> : os vinte e nove binários anteriores permanecem calculados a partir dos mesmos bytes.</p>
+<p>d29 · 14 respostas <code>next</code> 08 · PoC: 434 respostas de bytes, offline</p>
+
+<h2>verifique se o PoC produz as 434 respostas sem rede, sem executar uma VM ou ELF, e se as 28 novas estão todas CORRETAS.</h2>
+<p><code>_synthesis_order</code> O PoC do dia 31 carrega cada binário por seu formato: NekoVM para <code>case-001.zip</code> , ELFO para</p>
+<pre class="language-python"><code>ordered = sorted(
+    names,
+    key=lambda name: (hashlib.sha256(selected[name]).hexdigest(), name),
+)
+return json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))</code></pre>
+<p>A serialização compacta atende à restrição do contrato, e a segunda chave torna a classificação determinística mesmo em caso de empate. A prova manual e os seis valores SHA-256 do Contra-Relógio estão visíveis em MINHAS NOTAS; os detalhes das 15 respostas resumidas de domínio são dobrados separadamente.</p>
+
+<h2>O solucionador preserva a fronteira dos motores antigos</h2>
+<p>O gráfico DAY31 e os campos de resumo são específicos do solucionador daquele dia. As demais questões são delegadas ao mecanismo DAY30, que por sua vez depende dos analisadores históricos DAY29. <code>poc_mastery.py</code> carregar <code>poc.py</code> e passa o contexto definido; o solucionador filtra o <code>answer_id</code> já aceito e, no modo sequencial, calcula apenas as questões do conjunto atual.</p>
+<p>Essa separação protege a associação pergunta → arquivo e evita refazer os analisadores antigos em um wrapper. As tentativas de Contra-relógio e Maestria mantêm seus identificadores e veredictos oficiais; o mapeamento único retido é recalculado localmente de forma idêntica. Eu mantenho esses níveis de prova separados.</p>
+</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notas pessoais</h2><div class="personal-notes-sequence detailed-notes">
+<div class="boite"><span class="t">Do que me lembro</span>
+<p>Estou procurando um relacionamento baseado em bytes, não uma semelhança de nome. Neste caso, um link só existe se um leitor de formato fornecer um alvo e este alvo corresponder a um identificador presente. O caminho aberto de quatro nós é defensável; o ciclo de dezoito anos não tem início definido.</p>
+<p>Um <code>Invoke-Item</code> ler de um arquivo é um comando escrito, não uma prova de que foi emitido. Um campo PNG <code>next=</code> são metadados, não um log de processo. Separo o gráfico declarado dos eventos realmente observados.</p></div>
+<div class="boite"><span class="t">Folha de dicas · contêineres e ponteiros</span>
+<p><code>unzip -p archive.zip membre</code> envia o conteúdo descompactado para stdout sem descartar o caminho do membro. <code>file -</code> identifica o fluxo. <code>strings -n 4</code> exibe apenas strings imprimíveis de pelo menos quatro caracteres; este comando direciona a análise, mas não substitui o analisador.</p>
+<p>Para SQLite, verifique a tabela, coluna e cardinalidade antes de reter o valor. Para MIME, decodifique a transferência com a biblioteca e respeite o conjunto de caracteres declarado. Para PNG, o comprimento é big-endian e o limite do pedaço é <code>offset + 12 + longueur</code> ; este PoC não controla o CRC.</p>
+<p>Para um lote, mantenha juntos o conjunto, o membro ZIP, o campo calculado e seu <code>answer_id</code>. A ordem da síntese é <code>(SHA-256 complet, basename)</code> ; o resumo cobre todos os bytes do arquivo nomeado, mesmo que esse arquivo seja um arquivo aninhado.</p></div>
+<div class="boite"><span class="t">Comandos úteis verificados</span>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">unzip -p case-single.zip artifacts/nectar-1767 | file -</span>
+/dev/stdin: PNG image data, 24 x 24, 8-bit/color RGB, non-interlaced</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">sqlite3 launch-queue.db 'SELECT target FROM launch_queue;'</span>
+xenon-cdcb</pre>
+<pre class="language-bash"><span class="prompt">m@vi:$ </span><span class="cmd">sha256sum single-evidence.zip</span>
+f4e0bad791b6d8cfa26cbafda84ac4e391f5d75cdd221826cccd231b0a588b0a  single-evidence.zip</pre>
+</div></div>
+<section class="mavi-reuse-card"><div class="public"><b>MEMORANDO REUTILIZÁVEL V8</b> · DIA 31 · cadeia de execução</div><h2>CHEATSHEET · cadeia de execução</h2><p>Eu mantenho esta corrente: <code>conteneurs → pointeurs déclarés → graphe dirigé</code>. Diz-me onde ler, qual representação transformar e qual controle deve fechar a incerteza antes de relacionar o valor ao<code>answer_id</code>.</p><p>Os comandos executados e suas saídas reais permanecem em Minhas Notas; Este cartão serve como um lembrete rápido quando eu usar o método novamente.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Pedido / receita</th><th>Argumentos e papel</th><th>Controle ou limite</th></tr></thead><tbody><tr><td><code>unzip -l archive.zip</code></td><td>casos de inventário</td><td>não confunda nome e relacionamento</td></tr><tr><td><code>file payload &amp;&amp; xxd -g 1 -l 64 payload</code></td><td>identificar a estrutura de suporte</td><td>PNG/SQLite/etc. cada um tem suas próprias compensações</td></tr><tr><td><code>python3 execution_chain.py archive.zip</code></td><td>construir arestas e verificar a presença do alvo</td><td>Funções PoC _outgoing/_execution_chain</td></tr></tbody></table></div><p><strong>PoC para encontrar:</strong> <code>_case_bytes / _outgoing / _execution_chain</code>. Reli primeiro esta função para compreender a sua entrada, a sua transformação e as suas salvaguardas; Não estou substituindo sua saída por um palpite.</p><div class="mavi-highlight mavi-highlight--decision"><b>Armadilhas a serem lembradas:</b> Uma ordem escrita não é cumprida; um grafo aberto e um ciclo não são validados da mesma forma.</div></section></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Voltar ao índice de artigos</a><br><small>Fonte editorial: metadata_forensics_day_31_no_artifact_left_behind/writeup_mavi.html</small></footer>
+
+
+</body></html>

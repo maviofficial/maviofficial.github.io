@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="pt"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="set2.polyglot-autoit-downloader-attack">
+  <title>análise forense de metadados · A leitura de ZIP (incluindo ZIPs aninhados) é inteiramente em RAM · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav>
+  <header><pre class="boot" aria-label="Registro de inicialização"><span class="ligne">[0,000000] vi-loader 2026.11 · DIA 25 · mente colmeia</span><span class="ligne">[0,004211] faixa · análise forense de metadados · leitura atribuída</span><span class="ligne">[0.009872] contrato · fonte · transformação · prova</span><span class="ligne">[0.010003] manual → automação → Domínio</span></pre><pre class="banniere ascii-compact" aria-label="DAY 25">DAY 25 // HIVE MIND</pre><p class="sous">Huntress CTF 2026 · análise forense de metadados · A leitura de ZIP (incluindo ZIPs aninhados) é inteiramente em RAM. Assinaturas, impressões digitais e cabeçalhos JPEG/PNG/PDF/PE/ELF/Mach-O são analisados ​​sem extração ou execução. O formato REGF e sua chave NK raiz são lidos<span class="curseur" aria-hidden="true"></span></p><p class="signe">escrito por <b>mavi</b> · método explicado · provas separadas</p></header>
+  <main>
+    <div class="writeup-generated-meta">Redação completa · <code>day_25/metadata_forensics_day_25_hive_mind</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Minhas anotações</h2><div class="public"><b>[1] MINHAS NOTAS</b> · Sigo o deslocamento do hive até o nome de sua raiz NK.</div>
+<section><h2>Começo pela pergunta, depois conserto o arquivo</h2><p>O Solteiro pede <code>registry.hive_root_name</code> em <code>hive-001.hiv</code>. Eu mantenho o<code>answer_id</code> exato com o alvo: <code>d25-registry-001-registry-hive-root-name</code>. Meu caminho de prova permanece arquivo → membro → estrutura → campo → resposta. O nome “Hive Mind” não me diz o que a colmeia contém; o contrato designa o arquivo e a propriedade a serem lidos.</p>
+<pre class="language-bash">m@vi:$ sha256sum metadata-day-25-evidence.zip</pre><pre class="language-output">4f27b3dc62638d4ceca4c42ad5b90329083349f38188995421b809c8bbfb190a  metadata-day-25-evidence.zip</pre><p>Primeiro defino a identidade do contêiner. O hash do arquivo não será o do membro.</p>
+<pre class="language-bash">m@vi:$ unzip -l metadata-day-25-evidence.zip</pre><pre class="language-output">Archive:  metadata-day-25-evidence.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     8192  2026-01-01 01:00   hive-001.hiv
+---------                     -------
+     8192                     1 file</pre><p>O diretório central confirma um único membro de 8.192 bytes. eu passo para <code>file</code> sem gravá-lo em um arquivo intermediário:</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | file -</pre><pre class="language-output">/dev/stdin: MS Windows registry file, NT/2000 or above</pre>
+<p>Assinatura <code>regf</code> abre uma seção do Windows. Os inteiros em seu bloco base são little-endian. Antes de seguir visualmente os deslocamentos, eu os li com <code>od</code> : esta verificação evita confundir o byte exibido primeiro com o valor numérico.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | sha256sum</pre><pre class="language-output">35c12c6f81615510a12fd4e4552e459f85123ee9bd2e50553cfa2b9ae643d6ee  -</pre>
+<p>O hash do membro é diferente daquele do ZIP (<code>4f27…190a</code>). Posso, portanto, vincular o restante das leituras ao arquivo extraído, sem esquecer que o contêiner e seu conteúdo são duas evidências diferentes.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tu4 -j 36 -N 8</pre><pre class="language-output">         32       4096</pre>
+<p><code>-j 36</code> pular <code>0x24</code>, <code>-N 8</code> lê dois campos de quatro bytes e <code>-tu4</code> os exibe como inteiros sem sinal. Os valores são portanto <code>root_rel=32=0x20</code> e <code>hive_bins_size=4096=0x1000</code>. A adição importante é <code>0x1000 + 0x20 = 0x1020</code> : o deslocamento raiz indicado pelo bloco base é relativo ao início dos HBINs.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -td4 -j 0x1020 -N 4</pre><pre class="language-output">        -112</pre>
+<p>eu pergunto aqui <code>-td4</code>, e não <code>-tu4</code> : o prefixo da célula é um tamanho assinado. <code>90 ff ff ff</code> vale a pena <code>-112</code> em little-endian; um tamanho negativo significa que a célula está alocada. Uma leitura não assinada daria <code>4294967184</code>, valor matematicamente correto para bits, mas inútil para a semântica REGF.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tu4 -j 0x1020 -N 4</pre><pre class="language-output"> 4294967184</pre>
+<div class="mavi-highlight mavi-highlight--decision"><b>Pista falsa fechada.</b> Esta leitura é o contra-exemplo que queria manter: se eu deixasse <code>od</code> interpretar o tamanho como não assinado, posso acreditar em uma célula gigantesca e perder a raiz do arquivo. Os bits não mudaram; é o tipo assinado do campo que carrega o significado “alocado/livre”.</div>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tx2 -j 0x1026 -N 2</pre><pre class="language-output"> 002c</pre>
+<p>A célula começa com quatro bytes de tamanho; <code>nk</code> é, portanto, <code>0x1024</code>. Os dois bytes lidos em <code>0x1026</code> são suas bandeiras: <code>0x002c = 0x04 + 0x08 + 0x20</code>. Para esta resposta, os bits úteis são <code>0x04</code> (chave raiz) e <code>0x20</code> (<code>NK_COMP_NAME</code>, nome codificado em bytes únicos).</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -tu2 -j 0x106c -N 2</pre><pre class="language-output">    28</pre>
+<p>À <code>0x106c</code>, <code>od</code> lê o comprimento do nome: <code>28</code> bytes. Este número limita a leitura exatamente a <code>0x1070..0x108b</code> ; então não pego todo o texto imprimível que segue na célula. Esse comprimento também explica por que o campo não deve ser tratado como uma sequência terminada em zero.</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -l 64</pre><pre class="language-output">00000000: 72 65 67 66 02 00 00 00 02 00 00 00 18 eb 1a 9d  regf............
+00000010: 7a 2b dd 01 01 00 00 00 03 00 00 00 00 00 00 00  z+..............
+00000020: 01 00 00 00 20 00 00 00 00 10 00 00 01 00 00 00  .... ...........
+00000030: 72 00 65 00 73 00 73 00 2d 00 61 00 72 00 74 00  r.e.s.s.-.a.r.t.</pre>
+<p>, não <code>0x24</code>, <code>20 00 00 00</code> dá <code>root_rel=0x20</code>. Para <code>0x28</code>, <code>00 10 00 00</code> dá <code>hive_bins_size=0x1000=4096</code>. HBINs estão começando a <code>0x1000</code> ; a célula raiz está, portanto, em <code>0x1000+0x20=0x1020</code>.</p>
+<p>À <code>0x1020</code>, <code>90 ff ff ff</code> é <code>-112</code> como um inteiro assinado. Um tamanho negativo marca uma célula alocada. A célula NK começa quatro bytes após este prefixo:</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x1020 -l 96</pre><pre class="language-output">00001020: 90 ff ff ff 6e 6b 2c 00 fd 8b 18 9d 7a 2b dd 01  ....nk,.....z+..
+00001030: 02 00 00 00 e8 15 00 00 00 00 00 00 00 00 00 00  ................
+00001040: ff ff ff ff ff ff ff ff 02 00 00 00 08 02 00 00  ................
+00001050: 90 00 00 00 ff ff ff ff 00 00 00 00 00 00 00 00  ................
+00001060: 0e 00 00 00 26 00 00 00 00 00 00 00 1c 00 00 00  ....&amp;...........
+00001070: 48 75 6e 74 72 65 73 73 41 72 74 69 66 61 63 74  HuntressArtifact</pre>
+<p><code>nk</code> identifica um nó chave. Suas bandeiras valem <code>0x002c</code> : <code>0x04</code> marque a chave raiz e <code>0x20</code> sinais <code>NK_COMP_NAME</code>, o nome em bytes únicos. O comprimento é <code>NK+0x48</code>, os bytes para <code>NK+0x4c</code>. O campo começa no deslocamento absoluto <code>0x106c</code> :</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x106c -l 36</pre><pre class="language-output">0000106c: 1c 00 00 00 48 75 6e 74 72 65 73 73 41 72 74 69  ....HuntressArti
+0000107c: 66 61 63 74 41 73 73 65 6d 62 6c 79 4c 69 6e 65  factAssemblyLine
+0000108c: 00 00 00 00                                      ....</pre>
+<p><code>1c 00</code> vale a pena <code>0x001c=28</code>. Os próximos 28 bytes fornecem o nome. O PoC os decodifica em Latin-1 de acordo com <code>NK_COMP_NAME</code> ; aqui cada byte é ASCII, portanto a leitura é inequívoca. Verifico se o canal está visível, tendo em mente que <code>strings</code> por si só não prova a sua posição nem a sua semântica:</p>
+<pre class="language-bash">m@vi:$ unzip -p metadata-day-25-evidence.zip hive-001.hiv | strings -a -n 8 | grep -Fx HuntressArtifactAssemblyLine</pre><pre class="language-output">HuntressArtifactAssemblyLine</pre>
+<p>A célula raiz, seu sinalizador e o comprimento limitado estabelecem o campo; <code>strings</code> é apenas um controle secundário.</p>
+<figure class="mavi-figure" style="margin:1rem 0"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="510" viewBox="0 0 500 510" role="img" aria-labelledby="d25-regf-title d25-regf-desc"><title id="d25-regf-title">De la ruche REGF au nom de la cellule racine NK</title><desc id="d25-regf-desc">Une ruche de 8192 octets. L’offset racine relatif 0x20 s’ajoute à la base HBIN 0x1000 et localise une cellule allouée à 0x1020. Sa cellule NK déclare un nom de 28 octets NK_COMP_NAME : HuntressArtifactAssemblyLine.</desc><g font-family="monospace"><text x="22" y="27" fill="#b8cdbf" font-size="18">HIVE-001.HIV · 8192 OCTETS · REGF v1.3</text><rect x="20" y="42" width="460" height="56" rx="6" fill="#7dd3fc" fill-opacity=".12" stroke="#7dd3fc"></rect><text x="250" y="66" text-anchor="middle" fill="#7dd3fc" font-size="16">BASE BLOCK · offsets 0x24 / 0x28</text><text x="250" y="88" text-anchor="middle" fill="#e6eee8" font-size="16">root_rel = 0x20 · hive_bins_size = 4096</text><path d="M250 98v16m-6-6 6 8 6-8" stroke="#94a3b8" stroke-width="2"></path><rect x="20" y="120" width="460" height="58" rx="6" fill="#c4b5fd" fill-opacity=".12" stroke="#c4b5fd"></rect><text x="250" y="145" text-anchor="middle" fill="#c4b5fd" font-size="18">HBIN base = 0x1000</text><text x="250" y="168" text-anchor="middle" fill="#e6eee8" font-size="16">0x1000 + root_rel 0x20 = cellule @ 0x1020</text><path d="M250 178v16m-6-6 6 8 6-8" stroke="#94a3b8" stroke-width="2"></path><rect x="20" y="200" width="460" height="58" rx="6" fill="#fbbf24" fill-opacity=".12" stroke="#fbbf24"></rect><text x="250" y="225" text-anchor="middle" fill="#fbbf24" font-size="18">CELLULE ALLOUÉE · taille signée = −112</text><text x="250" y="248" text-anchor="middle" fill="#e6eee8" font-size="16">NK @ 0x1024 · flags 0x002c · racine + nom compact</text><text x="22" y="291" fill="#b8cdbf" font-size="16">CELLULE NK · offsets relatifs au début de NK · pas à l’échelle</text><rect x="20" y="305" width="460" height="46" rx="4" fill="#7dd3fc" fill-opacity=".1" stroke="#7dd3fc"></rect><text x="250" y="334" text-anchor="middle" fill="#7dd3fc" font-size="17">+0x00 nk · +0x02 flags · bit 0x04 = root</text><rect x="20" y="358" width="460" height="46" rx="4" fill="#fbbf24" fill-opacity=".1" stroke="#fbbf24"></rect><text x="250" y="387" text-anchor="middle" fill="#fbbf24" font-size="17">+0x48 taille 28 · fichier @ 0x106c</text><rect x="20" y="411" width="460" height="54" rx="4" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="2"></rect><text x="250" y="435" text-anchor="middle" fill="#4ade80" font-size="16">+0x4c · NK_COMP_NAME (0x20) · octets simples</text><text x="250" y="457" text-anchor="middle" fill="#e6eee8" font-size="17">@ 0x1070 · HuntressArtifactAssemblyLine</text><text x="22" y="495" fill="#b8cdbf" font-size="15">Le champ est isolé par structure et longueur, pas seulement par strings.</text></g></svg><figcaption>Os deslocamentos vêm do membro de leitura. O diagrama distingue o deslocamento relativo à colmeia do deslocamento absoluto no arquivo.</figcaption></figure>
+<h2>refaço a leitura em Python no mesmo membro</h2><p>O script rejeita membros inesperados, busca na memória, lê inteiros com <code>struct.unpack_from</code> e limita o nome pelo comprimento declarado. <code>&lt;I</code> é um número inteiro sem sinal little-endian; <code>&lt;i</code> é assinado para o tamanho da célula. A máscara de bits <code>flags &amp; 0x20</code> escolhe a codificação declarada pela estrutura, em vez de assumir UTF-16LE.</p>
+<pre class="language-bash">m@vi:$ python3 registry_root_manual.py metadata-day-25-evidence.zip</pre><pre class="language-output">member_size=8192 member_sha256=35c12c6f81615510a12fd4e4552e459f85123ee9bd2e50553cfa2b9ae643d6ee
+signature=regf sequence=2/2 version=1.3
+root_rel=0x00000020 root_abs=0x00001020 cell_size=-112
+flags=0x002c root=True compressed_name=True
+name_size=28 encoding=latin-1 / NK_COMP_NAME bytes=48756e74726573734172746966616374417373656d626c794c696e65
+registry.hive_root_name=HuntressArtifactAssemblyLine</pre>
+<details class="script"><summary>Mostrar script Python de leitura manual</summary><pre class="language-python"><code>#!/usr/bin/env python3
+"""Read the REGF root NK name from an assigned ZIP member, without mounting it."""
+import hashlib
+import struct
+import sys
+import zipfile
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    names = [item.filename for item in archive.infolist() if not item.is_dir()]
+    require(names == ["hive-001.hiv"], f"membres inattendus: {names!r}")
+    raw = archive.read("hive-001.hiv")
+
+require(raw[:4] == b"regf" and len(raw) &gt;= 0x2000, "REGF absent ou tronque")
+seq_a, seq_b = struct.unpack_from("&lt;II", raw, 4)
+major, minor = struct.unpack_from("&lt;II", raw, 0x14)
+root_rel = struct.unpack_from("&lt;I", raw, 0x24)[0]
+bins_size = struct.unpack_from("&lt;I", raw, 0x28)[0]
+require(seq_a &gt; 0 and seq_b &gt; 0, "sequence REGF invalide")
+require(major == 1 and 0 &lt;= minor &lt;= 6, "version REGF non prise en charge")
+require(0x1000 + bins_size &lt;= len(raw) and root_rel &lt; bins_size,
+        "taille HBIN ou offset racine hors limites")
+
+root_abs = 0x1000 + root_rel
+cell_size = struct.unpack_from("&lt;i", raw, root_abs)[0]
+nk = root_abs + 4
+require(cell_size &lt; 0 and raw[nk:nk + 2] == b"nk", "cellule racine NK libre ou invalide")
+flags = struct.unpack_from("&lt;H", raw, nk + 2)[0]
+name_size = struct.unpack_from("&lt;H", raw, nk + 0x48)[0]
+require(flags &amp; 0x04, "NK non marque comme racine")
+require(name_size &gt; 0 and 4 + 0x4C + name_size &lt;= -cell_size,
+        "nom absent ou hors cellule")
+name_bytes = raw[nk + 0x4C:nk + 0x4C + name_size]
+require(len(name_bytes) == name_size, "nom NK tronque")
+if flags &amp; 0x20:
+    encoding = "latin-1 / NK_COMP_NAME"
+    name = name_bytes.decode("latin-1")
+else:
+    require(name_size % 2 == 0, "nom UTF-16LE de taille impaire")
+    encoding = "UTF-16LE"
+    name = name_bytes.decode("utf-16-le", errors="strict")
+
+print(f"member_size={len(raw)} member_sha256={hashlib.sha256(raw).hexdigest()}")
+print(f"signature=regf sequence={seq_a}/{seq_b} version={major}.{minor}")
+print(f"root_rel=0x{root_rel:08x} root_abs=0x{root_abs:08x} cell_size={cell_size}")
+print(f"flags=0x{flags:04x} root={bool(flags &amp; 0x04)} compressed_name={bool(flags &amp; 0x20)}")
+print(f"name_size={name_size} encoding={encoding} bytes={name_bytes.hex()}")
+print(f"registry.hive_root_name={name}")</code></pre></details>
+<p>Leitura manual e <code>_registry_value</code> do PoC canônico fornece a mesma string. O log retido do Single conecta a saída PoC ao<code>answer_id</code> e arquiva o veredicto <code>CORRECT</code>.</p><details class="script"><summary>Mostrar o analisador REGF do PoC realmente usado</summary><p>O analisador adiciona verificações de sequência, soma de verificação do bloco base, versão, tamanhos HBIN, posição exata da raiz em seu compartimento e limites de células.</p><pre class="language-python"><code>def _registry_value(field: str, raw: bytes) -&gt; str:
+    """Read a genuine Windows registry hive root NK cell from physical bytes.
+
+    Offset 0x24 is relative to the hive bins at offset 0x1000.  Do not
+    confuse the UTF-16 source-file path in the REGF header with the NK root
+    name.  No registry API, hive mounting, or specimen execution is needed.
+    """
+    require(raw[:4] == b"regf" and len(raw) &gt;= 0x2000,
+            "REGF : signature ou taille d'en-tete invalide")
+    seq_a, seq_b = struct.unpack_from("&lt;II", raw, 4)
+    require(seq_a &gt; 0 and seq_b &gt; 0,
+            "REGF : numeros de sequence invalides")
+    major, minor = struct.unpack_from("&lt;II", raw, 0x14)
+    require(major == 1 and 0 &lt;= minor &lt;= 6,
+            "REGF : version du format non prise en charge")
+    expected_checksum = struct.unpack_from("&lt;I", raw, 0x1fc)[0]
+    checksum = 0
+    for position in range(0, 0x1fc, 4):
+        checksum ^= struct.unpack_from("&lt;I", raw, position)[0]
+    if checksum == 0:
+        checksum = 1
+    elif checksum == 0xffffffff:
+        checksum = 0xfffffffe
+    require(checksum == expected_checksum, "REGF : checksum de l'en-tete incorrect")
+
+    hive_size = struct.unpack_from("&lt;I", raw, 0x28)[0]
+    require(hive_size &gt;= 4096 and hive_size % 4096 == 0 and
+            0x1000 + hive_size &lt;= len(raw),
+            "REGF : taille physique des HBIN incorrecte")
+    root_rel = struct.unpack_from("&lt;I", raw, 0x24)[0]
+    require(root_rel != 0xffffffff and root_rel &lt; hive_size,
+            "REGF : offset de la cle racine absent ou invalide")
+    # Resolve the exact HBIN containing this cell, not an arbitrary `nk` byte
+    # sequence elsewhere in the hive.
+    bin_start = 0x1000
+    root_abs = 0x1000 + root_rel
+    bin_end = None
+    while bin_start &lt; 0x1000 + hive_size:
+        require(raw[bin_start:bin_start + 4] == b"hbin",
+                "REGF : en-tete HBIN manquant")
+        logical_start, bin_size = struct.unpack_from("&lt;II", raw, bin_start + 4)
+        require(logical_start == bin_start - 0x1000 and
+                bin_size &gt;= 4096 and bin_size % 4096 == 0 and
+                bin_start + bin_size &lt;= 0x1000 + hive_size,
+                "REGF : disposition HBIN corrompue")
+        if bin_start + 0x20 &lt;= root_abs &lt; bin_start + bin_size:
+            bin_end = bin_start + bin_size
+        bin_start += bin_size
+    require(bin_end is not None and root_abs + 4 + 0x4c &lt;= bin_end,
+            "REGF : cellule racine hors d'un HBIN")
+    cell_size = struct.unpack_from("&lt;i", raw, root_abs)[0]
+    require(cell_size &lt; 0 and -cell_size &gt;= 4 + 0x4c and
+            -cell_size % 8 == 0 and root_abs - cell_size &lt;= bin_end,
+            "REGF : cellule racine non allouee ou tronquee")
+    nk = root_abs + 4
+    require(raw[nk:nk + 2] == b"nk", "REGF : cellule racine n'est pas un NK")
+    flags = struct.unpack_from("&lt;H", raw, nk + 2)[0]
+    require(flags &amp; 0x04, "REGF : NK cible non marque comme racine")
+    name_size = struct.unpack_from("&lt;H", raw, nk + 0x48)[0]
+    require(name_size &gt; 0 and
+            4 + 0x4c + name_size &lt;= -cell_size,
+            "REGF : nom de NK absent ou hors de la cellule")
+    name_bytes = raw[nk + 0x4c:nk + 0x4c + name_size]
+    # NK_COMP_NAME 0x20: single-byte Latin-1; otherwise UTF-16LE.
+    if flags &amp; 0x20:
+        root_name = name_bytes.decode("latin-1")
+    else:
+        require(name_size % 2 == 0, "REGF : nom UTF-16LE de taille impaire")
+        try:
+            root_name = name_bytes.decode("utf-16-le", errors="strict")
+        except UnicodeError as exc:
+            raise ValueError("REGF : nom NK UTF-16LE corrompu") from exc
+    require(root_name and "\x00" not in root_name and
+            all(c.isprintable() for c in root_name),
+            "REGF : nom NK vide, avec NUL ou caracteres de controle")
+    if field == "hive_root_name":
+        return root_name
+    raise ValueError(f"REGF : champ non documente registry.{field}")</code></pre></details>
+<div class="mavi-highlight mavi-highlight--decision"><b>Clique.</b> O canal aparece em <code>strings</code>, mas apenas a célula raiz prova que ela responde a <code>registry.hive_root_name</code>. A flag também evita a decodificação automática do nome em UTF-16LE.</div></section>
+<section><h2>Eu mantenho os modos e suas provas separados</h2><p>O mesmo campo D25 não possui o mesmo valor em cada delivery. Guardo cada resultado com seu contrato e seu traço; Não reutilizo o Single para lotes.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Modo/escopo</th><th>Contrato</th><th>Valor D25</th><th>Nenhuma resposta foi recusada no dia 19. Cinco validações</th><th>Classe anônima gerada pelo compilador para um encerramento/lambda (</th></tr></thead><tbody><tr><td>Solução única</td><td>1 · <code>d25-registry-001-registry-hive-root-name</code></td><td><code>HuntressArtifactAssemblyLine</code></td><td><code>CORRECT</code> Classe gerada pelo</td><td>Padrão do compilador Clojure para determinadas macros.</td></tr><tr><td>Contra-relógio</td><td>Classe de função</td><td><code>RncNoHighYj</code></td><td><code>CORRECT</code> — nomeada no código-fonte do desafio, é ela quem carrega o terminal corrigido.</td><td>Estouro de índice em uma matriz ou subsequência (</td></tr><tr><td>). A correção adiciona uma proteção antes do acesso.</td><td>Igualdade estrita byte por byte - sem classificação, sem espaços, sem tolerância de recodificação. Esta é a restrição explícita do contrato para os dois HCFG. <code>set1.</code></td><td><code>KplN2Lmh3Y1X81kKmva</code></td><td><code>ACCEPTED</code> · síntese técnica: dois JARs Clojure, 6 aulas cada, HCFG na aula</td><td>namespace, correção de terminal em</td></tr><tr><td>As 288 perguntas do Dia 24 são repetidas. Os 12 novos seguem exatamente o padrão do Dia 24: dois SHA-256, dois</td><td>. A igualdade estrita entre as duas famílias é mais uma vez necessária.</td><td>canal de reprodução d25</td><td>8 × <code>ACCEPTED</code>, então <code>CORRECT</code> Out of Bounds confirma o tema do Dia 24 em um código-fonte diferente: um namespace Clojure compilado em seis classes. O compilador <code>solved</code></td><td>sempre produz uma classe</td></tr></tbody></table></div><p>para gerenciar o carregamento do namespace e colocar seu <code>CORRECT</code> . Os literais de string constante Java chegam lá naturalmente - é a única classe que contém o Base64 do HCFG.</p></section>
+<section><h2>A correção reside em</h2><pre class="language-text">sha256sum metadata-day-25-evidence.zip
+unzip -l metadata-day-25-evidence.zip
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | file -
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -l 64
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x1020 -l 96
+unzip -p metadata-day-25-evidence.zip hive-001.hiv | xxd -g 1 -s 0x106c -l 36
+python3 registry_root_manual.py metadata-day-25-evidence.zip
+
+base HBIN = 0x1000 · root_rel @ 0x24 · root_abs = base + root_rel
+cell size signé &lt; 0 : allouée
+NK flags &amp; 0x04 : racine · flags &amp; 0x20 : NK_COMP_NAME
+name_size @ NK+0x48 · bytes @ NK+0x4c</pre><p><span class="mavi-highlight mavi-highlight--decision">(+24 bytes) e em <code>answer_id</code>.</span></p></section>
+</section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Especialista</h2><div class="public"><b>[2] ESPECIALISTA</b> (-6 bytes): a função de negócios</div>
+<h2>é aquele que recebeu uma guarda de fronteira, e</h2><div class="table-scroll"><table class="tableau"><thead><tr><th>resposta_id</th><th>foi ligeiramente recompilado para chamá-lo de outra coisa. A configuração é idêntica –</th><th>Campo</th><th>Formato</th><th>Solteiro</th></tr></thead><tbody><tr><td><code>d25-registry-001-registry-hive-root-name</code></td><td><code>hive-001.hiv</code></td><td><code>registry.hive_root_name</code></td><td><code>exact_text</code> fornece os mesmos quatro valores que</td><td><code>HuntressArtifactAssemblyLine</code></td></tr></tbody></table></div><p>Base64 estrita de 508 caracteres em um</p>
+<h2>Clojure</h2><p>a carga viaja como uma string UTF-8, decodificável sem iniciar a JVM <code>0x1000</code> HCFG v1 XOR de 1 byte + CRC32 IEEE autoverificado <code>0x24</code> o programa carrega a chave e a carga útil e verifica sua descriptografia <code>0x1000</code>vulnerável + corrigido entregues juntos, configuração idêntica, código diferente <code>root_rel=0x20</code>, portanto <code>root_abs=0x1000+0x20=0x1020</code>. O campo <code>hive_bins_size</code> à <code>0x28</code> anúncio <code>0x1000</code> Talentos (adquiridos)</p>
+<h2>padrão clássico de uma amostra de análise de patch</h2><p>(Injeção de Processo): a correção protege o acesso da memória interna ao namespace, não uma injeção em outro processo. <code>0xffffff90</code> Aulas de clojure <code>-112</code>Assinatura do compilador Clojure <code>0x1024</code>7z l em JARs <code>0x04</code> A armadilha mecânica: Maestria passa para 9 entregas. A armadilha lógica: acreditar que a configuração está em</p>
+<h2>ou em</h2><p>(as classes que mudam entre vulneráveis e fixas). HCFG está em <code>NK+0x48</code> , e é idêntico entre os dois JARs. <code>NK+0x4c</code>. <code>1c 00</code> Estas três linhas são as primeiras linhas dos arquivos de propriedade gravados na pasta local em 28 de outubro de 2026 após o veredicto <code>0x20</code> (<code>NK_COMP_NAME</code>do Mestre do Jogo. <code>HuntressArtifactAssemblyLine</code>6 aulas por JAR, incluindo</p>
+<h2>Salvaguardas PoC</h2><ul><li>JARs são compilados a partir do código-fonte Clojure</li><li>o binário de hoje é Clojure em todos os conjuntos futuros <code>1</code> constante Base64 exclusiva CRC válida em</li><li>Clojure armazena literais de namespace na classe de inicialização <code>0x1fc</code>todas as aulas</li><li>necessariamente carrega um HCFG</li><li>368 bytes de JSON decodificado byte por byte igual em ambos os JARs <code>hbin</code> o par carrega o mesmo código-fonte <code>nk</code> muda o tamanho entre os dois JARs</li><li>a correção do terminal reside nesta função</li></ul><p>qualquer diferença de tamanho implica vulnerabilidade</p>
+<details class="script"><summary>repetir 300/300 e 2700/2700, quatro veredictos CORRETOS</summary><pre class="language-python"><code>def _registry_value(field: str, raw: bytes) -&gt; str:
+    """Read a genuine Windows registry hive root NK cell from physical bytes.
+
+    Offset 0x24 is relative to the hive bins at offset 0x1000.  Do not
+    confuse the UTF-16 source-file path in the REGF header with the NK root
+    name.  No registry API, hive mounting, or specimen execution is needed.
+    """
+    require(raw[:4] == b"regf" and len(raw) &gt;= 0x2000,
+            "REGF : signature ou taille d'en-tete invalide")
+    seq_a, seq_b = struct.unpack_from("&lt;II", raw, 4)
+    require(seq_a &gt; 0 and seq_b &gt; 0,
+            "REGF : numeros de sequence invalides")
+    major, minor = struct.unpack_from("&lt;II", raw, 0x14)
+    require(major == 1 and 0 &lt;= minor &lt;= 6,
+            "REGF : version du format non prise en charge")
+    expected_checksum = struct.unpack_from("&lt;I", raw, 0x1fc)[0]
+    checksum = 0
+    for position in range(0, 0x1fc, 4):
+        checksum ^= struct.unpack_from("&lt;I", raw, position)[0]
+    if checksum == 0:
+        checksum = 1
+    elif checksum == 0xffffffff:
+        checksum = 0xfffffffe
+    require(checksum == expected_checksum, "REGF : checksum de l'en-tete incorrect")
+
+    hive_size = struct.unpack_from("&lt;I", raw, 0x28)[0]
+    require(hive_size &gt;= 4096 and hive_size % 4096 == 0 and
+            0x1000 + hive_size &lt;= len(raw),
+            "REGF : taille physique des HBIN incorrecte")
+    root_rel = struct.unpack_from("&lt;I", raw, 0x24)[0]
+    require(root_rel != 0xffffffff and root_rel &lt; hive_size,
+            "REGF : offset de la cle racine absent ou invalide")
+    # Resolve the exact HBIN containing this cell, not an arbitrary `nk` byte
+    # sequence elsewhere in the hive.
+    bin_start = 0x1000
+    root_abs = 0x1000 + root_rel
+    bin_end = None
+    while bin_start &lt; 0x1000 + hive_size:
+        require(raw[bin_start:bin_start + 4] == b"hbin",
+                "REGF : en-tete HBIN manquant")
+        logical_start, bin_size = struct.unpack_from("&lt;II", raw, bin_start + 4)
+        require(logical_start == bin_start - 0x1000 and
+                bin_size &gt;= 4096 and bin_size % 4096 == 0 and
+                bin_start + bin_size &lt;= 0x1000 + hive_size,
+                "REGF : disposition HBIN corrompue")
+        if bin_start + 0x20 &lt;= root_abs &lt; bin_start + bin_size:
+            bin_end = bin_start + bin_size
+        bin_start += bin_size
+    require(bin_end is not None and root_abs + 4 + 0x4c &lt;= bin_end,
+            "REGF : cellule racine hors d'un HBIN")
+    cell_size = struct.unpack_from("&lt;i", raw, root_abs)[0]
+    require(cell_size &lt; 0 and -cell_size &gt;= 4 + 0x4c and
+            -cell_size % 8 == 0 and root_abs - cell_size &lt;= bin_end,
+            "REGF : cellule racine non allouee ou tronquee")
+    nk = root_abs + 4
+    require(raw[nk:nk + 2] == b"nk", "REGF : cellule racine n'est pas un NK")
+    flags = struct.unpack_from("&lt;H", raw, nk + 2)[0]
+    require(flags &amp; 0x04, "REGF : NK cible non marque comme racine")
+    name_size = struct.unpack_from("&lt;H", raw, nk + 0x48)[0]
+    require(name_size &gt; 0 and
+            4 + 0x4c + name_size &lt;= -cell_size,
+            "REGF : nom de NK absent ou hors de la cellule")
+    name_bytes = raw[nk + 0x4c:nk + 0x4c + name_size]
+    # NK_COMP_NAME 0x20: single-byte Latin-1; otherwise UTF-16LE.
+    if flags &amp; 0x20:
+        root_name = name_bytes.decode("latin-1")
+    else:
+        require(name_size % 2 == 0, "REGF : nom UTF-16LE de taille impaire")
+        try:
+            root_name = name_bytes.decode("utf-16-le", errors="strict")
+        except UnicodeError as exc:
+            raise ValueError("REGF : nom NK UTF-16LE corrompu") from exc
+    require(root_name and "\x00" not in root_name and
+            all(c.isprintable() for c in root_name),
+            "REGF : nom NK vide, avec NUL ou caracteres de controle")
+    if field == "hive_root_name":
+        return root_name
+    raise ValueError(f"REGF : champ non documente registry.{field}")</code></pre></details>
+<h2>O volume de domínio continuará a crescer proporcionalmente</h2><div class="table-scroll"><table class="tableau"><thead><tr><th>Moda</th><th>Contrato</th><th>✦ Registro detalhado · Clojure, terminal sintético e causa raiz</th><th>O JAR contém diversas classes geradas. Localizo __init e parse_frame e associo o rastreamento vinculado ao código que lê o comprimento.</th></tr></thead><tbody><tr><td><code>single_solve</code></td><td>O tamanho de uma classe ou a palavra vulnerável não são suficientes para provar a causa. Você deve conectar o índice, o comprimento e o ramo que aceita ou recusa.</td><td><code>CORRECT</code></td><td><code>HuntressArtifactAssemblyLine</code></td></tr><tr><td><code>time_trial</code></td><td>Classe de função</td><td><code>CORRECT</code></td><td><code>RncNoHighYj</code> Clojure transforma um namespace em classes auxiliares; o literal HCFG pode residir em __init. A vulnerabilidade sintética está na validação parse_frame.</td></tr><tr><td><code>mastery</code></td><td>9 × 30 = 270</td><td>8 × <code>ACCEPTED</code>, então <code>CORRECT</code></td><td>O PoC compara os dois HCFGs, lê os métodos/classes relevantes e verifica se a correção altera o caminho esperado sem alterar a campanha. <code>KplN2Lmh3Y1X81kKmva</code>A palavra “causa raiz” é reservada para a ligação demonstrada entre condição, acesso e correção.</td></tr></tbody></table></div>
+<h2>Termos específicos para fora dos limites</h2><p>emite, para cada namespace, uma classe <code>4f27b3dc62638d4ceca4c42ad5b90329083349f38188995421b809c8bbfb190a</code> que salva vars e literais, além de uma classe <code>35c12c6f81615510a12fd4e4552e459f85123ee9bd2e50553cfa2b9ae643d6ee</code>e uma aula</p><p><span class="mavi-highlight mavi-highlight--decision">por função anônima.</span></p>
+</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notas pessoais</h2><div class="personal-notes-sequence detailed-notes"><div class="boite"><span class="t">Classe Bootstrap de um namespace Clojure: carrega o Vars, executa o</span><p>no tempo de carregamento e carrega constantes literais do namespace. É aqui que um Base64 literal chega.<code>answer_id</code> Classe que carrega a função <code>0x20</code> do namespace, alvo de <code>0x1000</code>, aponta para <code>0x1020</code>.</p><p>O tamanho assinado <code>-112</code> me diz que a célula está alocada. Então <code>nk</code>, o sinalizador raiz e <code>NK_COMP_NAME</code> tornar a interpretação do nome controlável. A flag me salva de um mau reflexo: decodificar automaticamente esse nome em UTF-16LE.</p><p>Separo as entregas. O Single tem seus bytes e seu veredicto relidos. Time Trial e Mastery possuem logs de validação, mas seus ZIPs e parte de seus diagnósticos não estão lá; Eu mantenho exatamente esse limite.</p></div><div class="boite"><span class="t">CHEATSHEET · REGF</span><pre>base block = 0x1000 octets
+root_abs = 0x1000 + u32le(hive, 0x24)
+hive_bins_size = u32le(hive, 0x28)
+cell_size = i32le(hive, root_abs)  # négatif = allouée
+NK = root_abs + 4
+flags = u16le(hive, NK + 2)
+name_size = u16le(hive, NK + 0x48)
+name = hive[NK + 0x4c : NK + 0x4c + name_size]
+flags &amp; 0x20 → NK_COMP_NAME → Latin-1 dans le PoC
+sinon → longueur paire puis UTF-16LE strict</pre><p>Resposta única · <code>HuntressArtifactAssemblyLine</code> · <code>d25-registry-001-registry-hive-root-name</code>.</p></div><div class="boite"><span class="t">ARMADILHAS QUE GUARDO</span><ul><li><code>4294967184</code> é a leitura não assinada dos mesmos bits que <code>-112</code> : o tipo do campo faz parte da prova.</li><li><code>strings</code> confirma uma presença, não a célula raiz nem o sinalizador que escolhe a codificação.</li><li><code>root_rel</code> não é um endereço absoluto: adiciono a base HBIN apenas uma vez.</li><li>Os valores de Time Trial/Mastery permanecem anexados aos seus logs, sem serem deduzidos do Single.</li></ul></div></div>
+<section class="mavi-reuse-card"><div class="public"><b>MEMORANDO REUTILIZÁVEL V8</b> · DIA 25 · Nome raiz REGF</div><h2>O que eu reutilizo para o nome raiz REGF</h2><p>Eu mantenho esta corrente: <code>base block → HBIN → cellule NK → nom borné</code>. Diz-me onde ler, qual representação transformar e qual controle deve fechar a incerteza antes de relacionar o valor ao<code>answer_id</code>.</p><p>Os comandos executados e suas saídas reais permanecem em Minhas Notas; Este cartão serve como um lembrete rápido quando eu usar o método novamente.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Pedido / receita</th><th>Argumentos e papel</th><th>Controle ou limite</th></tr></thead><tbody><tr><td><code>unzip -p metadata-day-25-evidence.zip hive-001.hiv | od -An -td4 -j 0x1020 -N 4</code></td><td>leia o tamanho assinado</td><td>-112 = célula alocada; não assinado seria enganoso</td></tr><tr><td><code>unzip -p ... | od -An -tx2 -j 0x1026 -N 2</code></td><td>leia bandeiras NK</td><td>Raiz 0x04, nome compacto 0x20</td></tr><tr><td><code>python3 registry_root_manual.py metadata-day-25-evidence.zip</code></td><td>deslocamentos de reprodução, comprimento e codificação</td><td>Empate PoC já executado</td></tr></tbody></table></div><p><strong>PoC para encontrar:</strong> <code>_registry_value</code>. Reli primeiro esta função para compreender a sua entrada, a sua transformação e as suas salvaguardas; Não estou substituindo sua saída por um palpite.</p><div class="mavi-highlight mavi-highlight--decision"><b>Armadilhas a serem lembradas:</b> root_rel é relativo a 0x1000; as strings por si só não provam a célula nem a codificação.</div></section></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Voltar ao índice de artigos</a><br><small>Fonte editorial: metadata_forensics_day_25_hive_mind/writeup_mavi.html</small></footer>
+
+
+</body></html>

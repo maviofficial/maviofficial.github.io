@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="mobile android · Linux reverse and documented validations · Mavi write-up for Huntress CTF 2026">
+  <title>mobile android · reverse Linux and documented validations · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Language · Langue · Idioma"><span>English</span><a href="index.html">FR</a><a href="index.en.html" aria-current="page">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot"><span class="ligne">[ 0.000000] vi-loader 2026.11 · DAY 25 · INTEGRITY SIGNALS</span><span class="ligne">[0.004211] lane · mobile android · road specific to the challenge</span><span class="ligne">[0.009872] 12 steps · manifest · code · data · validation</span><span class="ligne">11 · Time Trial: an ELF, a PE, exactly the statement</span></pre><pre class="banniere ascii-compact">DAY 25 // INTEGRITY SIGNALS</pre><p class="sous">Huntress CTF 2026 · mobile android · reverse Linux and documented validations<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up by <b>mavi</b> · method explained · separate proofs</p></header>
+  <main>
+    <div class="writeup-generated-meta">Complete write-up · <code>day_25/mobile_android_day_25_integrity_signals</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>My notes</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] MY NOTES</b> · manual reading, automation and then separate validations.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">THE THREAD OF MY INVESTIGATION · DAY 25</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>integrity_signals.apk</code> : <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>The trap is to transform the word integrity into a signature conclusion. A statement can be present without committing the correct artifact. Case MOB-25-EBF6E537E5 requires forging or replaying a bounded integrity declaration and explaining the missing binding. I have to distinguish the packet, the signal and the data.</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf /tmp/mobile-day-25-decoded; apktool d -f 'integrity_signals.apk' -o /tmp/mobile-day-25-decoded; sed -n '1,120p' /tmp/mobile-day-25-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-25-decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="25" android:versionName="1.0" package="com.huntress.mobile.d25.vebf6e537e531" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 25 — Integrity Signals" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="25" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="challenge-owned integrity statement" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress25" android:host="integrity-signals" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>This output allows me to open the following layer: IntegritySignals carries challenge-owned control and the relationship with the data. I am comparing the value before decoding the hex.</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-1333EAAB62D23DAB
+Time Trial · ANS-2E7B8E92B9E7B1A1 · Time Trial · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: Aucune réponse reliée de manière sûre aux answer_ids GM
+Mastery · 9 réponse(s) · Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer'] ; aucun SUBMIT</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>The PoC extracts the statement, checks its comparison and converts the hex. It does not forge an actual signature or install the package.</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract announces a poorly bound integrity</h3></div><div class="cp"><p class="regle">From delivery and exact field before reading code</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-25-EBF6E537E5 · package com.huntress.mobile.d25.vebf6e537e531 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>integrity_signals.apk</code> · normalization: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question of departure</span><p>Case MOB-25-EBF6E537E5 requires forging or replaying a bounded integrity declaration and explaining the missing binding. I have to distinguish the packet, the signal and the data.</p><p>The requested field is <code>answer</code>. The expected output is <code>ANS-1333EAAB62D23DAB</code> in the official record of the case.</p></div><p>The path to demonstrate is <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the package and its declaration</h3></div><div class="cp"><p class="regle">Authenticate the delivery before any interpretation</p><p>I start with the bytes of the Single: <code>integrity_signals.apk</code>, <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</code>.</p><pre class="language-bash">sha256sum 'integrity_signals.apk'
+unzip -t 'integrity_signals.apk'
+unzip -l 'integrity_signals.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · structure and imprint of the Single:</span><pre class="language-output">$ sha256sum integrity_signals.apk
+799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d  integrity_signals.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3512  1980-01-01 00:00   AndroidManifest.xml
+      111  1980-01-01 00:00   assets/huntress_puzzle.json
+     2608  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8318                     6 files</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · assigned inventory:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | integrity_signals.apk | 12704 octets | SHA256=799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d
+Time Trial · 1 champ(s)
+answer | 01_integrity_signals_time_trial.apk | 12704 octets | SHA256=234012f66c74735ad4e0adc87fcb79cf1009ce0ea50c90c5068a2161921bdb23
+Mastery · 9 champ(s)
+set1.answer | 01_integrity_signals_mastery_01.apk | 12704 octets | SHA256=324d29edbdfab28169291d29b11a133bff5e14d41c3592b6d1b9058d315a69fa
+set2.answer | 02_integrity_signals_mastery_02.apk | 12704 octets | SHA256=a2097290b2d0553e56ee89ba2ef9a5f22054574001ca2c2935559b39163fbf67
+set3.answer | 03_integrity_signals_mastery_03.apk | 12704 octets | SHA256=b2d410e7f6fe7013557d576e502bb657a9b632d0982b68507cc3150d802fc466
+set4.answer | 04_integrity_signals_mastery_04.apk | 12845 octets | SHA256=5817818a32425881af830638fc53a9d222cc58af5b9d423da9aa334c27de549c
+set5.answer | 05_integrity_signals_mastery_05.apk | 12704 octets | SHA256=d2495808e6e4622280795a83e49b2175834dcbfd56111a9e5cb9f49f0acdf734
+set6.answer | 06_integrity_signals_mastery_06.apk | 12772 octets | SHA256=6488060b9ed40b939f3ef6d6394a7a00951fe955e8804b6e2e96ac30ac0dc3b4
+set7.answer | 07_integrity_signals_mastery_07.apk | 12704 octets | SHA256=67b7d727d495392e67d7381104bd6bed1d0258dba1854134c9a872603fcafa85
+set8.answer | 08_integrity_signals_mastery_08.apk | 12704 octets | SHA256=c2485a7fd1353d6fe624e5876a6dfeb3ab77b0656c884c3d236e84e81bd7f3c6
+set9.answer | 09_integrity_signals_mastery_09.apk | 12704 octets | SHA256=73f74181774d33b838ed507949b7fe3542e7a3480c874bc7035579666fb99c35</pre></div><p>Each mode keeps its own bytes and its own field.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap of the signature taken for a link</h3></div><div class="cp"><p class="regle">Formulate the hypothesis before choosing the tool</p><p>The trap is to transform the word integrity into a signature conclusion. A statement can be present without committing the correct artifact.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>The track must connect the Android index to the source that produces <code>ANS-1333EAAB62D23DAB</code>. An isolated channel is not enough without a consumer.</p></div><pre class="language-bash">rm -rf /tmp/mobile-day-25-decoded; apktool d -f 'integrity_signals.apk' -o /tmp/mobile-day-25-decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' /tmp/mobile-day-25-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-25-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · first markers in the decompiled code:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Contrat Day 25 : integrity_signals.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=hex | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE integrity_signals.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : integrity_signals.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>The manifest opens IntegritySignals</h3></div><div class="cp"><p class="regle">Read the Android surface before tracking the data</p><p>The manifest leads to IntegritySignals and integrity_signal. I note the compared value and where the branch uses the statement.</p><pre class="language-bash">rm -rf /tmp/mobile-day-25-decoded; apktool d -f 'integrity_signals.apk' -o /tmp/mobile-day-25-decoded; sed -n '1,120p' /tmp/mobile-day-25-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-25-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decompiled manifest:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="25" android:versionName="1.0" package="com.huntress.mobile.d25.vebf6e537e531" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 25 — Integrity Signals" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="25" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="challenge-owned integrity statement" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress25" android:host="integrity-signals" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>The input surface is now separated from the value. I continue to the class or resource indicated.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>I read the signal and the compared value</h3></div><div class="cp"><p class="regle">Connect the component to the class that consumes the data</p><p>IntegritySignals carries challenge-owned control and the relationship with the data. I am comparing the value before decoding the hex.</p><pre class="language-bash">rm -rf /tmp/mobile-day-25-decoded; apktool d -f 'integrity_signals.apk' -o /tmp/mobile-day-25-decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' /tmp/mobile-day-25-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-25-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · smali and useful markers:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · local trace:</span><pre class="language-output">Contrat Day 25 : integrity_signals.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=hex | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE integrity_signals.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : integrity_signals.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>The observed boundary is <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>I separate package, statement and binding</h3></div><div class="cp"><p class="regle">Read the data and show each useful transformation</p><p>The JSON contains 414e532d31333333454141423632443233444142. The conversion gives ANS-1333EAAB62D23DAB, but the point of the day remains the missing binding.</p><pre class="language-bash">unzip -p 'integrity_signals.apk' assets/huntress_puzzle.json 2&gt;/dev/null | jq . || true</pre><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single JSON asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 25,
+  "codec": "hex",
+  "data": "414e532d31333333454141423632443233444142"
+}</pre></div><div class="sortie"><span class="t">OBTAINED OUTCOME · Manual decoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=25
+CODEC=hex
+HEX=414e532d31333333454141423632443233444142
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x31 -&gt; '1'
+06 | 0x33 -&gt; '3'
+07 | 0x33 -&gt; '3'
+08 | 0x33 -&gt; '3'
+09 | 0x45 -&gt; 'E'
+10 | 0x41 -&gt; 'A'
+11 | 0x41 -&gt; 'A'
+12 | 0x42 -&gt; 'B'
+13 | 0x36 -&gt; '6'
+14 | 0x32 -&gt; '2'
+15 | 0x44 -&gt; 'D'
+16 | 0x32 -&gt; '2'
+17 | 0x33 -&gt; '3'
+18 | 0x44 -&gt; 'D'
+19 | 0x41 -&gt; 'A'
+20 | 0x42 -&gt; 'B'
+DECODED=ANS-1333EAAB62D23DAB</pre></div><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Field control:</span><pre class="language-output">DECODED=ANS-1333EAAB62D23DAB
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Click</span><p>The trigger is to separate a proof of integrity from a proof of identity of the packet. Control exists, but it does not link the entire decision to the right data.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>The hex restores the field</h3></div><div class="cp"><p class="regle">Link the clear value to the exact field</p><p>IntegritySignals and integrity_signal justify comparing the statement before hex conversion.</p><pre class="language-bash">rm -rf /tmp/mobile-day-25-decoded; apktool d -f 'integrity_signals.apk' -o /tmp/mobile-day-25-decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' /tmp/mobile-day-25-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-25-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY25:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>integrity_signals.apk</code>. The result will be retained only after the check <code>ANS-1333EAAB62D23DAB</code>.</p><div class="sortie"><span class="t">OBTAINED OUTCOME · Single Transformation and Response:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=25
+CODEC=hex
+HEX=414e532d31333333454141423632443233444142
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x31 -&gt; '1'
+06 | 0x33 -&gt; '3'
+07 | 0x33 -&gt; '3'
+08 | 0x33 -&gt; '3'
+09 | 0x45 -&gt; 'E'
+10 | 0x41 -&gt; 'A'
+11 | 0x41 -&gt; 'A'
+12 | 0x42 -&gt; 'B'
+13 | 0x36 -&gt; '6'
+14 | 0x32 -&gt; '2'
+15 | 0x44 -&gt; 'D'
+16 | 0x32 -&gt; '2'
+17 | 0x33 -&gt; '3'
+18 | 0x44 -&gt; 'D'
+19 | 0x41 -&gt; 'A'
+20 | 0x42 -&gt; 'B'
+DECODED=ANS-1333EAAB62D23DAB
+ANSWER_ID=answer
+APK=integrity_signals.apk
+SHA256=799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cases taken</span><p>The road is now closed: <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>. I do not report this value to Time Trial or Mastery; the case remains attached to its package and proof.</p></div></div></article><article class="etape"><div class="tt"><b>07.</b><h3>The PoC verifies the declared weakness</h3></div><div class="cp"><p class="regle">Automate after understanding the data</p><div class="boite" data-annotation-kind="strategy"><span class="t">Proven action</span><p>The PoC extracts the statement, checks its comparison and converts the hex. It does not forge an actual signature or install the package.</p></div><p>IntegritySignals and integrity_signal justify comparing the statement before hex conversion.</p><pre class="language-bash">rm -rf /tmp/mobile-day-25-decoded; apktool d -f 'integrity_signals.apk' -o /tmp/mobile-day-25-decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' /tmp/mobile-day-25-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-25-decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY25:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>integrity_signals.apk</code>. The result will be retained only after the check <code>ANS-1333EAAB62D23DAB</code>.</p><details class="script"><summary>Complete Python script · local reading</summary><pre class="language-bash">python3 decode_mobile_day.py integrity_signals.apk
+# livraison → surface → source → transformation → answer_id</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · result of local recovery:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=25
+CODEC=hex
+HEX=414e532d31333333454141423632443233444142
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x31 -&gt; '1'
+06 | 0x33 -&gt; '3'
+07 | 0x33 -&gt; '3'
+08 | 0x33 -&gt; '3'
+09 | 0x45 -&gt; 'E'
+10 | 0x41 -&gt; 'A'
+11 | 0x41 -&gt; 'A'
+12 | 0x42 -&gt; 'B'
+13 | 0x36 -&gt; '6'
+14 | 0x32 -&gt; '2'
+15 | 0x44 -&gt; 'D'
+16 | 0x32 -&gt; '2'
+17 | 0x33 -&gt; '3'
+18 | 0x44 -&gt; 'D'
+19 | 0x41 -&gt; 'A'
+20 | 0x42 -&gt; 'B'
+DECODED=ANS-1333EAAB62D23DAB
+ANSWER_ID=answer
+SOURCE_SHA256=799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</pre></div></details><p>451 bytes</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Time Trial: another certificate</h3></div><div class="cp"><p class="regle">. I relate it to</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-25-D37F62CE2E · package com.huntress.mobile.d25.vd37f62ce2e55 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>01_integrity_signals_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-28T04:35:10.682Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial changes the statement and the delivery. I redo the binding check before retaining its answer_id.</p><p>Things to remember — Base32</p><div class="mastery-case"><h4>01 · answer · 01_integrity_signals_time_trial.apk</h4><p>Delivery: <code>01_integrity_signals_time_trial.apk</code> · <code>12704</code> Base32 only uses <code>234012f66c74735ad4e0adc87fcb79cf1009ce0ea50c90c5068a2161921bdb23</code>.</p><p>, in capital letters: no <code>Cas MOB-25-D37F62CE2E · paquet com.huntress.mobile.d25.vd37f62ce2e55 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=25
+CODEC=analysis
+REFERENCE=d5912b37b561
+SOURCE=static DEX trace
+DECODED=ANS-2E7B8E92B9E7B1A1</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-2E7B8E92B9E7B1A1</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: Aucune réponse reliée de manière sûre aux answer_ids GM</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Mastery: each signal keeps its origin</h3></div><div class="cp"><p class="regle">→ “Nice” followed by a space: this is the Base32 signature of warmup messages, like</p><p>The Mastery has 9 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-01-C7A60B411B · package com.huntress.mobile.d01.vc7a60b411bbf · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>01_integrity_signals_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-06-F468D048AA · package com.huntress.mobile.d06.vf468d048aab0 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>02_integrity_signals_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-07-7C8A8D4AB6 · package com.huntress.mobile.d07.v7c8a8d4ab68c · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>03_integrity_signals_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set4.answer</code> · Case MOB-12-D7887CB140 · package com.huntress.mobile.d12.vd7887cb140cb · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>04_integrity_signals_mastery_04.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set5.answer</code> · Case MOB-15-CD304C98BB · package com.huntress.mobile.d15.vcd304c98bb8f · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>05_integrity_signals_mastery_05.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set6.answer</code> · Case MOB-17-3AAAAD5DA4 · package com.huntress.mobile.d17.v3aaaad5da499 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>06_integrity_signals_mastery_06.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set7.answer</code> · Case MOB-21-23080080D3 · package com.huntress.mobile.d21.v23080080d31d · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>07_integrity_signals_mastery_07.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set8.answer</code> · Case MOB-23-958139604E · package com.huntress.mobile.d23.v958139604e63 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>08_integrity_signals_mastery_08.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set9.answer</code> · Case MOB-25-272E540C71 · package com.huntress.mobile.d25.v272e540c71e6 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>09_integrity_signals_mastery_09.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-28T04:40:20.883Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The sets keep their own statements and responses. The list of cases included does not replace the verification of the integrity_signal layer.</p><details class="script"><summary>Detailed proofs per set</summary><p>) ; another quantity would indicate a false cut.</p><div class="mastery-case"><h4>01 · set1.answer · 01_integrity_signals_mastery_01.apk</h4><p>Delivery: <code>01_integrity_signals_mastery_01.apk</code> · <code>12704</code> Base32 only uses <code>324d29edbdfab28169291d29b11a133bff5e14d41c3592b6d1b9058d315a69fa</code>.</p><p>, in capital letters: no <code>Cas MOB-01-C7A60B411B · paquet com.huntress.mobile.d01.vc7a60b411bbf · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=1
+CODEC=analysis
+REFERENCE=d1b8f21232cb
+SOURCE=static DEX trace
+DECODED=ANS-06A386AD98FB4EFA</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-06A386AD98FB4EFA</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_integrity_signals_mastery_02.apk</h4><p>Delivery: <code>02_integrity_signals_mastery_02.apk</code> · <code>12704</code> Base32 only uses <code>a2097290b2d0553e56ee89ba2ef9a5f22054574001ca2c2935559b39163fbf67</code>.</p><p>, in capital letters: no <code>Cas MOB-06-F468D048AA · paquet com.huntress.mobile.d06.vf468d048aab0 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=4
+CODEC=analysis
+REFERENCE=5d0d5ef9ad3f
+SOURCE=static DEX trace
+DECODED=ANS-E5F0F9877B4F456F</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-E5F0F9877B4F456F</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_integrity_signals_mastery_03.apk</h4><p>Delivery: <code>03_integrity_signals_mastery_03.apk</code> · <code>12704</code> Base32 only uses <code>b2d410e7f6fe7013557d576e502bb657a9b632d0982b68507cc3150d802fc466</code>.</p><p>, in capital letters: no <code>Cas MOB-07-7C8A8D4AB6 · paquet com.huntress.mobile.d07.v7c8a8d4ab68c · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=7
+CODEC=analysis
+REFERENCE=6936b4161a57
+SOURCE=static DEX trace
+DECODED=ANS-D5701C9AB56225C8</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-D5701C9AB56225C8</code></p></div></div><div class="mastery-case"><h4>04 · set4.answer · 04_integrity_signals_mastery_04.apk</h4><p>Delivery: <code>04_integrity_signals_mastery_04.apk</code> · <code>12845</code> Base32 only uses <code>5817818a32425881af830638fc53a9d222cc58af5b9d423da9aa334c27de549c</code>.</p><p>, in capital letters: no <code>Cas MOB-12-D7887CB140 · paquet com.huntress.mobile.d12.vd7887cb140cb · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=10
+CODEC=analysis
+REFERENCE=134012f97d9b
+SOURCE=static DEX trace
+DECODED=ANS-97D5877BC0415691</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-97D5877BC0415691</code></p></div></div><div class="mastery-case"><h4>05 · set5.answer · 05_integrity_signals_mastery_05.apk</h4><p>Delivery: <code>05_integrity_signals_mastery_05.apk</code> · <code>12704</code> Base32 only uses <code>d2495808e6e4622280795a83e49b2175834dcbfd56111a9e5cb9f49f0acdf734</code>.</p><p>, in capital letters: no <code>Cas MOB-15-CD304C98BB · paquet com.huntress.mobile.d15.vcd304c98bb8f · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=14
+CODEC=analysis
+REFERENCE=69c3e3b1c365
+SOURCE=static DEX trace
+DECODED=ANS-130E96ACA3AF0675</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-130E96ACA3AF0675</code></p></div></div><div class="mastery-case"><h4>06 · set6.answer · 06_integrity_signals_mastery_06.apk</h4><p>Delivery: <code>06_integrity_signals_mastery_06.apk</code> · <code>12772</code> Base32 only uses <code>6488060b9ed40b939f3ef6d6394a7a00951fe955e8804b6e2e96ac30ac0dc3b4</code>.</p><p>, in capital letters: no <code>Cas MOB-17-3AAAAD5DA4 · paquet com.huntress.mobile.d17.v3aaaad5da499 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=16
+CODEC=analysis
+REFERENCE=b9ca96e98fa2
+SOURCE=static DEX trace
+DECODED=ANS-033F4824BA0FDC95</pre></div><div class="champ"><p><code>set6.answer</code> = <code>ANS-033F4824BA0FDC95</code></p></div></div><div class="mastery-case"><h4>07 · set7.answer · 07_integrity_signals_mastery_07.apk</h4><p>Delivery: <code>07_integrity_signals_mastery_07.apk</code> · <code>12704</code> Base32 only uses <code>67b7d727d495392e67d7381104bd6bed1d0258dba1854134c9a872603fcafa85</code>.</p><p>, in capital letters: no <code>Cas MOB-21-23080080D3 · paquet com.huntress.mobile.d21.v23080080d31d · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=19
+CODEC=analysis
+REFERENCE=48643ba7db06
+SOURCE=static DEX trace
+DECODED=ANS-4C20113E77DD978C</pre></div><div class="champ"><p><code>set7.answer</code> = <code>ANS-4C20113E77DD978C</code></p></div></div><div class="mastery-case"><h4>08 · set8.answer · 08_integrity_signals_mastery_08.apk</h4><p>Delivery: <code>08_integrity_signals_mastery_08.apk</code> · <code>12704</code> Base32 only uses <code>c2485a7fd1353d6fe624e5876a6dfeb3ab77b0656c884c3d236e84e81bd7f3c6</code>.</p><p>, in capital letters: no <code>Cas MOB-23-958139604E · paquet com.huntress.mobile.d23.v958139604e63 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=22
+CODEC=analysis
+REFERENCE=6fad630ca8cb
+SOURCE=static DEX trace
+DECODED=ANS-BACC25CDF092FDC0</pre></div><div class="champ"><p><code>set8.answer</code> = <code>ANS-BACC25CDF092FDC0</code></p></div></div><div class="mastery-case"><h4>09 · set9.answer · 09_integrity_signals_mastery_09.apk</h4><p>Delivery: <code>09_integrity_signals_mastery_09.apk</code> · <code>12704</code> Base32 only uses <code>73f74181774d33b838ed507949b7fe3542e7a3480c874bc7035579666fb99c35</code>.</p><p>, in capital letters: no <code>Cas MOB-25-272E540C71 · paquet com.huntress.mobile.d25.v272e540c71e6 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=25
+CODEC=analysis
+REFERENCE=064a081413e2
+SOURCE=static DEX trace
+DECODED=ANS-86759628B3FEE04C</pre></div><div class="champ"><p><code>set9.answer</code> = <code>ANS-86759628B3FEE04C</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer'] ; aucun SUBMIT</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Errors that would have called signature and integrity synonymous</h3></div><div class="cp"><p class="regle">Name the error that would have changed the answer</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead</span><p>The wrong path would be to assert that a signature automatically protects all data. The writeup shows precisely what is unrelated.</p></div><p>I also keep the separation between modes. A correct answer on another packet does not become proof by resemblance.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Conclusion: the signal only engages what is linked</h3></div><div class="cp"><p class="regle">Close the evidence without exceeding what the bytes show</p><p>The manifest opens the control, the DEX shows the comparison, then the hex renders the value. The absence of binding explains the weakness.</p><div class="boite" data-annotation-kind="validation"><span class="t">Closed chain</span><p>manifest → Android controls → reachable DEX branch → transform → answer_id → ANS-1333EAAB62D23DAB → answer</p></div></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Single Solve</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>prefix-16</b> · complete static analysis, manual demonstration, automation and then separate validations.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">THE THREAD OF MY INVESTIGATION · DAY 25</span><p>, campaign BR10-001. The predicate</p><div class="enquete-flow-item"><h4>in both cases.</h4>I start with <code>integrity_signals.apk</code> : <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</code>Two attempts of three deliveries and 300 answer_ids.</div><div class="enquete-flow-item"><h4>Delivery 2 is the PE Zig. Deliveries 1 and 3 are two different ELF Zigs.</h4>The three formats are well carried by the prefix of the set, and the predicate is <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>everywhere.</div><div class="enquete-flow-item"><h4>Mastery 1 · 300 replayed answers · sets 1 to 3</h4>The trap is to transform the word integrity into a signature conclusion. A statement can be present without committing the correct artifact. Case MOB-25-EBF6E537E5 requires forging or replaying a bounded integrity declaration and explaining the missing binding. I have to distinguish the packet, the signal and the data.</div><div class="enquete-flow-item"><h4>. The second attempt went the same way.</h4>No response was refused on Day 10: the Single, the two chronos and the two Masterys were sent in one shipment each.<pre class="language-bash">rm -rf day25_decoded; apktool d -f 'integrity_signals.apk' -o day25_decoded; sed -n '1,120p' day25_decoded/AndroidManifest.xml; rm -rf day25_decoded</pre></div><div class="enquete-flow-item"><h4>Two habits from the previous days made the passage direct. Having already covered the C++ PE on Day 02 and the MinGW PE on Day 08 avoided confusing Zig with them. And having refused, already on Day 02, that a section</h4><div class="sortie"><span class="t">is enough to classify a binary has protected recognition: Zig is classified by its runtime messages, not by the name of a section shared with C++.</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="25" android:versionName="1.0" package="com.huntress.mobile.d25.vebf6e537e531" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 25 — Integrity Signals" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="25" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="challenge-owned integrity statement" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress25" android:host="integrity-signals" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>This output allows me to open the following layer: IntegritySignals carries challenge-owned control and the relationship with the data. I am comparing the value before decoding the hex.</p></div><div class="enquete-flow-item"><h4>15 · The proof of passage</h4><p>16 · Short glossary</p><div class="sortie"><span class="t">Modern system language, compiler</span><pre class="language-output">Single · answer=ANS-1333EAAB62D23DAB
+Time Trial · ANS-2E7B8E92B9E7B1A1 · Time Trial · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: Aucune réponse reliée de manière sûre aux answer_ids GM
+Mastery · 9 réponse(s) · Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer'] ; aucun SUBMIT</pre></div></div><div class="enquete-flow-item"><h4>. Recognizable by</h4><p>The PoC extracts the statement, checks its comparison and converts the hex. It does not forge an actual signature or install the package.</p><p>named.</p></div><div class="enquete-flow-item"><h4>ELF/PE section reserved for the Zig linker to add constants. Its name is public, its content is not obfuscated by the linker.</h4><p>I finish by separating the response from the mechanism, the Single from the other modes and the proof from what remains static. It’s this separation that allows someone else to take on the challenge again.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>The contract announces a poorly bound integrity</h3></div><div class="cp"><p class="regle">From delivery and exact field before reading code</p><p>Single Solve has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-25-EBF6E537E5 · package com.huntress.mobile.d25.vebf6e537e531 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>integrity_signals.apk</code> · normalization: <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question of departure</span><p>Case MOB-25-EBF6E537E5 requires forging or replaying a bounded integrity declaration and explaining the missing binding. I have to distinguish the packet, the signal and the data.</p><p>The requested field is <code>answer</code>. The expected output is <code>ANS-1333EAAB62D23DAB</code> in the official record of the case.</p></div><p>The path to demonstrate is <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>I freeze the package and its declaration</h3></div><div class="cp"><p class="regle">Authenticate the delivery before any interpretation</p><p>I start with the bytes of the Single: <code>integrity_signals.apk</code>, <code>12704</code> 12 · Mastery: three deliveries, 300 responses <code>799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</code>.</p><pre class="language-bash">sha256sum 'integrity_signals.apk'
+unzip -t 'integrity_signals.apk'
+unzip -l 'integrity_signals.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · structure and imprint of the Single:</span><pre class="language-output">$ sha256sum integrity_signals.apk
+799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d  integrity_signals.apk
+
+$ unzip -t '&lt;artifact&gt;
+Archive:  &lt;artifact&gt;
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of &lt;artifact&gt;
+
+$ unzip -l '&lt;artifact&gt;| sed -n '1,28p'
+Archive:  &lt;artifact&gt;
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3512  1980-01-01 00:00   AndroidManifest.xml
+      111  1980-01-01 00:00   assets/huntress_puzzle.json
+     2608  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8318                     6 files</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · assigned inventory:</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | integrity_signals.apk | 12704 octets | SHA256=799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d
+Time Trial · 1 champ(s)
+answer | 01_integrity_signals_time_trial.apk | 12704 octets | SHA256=234012f66c74735ad4e0adc87fcb79cf1009ce0ea50c90c5068a2161921bdb23
+Mastery · 9 champ(s)
+set1.answer | 01_integrity_signals_mastery_01.apk | 12704 octets | SHA256=324d29edbdfab28169291d29b11a133bff5e14d41c3592b6d1b9058d315a69fa
+set2.answer | 02_integrity_signals_mastery_02.apk | 12704 octets | SHA256=a2097290b2d0553e56ee89ba2ef9a5f22054574001ca2c2935559b39163fbf67
+set3.answer | 03_integrity_signals_mastery_03.apk | 12704 octets | SHA256=b2d410e7f6fe7013557d576e502bb657a9b632d0982b68507cc3150d802fc466
+set4.answer | 04_integrity_signals_mastery_04.apk | 12845 octets | SHA256=5817818a32425881af830638fc53a9d222cc58af5b9d423da9aa334c27de549c
+set5.answer | 05_integrity_signals_mastery_05.apk | 12704 octets | SHA256=d2495808e6e4622280795a83e49b2175834dcbfd56111a9e5cb9f49f0acdf734
+set6.answer | 06_integrity_signals_mastery_06.apk | 12772 octets | SHA256=6488060b9ed40b939f3ef6d6394a7a00951fe955e8804b6e2e96ac30ac0dc3b4
+set7.answer | 07_integrity_signals_mastery_07.apk | 12704 octets | SHA256=67b7d727d495392e67d7381104bd6bed1d0258dba1854134c9a872603fcafa85
+set8.answer | 08_integrity_signals_mastery_08.apk | 12704 octets | SHA256=c2485a7fd1353d6fe624e5876a6dfeb3ab77b0656c884c3d236e84e81bd7f3c6
+set9.answer | 09_integrity_signals_mastery_09.apk | 12704 octets | SHA256=73f74181774d33b838ed507949b7fe3542e7a3480c874bc7035579666fb99c35</pre></div><p>Each mode keeps its own bytes and its own field.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>The trap of the signature taken for a link</h3></div><div class="cp"><p class="regle">Formulate the hypothesis before choosing the tool</p><p>The trap is to transform the word integrity into a signature conclusion. A statement can be present without committing the correct artifact.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Starting hypothesis</span><p>The track must connect the Android index to the source that produces <code>ANS-1333EAAB62D23DAB</code>. An isolated channel is not enough without a consumer.</p></div><pre class="language-bash">rm -rf day25_decoded; apktool d -f 'integrity_signals.apk' -o day25_decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' day25_decoded/smali | head -n 120; rm -rf day25_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · first markers in the decompiled code:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Contrat Day 25 : integrity_signals.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=hex | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE integrity_signals.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : integrity_signals.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>The manifest opens IntegritySignals</h3></div><div class="cp"><p class="regle">Read the Android surface before tracking the data</p><p>The manifest leads to IntegritySignals and integrity_signal. I note the compared value and where the branch uses the statement.</p><pre class="language-bash">rm -rf day25_decoded; apktool d -f 'integrity_signals.apk' -o day25_decoded; sed -n '1,120p' day25_decoded/AndroidManifest.xml; rm -rf day25_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · decompiled manifest:</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="25" android:versionName="1.0" package="com.huntress.mobile.d25.vebf6e537e531" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 25 — Integrity Signals" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="25" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="challenge-owned integrity statement" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress25" android:host="integrity-signals" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>The input surface is now separated from the value. I continue to the class or resource indicated.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>I read the signal and the compared value</h3></div><div class="cp"><p class="regle">Connect the component to the class that consumes the data</p><p>IntegritySignals carries challenge-owned control and the relationship with the data. I am comparing the value before decoding the hex.</p><pre class="language-bash">rm -rf day25_decoded; apktool d -f 'integrity_signals.apk' -o day25_decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' day25_decoded/smali | head -n 120; rm -rf day25_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · smali and useful markers:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">OUTPUT OBTAINED · local trace:</span><pre class="language-output">Contrat Day 25 : integrity_signals.apk!assets/huntress_puzzle.json | schema=huntress.mobile.puzzle.v1 | codec=hex | route=JSON codec declare -&gt; decodage borne
+INVENTAIRE integrity_signals.apk: 1 puzzle(s), 1 DEX, 0 ELF; roles=DEX:classes.dex,PUZZLE:assets/huntress_puzzle.json
+État environnemental et codec corrélés au DEX : integrity_signals.apk!classes.dex
+single_solve | 1/1 code(s) ANS décodé(s), non validé(s) par GM | 1 APK/ZIP attribué(s)</pre></div><p>The observed boundary is <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>I separate package, statement and binding</h3></div><div class="cp"><p class="regle">Read the data and show each useful transformation</p><p>The JSON contains 414e532d31333333454141423632443233444142. The conversion gives ANS-1333EAAB62D23DAB, but the point of the day remains the missing binding.</p><pre class="language-bash">unzip -p 'integrity_signals.apk' assets/huntress_puzzle.json 2&gt;/dev/null | jq . || true</pre><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Single JSON asset:</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 25,
+  "codec": "hex",
+  "data": "414e532d31333333454141423632443233444142"
+}</pre></div><div class="sortie"><span class="t">OBTAINED OUTCOME · Manual decoding:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=25
+CODEC=hex
+HEX=414e532d31333333454141423632443233444142
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x31 -&gt; '1'
+06 | 0x33 -&gt; '3'
+07 | 0x33 -&gt; '3'
+08 | 0x33 -&gt; '3'
+09 | 0x45 -&gt; 'E'
+10 | 0x41 -&gt; 'A'
+11 | 0x41 -&gt; 'A'
+12 | 0x42 -&gt; 'B'
+13 | 0x36 -&gt; '6'
+14 | 0x32 -&gt; '2'
+15 | 0x44 -&gt; 'D'
+16 | 0x32 -&gt; '2'
+17 | 0x33 -&gt; '3'
+18 | 0x44 -&gt; 'D'
+19 | 0x41 -&gt; 'A'
+20 | 0x42 -&gt; 'B'
+DECODED=ANS-1333EAAB62D23DAB</pre></div><div class="sortie"><span class="t">SUBSTANTIVE OUTCOME · Field control:</span><pre class="language-output">DECODED=ANS-1333EAAB62D23DAB
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Click</span><p>The trigger is to separate a proof of integrity from a proof of identity of the packet. Control exists, but it does not link the entire decision to the right data.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>The hex restores the field</h3></div><div class="cp"><p class="regle">Link the clear value to the exact field</p><p>IntegritySignals and integrity_signal justify comparing the statement before hex conversion.</p><pre class="language-bash">rm -rf day25_decoded; apktool d -f 'integrity_signals.apk' -o day25_decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' day25_decoded/smali | head -n 120; rm -rf day25_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY25:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>integrity_signals.apk</code>. The result will be retained only after the check <code>ANS-1333EAAB62D23DAB</code>.</p><div class="sortie"><span class="t">OBTAINED OUTCOME · Single Transformation and Response:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=25
+CODEC=hex
+HEX=414e532d31333333454141423632443233444142
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x31 -&gt; '1'
+06 | 0x33 -&gt; '3'
+07 | 0x33 -&gt; '3'
+08 | 0x33 -&gt; '3'
+09 | 0x45 -&gt; 'E'
+10 | 0x41 -&gt; 'A'
+11 | 0x41 -&gt; 'A'
+12 | 0x42 -&gt; 'B'
+13 | 0x36 -&gt; '6'
+14 | 0x32 -&gt; '2'
+15 | 0x44 -&gt; 'D'
+16 | 0x32 -&gt; '2'
+17 | 0x33 -&gt; '3'
+18 | 0x44 -&gt; 'D'
+19 | 0x41 -&gt; 'A'
+20 | 0x42 -&gt; 'B'
+DECODED=ANS-1333EAAB62D23DAB
+ANSWER_ID=answer
+APK=integrity_signals.apk
+SHA256=799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cases taken</span><p>The road is now closed: <code>manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</code>. I do not report this value to Time Trial or Mastery; the case remains attached to its package and proof.</p></div></div></article><article class="etape"><div class="tt"><b>07.</b><h3>The PoC verifies the declared weakness</h3></div><div class="cp"><p class="regle">Automate after understanding the data</p><div class="boite" data-annotation-kind="strategy"><span class="t">Proven action</span><p>The PoC extracts the statement, checks its comparison and converts the hex. It does not forge an actual signature or install the package.</p></div><p>IntegritySignals and integrity_signal justify comparing the statement before hex conversion.</p><pre class="language-bash">rm -rf day25_decoded; apktool d -f 'integrity_signals.apk' -o day25_decoded; grep -RniE 'IntegritySignals|integrity|statement|signature|binding|hex|answer' day25_decoded/smali | head -n 120; rm -rf day25_decoded</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · actual output · file chosen for DAY25:</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on integrity_signals.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from file: /home/m/.local/share/apktool/framework/1.apk
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d25/vebf6e537e531/IntegritySignals;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "hex"
+&lt;decoded&gt;:8:.field public static final CONTROL:Ljava/lang/String; = "integrity_signal"
+&lt;decoded&gt;:17:    const-string v0, "DAY-25:integrity_signal:challenge-owned integrity statement"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 25\\nIntegrity Signals\\n\\nCase reference: MOB-25-EBF6E537E5\\n\\nAnalyze the public APK and cross the challenge-owned integrity statement boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>I can now open the next data or layer of <code>integrity_signals.apk</code>. The result will be retained only after the check <code>ANS-1333EAAB62D23DAB</code>.</p><details class="script"><summary>Complete Python script · local reading</summary><pre class="language-bash">python3 decode_mobile_day.py integrity_signals.apk
+# livraison → surface → source → transformation → answer_id</pre><div class="sortie"><span class="t">OUTPUT OBTAINED · result of local recovery:</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=25
+CODEC=hex
+HEX=414e532d31333333454141423632443233444142
+01 | 0x41 -&gt; 'A'
+02 | 0x4E -&gt; 'N'
+03 | 0x53 -&gt; 'S'
+04 | 0x2D -&gt; '-'
+05 | 0x31 -&gt; '1'
+06 | 0x33 -&gt; '3'
+07 | 0x33 -&gt; '3'
+08 | 0x33 -&gt; '3'
+09 | 0x45 -&gt; 'E'
+10 | 0x41 -&gt; 'A'
+11 | 0x41 -&gt; 'A'
+12 | 0x42 -&gt; 'B'
+13 | 0x36 -&gt; '6'
+14 | 0x32 -&gt; '2'
+15 | 0x44 -&gt; 'D'
+16 | 0x32 -&gt; '2'
+17 | 0x33 -&gt; '3'
+18 | 0x44 -&gt; 'D'
+19 | 0x41 -&gt; 'A'
+20 | 0x42 -&gt; 'B'
+DECODED=ANS-1333EAAB62D23DAB
+ANSWER_ID=answer
+SOURCE_SHA256=799f97a4917a2232edeec0985720501412cf3cefe2f56143d427f0421562ea1d</pre></div></details><p>451 bytes</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Time Trial: another certificate</h3></div><div class="cp"><p class="regle">. I relate it to</p><p>The Time Trial has 1 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Case MOB-25-D37F62CE2E · package com.huntress.mobile.d25.vd37f62ce2e55 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>01_integrity_signals_time_trial.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-28T04:35:10.682Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The Time Trial changes the statement and the delivery. I redo the binding check before retaining its answer_id.</p><p>Things to remember — Base32</p><div class="mastery-case"><h4>01 · answer · 01_integrity_signals_time_trial.apk</h4><p>Delivery: <code>01_integrity_signals_time_trial.apk</code> · <code>12704</code> Base32 only uses <code>234012f66c74735ad4e0adc87fcb79cf1009ce0ea50c90c5068a2161921bdb23</code>.</p><p>, in capital letters: no <code>Cas MOB-25-D37F62CE2E · paquet com.huntress.mobile.d25.vd37f62ce2e55 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=25
+CODEC=analysis
+REFERENCE=d5912b37b561
+SOURCE=static DEX trace
+DECODED=ANS-2E7B8E92B9E7B1A1</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-2E7B8E92B9E7B1A1</code></p></div></div><div class="sortie"><span class="t">OUTPUT OBTAINED · Time Trial verdict:</span><pre class="language-output">Time Trial · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: Aucune réponse reliée de manière sûre aux answer_ids GM</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Mastery: each signal keeps its origin</h3></div><div class="cp"><p class="regle">→ “Nice” followed by a space: this is the Base32 signature of warmup messages, like</p><p>The Mastery has 9 field(s). The announced format is correct: <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Case MOB-01-C7A60B411B · package com.huntress.mobile.d01.vc7a60b411bbf · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>01_integrity_signals_mastery_01.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Case MOB-06-F468D048AA · package com.huntress.mobile.d06.vf468d048aab0 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>02_integrity_signals_mastery_02.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Case MOB-07-7C8A8D4AB6 · package com.huntress.mobile.d07.v7c8a8d4ab68c · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>03_integrity_signals_mastery_03.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set4.answer</code> · Case MOB-12-D7887CB140 · package com.huntress.mobile.d12.vd7887cb140cb · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>04_integrity_signals_mastery_04.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set5.answer</code> · Case MOB-15-CD304C98BB · package com.huntress.mobile.d15.vcd304c98bb8f · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>05_integrity_signals_mastery_05.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set6.answer</code> · Case MOB-17-3AAAAD5DA4 · package com.huntress.mobile.d17.v3aaaad5da499 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>06_integrity_signals_mastery_06.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set7.answer</code> · Case MOB-21-23080080D3 · package com.huntress.mobile.d21.v23080080d31d · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>07_integrity_signals_mastery_07.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set8.answer</code> · Case MOB-23-958139604E · package com.huntress.mobile.d23.v958139604e63 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>08_integrity_signals_mastery_08.apk</code> · normalization: <code>exact</code>.</p></div><div class="champ"><p><code>set9.answer</code> · Case MOB-25-272E540C71 · package com.huntress.mobile.d25.v272e540c71e6 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</p><p>Related delivery: <code>09_integrity_signals_mastery_09.apk</code> · normalization: <code>exact</code>.</p></div><p>The server gives the deadline <code>2026-10-28T04:40:20.883Z</code>. I keep it as a mode limit, not as a proof of decoding.</p><p>The sets keep their own statements and responses. The list of cases included does not replace the verification of the integrity_signal layer.</p><details class="script"><summary>Detailed proofs per set</summary><p>) ; another quantity would indicate a false cut.</p><div class="mastery-case"><h4>01 · set1.answer · 01_integrity_signals_mastery_01.apk</h4><p>Delivery: <code>01_integrity_signals_mastery_01.apk</code> · <code>12704</code> Base32 only uses <code>324d29edbdfab28169291d29b11a133bff5e14d41c3592b6d1b9058d315a69fa</code>.</p><p>, in capital letters: no <code>Cas MOB-01-C7A60B411B · paquet com.huntress.mobile.d01.vc7a60b411bbf · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=1
+CODEC=analysis
+REFERENCE=d1b8f21232cb
+SOURCE=static DEX trace
+DECODED=ANS-06A386AD98FB4EFA</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-06A386AD98FB4EFA</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_integrity_signals_mastery_02.apk</h4><p>Delivery: <code>02_integrity_signals_mastery_02.apk</code> · <code>12704</code> Base32 only uses <code>a2097290b2d0553e56ee89ba2ef9a5f22054574001ca2c2935559b39163fbf67</code>.</p><p>, in capital letters: no <code>Cas MOB-06-F468D048AA · paquet com.huntress.mobile.d06.vf468d048aab0 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=4
+CODEC=analysis
+REFERENCE=5d0d5ef9ad3f
+SOURCE=static DEX trace
+DECODED=ANS-E5F0F9877B4F456F</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-E5F0F9877B4F456F</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_integrity_signals_mastery_03.apk</h4><p>Delivery: <code>03_integrity_signals_mastery_03.apk</code> · <code>12704</code> Base32 only uses <code>b2d410e7f6fe7013557d576e502bb657a9b632d0982b68507cc3150d802fc466</code>.</p><p>, in capital letters: no <code>Cas MOB-07-7C8A8D4AB6 · paquet com.huntress.mobile.d07.v7c8a8d4ab68c · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=7
+CODEC=analysis
+REFERENCE=6936b4161a57
+SOURCE=static DEX trace
+DECODED=ANS-D5701C9AB56225C8</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-D5701C9AB56225C8</code></p></div></div><div class="mastery-case"><h4>04 · set4.answer · 04_integrity_signals_mastery_04.apk</h4><p>Delivery: <code>04_integrity_signals_mastery_04.apk</code> · <code>12845</code> Base32 only uses <code>5817818a32425881af830638fc53a9d222cc58af5b9d423da9aa334c27de549c</code>.</p><p>, in capital letters: no <code>Cas MOB-12-D7887CB140 · paquet com.huntress.mobile.d12.vd7887cb140cb · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=10
+CODEC=analysis
+REFERENCE=134012f97d9b
+SOURCE=static DEX trace
+DECODED=ANS-97D5877BC0415691</pre></div><div class="champ"><p><code>set4.answer</code> = <code>ANS-97D5877BC0415691</code></p></div></div><div class="mastery-case"><h4>05 · set5.answer · 05_integrity_signals_mastery_05.apk</h4><p>Delivery: <code>05_integrity_signals_mastery_05.apk</code> · <code>12704</code> Base32 only uses <code>d2495808e6e4622280795a83e49b2175834dcbfd56111a9e5cb9f49f0acdf734</code>.</p><p>, in capital letters: no <code>Cas MOB-15-CD304C98BB · paquet com.huntress.mobile.d15.vcd304c98bb8f · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=14
+CODEC=analysis
+REFERENCE=69c3e3b1c365
+SOURCE=static DEX trace
+DECODED=ANS-130E96ACA3AF0675</pre></div><div class="champ"><p><code>set5.answer</code> = <code>ANS-130E96ACA3AF0675</code></p></div></div><div class="mastery-case"><h4>06 · set6.answer · 06_integrity_signals_mastery_06.apk</h4><p>Delivery: <code>06_integrity_signals_mastery_06.apk</code> · <code>12772</code> Base32 only uses <code>6488060b9ed40b939f3ef6d6394a7a00951fe955e8804b6e2e96ac30ac0dc3b4</code>.</p><p>, in capital letters: no <code>Cas MOB-17-3AAAAD5DA4 · paquet com.huntress.mobile.d17.v3aaaad5da499 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=16
+CODEC=analysis
+REFERENCE=b9ca96e98fa2
+SOURCE=static DEX trace
+DECODED=ANS-033F4824BA0FDC95</pre></div><div class="champ"><p><code>set6.answer</code> = <code>ANS-033F4824BA0FDC95</code></p></div></div><div class="mastery-case"><h4>07 · set7.answer · 07_integrity_signals_mastery_07.apk</h4><p>Delivery: <code>07_integrity_signals_mastery_07.apk</code> · <code>12704</code> Base32 only uses <code>67b7d727d495392e67d7381104bd6bed1d0258dba1854134c9a872603fcafa85</code>.</p><p>, in capital letters: no <code>Cas MOB-21-23080080D3 · paquet com.huntress.mobile.d21.v23080080d31d · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=19
+CODEC=analysis
+REFERENCE=48643ba7db06
+SOURCE=static DEX trace
+DECODED=ANS-4C20113E77DD978C</pre></div><div class="champ"><p><code>set7.answer</code> = <code>ANS-4C20113E77DD978C</code></p></div></div><div class="mastery-case"><h4>08 · set8.answer · 08_integrity_signals_mastery_08.apk</h4><p>Delivery: <code>08_integrity_signals_mastery_08.apk</code> · <code>12704</code> Base32 only uses <code>c2485a7fd1353d6fe624e5876a6dfeb3ab77b0656c884c3d236e84e81bd7f3c6</code>.</p><p>, in capital letters: no <code>Cas MOB-23-958139604E · paquet com.huntress.mobile.d23.v958139604e63 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=22
+CODEC=analysis
+REFERENCE=6fad630ca8cb
+SOURCE=static DEX trace
+DECODED=ANS-BACC25CDF092FDC0</pre></div><div class="champ"><p><code>set8.answer</code> = <code>ANS-BACC25CDF092FDC0</code></p></div></div><div class="mastery-case"><h4>09 · set9.answer · 09_integrity_signals_mastery_09.apk</h4><p>Delivery: <code>09_integrity_signals_mastery_09.apk</code> · <code>12704</code> Base32 only uses <code>73f74181774d33b838ed507949b7fe3542e7a3480c874bc7035579666fb99c35</code>.</p><p>, in capital letters: no <code>Cas MOB-25-272E540C71 · paquet com.huntress.mobile.d25.v272e540c71e6 · Forge or replay a bounded challenge-owned integrity statement and explain the missing binding..</code></p><div class="sortie"><span class="t">(too close to O, I, B), no lowercase. The blob is 184 characters long, a multiple of 8, and ends up</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v2
+DAY=25
+CODEC=analysis
+REFERENCE=064a081413e2
+SOURCE=static DEX trace
+DECODED=ANS-86759628B3FEE04C</pre></div><div class="champ"><p><code>set9.answer</code> = <code>ANS-86759628B3FEE04C</code></p></div></div></details><div class="sortie"><span class="t">OUTPUT OBTAINED · Mastery verdict:</span><pre class="language-output">Mastery · analyse locale conservée · aucune soumission officielle archivée pour ce mode : ValueError: MASTERY complet : associations non prouvees ['set1.answer', 'set2.answer', 'set3.answer', 'set4.answer', 'set5.answer', 'set6.answer', 'set7.answer', 'set8.answer', 'set9.answer'] ; aucun SUBMIT</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Errors that would have called signature and integrity synonymous</h3></div><div class="cp"><p class="regle">Name the error that would have changed the answer</p><div class="boite" data-annotation-kind="false-lead"><span class="t">False lead</span><p>The wrong path would be to assert that a signature automatically protects all data. The writeup shows precisely what is unrelated.</p></div><p>I also keep the separation between modes. A correct answer on another packet does not become proof by resemblance.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Conclusion: the signal only engages what is linked</h3></div><div class="cp"><p class="regle">Close the evidence without exceeding what the bytes show</p><p>The manifest opens the control, the DEX shows the comparison, then the hex renders the value. The absence of binding explains the weakness.</p><div class="boite" data-annotation-kind="validation"><span class="t">Closed chain</span><p>manifest → Android controls → reachable DEX branch → transform → answer_id → ANS-1333EAAB62D23DAB → answer</p></div></div></article></div><section class="android-visual"><h3>set1.polyglot-autoit-staged-chain-stage-count</h3><figure class="android-architecture" data-figure="android-architecture-day-25" role="img" aria-labelledby="android-day-25-title android-day-25-desc"><svg viewBox="0 0 420 360" xmlns="http://www.w3.org/2000/svg"><title id="android-day-25-title">DAY25 · IntegritySignals</title><desc id="android-day-25-desc">paquet → statement → binding → hex. Réponse attestée ANS-1333EAAB62D23D.</desc><defs><marker id="android-arrow-25" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#31d6b2"></path></marker></defs><rect width="420" height="360" rx="8" fill="#07120f" stroke="#18594d"></rect><g font-family="IBM Plex Mono,monospace"><text x="20" y="27" fill="#f1c75b" font-size="13" font-weight="700">ANDROID · CHAÎNE DE PREUVE</text><text x="20" y="48" fill="#b7d4ca" font-size="11">paquet → statement → binding → hex</text><g stroke="#31d6b2" stroke-width="2" marker-end="url(#android-arrow-25)"><path d="M210 104V124"></path><path d="M210 169V189"></path><path d="M210 234V254"></path></g><g fill="#10271f" stroke="#2c826e"><rect x="30" y="65" width="360" height="39" rx="6"></rect><rect x="30" y="130" width="360" height="39" rx="6"></rect><rect x="30" y="195" width="360" height="39" rx="6"></rect><rect x="30" y="260" width="360" height="39" rx="6"></rect></g><g fill="#e6fff6" font-size="12" font-weight="700"><text x="45" y="90">Manifest · entrée exportée</text><text x="45" y="155">DEX / IntegritySignals</text><text x="45" y="220">donnée · transformation</text><text x="45" y="285">answer · ANS-1333EAAB62D23D</text></g><text x="20" y="330" fill="#ff9c6e" font-size="10">Déclic : séparer intégrité et association</text></g></svg><figcaption>package → statement → binding → hex · elements established in the form.</figcaption></figure></section></section>
+<section class="writeup-generated-mode" data-mode="style"><h2>Method</h2>.android-architecture{margin:22px 0;max-width:100%;overflow-x:auto;border:1px solid #18594d;background:#07120f}.android-architecture svg{display:block;width:100%;height:auto}.android-architecture figcaption{padding:9px 12px;color:#b7d4ca;font:12px/1.5 "IBM Plex Mono",monospace}@media(max-width:720px){.android-architecture svg{min-width:520px;max-width:none}}</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Personal notes</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">To remember</span><p>I start from integrity_signals.apk, I keep its SHA-256 and I follow the route manifest → Android controls → reachable DEX branch → transform → answer_id.</p><p>The manifest opens the control, the DEX shows the comparison, then the hex renders the value. The absence of binding explains the weakness.</p><p>The Time Trial and the Mastery remain separate from the Single, set by set.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre class="language-output">sha256sum integrity_signals.apk
+unzip -t integrity_signals.apk
+unzip -l integrity_signals.apk
+aapt2 dump badging integrity_signals.apk
+unzip -p integrity_signals.apk AndroidManifest.xml | strings
+unzip -p integrity_signals.apk assets/huntress_puzzle.json | jq .
+unzip -p integrity_signals.apk classes.dex | strings | grep -Ei 'native|JNI|reflection|integrity|packet|split|payload|table'
+python3 decode_mobile_day.py integrity_signals.apk
+# route : manifest → contrôles Android → branche DEX atteignable → transformation → answer_id</pre></div></div></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Return to the write-ups index</a><br><small>Editorial source: day_25/mobile_android_day_25_integrity_signals/writeup_mavi.html</small></footer>
+
+
+</body></html>

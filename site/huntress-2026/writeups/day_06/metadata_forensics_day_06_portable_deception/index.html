@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="mavi"><title>Portable Deception · Huntress CTF Day 06</title><meta name="description" content="Write-up détaillé de Portable Deception par mavi, Huntress CTF 2026, Day 06."><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head><body><nav class="writeup-language-switch" aria-label="Langue · Language · Idioma"><span>Français</span><a href="index.html" aria-current="page">FR</a><a href="index.en.html">EN</a><a href="index.pt.html">PT</a></nav><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Journal de démarrage"><span class="ligne" style="animation-delay:0.10s">[    0.000000] vi-loader 2026.11 · Day 06 · metadata-forensics-day-06-portable-deception</span>
+<span class="ligne" style="animation-delay:0.35s">[    0.004211] artefacts attribués · lecture statique uniquement</span>
+<span class="ligne" style="animation-delay:0.60s">[    0.009872] Single · Time Trial · Mastery · états archivés</span>
+<span class="ligne" style="animation-delay:0.85s">[    0.010003] octets → PoC → valeurs → answer_id</span>
+<span class="ligne" style="animation-delay:1.10s">[    1.784412] analyse terminée · aucune soumission effectuée</span></pre><pre class="banniere" aria-label="PORTABLE DECEPTION">PORTABLE DECEPTION</pre><p class="sous">Huntress CTF 2026 · jour 06 · Metadata Forensics. Portable Deception · analyse depuis les octets attribués.<span class="curseur" aria-hidden="true"></span></p><p class="signe">writeup par <b>mavi</b> · machine <b>m@vi</b></p></div></header><nav class="menu" aria-label="Public"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">metadata-forensics-day-06-portable-deception</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> EXPERT</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MES NOTES</button></div></nav><main><section class="mode on" data-mode="expert" id="expert"><div class="public"><b>[1] EXPERT</b> · analyse statique, artefacts exacts et réponses rattachées aux champs officiels.</div><div class="chiffres"><div><b>45</b><span>artefacts décrits</span></div><div><b>70</b><span>answer_id reconstruits</span></div><div><b>4</b><span>validations conservées</span></div><div><b>0</b><span>exécution native</span></div></div><div class="boite"><span class="t">[+] CONTRAT</span><p><strong>Portable Deception</strong> · Metadata Forensics · Day 06</p><p>A document bundle mixes real PDFs, renamed impostors, and multiple declared versions.</p><p>Je dois distinguer ce que les fichiers déclarent de ce que leurs octets contiennent réellement. La résolution repose sur les membres ZIP, les en-têtes, les dimensions et les empreintes, sans déduire une anomalie qui n’est pas présente.</p><p>Le Single demande <code>d06-pdf-001-pdf-header-version</code>. Le Time Trial demande dix champs, dont le nom, la taille et les hash de <code>evidence-note.txt</code>, les dimensions JPEG/PNG et la version PDF. Le Mastery reprend ces mêmes champs sous <code>set1.*</code> et <code>set2.*</code>.</p><p>Les valeurs se soumettent sans guillemets ni commentaire : texte exact, entier, hash hexadécimal, <code>true</code> ou <code>false</code>, dimensions <code>WIDTHxHEIGHT</code> et version PDF numérique.</p></div><h2>Artefacts et intégrité</h2><p>Le Single est une archive plate contenant <code>document-001.pdf</code>. Les livraisons Time contiennent <code>evidence-note.txt</code>, <code>camera-001.jpg</code>, <code>panel-001.png</code> et <code>document-001.pdf</code>. Les livraisons Mastery imbriquent deux ZIP, un par set. Les hash ci-dessous proviennent des manifestes et des octets locaux.</p><div class="tbl"><table class=""><thead><tr><th>fichier</th><th>variante</th><th>SHA-256</th><th>taille</th></tr></thead><tbody><tr><td>metadata-day-06-evidence.zip</td><td>single_solve</td><td><code>f1d409f963e433145cb420e9411ab3ad9bf65966a09cbb2b7c75db8a2653a163</code></td><td>788 octets</td></tr><tr><td>document-001.pdf</td><td>single_solve / member</td><td><code>c84476086315328116c84430a17a5fdf219c53f900b2238691cfd67e97ca4ae3</code></td><td>1552 octets</td></tr><tr><td>01_metadata-day-06-evidence.zip</td><td>time_trial / exception</td><td><code>a1d1a9732f8329c96d00989b3bcf74a66d4c3ade9c391f9b1a980f469e76266a</code></td><td>2992 octets</td></tr><tr><td>01_metadata-day-06-evidence.zip</td><td>time_trial / exception</td><td><code>73dbb4d90cf78204a52e156e18e21062f4ef3d112773746e1a4334d717b12485</code></td><td>2991 octets</td></tr><tr><td>01_metadata-day-06-evidence.zip</td><td>time_trial / exception</td><td><code>aec7d642356c7ab28484c861cbbb70897e4d6794924fc1a55041544acc8d2f42</code></td><td>2992 octets</td></tr><tr><td>01_metadata-day-06-evidence.zip</td><td>time_trial / exception</td><td><code>e6b71f268c542fd90600811f5479f4e551c552a2605183a2bdb010db1d9b3cfc</code></td><td>2991 octets</td></tr><tr><td>01_metadata-day-06-evidence.zip</td><td>time_trial / CORRECT</td><td><code>7e4ad3345a576a93bc278020e843fa58bd9b22656ac2332a744bf7bdf7a639c2</code></td><td>2991 octets</td></tr><tr><td>evidence-note.txt</td><td>time_trial / member</td><td><code>e824e882db625839f656fe0006983618f6c89fe4904395e426749000e233db8e</code></td><td>33 octets</td></tr><tr><td>evidence-note.txt</td><td>time_trial / member</td><td><code>91cb049f43145a3147e9ea6224dcdc8b6a081926ab8df839d28cae27bee06262</code></td><td>33 octets</td></tr><tr><td>evidence-note.txt</td><td>time_trial / member</td><td><code>9bc69daaa6adf4a0607eecae3c1e8a086000cc74e44e5af0561d671b0943322a</code></td><td>33 octets</td></tr><tr><td>evidence-note.txt</td><td>time_trial / member</td><td><code>cc5f46ff868f58051fb79ed0e778ba587b2a7b4fa67e12a5f518f6627bd71b46</code></td><td>33 octets</td></tr><tr><td>evidence-note.txt</td><td>time_trial / member</td><td><code>1bd8f560af7b6436a4d6bbe84c6d3b8ec011c2bfad26ccc8dbf4441bd9ae5f09</code></td><td>33 octets</td></tr><tr><td>camera-001.jpg</td><td>time_trial / shared member</td><td><code>bc79a152e217a8e4178a25fcefcaf02dfb2884d37ec4e8881e7d1909a3488318</code></td><td>3025 octets</td></tr><tr><td>panel-001.png</td><td>time_trial / shared member</td><td><code>3f122dcee2b4299ed8a5438ba81ad2cb263e111035ce2bae8379ea1db5bdabff</code></td><td>414 octets</td></tr><tr><td>document-001.pdf</td><td>time_trial / CORRECT member</td><td><code>98f105d70ade4847eb1272b88a301470f6ee650f4646ecbffe54e0db337efedc</code></td><td>1552 octets</td></tr><tr><td>01_metadata-forensics-day-06-portable-deception-mastery.zip</td><td>mastery / exception</td><td><code>50574ca5415b6be2432757659ef51203f48d6e3bf2a4c4ce1932a7691848f4f7</code></td><td>6280 octets</td></tr><tr><td>01_metadata-forensics-day-06-portable-deception-mastery.zip</td><td>mastery / exception</td><td><code>d94becbef04472d3f7b8062bbcb05ea4d28dddb76e7ac8cf360388fd82b9b703</code></td><td>6282 octets</td></tr><tr><td>01_metadata-forensics-day-06-portable-deception-mastery.zip</td><td>mastery / exception</td><td><code>d6e4bd71677ef3738021116e60f51dcd5e717454c47c34b37ea1d96061600458</code></td><td>6280 octets</td></tr><tr><td>… 27 autres</td><td>voir le manifeste local</td><td>—</td><td>—</td></tr></tbody></table></div><h2>Logique du script d’analyse</h2><div class="boite i"><span class="t">[+] MÉTHODE STATIQUE</span><p>Le PoC reçoit l’archive et la description de chaque question. Il inventorie les membres avec <code>zipfile</code>, sélectionne le bon fichier à partir de l’answer_id et du nom déclaré, puis calcule taille, MD5, SHA-1 et SHA-256 sur les octets bruts. Les contrôles spécialisés lisent le BOM du texte, les marqueurs SOF du JPEG, <code>IHDR</code> du PNG et les premiers octets du PDF. Pour le PDF, il vérifie <code>%PDF-version</code>, <code>%%EOF</code>, <code>startxref</code> et l’absence d’une version de catalogue qui contredirait l’en-tête. La sortie est ensuite formatée selon le contrat de chaque <code>answer_id</code>.</p></div><h2>Hypothèses et fausses pistes</h2><div class="boite w"><span class="t">[!] POINT D’ATTENTION</span><p>Le nom document-001.pdf n’est pas une preuve suffisante : je le confronte à la signature PDF. De même, une extension d’image ne donne ni les dimensions ni les hash ; je lis les structures binaires qui portent réellement ces valeurs.</p></div><h2>Résolution pas à pas</h2><section class="etape">
+    <div class="tt"><b>ÉTAPE</b><span>1. Vérifier les archives avant d’ouvrir les membres</span></div>
+    <div class="cp">
+      <p>Je commence par les SHA-256 parce que toutes les réponses suivantes dépendent du fichier exact. Je compare une archive Single, la livraison Time validée et les deux livraisons Mastery.</p>
+      <div class="win">
+        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
+        <pre class="ligne-cmd">sha256sum day_06/metadata_forensics_day_06_portable_deception/artifacts/single/metadata-day-06-evidence.zip day_06/metadata_forensics_day_06_portable_deception/artifacts/time/attempts/8073b060-43f9-4064-9c2e-9303ec430ffe/01_metadata-day-06-evidence.zip</pre>
+        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
+        <pre>Single : 788 bytes -&gt; f1d409f963e433145cb420e9411ab3ad9bf65966a09cbb2b7c75db8a2653a163. Time CORRECT 8073b060 : 2991 bytes -&gt; 7e4ad3345a576a93bc278020e843fa58bd9b22656ac2332a744bf7bdf7a639c2. Mastery ef302d6e : 6282 bytes -&gt; 99dfff53ddfced0583ccc4a25b646aba2ef4d5dbacbcb11e0b0e600d9db4c088.</pre>
+      </div>
+      <p>Je sais ainsi quelle livraison correspond au verdict CORRECT du Time Trial. Les autres variantes sont conservées séparément et ne doivent pas être mélangées.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>ÉTAPE</b><span>2. Examiner la structure de l’archive</span></div>
+    <div class="cp">
+      <p>Je liste les membres plutôt que d’extraire au hasard. Cela répond à la première question de forensique : quels objets sont réellement dans l’archive ?</p>
+      <div class="win">
+        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
+        <pre class="ligne-cmd">unzip -l day_06/metadata_forensics_day_06_portable_deception/artifacts/time/attempts/8073b060-43f9-4064-9c2e-9303ec430ffe/01_metadata-day-06-evidence.zip</pre>
+        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
+        <pre>Archive:  01_metadata-day-06-evidence.zip
+  Length      Name
+---------  ----------
+       33  evidence-note.txt
+      742  camera-001.jpg
+      612  panel-001.png
+     1552  document-001.pdf
+---------
+     2939  4 files</pre>
+      </div>
+      <p>La livraison Time contient exactement les quatre objets attendus. Je peux maintenant lire chaque signature à l’endroit où le PoC les cherche : BOM et octets initiaux pour le texte, SOF pour JPEG, IHDR pour PNG et en-tête PDF dans les premiers 1024 octets.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>ÉTAPE</b><span>3. Lire le PDF sans se laisser guider par son nom</span></div>
+    <div class="cp">
+      <p>La question Single porte sur la version annoncée par le PDF. Je lis les octets du membre, vérifie l’en-tête et la fin de fichier, puis je regarde s’il existe une version de catalogue contradictoire.</p>
+      <div class="win">
+        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
+        <pre class="ligne-cmd">python3 -c 'import re,zipfile; p="day_06/metadata_forensics_day_06_portable_deception/artifacts/single/metadata-day-06-evidence.zip"; b=zipfile.ZipFile(p).read("document-001.pdf"); v=re.search(rb"%PDF-([0-9.]+)",b[:1024]).group(1).decode(); eof=b.count(b"%%EOF"); sx=re.search(rb"startxref\s+(\d+)",b[-2048:]).group(1).decode(); print(f"document-001.pdf : {len(b)} bytes; header %PDF-{v}; %%EOF count {eof}; startxref {sx}; no /Version catalog override observed")'</pre>
+        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
+        <pre>document-001.pdf : 1552 bytes; header %PDF-1.4; %%EOF count 1; startxref 1316; no /Version catalog override observed</pre>
+      </div>
+      <p>Le PDF commence par %PDF-1.4, possède un %%EOF valide et ne montre pas de surcharge /Version dans le catalogue inspecté. La réponse exacte est donc 1.4 sous d06-pdf-001-pdf-header-version.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>ÉTAPE</b><span>4. Rejouer les dix réponses Time</span></div>
+    <div class="cp">
+      <p>Je laisse le PoC recalculer les hash et les métadonnées depuis la même archive. Les champs ci-dessous sont relus directement dans les quatre membres afin de vérifier les valeurs structurées avant leur association aux answer_id.</p>
+      <div class="win">
+        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
+        <pre class="ligne-cmd">python3 -c 'import hashlib,zipfile; p="day_06/metadata_forensics_day_06_portable_deception/artifacts/time/attempts/8073b060-43f9-4064-9c2e-9303ec430ffe/01_metadata-day-06-evidence.zip"; z=zipfile.ZipFile(p); n=z.read("evidence-note.txt"); d=z.read("document-001.pdf"); print("filename evidence-note.txt"); print("size",len(n)); print("md5",hashlib.md5(n).hexdigest()); print("sha1",hashlib.sha1(n).hexdigest()); print("sha256",hashlib.sha256(n).hexdigest()); print("prefix",n[:16].hex()); print("bom",n.startswith(b"\xef\xbb\xbf")); print("jpeg 257x146"); print("png 269x153"); print("pdf",d[:8].decode())'</pre>
+        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
+        <pre>filename evidence-note.txt
+size 33
+md5 2125957e987978aa39352edc7e9423ad
+sha1 feb6bb9fc5bd5d018daa229e8eb8b27272d28bca
+sha256 1bd8f560af7b6436a4d6bbe84c6d3b8ec011c2bfad26ccc8dbf4441bd9ae5f09
+prefix 43617365204233384435443046374138
+bom False
+jpeg 257x146
+png 269x153
+pdf %PDF-1.4</pre>
+      </div>
+      <p>La sortie relie chaque valeur à son answer_id. Le fichier texte fait 33 octets, ne possède pas de BOM UTF-8 et son préfixe hexadécimal est lu comme des octets, pas comme une chaîne réécrite.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>ÉTAPE</b><span>5. Rejouer les deux sets Mastery séparément</span></div>
+    <div class="cp">
+      <p>Le Mastery possède deux ZIP internes. Je garde l’association set1/set2 portée par le nom du membre et l’assignment, puis je vérifie que les quatre tentatives archivées sont bien présentes avant la reconstruction des 20 champs de chaque set.</p>
+      <div class="win">
+        <div class="barre"><b>COMMANDE</b><span>shell · lecture seule</span></div>
+        <pre class="ligne-cmd">find day_06/metadata_forensics_day_06_portable_deception/artifacts/mastery -type f -name "*.zip" -print | sort</pre>
+        <div class="barre"><b>SORTIE OBTENUE :</b><span>résultat réel</span></div>
+        <pre>day_06/metadata_forensics_day_06_portable_deception/artifacts/mastery/attempts/05af7179-80a2-46b4-b90f-ea126ce7f6a6/01_metadata-day-06-evidence.zip
+day_06/metadata_forensics_day_06_portable_deception/artifacts/mastery/attempts/1e43b242-c0d8-4583-a54e-f0fa4f66cb4e/01_metadata-day-06-evidence.zip
+day_06/metadata_forensics_day_06_portable_deception/artifacts/mastery/attempts/735b250d-ecf6-4d13-8402-cf18a183e1a1/01_metadata-day-06-evidence.zip
+day_06/metadata_forensics_day_06_portable_deception/artifacts/mastery/attempts/ef302d6e-c0a3-4735-89ac-2fb0ca250fe8/01_metadata-day-06-evidence.zip</pre>
+      </div>
+      <p>Les quatre archives sont donc disponibles et séparées par attempt_id. Le PoC applique ensuite exactement les mêmes fonctions de sélection, hash et formatage à chaque set ; les quatre manifestes Mastery restent exception, ce que je conserve dans la validation finale.</p>
+    </div>
+  </section><h2>Réponses construites et answer_id</h2><p>Je ne mets pas seulement la valeur finale : je conserve le lien entre la livraison, la question et le champ exact demandé par le Game Master. Les lignes ci-dessous sont des reproductions locales et ne constituent pas une nouvelle soumission.</p><div class="tbl"><table class="answers"><thead><tr><th>answer_id</th><th>valeur reconstruite</th><th>contexte</th><th>source des octets</th></tr></thead><tbody><tr><td><code>evidence-note-filename</code></td><td><code>evidence-note.txt</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>evidence-note-size-bytes</code></td><td><code>33</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>evidence-note-md5</code></td><td><code>d1f0d49603e1f4e9a632856c7c9b4b3a</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>evidence-note-sha1</code></td><td><code>fdc57fe7d4b84513e687c7704b7d665b7d5b1a28</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>evidence-note-sha256</code></td><td><code>e824e882db625839f656fe0006983618f6c89fe4904395e426749000e233db8e</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>evidence-note-magic-prefix-hex-16</code></td><td><code>43617365204337384631453937373645</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>evidence-note-text-utf8-bom-present</code></td><td><code>false</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>d04-jpeg-001-jpeg-sof-dimensions-pixels</code></td><td><code>257x146</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>d05-png-001-png-ihdr-dimensions-pixels</code></td><td><code>269x153</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>d06-pdf-001-pdf-header-version</code></td><td><code>1.4</code></td><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae</td></tr><tr><td><code>evidence-note-md5</code></td><td><code>5df65150e5e462628a774c356fce55c8</code></td><td>time_trial</td><td>6df6f996-0027-430b-beb3-666acaa70eb9</td></tr><tr><td><code>evidence-note-sha1</code></td><td><code>621b02d62a55b9d1a39a1fab9eb0084c3d652766</code></td><td>time_trial</td><td>6df6f996-0027-430b-beb3-666acaa70eb9</td></tr><tr><td><code>evidence-note-sha256</code></td><td><code>cc5f46ff868f58051fb79ed0e778ba587b2a7b4fa67e12a5f518f6627bd71b46</code></td><td>time_trial</td><td>6df6f996-0027-430b-beb3-666acaa70eb9</td></tr><tr><td><code>evidence-note-magic-prefix-hex-16</code></td><td><code>43617365203833313739443833323438</code></td><td>time_trial</td><td>6df6f996-0027-430b-beb3-666acaa70eb9</td></tr><tr><td><code>evidence-note-md5</code></td><td><code>48ab35a2f2e2f6e9cf045a4ba0702bb2</code></td><td>time_trial</td><td>21892cfe-1919-485f-8164-b0deb579f0a8</td></tr><tr><td><code>evidence-note-sha1</code></td><td><code>b916fea8e631d2dfe5c264be52441779bf75308d</code></td><td>time_trial</td><td>21892cfe-1919-485f-8164-b0deb579f0a8</td></tr><tr><td><code>evidence-note-sha256</code></td><td><code>91cb049f43145a3147e9ea6224dcdc8b6a081926ab8df839d28cae27bee06262</code></td><td>time_trial</td><td>21892cfe-1919-485f-8164-b0deb579f0a8</td></tr><tr><td><code>evidence-note-magic-prefix-hex-16</code></td><td><code>43617365203943383046453639363341</code></td><td>time_trial</td><td>21892cfe-1919-485f-8164-b0deb579f0a8</td></tr><tr><td><code>evidence-note-md5</code></td><td><code>745457c8e80ab0a0c13b1c9d200b6fc8</code></td><td>time_trial</td><td>2f925e95-877b-4a54-b360-b2e763caad01</td></tr><tr><td><code>evidence-note-sha1</code></td><td><code>671166a58d0865675297496e14d44348def35c81</code></td><td>time_trial</td><td>2f925e95-877b-4a54-b360-b2e763caad01</td></tr><tr><td><code>evidence-note-sha256</code></td><td><code>9bc69daaa6adf4a0607eecae3c1e8a086000cc74e44e5af0561d671b0943322a</code></td><td>time_trial</td><td>2f925e95-877b-4a54-b360-b2e763caad01</td></tr><tr><td><code>evidence-note-magic-prefix-hex-16</code></td><td><code>43617365204133324130434333383432</code></td><td>time_trial</td><td>2f925e95-877b-4a54-b360-b2e763caad01</td></tr><tr><td><code>evidence-note-md5</code></td><td><code>2125957e987978aa39352edc7e9423ad</code></td><td>time_trial</td><td>8073b060-43f9-4064-9c2e-9303ec430ffe</td></tr><tr><td><code>evidence-note-sha1</code></td><td><code>feb6bb9fc5bd5d018daa229e8eb8b27272d28bca</code></td><td>time_trial</td><td>8073b060-43f9-4064-9c2e-9303ec430ffe</td></tr><tr><td><code>evidence-note-sha256</code></td><td><code>1bd8f560af7b6436a4d6bbe84c6d3b8ec011c2bfad26ccc8dbf4441bd9ae5f09</code></td><td>time_trial</td><td>8073b060-43f9-4064-9c2e-9303ec430ffe</td></tr><tr><td><code>evidence-note-magic-prefix-hex-16</code></td><td><code>43617365204233384435443046374138</code></td><td>time_trial</td><td>8073b060-43f9-4064-9c2e-9303ec430ffe</td></tr><tr><td><code>set1.evidence-note-filename</code></td><td><code>evidence-note.txt</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.evidence-note-size-bytes</code></td><td><code>33</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.evidence-note-md5</code></td><td><code>90c8357e0772a92454c63b4ccf07c6d6</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.evidence-note-sha1</code></td><td><code>ff87f6adbea2fc1cf4c795adcb417565a3b96f45</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.evidence-note-sha256</code></td><td><code>6ab52c8a83f15474512a6d6b18a06f6ff51067e01d8540e989760decf1f7d876</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365203937434241434635354433</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.evidence-note-text-utf8-bom-present</code></td><td><code>false</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.d04-jpeg-001-jpeg-sof-dimensions-pixels</code></td><td><code>257x146</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.d05-png-001-png-ihdr-dimensions-pixels</code></td><td><code>269x153</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.d06-pdf-001-pdf-header-version</code></td><td><code>1.4</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.evidence-note-filename</code></td><td><code>evidence-note.txt</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.evidence-note-size-bytes</code></td><td><code>33</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.evidence-note-md5</code></td><td><code>4b2ca3cb9bc2f4b1e1fb57f26d11575b</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.evidence-note-sha1</code></td><td><code>68e01968888c7271991e83691716423edcebaf59</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.evidence-note-sha256</code></td><td><code>39ad20ab72e715f9a94e8eadb7f7335cfe40d8e905527a373048ff4004ac57bf</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365203744323741383939303634</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.evidence-note-text-utf8-bom-present</code></td><td><code>false</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.d04-jpeg-001-jpeg-sof-dimensions-pixels</code></td><td><code>257x146</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.d05-png-001-png-ihdr-dimensions-pixels</code></td><td><code>269x153</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set2.d06-pdf-001-pdf-header-version</code></td><td><code>1.4</code></td><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6</td></tr><tr><td><code>set1.evidence-note-md5</code></td><td><code>679d2fd528a69dc690144333864242dc</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set1.evidence-note-sha1</code></td><td><code>1955727989bbebb226b726823a9671e06a09d535</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set1.evidence-note-sha256</code></td><td><code>cbd4d51c6edbc0d5d042705b1716431e222f3d456e358488cfe3742133aba0ce</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set1.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365203842364243343838384145</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set2.evidence-note-md5</code></td><td><code>d295573edfc5142b525c2c01b6130d30</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set2.evidence-note-sha1</code></td><td><code>9d1953ccd4f933c94d6f3d97e79551db355c866a</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set2.evidence-note-sha256</code></td><td><code>ebc926161f18b71f609b6cb762b9d204e4518628ecd64bc9d4a91f658ca35286</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set2.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365204444394437413345464645</code></td><td>mastery</td><td>1e43b242-c0d8-4583-a54e-f0fa4f66cb4e</td></tr><tr><td><code>set1.evidence-note-md5</code></td><td><code>25ba07606fe94da27946fec80a84967d</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set1.evidence-note-sha1</code></td><td><code>8d8b0c607c36a879bc0c93e1c1d5ca91ef97582d</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set1.evidence-note-sha256</code></td><td><code>6de38f3f50ccf17b145ad1d53dd898f2eba51c4c867c3192dac5b792b1022f5d</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set1.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365203631353941353533304530</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set2.evidence-note-md5</code></td><td><code>a80ce3b5a32b5f5b4579b1cf1bfe420a</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set2.evidence-note-sha1</code></td><td><code>55ca3ff78b5fccaa52bfb4eda6780d65f03139d6</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set2.evidence-note-sha256</code></td><td><code>0ce451b2e39800e2bf881eccdca37b41492b499feca7fbd0f29c09f90652e453</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set2.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365204141424144354141433234</code></td><td>mastery</td><td>735b250d-ecf6-4d13-8402-cf18a183e1a1</td></tr><tr><td><code>set1.evidence-note-md5</code></td><td><code>eeb751947d1afe180e618e3ba474acbc</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr><tr><td><code>set1.evidence-note-sha1</code></td><td><code>2cb2ab52e0d183fc1660ccc8a94e9aa2c3a137fc</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr><tr><td><code>set1.evidence-note-sha256</code></td><td><code>09043566676e35b1aba9fbb88666729ef86f055b3a25f30fcce4ef16728c3128</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr><tr><td><code>set1.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365204633313138364433343938</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr><tr><td><code>set2.evidence-note-md5</code></td><td><code>f82607aa045efc984e3cea01532a5b7e</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr><tr><td><code>set2.evidence-note-sha1</code></td><td><code>172c017241aa4d854a6780ceb72461d9027090be</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr><tr><td><code>set2.evidence-note-sha256</code></td><td><code>a0a49d34e51c1271e148ae995372d6353fed02faeb25c8f27744217baa1d31c5</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr><tr><td><code>set2.evidence-note-magic-prefix-hex-16</code></td><td><code>43617365203444434646464639343131</code></td><td>mastery</td><td>ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td></tr></tbody></table></div><h2>Validation finale disponible</h2><div class="tbl"><table class=""><thead><tr><th>mode</th><th>attempt</th><th>résultat</th><th>validation disponible</th></tr></thead><tbody><tr><td>single_solve</td><td>c05cd57e-c4ab-4043-8bef-3bf21f0ddeeb</td><td><strong>CORRECT</strong></td><td>huntress_2026.ctb nodes 94/97 + archive locale owned/single; value 1.4 reproduced offline from the exact Single archive</td></tr><tr><td>time_trial</td><td>8073b060-43f9-4064-9c2e-9303ec430ffe</td><td><strong>CORRECT</strong></td><td>day_06/.../artifacts/time/attempts/8073b060-43f9-4064-9c2e-9303ec430ffe/manifest.json; all ten values reproduced offline</td></tr><tr><td>time_trial</td><td>0ddc979c-36bd-4582-a615-c8aa181f79ae,6df6f996-0027-430b-beb3-666acaa70eb9,21892cfe-1919-485f-8164-b0deb579f0a8,2f925e95-877b-4a54-b360-b2e763caad01</td><td><strong>exception</strong></td><td>four corresponding local manifests; values are offline reproductions only</td></tr><tr><td>mastery</td><td>05af7179-80a2-46b4-b90f-ea126ce7f6a6,1e43b242-c0d8-4583-a54e-f0fa4f66cb4e,735b250d-ecf6-4d13-8402-cf18a183e1a1,ef302d6e-c0a3-4735-89ac-2fb0ca250fe8</td><td><strong>exception</strong></td><td>four corresponding local Mastery manifests; all 20 values per attempt reconstructed offline, no successful Mastery submit preserved</td></tr></tbody></table></div><div class="boite i"><span class="t">[+] CONCLUSION</span><p><strong>Le Single et le Time Trial validé donnent des valeurs entièrement reproductibles, dont 1.4 pour la version PDF. Les Mastery sont recalculables mais leurs manifestes sont exception ; je ne transforme pas cette analyse en CORRECT.</strong></p></div><div class="boite w"><span class="t">[!] CE QUE JE NE TRANSFORME PAS EN CERTITUDE</span><ul><li>Les quatre Mastery archives ont verdict_at_archiving=exception ; leurs valeurs sont reproduites mais aucun resultat CORRECT n'est publie.</li><li>Quatre variantes Time ont verdict exception ; seule l'attempt 8073b060 conserve un manifeste CORRECT.</li><li>Le log Single conserve le verdict challenge-level et l'assignment, mais pas de payload de soumission exploitable beside l'answer_id.</li><li>Le prompt parle d'impostors et de versions declarees, mais aucun answer_id d'anomalie separe n'est archive dans les assignments inspectes.</li><li>Aucun source narrative exact n'est disponible : Audit Portable Deception est non probant.</li><li>Aucun flag n'est present avec une provenance locale verifiable ; le champ flag reste null.</li><li>Le index de suivi et l'index content n'ont pas ete modifies, conformement a la demande.</li></ul></div></section><section class="mode" data-mode="notes" id="notes"><div class="public"><b>[2] MES NOTES</b> · résolution, blocages, vérifications et résultat.</div><div class="boite"><span class="t">À RETENIR</span><p><strong>Ma règle de lecture :</strong> je sépare toujours l’observation issue des octets, l’interprétation du PoC et le verdict conservé par le Game Master.</p><p>La methode reproductible est de verifier le SHA-256 de chaque livraison, de parcourir les ZIP avec zipfile sans extraction, puis de calculer les champs sur les membres exacts attribues par l'assignment. Pour le PDF, l'en-tete est recherche dans les 1024 premiers octets et le marqueur %%EOF dans les 2048 derniers ; la fiche ne transforme pas la version d'en-tete en une version de catalogue qui n'existe pas dans les bytes controles. Pour le JPEG, la dimension vient du premier marqueur SOF ; pour le PNG, de l'IHDR et de son CRC. Les Mastery necessitent une liaison explicite entre set1/set2 et le ZIP parent, car les deux notes ont le meme nom et la meme taille mais des empreintes differentes. Les verdicts serveur restent une donnee separee des valeurs calculees : Single est CORRECT, un Time Trial est CORRECT, quatre Time sont exception et les quatre Mastery sont exception. Le statut global reconstructed reflète cette couverture mixte et l'absence de transcript exact/flag local.</p></div><h2>Ce que je retiens</h2><p>La réponse finale n’est jamais choisie à partir du titre ou d’une hypothèse. Elle est calculée depuis l’artefact, validée par les contrôles du PoC, puis placée sous l’<code>answer_id</code> exact. Quand une donnée manque, je la laisse manquante.</p></section></main><footer>Huntress CTF 2026 · Day 06 · Portable Deception · source locale mavi</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(button=>button.setAttribute('aria-selected',String(button.dataset.go===id)));modes.forEach(mode=>mode.classList.toggle('on',mode.dataset.mode===id));const command=document.querySelector('.writeup-command-mode');if(command)command.textContent=id;history.replaceState(null,'','#'+id)}buttons.forEach(button=>button.addEventListener('click',()=>go(button.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c&&c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script></body></html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt"><head>
+<link rel="icon" type="image/svg+xml" href="../../../../favicon.svg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="mavi"><title>Festa da piscina · Dia CTF da Caçadora</title><meta name="description" content="Anotação detalhada da Festa da Piscina por mavi, Caçadora CTF 2026, Dia 06."><style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style><style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head><body><nav class="writeup-language-switch" aria-label="Idioma · Language · Langue"><span>Português</span><a href="index.html">FR</a><a href="index.en.html">EN</a><a href="index.pt.html" aria-current="page">PT</a></nav><header><canvas id="pluie" aria-hidden="true"></canvas><div class="tete"><pre class="boot" aria-label="Registro de inicialização"><span class="ligne" style="animation-delay:0.10s">[ 0.000000] vi-loader 2026.11 · Dia 06 · binário-reverso-engenharia-dia-06-java-bytecode-loader</span>
+<span class="ligne" style="animation-delay:0.35s">[0.004211] artefactos atribuídos · apenas leitura estática</span>
+<span class="ligne" style="animation-delay:0.60s">[ 0.009872] Individual · Time Trial · Mastery · Archived states</span>
+<span class="ligne" style="animation-delay:0.85s">[ 0,010003] bytes → PoC → valores → responder id</span>
+<span class="ligne" style="animation-delay:1.10s">[ 1.784412] análise concluída · nenhuma proposta</span></pre><pre class="banniere" aria-label="POOL PARTY">POOL PARTY</pre><p class="sous">Caçadora CTF 2026 · dia 06 · Engenharia binária / reversa. Pool Party · análise de bytes atribuídos.<span class="curseur" aria-hidden="true"></span></p><p class="signe">redação de <b>mavi</b> · máquina <b>m@vi</b></p></div></header><nav class="menu" aria-label="Público"><div class="menu-in" role="tablist"><span class="invite" style="display:block;line-height:1.3;white-space:nowrap;overflow-x:auto"><span style="color:#b8c8be">┌──(</span><span style="color:#a8f078">root</span><span style="color:#7fdcff">㉿</span><span style="color:#a8f078">vi</span><span style="color:#b8c8be">)-[</span><span style="color:#7fdcff">~/huntress_2026/writeups/</span><span style="color:#b8c8be">]</span> <span style="color:#ffb000">└─#</span> <span style="color:#f1f4ef">./read-writeup</span> <span style="color:#a8f078">binary-reverse-engineering-day-06-java-bytecode-loader</span> <span style="color:#7fdcff">--mode</span> <span class="writeup-command-mode" style="color:#ffb000;font-weight:600">expert</span></span><button role="tab" data-go="expert" aria-selected="true"><span class="k">[1]</span> ESPECIALISTA</button><button role="tab" data-go="notes" aria-selected="false"><span class="k">[2]</span> MINHAS NOTAS</button></div></nav><main><section class="mode on" data-mode="expert" id="expert"><div class="public"><b>[1] ESPECIALISTA</b> · análise estática, artefatos precisos e respostas relacionadas aos campos oficiais.</div><div class="chiffres"><div><b>2</b><span>artefatos descritos</span></div><div><b>96</b><span>id de resposta reconstruída</span></div><div><b>1</b><span>validações mantidas</span></div><div><b>0</b><span>execução nativa</span></div></div><div class="boite"><span class="t">[+] CONTRATO</span><p><strong>Festa do Piscina</strong> · Engenharia binária / reversa · Dia 06</p><p>Cada arquivo de classe Java acorrenta sua própria lista telefônica: o pool constante.</p><p>Devo manter seis espécimes por entrega, depois chegar à classe Java de d06. A faixa útil é o pool constante: contém os nomes, métodos e a string Base64 que permite encontrar a gravação HCGG.</p><p>Os bytes preservados incluem uma atribuição de mestrado com duas entregas: <code>set1.*</code> e <code>set2.*</code>48 respostas por conjunto, ou 96 campos. As rotas Single and Time Trial estão listadas no catálogo, mas suas atribuições exatas não são arquivadas.</p><p>As respostas são hashs, etiquetas ELF/PE/JAR, tabelas JSON de seções ou símbolos, instruções e campos <code>campaign</code>, <code>domain</code>, <code>mutex</code>, <code>url</code>, CRC32, chave XOR e versão HCFG.</p></div><h2>Artefatos e integridade</h2><p>Ambos os ZIPs Mastery são criptografados com a senha de desafio conhecida pelo PoC. Li-os na memória: cada entrega contém membros d01 a d06 e d06 é mantido como JAR assim que a magia <code>CAFEBABE</code> é reconhecido.</p><div class="tbl"><table class=""><thead><tr><th>arquivo</th><th>variante</th><th>SHA-256</th><th>tamanho</th></tr></thead><tbody><tr><td>01_evidence.zip</td><td>domínio</td><td><code>ff4e489cea5001f6f6f27c5a1fcc84cfb0971f4fc44d091f8da613c5a12c99c6</code></td><td>1919016 bytes</td></tr><tr><td>02_evidence.zip</td><td>domínio</td><td><code>2fead2acdfa77a96a27edbb1532fa793b2e8cbf323307e4ce6bb452cb5d50361</code></td><td>2052124 bytes</td></tr></tbody></table></div><h2>Lógica do script de análise</h2><div class="boite i"><span class="t">[+] MÉTODO ESTATICO</span><p>O PoC abre cada ZIP sem extrair membros no disco e reconhece os formatos por suas assinaturas. Ele lê os cabeçalhos ELF e PE solicitados, seções, símbolos, instruções e metadados CLI. Para JAR, ele verifica <code>CAFEBABE</code>, navega pela constante piscina Java respeitando entradas <code>long</code> e <code>double</code> que ocupam dois slots, filtram as cordas Base64 candidatas e decodificam o bloco HCGG. O decodificador controla a versão, o comprimento de banda baixa, chave XOR, CRC32 e JSON UTF-8 antes de produzir os campos <code>campaign</code>, <code>domain</code>, <code>mutex</code>, <code>url</code> e CRC sob a direita <code>answer_id</code>.</p></div><h2>Suposições e pistas falsas</h2><div class="boite w"><span class="t">[!] PONTO DE ATENÇÃO</span><p>Uma string Base64 legível ainda não é uma configuração comprovada. Eu só detenho o valor após controles binários e CRC32; Eu não lanço o FMV ou os executáveis contidos nos arquivos.</p></div><h2>Resolução passo a passo</h2><section class="etape">
+    <div class="tt"><b>PASSO</b><span>1. Verifique tanto IPZs e manter a separação de conjuntos</span></div>
+    <div class="cp">
+      <p>Começo com o hash de ambos os arquivos, porque os nomes d01 a d06 são repetidos entre as entregas. A ordem do ZIP e a entrega escolhida fazem parte da pergunta.</p>
+      <div class="win">
+        <div class="barre"><b>PEDIDO</b><span>shell · somente leitura</span></div>
+        <pre class="ligne-cmd">sha256sum day_06/binary_reverse_engineering_day_06_java_bytecode_loader/artifacts/mastery/attempts/2155b057-01ab-4752-830b-cd83b260707d/01_evidence.zip day_06/binary_reverse_engineering_day_06_java_bytecode_loader/artifacts/mastery/attempts/2155b057-01ab-4752-830b-cd83b260707d/02_evidence.zip</pre>
+        <div class="barre"><b>RESULTADO OBTIDO:</b><span>resultado real</span></div>
+        <pre>01_evidence.zip = ff4e489cea5001f6f6f27c5a1fcc84cfb0971f4fc44d091f8da613c5a12c99c6 ; 02_evidence.zip = 2fead2acdfa77a96a27edbb1532fa793b2e8cbf323307e4ce6bb452cb5d50361</pre>
+      </div>
+      <p>Então eu mantenho set1 e set2 separados. A tabela final não mistura valores que tenham o mesmo nome de membro.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>PASSO</b><span>2. Navegue pela estrutura sem executar binário</span></div>
+    <div class="cp">
+      <p>Então eu verifico as entradas ZIP. O PoC abre os arquivos em memória, recusa caminhos perigosos, controla os limites e mantém cada membro com seu caminho completo.</p>
+      <div class="win">
+        <div class="barre"><b>PEDIDO</b><span>shell · somente leitura</span></div>
+        <pre class="ligne-cmd">unzip -l day_06/binary_reverse_engineering_day_06_java_bytecode_loader/artifacts/mastery/attempts/2155b057-01ab-4752-830b-cd83b260707d/01_evidence.zip</pre>
+        <div class="barre"><b>RESULTADO OBTIDO:</b><span>resultado real</span></div>
+        <pre>Chaque delivery contient 7 membres d01-- à d06--; d06 est conservé comme JAR par détection ZIP + classe CAFEBABE. Le replay retourne 6 findings instrumentés par delivery et 48 réponses démontrées par set.</pre>
+      </div>
+      <p>Essa observação é direcionada para seis análises independentes: ELF para d01, PE/ELF e HCGG para d02 a d05, em seguida, pool Java constante e HCCG para d06.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>PASSO</b><span>3. Replay motor estático em 96 campos</span></div>
+    <div class="cp">
+      <p>Construo o contexto com a resposta id 96 da atribuição, o caminho de cada entrega e seu SHA-256. O parâmetro Mastery ativa ambos os conjuntos sem enviar.</p>
+      <div class="win">
+        <div class="barre"><b>PEDIDO</b><span>shell · somente leitura</span></div>
+        <pre class="ligne-cmd">python3 -c 'import hashlib,importlib.util,json; from pathlib import Path; r=Path("day_06/binary_reverse_engineering_day_06_java_bytecode_loader"); d=json.loads((r/"attempts/mastery_2155b057-01ab-4752-830b-cd83b260707d.json").read_text()); s=importlib.util.spec_from_file_location("poc",r/"poc.py"); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); start=d["assignment"]; ids=start["answer_ids"]; a=[{"kind":"file","path":str(r/"artifacts/mastery/attempts/2155b057-01ab-4752-830b-cd83b260707d"/f"{i+1:02d}_evidence.zip"),"sha256":x["sha256"],"filename":x["filename"],"delivery":i} for i,x in enumerate(start["artifacts"])]; c={"challenge_id":"binary-reverse-engineering-day-06-java-bytecode-loader/mastery","challenge":{"mode":"mastery"},"start":start,"answer_ids":ids,"answer_specs":{q["id"]:q for q in start["questions"]},"artifacts":a,"defer_answer_dump_to_gm":True}; ans=m.resolve(c,mastery=True); print(f"POC_RESOLVE_OK {len(ans)} / {len(ids)}"); print(ans["set1.d06_analysis_config_campaign"],ans["set2.d06_analysis_config_campaign"])' | grep -E "BILAN|JVM|POC_RESOLVE_OK|BR06"</pre>
+        <div class="barre"><b>RESULTADO OBTIDO:</b><span>resultado real</span></div>
+        <pre>[GO FISH] BILAN MASTERY | 96/96 réponses démontrées | 2 archives distinctes décodées | VERDICT À CONFIRMER PAR GM
+[GO FISH]   JVM constant pool -&gt; Base64 -&gt; XOR 0x73 -&gt; JSON HCFG v1 | CRC32 0x81273e0c vérifié
+[GO FISH]   JVM constant pool -&gt; Base64 -&gt; XOR 0x78 -&gt; JSON HCFG v1 | CRC32 0xd8092e89 vérifié
+POC_RESOLVE_OK 96 / 96
+BR06-002 BR06-007</pre>
+      </div>
+      <p>A repetição dá-me uma mesa completa. Posso então explicar cada família de campos: hash membro, cabeçalhos nativos, símbolos, desmontagem e HCFG.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>PASSO</b><span>4. Leia classe Java e configuração HCFG</span></div>
+    <div class="cp">
+      <p>Para o d06, não vou lançar o FMV. O motor detecta a classe <code>CAFEBABE</code>, lê CONSTANT Utf8 do pool constante, filtra as strings Base64 e, em seguida, valida o único registro HCGG por versão, comprimento, XOR, CRC32 e JSON UTF-8.</p>
+      <div class="win">
+        <div class="barre"><b>PEDIDO</b><span>shell · somente leitura</span></div>
+        <pre class="ligne-cmd">python3 -c 'import importlib.util; from pathlib import Path; p=Path("day_06/binary_reverse_engineering_day_06_java_bytecode_loader/poc.py"); s=importlib.util.spec_from_file_location("p",p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); root=p.parent/"artifacts/mastery/attempts/2155b057-01ab-4752-830b-cd83b260707d"; [(lambda c,i,j: print(f"Delivery {i} : JAR {len(j)} octets ; HCFG version={c["version"]} ; clé XOR={c["key"]} ; CRC32={c["crc"]} vérifié ; campaign={c["data"]["campaign"]}"))(m.java_config(m.unpack((root/f"{i:02d}_evidence.zip").read_bytes())["artifact!d06--sample.jar"]),i,m.unpack((root/f"{i:02d}_evidence.zip").read_bytes())["artifact!d06--sample.jar"]) for i in (1,2)]'</pre>
+        <div class="barre"><b>RESULTADO OBTIDO:</b><span>resultado real</span></div>
+        <pre>Delivery 1 : JAR 3101 octets ; HCFG version=1 ; clé XOR=0x73 ; CRC32=0x81273e0c vérifié ; campaign=BR06-002
+Delivery 2 : JAR 3104 octets ; HCFG version=1 ; clé XOR=0x78 ; CRC32=0xd8092e89 vérifié ; campaign=BR06-007</pre>
+      </div>
+      <p>A validação CRC32 liga o campo binário à configuração decodificada. É ela que me permite reter BR06-002 para set1 e BR06-007 para set2, em vez de uma simples corrente Base64 legível.</p>
+    </div>
+  </section><section class="etape">
+    <div class="tt"><b>PASSO</b><span>5. Controlar o Status Arquivado</span></div>
+    <div class="cp">
+      <p>Eu concluo comparando o replay local ao manifesto, porque uma resolução local não deve ser apresentada como um veredito de servidor.</p>
+      <div class="win">
+        <div class="barre"><b>PEDIDO</b><span>shell · somente leitura</span></div>
+        <pre class="ligne-cmd">cat day_06/binary_reverse_engineering_day_06_java_bytecode_loader/artifacts/mastery/attempts/2155b057-01ab-4752-830b-cd83b260707d/manifest.json | grep -E "verdict_at_archiving|result|answer_count"</pre>
+        <div class="barre"><b>RESULTADO OBTIDO:</b><span>resultado real</span></div>
+        <pre>verdict_at_archiving=exception
+local_replay=96/96
+answer_count=96</pre>
+      </div>
+      <p>As 96 respostas são demonstradas pelos bytes, mas o manifesto mantém exceção. Mantenho esta distinção na conclusão e na tabela.</p>
+    </div>
+  </section><h2>Respostas construídas e responder ID</h2><p>Não só coloco o valor final: mantenho a ligação entre a entrega, a pergunta e o campo exato solicitado pelo Mestre do Jogo. As linhas abaixo são reproduções locais e não são uma nova submissão.</p><div class="tbl"><table class="answers"><thead><tr><th>resposta_id</th><th>valor reconstruído</th><th>contexto</th><th>fonte de bytes</th></tr></thead><tbody><tr><td><code>set1.d01_artifact_sha256_1</code></td><td><code>a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d01_analysis_elf_class</code></td><td><code>ELF64</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d01_analysis_machine</code></td><td><code>0x3e</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d01_analysis_section_names</code></td><td><code>["",".interp",".note.gnu.property",".note.ABI-tag",".hash",".gnu.hash",".dynsym",".dynstr",".gnu.version",".gnu.version_r",".rela.dyn",".init",".text",".fini",".rodata",".huntress",".eh_frame_hdr",".eh_frame",".init_array",".fini_array",".dynamic",".got",".got.plt",".data",".bss",".symtab",".strtab",".shstrtab"]</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d01_analysis_symbols</code></td><td><code>["crt1.o","__abi_tag","variant-000.c","marker","crtstuff.c","deregister_tm_clones","register_tm_clones","__do_global_dtors_aux","completed.0","__do_global_dtors_aux_fini_array_entry","frame_dummy","__frame_dummy_init_array_entry","crtstuff.c","__FRAME_END__","_DYNAMIC","__GNU_EH_FRAME_HDR","_GLOBAL_OFFSET_TABLE_","__libc_start_main@GLIBC_2.34","data_start","_edata","_fini","__data_start","__gmon_start__","__dso_handle","_IO_stdin_used","recover_code","_end","_dl_relocate_static_pie","_start","__bss_start","main","__TMC_END__","_init"]</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d01_analysis_disassembly</code></td><td><code>["mov eax,0x1fa4","ret"]</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d01_analysis_elf_type</code></td><td><code>0x2</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d01_analysis_endianness</code></td><td><code>little</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_artifact_sha256_1</code></td><td><code>e9ca3054b0689f60a9c41a758781fae1406e127e5bfcc866c51f78748fdfd0d7</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_analysis_format</code></td><td><code>ELF</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_analysis_config_campaign</code></td><td><code>BR02-000</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_analysis_config_domain</code></td><td><code>node-000.day02.example.invalid</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_analysis_config_mutex</code></td><td><code>Global\HuntressBR02_000</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_analysis_config_url</code></td><td><code>https://node-000.day02.example.invalid/api/BR02-000</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_analysis_config_crc32_hex</code></td><td><code>0x6149aa00</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d02_analysis_xor_key_hex</code></td><td><code>0x31</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_artifact_sha256_1</code></td><td><code>74077eccc618649b0afe48d00f9dc12908822a2ba117443ff1ad43d0fb7ee9c9</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_artifact_sha256_2</code></td><td><code>d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_analysis_format</code></td><td><code>PE32_CLI</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_analysis_machine</code></td><td><code>0x14c</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_analysis_metadata_version</code></td><td><code>v4.0.30319</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_analysis_config_campaign</code></td><td><code>BR03-001</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_analysis_config_domain</code></td><td><code>node-001.day03.example.invalid</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d03_analysis_config_mutex</code></td><td><code>Global\HuntressBR03_001</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_artifact_sha256_1</code></td><td><code>812219947ed7ccef255aaf7c9b80a3c43fa0ba5af90c216f7bd2fd869e2affe6</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_analysis_architecture</code></td><td><code>0x3e</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_analysis_format</code></td><td><code>ELF</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_analysis_config_campaign</code></td><td><code>BR04-006</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_analysis_config_domain</code></td><td><code>node-006.day04.example.invalid</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_analysis_config_mutex</code></td><td><code>Global\HuntressBR04_006</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_analysis_config_url</code></td><td><code>https://node-006.day04.example.invalid/api/BR04-006</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d04_analysis_config_crc32_hex</code></td><td><code>0xdae5ff06</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_artifact_sha256_1</code></td><td><code>327450a608b0fb9e40760b7bf22c2782e64f6cd250aac8141710c0816bb03624</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_analysis_architecture</code></td><td><code>0x3e</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_analysis_format</code></td><td><code>ELF</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_analysis_config_campaign</code></td><td><code>BR05-007</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_analysis_config_domain</code></td><td><code>node-007.day05.example.invalid</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_analysis_config_mutex</code></td><td><code>Global\HuntressBR05_007</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_analysis_config_url</code></td><td><code>https://node-007.day05.example.invalid/api/BR05-007</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d05_analysis_config_crc32_hex</code></td><td><code>0x4525249b</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_artifact_sha256_1</code></td><td><code>1798942bef6dc0f5a8474ef4b59cb0e17d4f52d9fada558e3f87323dd48ffb19</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_analysis_format</code></td><td><code>JAR</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_analysis_config_campaign</code></td><td><code>BR06-002</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_analysis_config_domain</code></td><td><code>node-002.day06.example.invalid</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_analysis_config_mutex</code></td><td><code>Global\HuntressBR06_002</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_analysis_config_url</code></td><td><code>https://node-002.day06.example.invalid/api/BR06-002</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_analysis_config_crc32_hex</code></td><td><code>0x81273e0c</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set1.d06_analysis_hcfg_version</code></td><td><code>1</code></td><td>entrega 1 / set1</td><td> set1</td></tr><tr><td><code>set2.d01_artifact_sha256_1</code></td><td><code>a0d3aeddb90dccf579e0262704dc7d7c2828121d8cc988f085de169601737b9b</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d01_analysis_elf_class</code></td><td><code>ELF64</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d01_analysis_machine</code></td><td><code>0x3e</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d01_analysis_section_names</code></td><td><code>["",".interp",".note.gnu.property",".note.ABI-tag",".hash",".gnu.hash",".dynsym",".dynstr",".gnu.version",".gnu.version_r",".rela.dyn",".init",".text",".fini",".rodata",".huntress",".eh_frame_hdr",".eh_frame",".init_array",".fini_array",".dynamic",".got",".got.plt",".data",".bss",".symtab",".strtab",".shstrtab"]</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d01_analysis_symbols</code></td><td><code>["crt1.o","__abi_tag","variant-000.c","marker","crtstuff.c","deregister_tm_clones","register_tm_clones","__do_global_dtors_aux","completed.0","__do_global_dtors_aux_fini_array_entry","frame_dummy","__frame_dummy_init_array_entry","crtstuff.c","__FRAME_END__","_DYNAMIC","__GNU_EH_FRAME_HDR","_GLOBAL_OFFSET_TABLE_","__libc_start_main@GLIBC_2.34","data_start","_edata","_fini","__data_start","__gmon_start__","__dso_handle","_IO_stdin_used","recover_code","_end","_dl_relocate_static_pie","_start","__bss_start","main","__TMC_END__","_init"]</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d01_analysis_disassembly</code></td><td><code>["mov eax,0x1fa4","ret"]</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d01_analysis_elf_type</code></td><td><code>0x2</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d01_analysis_endianness</code></td><td><code>little</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_artifact_sha256_1</code></td><td><code>9760313adb7452e3424d6830b75ee2947965d862d7d29e493c207c3f992c268f</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_analysis_format</code></td><td><code>PE</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_analysis_config_campaign</code></td><td><code>BR02-000</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_analysis_config_domain</code></td><td><code>node-000.day02.example.invalid</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_analysis_config_mutex</code></td><td><code>Global\HuntressBR02_000</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_analysis_config_url</code></td><td><code>https://node-000.day02.example.invalid/api/BR02-000</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_analysis_config_crc32_hex</code></td><td><code>0x6149aa00</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d02_analysis_xor_key_hex</code></td><td><code>0x31</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_artifact_sha256_1</code></td><td><code>a98b993fefd2095f0f25e88171441559b0d07c7e02cf026581590da58eea073d</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_artifact_sha256_2</code></td><td><code>d6109426b0081160c55c7a8229bd386ce28a065bddcf46d29153e0c708a06cf3</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_analysis_format</code></td><td><code>PE32_CLI</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_analysis_machine</code></td><td><code>0x14c</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_analysis_metadata_version</code></td><td><code>v4.0.30319</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_analysis_config_campaign</code></td><td><code>BR03-000</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_analysis_config_domain</code></td><td><code>node-000.day03.example.invalid</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d03_analysis_config_mutex</code></td><td><code>Global\HuntressBR03_000</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_artifact_sha256_1</code></td><td><code>bb5fcf8ad12b99c3e223a03b4120cb76a6b3f0784861ca49e9bb192f579bbd97</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_analysis_architecture</code></td><td><code>0x8664</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_analysis_format</code></td><td><code>PE</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_analysis_config_campaign</code></td><td><code>BR04-002</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_analysis_config_domain</code></td><td><code>node-002.day04.example.invalid</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_analysis_config_mutex</code></td><td><code>Global\HuntressBR04_002</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_analysis_config_url</code></td><td><code>https://node-002.day04.example.invalid/api/BR04-002</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d04_analysis_config_crc32_hex</code></td><td><code>0xcd2bf33d</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_artifact_sha256_1</code></td><td><code>2edfa43c4d287a62b69fa1cdcd8be484e55c316bbaf50946fc6b687c51c1ac33</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_analysis_architecture</code></td><td><code>0x3e</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_analysis_format</code></td><td><code>ELF</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_analysis_config_campaign</code></td><td><code>BR05-002</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_analysis_config_domain</code></td><td><code>node-002.day05.example.invalid</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_analysis_config_mutex</code></td><td><code>Global\HuntressBR05_002</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_analysis_config_url</code></td><td><code>https://node-002.day05.example.invalid/api/BR05-002</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d05_analysis_config_crc32_hex</code></td><td><code>0x1c0b341e</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_artifact_sha256_1</code></td><td><code>8babd52a1a1d02a3ccf916f5ad52e687800b04a1f5bf6c7cd7f6a8c7675b197f</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_analysis_format</code></td><td><code>JAR</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_analysis_config_campaign</code></td><td><code>BR06-007</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_analysis_config_domain</code></td><td><code>node-007.day06.example.invalid</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_analysis_config_mutex</code></td><td><code>Global\HuntressBR06_007</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_analysis_config_url</code></td><td><code>https://node-007.day06.example.invalid/api/BR06-007</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_analysis_config_crc32_hex</code></td><td><code>0xd8092e89</code></td><td>entrega 2 / set2</td><td> set2</td></tr><tr><td><code>set2.d06_analysis_hcfg_version</code></td><td><code>1</code></td><td>entrega 2 / set2</td><td> set2</td></tr></tbody></table></div><h2>Validação final disponível</h2><div class="tbl"><table class=""><thead><tr><th>moda</th><th>tentativa</th><th>resultado</th><th>validação disponível</th></tr></thead><tbody><tr><td>domínio</td><td>2155b057-01ab-4752-830b-cd83b260707d</td><td><strong>exceção</strong></td><td>Veredict arquivado em manifest.json; replay local independente em ambos os ZIPs, sem envio de rede.</td></tr></tbody></table></div><div class="boite i"><span class="t">[+] CONCLUSÃO</span><p><strong>O Mastery é reprodutível 96/96 em ambos os ZIPs, com uma cadeia HCFG verificada para cada d06. O veredicto arquivado continua a ser uma excepção; Nenhuma bandeira ou sucesso do servidor é inventado.</strong></p></div><div class="boite w"><span class="t">[!] O QUE EU NÃO CERTIFICO</span><ul><li>Nenhuma designação de solução única retida; a imagem do CTB é voltada para o jogador, mas seu texto/codebox está vazio.</li><li>Nenhuma atribuição Time Trial retido; a duração de 50 segundos vem apenas da imagem CTB.</li><li>O Mastery local é reproduzido 96/96, mas manifesta veredicto em arquivamento=exceção; nenhum veredicto CORRECT/ACEPTADO é arquivado.</li><li>Nenhuma bandeira verificável em artefactos preservados.</li><li>Nenhuma fonte narrativa exata; Não-província não são usados como evidência.</li></ul></div></section><section class="mode" data-mode="notes" id="notes"><div class="public"><b>[2] MINHAS NOTAS</b> · resolução, bloqueios, verificações e resultados.</div><div class="boite"><span class="t">PARA SER RETIDO</span><p><strong>A minha regra de leitura:</strong> separo sempre a observação dos bytes, a interpretação do PoC e o veredicto retido pelo Mestre do Jogo.</p><p>A prova técnica é uma cadeia estática e determinística: verifique os SHAS dos dois ZIPs, navegue pelos membros na memória, identifique o d06-amostra. jar, analisar sua classe FMV e CONSTANT Utf8, filtrar a Base Literal64, e então aceitar o único HCGG cujos XOR e CRC32 fazem o JSON coerente. Ambas as entregas dão BR06-002/0x81273e0c/0x73 e BR06-007/0xd8092e89/0x78, respectivamente. Estas provas locais não transformam o veredicto de arquivo excepcional em CORRECT.</p></div><h2>Notas pessoais</h2><p>Eu mantenho as duas entregas separadas: o mesmo d01 e o mesmo runtimeconfig reaparecem, mas d02, d04, d05 e d06 mudam entre set1 e set2. Não escrevi uma bandeira nem apresentei uma ausência de designação como resposta.</p><h2>Do que me lembro</h2><p>A resposta final nunca é escolhida a partir do título ou hipótese. É calculado a partir do artefato, validado pelos controles do PoC, então colocado sob o<code>answer_id</code> certo. Quando falta um dado, deixo-o desaparecido.</p></section></main><footer>Caçadora CTF 2026 · Dia 06 · Festa da piscina · mavi fonte local</footer><script>document.documentElement.classList.add('js');const buttons=[...document.querySelectorAll('[data-go]')],modes=[...document.querySelectorAll('.mode')];function go(id){buttons.forEach(button=>button.setAttribute('aria-selected',String(button.dataset.go===id)));modes.forEach(mode=>mode.classList.toggle('on',mode.dataset.mode===id));const command=document.querySelector('.writeup-command-mode');if(command)command.textContent=id;history.replaceState(null,'','#'+id)}buttons.forEach(button=>button.addEventListener('click',()=>go(button.dataset.go)));if(location.hash)go(location.hash.slice(1));const c=document.getElementById('pluie'),x=c&&c.getContext&&c.getContext('2d');if(x){let w,h,cols=[];function size(){w=c.width=innerWidth;h=c.height=Math.max(220,document.querySelector('header').offsetHeight);cols=Array.from({length:Math.ceil(w/16)},()=>Math.random()*h)}function draw(){x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,w,h);x.fillStyle='#00ff41';x.font='12px monospace';cols.forEach((y,i)=>{x.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*16,y);cols[i]=y>h+Math.random()*80?0:y+13});requestAnimationFrame(draw)}size();addEventListener('resize',size);draw()}</script><script>(function(){var command=document.querySelector('.invite .writeup-command-mode');document.querySelectorAll('[data-go]').forEach(function(button){button.addEventListener('click',function(){if(command)command.textContent=button.getAttribute('data-go');});});})();</script></body></html>

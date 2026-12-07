@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="mobile android · reverse Linux et validations documentées · write-up de Mavi pour Huntress CTF 2026">
+  <title>mobile android · reverse Linux et validations documentées · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Langue · Language · Idioma"><span>Français</span><a href="index.html" aria-current="page">FR</a><a href="index.en.html">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot"><span class="ligne">[    0.000000] vi-loader 2026.11 · DAY 11 · LOCAL SECRETS</span><span class="ligne">[    0.004211] lane · mobile android · route propre au challenge</span><span class="ligne">[    0.009872] 12 étapes · manifest · code · donnée · validation</span><span class="ligne">[    0.010003] Single → Time Trial → Mastery · preuves séparées</span></pre><pre class="banniere ascii-compact">DAY 11 // LOCAL SECRETS</pre><p class="sous">Huntress CTF 2026 · mobile android · reverse Linux et validations documentées<span class="curseur" aria-hidden="true"></span></p><p class="signe">write-up par <b>mavi</b> · méthode expliquée · preuves séparées</p></header>
+  <main>
+    <div class="writeup-generated-meta">Write-up complet · <code>day_11/mobile_android_day_11_local_secrets</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Mes notes</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] MES NOTES</b> · lecture manuelle, automatisation puis validations séparées.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">LE FIL DE MON ENQUÊTE · DAY 11</span><p>Je ne commence pas par chercher une chaîne ANS-. Je pars de ce que je vois, je formule une piste, puis je vérifie chaque changement de couche avec les octets du challenge.</p><div class="enquete-flow-item"><h4>Observer</h4>Je commence par <code>local_secrets.apk</code> : <code>12704</code> octets, SHA-256 <code>e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</code>. Je veux savoir ce qui est réellement livré avant de donner un sens au nom du challenge.</div><div class="enquete-flow-item"><h4>Comprendre</h4>La route que je dois suivre aujourd’hui est <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>. Elle me dit où regarder ensuite, mais elle ne remplace pas encore la preuve.</div><div class="enquete-flow-item"><h4>Émettre une hypothèse</h4>Le contrat emploie les mots « actif » et « leurres », mais une chaîne lisible dans un APK ne révèle pas à elle seule quel composant la consomme. Je sépare donc deux questions : le contrat associe-t-il cet APK au champ <code>answer</code> ? Et le code montre-t-il vraiment une lecture de SharedPreferences ? La première peut se vérifier par l’attribution GM, l’identité du cas et le puzzle embarqué; la seconde exige un appel de lecture suivi jusqu’à sa valeur. L’énoncé du cas MOB-11-4049003462 parle d’un credential actif et de leurres dans des stores locaux. Je traite cela comme le contrat du challenge, pas comme une preuve de l’implémentation. Ma question vérifiable est plus précise : quelle donnée est attribuée au champ <code>answer</code>, et quel lien observable rattache cette donnée au cas ? Le marqueur <code>shared_preferences</code> est une piste à contrôler; je ne suppose pas encore que LocalSecrets lit ce store.</div><div class="enquete-flow-item"><h4>Expérimenter</h4>Je commence avec une lecture contrôlée de l’archive et de la surface Android. La première commande utile est donc :<pre class="language-bash">rm -rf /tmp/mobile-day-11-decoded; apktool d -f 'local_secrets.apk' -o /tmp/mobile-day-11-decoded; sed -n '1,120p' /tmp/mobile-day-11-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-11-decoded</pre></div><div class="enquete-flow-item"><h4>Analyser les résultats</h4><div class="sortie"><span class="t">SORTIE OBTENUE · ce que la première passe retourne :</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="11" android:versionName="1.0" package="com.huntress.mobile.d11.v40490034623b" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 11 — Local Secrets" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="11" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="locally stored synthetic credential" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress11" android:host="local-secrets" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>Cette sortie me permet d’ouvrir la couche suivante : Le DEX expose la classe LocalSecrets, CODEC=xor et CONTROL=shared_preferences. Je teste si ce libellé correspond à un véritable accès Android : dans la sortie capturée du Single, aucun appel getSharedPreferences n’apparaît; le contrôle local séparé de Mastery set1 ne trouve pas non plus de getSharedPreferences ni de putString dans LocalSecrets.smali. Ces livraisons restent distinctes : les deux sorties attestent des marqueurs, pas d’une lecture du store.</p></div><div class="enquete-flow-item"><h4>Valider</h4><p>Je ne garde la valeur que lorsque la transformation, le champ et la provenance concordent.</p><div class="sortie"><span class="t">SORTIE OBTENUE · contrôle des livraisons :</span><pre class="language-output">Single · answer=ANS-8F2257471DF48D14
+Time Trial · ANS-57678213871E17EC · Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:37:57+00:00
+Mastery · 3 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:38:41+00:00</pre></div></div><div class="enquete-flow-item"><h4>Automatiser</h4><p>Le PoC lit le JSON de l’artefact attribué; il ne fixe pas la clé à 81. Le parseur vérifie le schema et le jour, puis le décodeur contrôle le type et l’intervalle de la clé avant le XOR et le motif final.</p><p>Le script arrive après la lecture manuelle : il vérifie le chemin, il ne le remplace pas.</p></div><div class="enquete-flow-item"><h4>Transmettre</h4><p>Je garde séparées la réponse issue de l’asset, les étiquettes DEX et les validations officielles. L’analyse reste statique; elle ne prouve pas que l’application lit un store Android.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>Le contrat fixe le champ, pas encore son stockage</h3></div><div class="cp"><p class="regle">Partir de la livraison et du champ exact avant de lire le code</p><p>Le Single Solve possède 1 champ(s). Le format annoncé est exact : <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Cas MOB-11-4049003462 · paquet com.huntress.mobile.d11.v40490034623b · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>local_secrets.apk</code> · normalisation : <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question de départ</span><p>L’énoncé du cas MOB-11-4049003462 parle d’un credential actif et de leurres dans des stores locaux. Je traite cela comme le contrat du challenge, pas comme une preuve de l’implémentation. Ma question vérifiable est plus précise : quelle donnée est attribuée au champ <code>answer</code>, et quel lien observable rattache cette donnée au cas ? Le marqueur <code>shared_preferences</code> est une piste à contrôler; je ne suppose pas encore que LocalSecrets lit ce store.</p><p>Le champ demandé est <code>answer</code>. La sortie attendue est <code>ANS-8F2257471DF48D14</code> dans la trace officielle du cas.</p></div><p>Le chemin à démontrer est <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>Je fige la livraison avant analyse</h3></div><div class="cp"><p class="regle">Authentifier la livraison avant toute interprétation</p><p>Je commence par les octets du Single : <code>local_secrets.apk</code>, <code>12704</code> octets, SHA-256 <code>e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</code>.</p><pre class="language-bash">sha256sum 'local_secrets.apk'
+unzip -t 'local_secrets.apk'
+unzip -l 'local_secrets.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">SORTIE OBTENUE · structure et empreinte du Single :</span><pre class="language-output">$ sha256sum local_secrets.apk
+e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd  local_secrets.apk
+
+$ unzip -t 'local_secrets.apk
+Archive:  local_secrets.apk
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of local_secrets.apk
+
+$ unzip -l 'local_secrets.apk| sed -n '1,28p'
+Archive:  local_secrets.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3496  1980-01-01 00:00   AndroidManifest.xml
+      108  1980-01-01 00:00   assets/huntress_puzzle.json
+     2604  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8295                     6 files</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · inventaire attribué :</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | local_secrets.apk | 12704 octets | SHA256=e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd
+Time Trial · 1 champ(s)
+answer | 01_local_secrets_time_trial.apk | 12704 octets | SHA256=909919ee65eb3e31225a8bea988fcdbb35204021fdf7d904cfa34e104e245a09
+Mastery · 3 champ(s)
+set1.answer | 01_local_secrets_mastery_01.apk | 12704 octets | SHA256=1e2c243ae0d0f835a75e6757b7ba66c408b9fb1d05e43091f2f53526e2979507
+set2.answer | 02_local_secrets_mastery_02.apk | 12704 octets | SHA256=f7d53d99525f21639b9706024ca4318516eb99cb6cc749b2ce306aed99c5d5d3
+set3.answer | 03_local_secrets_mastery_03.apk | 12704 octets | SHA256=285bda0393652e68846064dd01839a68ac9da5500f6c428dbe98fe3f2840f91c</pre></div><p>Chaque mode garde ses propres octets et son propre champ.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>Le piège du premier credential lisible</h3></div><div class="cp"><p class="regle">Formuler l’hypothèse avant de choisir l’outil</p><p>Le contrat emploie les mots « actif » et « leurres », mais une chaîne lisible dans un APK ne révèle pas à elle seule quel composant la consomme. Je sépare donc deux questions : le contrat associe-t-il cet APK au champ <code>answer</code> ? Et le code montre-t-il vraiment une lecture de SharedPreferences ? La première peut se vérifier par l’attribution GM, l’identité du cas et le puzzle embarqué; la seconde exige un appel de lecture suivi jusqu’à sa valeur.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Hypothèse de départ</span><p>La piste doit relier l’indice Android à la source qui produit <code>ANS-8F2257471DF48D14</code>. Une chaîne isolée ne suffit pas sans consommateur.</p></div><pre class="language-bash">rm -rf /tmp/mobile-day-11-decoded; apktool d -f 'local_secrets.apk' -o /tmp/mobile-day-11-decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' /tmp/mobile-day-11-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-11-decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · premiers marqueurs dans le code décompilé :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Puzzle Day 11 : local_secrets.apk!assets/huntress_puzzle.json | codec=xor | code valide
+single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>Le manifest déclare la surface Android</h3></div><div class="cp"><p class="regle">Lire la surface Android avant de suivre la donnée</p><p>Le manifest décrit une application API 23, demande <code>INTERNET</code>, désactive le débogage et le backup, et déclare deux activités exportées. <code>MainActivity</code> porte le filtre launcher. <code>ChallengeActivity</code> porte <code>VIEW</code>, <code>BROWSABLE</code> et le filtre <code>huntress11://local-secrets/unlock</code>. Un filtre d’intent indique à Android quel composant peut recevoir une URI correspondante; <code>exported=true</code> rend le composant appelable depuis l’extérieur de l’application, sous réserve d’une permission éventuelle. Ici, je ne vois pas de permission sur cette activité. Cela décrit une surface d’entrée, pas une lecture de secret ni une requête que j’aurais exécutée.</p><p><code>INTERNET</code> ne prouve pas qu’un flux réseau est utilisé. De même, <code>usesCleartextTraffic=false</code> est une déclaration de politique Android, pas une observation d’exécution. Je garde ces indices distincts du calcul du champ <code>answer</code>.</p><pre class="language-bash">rm -rf /tmp/mobile-day-11-decoded; apktool d -f 'local_secrets.apk' -o /tmp/mobile-day-11-decoded; sed -n '1,120p' /tmp/mobile-day-11-decoded/AndroidManifest.xml; rm -rf /tmp/mobile-day-11-decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · manifest décompilé :</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="11" android:versionName="1.0" package="com.huntress.mobile.d11.v40490034623b" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 11 — Local Secrets" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="11" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="locally stored synthetic credential" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress11" android:host="local-secrets" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>La surface d’entrée est maintenant séparée de la valeur. Je poursuis vers la classe ou la ressource indiquée.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>LocalSecrets porte les marqueurs compilés</h3></div><div class="cp"><p class="regle">Relier le composant à la classe qui consomme la donnée</p><p>La sortie DEX Single expose les chaînes <code>CODEC=xor</code>, <code>CONTROL=shared_preferences</code> et une description du mécanisme. Ce sont des chaînes compilées : leur présence oriente ma recherche, mais ne constitue pas un appel à l’API Android. Ma recherche ciblée conservée pour le Single ne fournit pas de site d’appel <code>getSharedPreferences</code>; je formule donc une limite, pas une preuve d’absence exhaustive.</p><p>Je peux vérifier plus précisément la classe <code>LocalSecrets</code> dans le smali d’un artefact distinct, Mastery set1 : cette classe expose les constantes et sa méthode descriptive, sans appel <code>getSharedPreferences</code> ni <code>putString</code>. Cette vérification appartient à cette variante; je ne la transfère pas au Single. L’implémentation de SharedPreferences serait une API clé/valeur du contexte Android : pour prouver qu’un credential en vient, il faudrait suivre un appel de lecture, son nom de store, sa clé, puis la branche qui transmet la valeur. Je n’ai pas cette chaîne dans la preuve Single disponible.</p><pre class="language-bash">rm -rf /tmp/mobile-day-11-decoded; apktool d -f 'local_secrets.apk' -o /tmp/mobile-day-11-decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' /tmp/mobile-day-11-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-11-decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · smali et marqueurs utiles :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · trace locale :</span><pre class="language-output">Puzzle Day 11 : local_secrets.apk!assets/huntress_puzzle.json | codec=xor | code valide
+single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)</pre></div><p>La frontière observée est <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>Je lis le blob avant le XOR</h3></div><div class="cp"><p class="regle">Lire la donnée et montrer chaque transformation utile</p><p>L’asset du Single contient <code>data=EB8CfGkXY2NkZmVmYBUXZWkVYGU=</code> et <code>key=81</code>. Base64 représente des octets avec des symboles; ce n’est pas le chiffrement. Chaque symbole apporte un indice de 6 bits. Les quatre premiers, <code>EB8C</code>, ont les indices 4, 1, 60 et 2, soit <code>000100 000001 111100 000010</code>. En les concaténant, puis en les recoupant par octets, j’obtiens <code>00010000 00011111 00000010</code>, donc <code>10 1f 02</code>. La figure détaille ce passage réel.</p><figure class="d11-proof-bits"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 126" role="img" aria-labelledby="d11-b64-title d11-b64-desc"><title id="d11-b64-title">Le premier quartet Base64 devient trois octets</title><desc id="d11-b64-desc">E, B, 8, C correspondent aux valeurs 4, 1, 60, 2 et aux sextets 000100, 000001, 111100, 000010. Leur concaténation se découpe en 00010000, 00011111 et 00000010, soit les octets 10, 1f, 02.</desc><text x="8" y="20" fill="#b8cdbf" font-size="13">symboles</text><text x="8" y="44" fill="#b8cdbf" font-size="13">indices</text><text x="8" y="68" fill="#b8cdbf" font-size="13">6 bits</text><text x="8" y="100" fill="#b8cdbf" font-size="13">3 octets</text><g fill="#fbbf24" font-size="15" text-anchor="middle"><text x="112" y="20">E</text><text x="176" y="20">B</text><text x="240" y="20">8</text><text x="304" y="20">C</text></g><g fill="#7dd3fc" font-size="13" text-anchor="middle"><text x="112" y="44">4</text><text x="176" y="44">1</text><text x="240" y="44">60</text><text x="304" y="44">2</text></g><g fill="#c4b5fd" font-family="monospace" font-size="13" text-anchor="middle"><text x="112" y="68">000100</text><text x="176" y="68">000001</text><text x="240" y="68">111100</text><text x="304" y="68">000010</text></g><path d="M80 79H338" stroke="#94a3b8" stroke-width="1"></path><g fill="#4ade80" font-family="monospace" font-size="13" text-anchor="middle"><text x="112" y="100">00010000</text><text x="208" y="100">00011111</text><text x="304" y="100">00000010</text></g><g fill="#b8cdbf" font-size="11" text-anchor="middle"><text x="112" y="119">0x10</text><text x="208" y="119">0x1f</text><text x="304" y="119">0x02</text></g></svg><figcaption>Quatre sextets de 6 bits donnent 24 bits, recoupés en trois octets de 8 bits.</figcaption></figure><p>La chaîne compte 28 caractères, donc sept groupes Base64. Les six premiers groupes complets représentent 18 octets; le dernier quartet est <code>YGU=</code>. Son unique <code>=</code> indique qu’un octet de bourrage n’est pas émis : ses trois symboles de données produisent deux octets. Total : <code>18 + 2 = 20</code>. C’est la taille attendue pour <code>ANS-</code> suivi de 16 caractères ASCII. <code>base64 --decode</code> montre ces octets, puis la commande Python rend visible l’opération XOR position par position.</p><pre class="language-bash">unzip -p 'local_secrets.apk' assets/huntress_puzzle.json 2&gt;/dev/null | jq . || true</pre><div class="sortie"><span class="t">SORTIE OBTENUE · asset JSON du Single :</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 11,
+  "codec": "xor",
+  "data": "EB8CfGkXY2NkZmVmYBUXZWkVYGU=",
+  "key": 81
+}</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · décodage manuel :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=101f027c69176363646665666015176569156065
+KEY=81 (0x51)
+01 | 0x10 XOR 0x51 = 0x41 ('A')
+02 | 0x1F XOR 0x51 = 0x4E ('N')
+03 | 0x02 XOR 0x51 = 0x53 ('S')
+04 | 0x7C XOR 0x51 = 0x2D ('-')
+05 | 0x69 XOR 0x51 = 0x38 ('8')
+06 | 0x17 XOR 0x51 = 0x46 ('F')
+07 | 0x63 XOR 0x51 = 0x32 ('2')
+08 | 0x63 XOR 0x51 = 0x32 ('2')
+09 | 0x64 XOR 0x51 = 0x35 ('5')
+10 | 0x66 XOR 0x51 = 0x37 ('7')
+11 | 0x65 XOR 0x51 = 0x34 ('4')
+12 | 0x66 XOR 0x51 = 0x37 ('7')
+13 | 0x60 XOR 0x51 = 0x31 ('1')
+14 | 0x15 XOR 0x51 = 0x44 ('D')
+15 | 0x17 XOR 0x51 = 0x46 ('F')
+16 | 0x65 XOR 0x51 = 0x34 ('4')
+17 | 0x69 XOR 0x51 = 0x38 ('8')
+18 | 0x15 XOR 0x51 = 0x44 ('D')
+19 | 0x60 XOR 0x51 = 0x31 ('1')
+20 | 0x65 XOR 0x51 = 0x34 ('4')
+DECODED=ANS-8F2257471DF48D14</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · contrôle du champ :</span><pre class="language-output">DECODED=ANS-8F2257471DF48D14
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Déclic</span><p>Le marqueur shared_preferences m’oriente vers un store Android, mais le contrôle statique ne montre pas de lecture par LocalSecrets. Je retire ce lien de la conclusion : la transformation démontrée part de assets/huntress_puzzle.json, pas d’une valeur récupérée dans SharedPreferences.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>L’asset fournit le candidat par XOR</h3></div><div class="cp"><p class="regle">Rattacher la valeur claire au champ exact</p><p>LocalSecrets expose les constantes CODEC=xor et CONTROL=shared_preferences, puis describe() renvoie un libellé. Dans son smali, je ne vois aucun appel getSharedPreferences ou putString : cette classe nomme un mécanisme, elle ne prouve pas qu’elle lit un store. Le candidat Single vient du JSON de puzzle.</p><pre class="language-bash">rm -rf /tmp/mobile-day-11-decoded; apktool d -f 'local_secrets.apk' -o /tmp/mobile-day-11-decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' /tmp/mobile-day-11-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-11-decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · sortie réelle · fichier choisi pour DAY11 :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>Je peux maintenant ouvrir la donnée ou la couche suivante de <code>local_secrets.apk</code>. Le résultat ne sera retenu qu’après le contrôle <code>ANS-8F2257471DF48D14</code>.</p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse du Single :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=101f027c69176363646665666015176569156065
+KEY=81 (0x51)
+01 | 0x10 XOR 0x51 = 0x41 ('A')
+02 | 0x1F XOR 0x51 = 0x4E ('N')
+03 | 0x02 XOR 0x51 = 0x53 ('S')
+04 | 0x7C XOR 0x51 = 0x2D ('-')
+05 | 0x69 XOR 0x51 = 0x38 ('8')
+06 | 0x17 XOR 0x51 = 0x46 ('F')
+07 | 0x63 XOR 0x51 = 0x32 ('2')
+08 | 0x63 XOR 0x51 = 0x32 ('2')
+09 | 0x64 XOR 0x51 = 0x35 ('5')
+10 | 0x66 XOR 0x51 = 0x37 ('7')
+11 | 0x65 XOR 0x51 = 0x34 ('4')
+12 | 0x66 XOR 0x51 = 0x37 ('7')
+13 | 0x60 XOR 0x51 = 0x31 ('1')
+14 | 0x15 XOR 0x51 = 0x44 ('D')
+15 | 0x17 XOR 0x51 = 0x46 ('F')
+16 | 0x65 XOR 0x51 = 0x34 ('4')
+17 | 0x69 XOR 0x51 = 0x38 ('8')
+18 | 0x15 XOR 0x51 = 0x44 ('D')
+19 | 0x60 XOR 0x51 = 0x31 ('1')
+20 | 0x65 XOR 0x51 = 0x34 ('4')
+DECODED=ANS-8F2257471DF48D14
+ANSWER_ID=answer
+APK=local_secrets.apk
+SHA256=e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cas repris</span><p>La route est maintenant fermée : <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>. Je ne reporte pas cette valeur vers le Time Trial ou le Mastery ; le cas reste attaché à son paquet et à sa preuve.</p></div></div><figure class="d11-proof-flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 500" role="img" aria-labelledby="d11-flow-title d11-flow-desc"><title id="d11-flow-title">Source réelle du candidat Single et portée du marqueur DEX</title><desc id="d11-flow-desc">Le JSON Single fournit data Base64 et key 81. Le Base64 donne vingt octets; chacun est XORé avec 0x51 pour obtenir vingt caractères ASCII et un candidat ANS. Une branche distincte du DEX expose CONTROL shared_preferences et une description, sans appel de lecture de store observé.</desc><defs><marker id="d11-arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dd3fc"></path></marker></defs><text x="14" y="23" fill="#7dd3fc" font-size="14">FLUX DE DÉCODAGE · SINGLE</text><rect x="12" y="36" width="366" height="65" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="26" y="58" fill="#7dd3fc" font-size="14">assets/huntress_puzzle.json</text><text x="26" y="78" fill="#e1eee6" font-size="14">data = EB8CfGkXY2NkZmVmYBUXZWkVYGU=</text><text x="26" y="94" fill="#e1eee6" font-size="14">key = 81 = 0x51</text><path d="M195 102V118" stroke="#7dd3fc" marker-end="url(#d11-arrow-flow)"></path><rect x="12" y="124" width="366" height="58" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="26" y="148" fill="#7dd3fc" font-size="14">Base64 → 20 octets</text><text x="26" y="168" fill="#e1eee6" font-size="14">10 1F 02 7C 69 17 … 60 65</text><path d="M195 183V200" stroke="#7dd3fc" marker-end="url(#d11-arrow-flow)"></path><rect x="12" y="206" width="366" height="58" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="26" y="230" fill="#4dff7c" font-size="14">XOR octet par octet · bᵢ XOR 0x51</text><text x="26" y="250" fill="#e1eee6" font-size="14">0x10 XOR 0x51 = 0x41 = 'A'</text><path d="M195 265V282" stroke="#7dd3fc" marker-end="url(#d11-arrow-flow)"></path><rect x="12" y="288" width="366" height="55" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="26" y="312" fill="#4dff7c" font-size="14">20 octets ASCII · ANS-8F2257471DF48D14</text><text x="26" y="331" fill="#e1eee6" font-size="14">motif ANS- + 16 hexadécimaux → answer</text><path d="M12 360H378" stroke="#fbbf24" stroke-dasharray="5 5"></path><text x="14" y="380" fill="#fbbf24" font-size="13">INDICE DEX · HORS DU FLUX DE DÉCODAGE</text><rect x="12" y="391" width="366" height="100" rx="8" fill="#191b22" stroke="#fbbf24" stroke-dasharray="6 5"></rect><text x="26" y="414" fill="#fbbf24" font-size="14">LocalSecrets · CODEC=xor</text><text x="26" y="433" fill="#fbbf24" font-size="14">CONTROL=shared_preferences</text><text x="26" y="454" fill="#e1eee6" font-size="12">describe(): libellé · aucune lecture visible</text><text x="26" y="477" fill="#fb7185" font-size="12">marqueur ≠ preuve que la classe lit le store</text></svg><figcaption>Je sépare la donnée qui calcule le candidat de l’indice DEX. L’archive Single fournit le JSON; le contrôle smali Mastery set1 est une comparaison distincte, pas une preuve d’exécution du Single.</figcaption></figure><details><summary>Branche XOR réellement utilisée par poc.py · contrôles inclus</summary><pre class="language-python">elif codec == "xor":
+    if type(key) is not int or not 0 &lt;= key &lt;= 255:
+        raise ValueError(f"Cle XOR invalide : {origin}")
+    try:
+        encoded = base64.b64decode(re.sub(r"\s+", "", payload), validate=True)
+        answer = bytes(byte ^ key for byte in encoded).decode("ascii")
+    except (binascii.Error, UnicodeError, ValueError) as exc:
+        raise ValueError(f"Base64/XOR du puzzle invalide : {origin}") from exc
+
+if not _ANS.fullmatch(answer):
+    raise ValueError(f"Code decode hors format ANS-[0-9A-F]{{16}} : {origin}")</pre></details><p>J’appelle ensuite la fonction de décodage réelle du PoC sur les valeurs de l’asset Single capturé. Elle retourne exactement le même candidat que le calcul manuel.</p><pre class="language-shell"><span class="prompt">m@vi:$</span> <span class="cmd">python3 -c 'from poc import _decode_payload; print(_decode_payload("xor", "EB8CfGkXY2NkZmVmYBUXZWkVYGU=", "Single asset archive", key=81))'</span></pre><pre class="language-output">ANS-8F2257471DF48D14</pre><p>Base64 n’est ici qu’un encodage de transport : il restitue 20 octets. Pour chaque position, j’applique <code>clairᵢ = chiffréᵢ XOR 0x51</code>. XOR est réversible parce que <code>(x XOR k) XOR k = x</code>; comme la clé est dans le même JSON, cette opération masque les octets mais ne protège pas un secret contre l’analyse statique. </p><figure class="d11-proof-xor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 112" role="img" aria-labelledby="d11-xor-title d11-xor-desc"><title id="d11-xor-title">XOR du premier octet avec la clé 0x51</title><desc id="d11-xor-desc">Les bits 00010000 du premier octet Base64 sont combinés bit à bit avec 01010001. Le résultat est 01000001, soit 0x41 et le caractère A.</desc><g fill="#b8cdbf" font-size="12"><text x="4" y="27">blob</text><text x="4" y="57">clé</text><text x="4" y="91">clair</text></g><g font-family="monospace" font-size="16" text-anchor="middle"><g fill="#7dd3fc"><text x="112" y="27">0</text><text x="144" y="27">0</text><text x="176" y="27">0</text><text x="208" y="27">1</text><text x="240" y="27">0</text><text x="272" y="27">0</text><text x="304" y="27">0</text><text x="336" y="27">0</text></g><g fill="#fbbf24"><text x="112" y="57">0</text><text x="144" y="57">1</text><text x="176" y="57">0</text><text x="208" y="57">1</text><text x="240" y="57">0</text><text x="272" y="57">0</text><text x="304" y="57">0</text><text x="336" y="57">1</text></g><g fill="#4ade80"><text x="112" y="91">0</text><text x="144" y="91">1</text><text x="176" y="91">0</text><text x="208" y="91">0</text><text x="240" y="91">0</text><text x="272" y="91">0</text><text x="304" y="91">0</text><text x="336" y="91">1</text></g></g><path d="M96 68H356" stroke="#94a3b8" stroke-width="1"></path><g fill="#b8cdbf" font-size="11"><text x="360" y="27">0x10</text><text x="360" y="57">0x51</text><text x="360" y="91">0x41 = A</text></g></svg><figcaption>Le XOR conserve un bit quand il diffère et l’annule quand les deux bits sont égaux : <code>00010000 ⊕ 01010001 = 01000001</code>.</figcaption></figure>Le premier calcul se contrôle en binaire : <code>00010000 XOR 01010001 = 01000001</code>, soit <code>0x10 XOR 0x51 = 0x41</code>, le caractère <code>A</code>.<p></p></article><article class="etape"><div class="tt"><b>07.</b><h3>Le PoC lie l’asset au champ demandé</h3></div><div class="cp"><p class="regle">Automatiser après avoir compris la donnée</p><div class="boite" data-annotation-kind="strategy"><span class="t">Action prouvée</span><p>Le PoC principal ne lance pas Android : il lit les octets de l’APK attribué comme une archive, puis suit une chaîne de fonctions distinctes. Le petit <code>decode_mobile_day.py</code> est un aide-mémoire séparé; il affiche le JSON et le candidat final, pas la table détaillée ci-dessous.</p></div><p>Le chemin d’appel sépare l’identité, la recherche et la transformation. <code>solve()</code> vérifie d’abord le <code>challenge_id</code> et le mode GM; le numéro de jour est dérivé de l’identifiant du PoC. <code>_read_artifact()</code> lit les octets attribués, applique la limite de taille et compare la taille/SHA-256 si GM les fournit. <code>_scan()</code> parcourt l’APK/ZIP en mémoire, avec plafonds de profondeur, d’entrées et de taille, puis <code>_parse_puzzle()</code> accepte seulement le schéma <code>huntress.mobile.puzzle.v1</code> du jour 11. C’est à cet endroit que le JSON fournit le codec, la chaîne et la clé; <code>_decode_payload()</code> décode et valide le résultat. Enfin, <code>_choose_for_id()</code> rattache la preuve à l’<code>answer_id</code> grâce aux bindings GM, au numéro de SET, à la livraison, au nom, au package ou au cas lorsqu’ils existent. Le code ne choisit pas le premier candidat par ordre ZIP.</p><p>Dans cette branche, <code>LocalSecrets</code> ne fournit pas la donnée à décoder : le solveur Single extrait <code>assets/huntress_puzzle.json</code>. Le marqueur <code>shared_preferences</code> motive le contrôle statique; il ne justifie pas une sélection de store dans la logique du PoC.</p><pre class="language-bash">rm -rf /tmp/mobile-day-11-decoded; apktool d -f 'local_secrets.apk' -o /tmp/mobile-day-11-decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' /tmp/mobile-day-11-decoded/smali | head -n 120; rm -rf /tmp/mobile-day-11-decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · sortie réelle · fichier choisi pour DAY11 :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>Je peux maintenant ouvrir la donnée ou la couche suivante de <code>local_secrets.apk</code>. Le résultat ne sera retenu qu’après le contrôle <code>ANS-8F2257471DF48D14</code>.</p><details class="script"><summary>Calcul Python · XOR octet par octet</summary><pre class="language-bash">python3 -c 'import base64; b=base64.b64decode("EB8CfGkXY2NkZmVmYBUXZWkVYGU="); k=0x51; print("BASE64_BYTES="+b.hex()); [print(f"{i+1:02} | 0x{v:02X} XOR 0x{k:02X} = 0x{v^k:02X} ({chr(v^k)!r})") for i,v in enumerate(b)]; print("DECODED="+bytes(v^k for v in b).decode("ascii"))'</pre><div class="sortie"><span class="t">SORTIE OBTENUE · calcul Python exécuté dans Kali :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=101f027c69176363646665666015176569156065
+KEY=81 (0x51)
+01 | 0x10 XOR 0x51 = 0x41 ('A')
+02 | 0x1F XOR 0x51 = 0x4E ('N')
+03 | 0x02 XOR 0x51 = 0x53 ('S')
+04 | 0x7C XOR 0x51 = 0x2D ('-')
+05 | 0x69 XOR 0x51 = 0x38 ('8')
+06 | 0x17 XOR 0x51 = 0x46 ('F')
+07 | 0x63 XOR 0x51 = 0x32 ('2')
+08 | 0x63 XOR 0x51 = 0x32 ('2')
+09 | 0x64 XOR 0x51 = 0x35 ('5')
+10 | 0x66 XOR 0x51 = 0x37 ('7')
+11 | 0x65 XOR 0x51 = 0x34 ('4')
+12 | 0x66 XOR 0x51 = 0x37 ('7')
+13 | 0x60 XOR 0x51 = 0x31 ('1')
+14 | 0x15 XOR 0x51 = 0x44 ('D')
+15 | 0x17 XOR 0x51 = 0x46 ('F')
+16 | 0x65 XOR 0x51 = 0x34 ('4')
+17 | 0x69 XOR 0x51 = 0x38 ('8')
+18 | 0x15 XOR 0x51 = 0x44 ('D')
+19 | 0x60 XOR 0x51 = 0x31 ('1')
+20 | 0x65 XOR 0x51 = 0x34 ('4')
+DECODED=ANS-8F2257471DF48D14
+ANSWER_ID=answer
+SOURCE_SHA256=e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</pre></div></details><p>Le PoC répète une transformation comprise. Il ne remplace pas la preuve de provenance.</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Time Trial : les leurres changent</h3></div><div class="cp"><p class="regle">Reprendre la méthode sur la livraison propre au Time Trial</p><p>Le Time Trial possède 1 champ(s). Le format annoncé est exact : <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Cas MOB-11-E0984A6EE3 · paquet com.huntress.mobile.d11.ve0984a6ee355 · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>01_local_secrets_time_trial.apk</code> · normalisation : <code>exact</code>.</p></div><p>Le serveur donne l’échéance <code>2026-10-20T20:39:14.079Z</code>. Je la conserve comme limite du mode, pas comme une preuve de décodage.</p><p>Le Time Trial reprend la même idée avec des noms et des leurres différents. Je compare d’abord le paquet et l’empreinte, puis seulement la transformation.</p><p>Time Trial conserve une ligne par livraison. Le SHA-256 est attaché à l’APK ou au bundle réellement traité.</p><div class="mastery-case"><h4>01 · answer · 01_local_secrets_time_trial.apk</h4><p>Livraison : <code>01_local_secrets_time_trial.apk</code> · <code>12704</code> octets · SHA-256 : <code>909919ee65eb3e31225a8bea988fcdbb35204021fdf7d904cfa34e104e245a09</code>.</p><p>Question liée : <code>Cas MOB-11-E0984A6EE3 · paquet com.huntress.mobile.d11.ve0984a6ee355 · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=2c233e40585a5b5a555f5c5e555a5c285c5a282e
+KEY=109 (0x6D)
+01 | 0x2C XOR 0x6D = 0x41 ('A')
+02 | 0x23 XOR 0x6D = 0x4E ('N')
+03 | 0x3E XOR 0x6D = 0x53 ('S')
+04 | 0x40 XOR 0x6D = 0x2D ('-')
+05 | 0x58 XOR 0x6D = 0x35 ('5')
+06 | 0x5A XOR 0x6D = 0x37 ('7')
+07 | 0x5B XOR 0x6D = 0x36 ('6')
+08 | 0x5A XOR 0x6D = 0x37 ('7')
+09 | 0x55 XOR 0x6D = 0x38 ('8')
+10 | 0x5F XOR 0x6D = 0x32 ('2')
+11 | 0x5C XOR 0x6D = 0x31 ('1')
+12 | 0x5E XOR 0x6D = 0x33 ('3')
+13 | 0x55 XOR 0x6D = 0x38 ('8')
+14 | 0x5A XOR 0x6D = 0x37 ('7')
+15 | 0x5C XOR 0x6D = 0x31 ('1')
+16 | 0x28 XOR 0x6D = 0x45 ('E')
+17 | 0x5C XOR 0x6D = 0x31 ('1')
+18 | 0x5A XOR 0x6D = 0x37 ('7')
+19 | 0x28 XOR 0x6D = 0x45 ('E')
+20 | 0x2E XOR 0x6D = 0x43 ('C')
+DECODED=ANS-57678213871E17EC</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-57678213871E17EC</code></p></div></div><div class="sortie"><span class="t">SORTIE OBTENUE · verdict Time Trial :</span><pre class="language-output">Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:37:57+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Mastery : chaque artefact reste attaché à son set</h3></div><div class="cp"><p class="regle">Garder chaque set attaché à son APK et à son answer_id</p><p>Le Mastery possède 3 champ(s). Le format annoncé est exact : <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Cas MOB-11-05D136978A · paquet com.huntress.mobile.d11.v05d136978a2b · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>01_local_secrets_mastery_01.apk</code> · normalisation : <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Cas MOB-11-FD9A0962BE · paquet com.huntress.mobile.d11.vfd9a0962be7d · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>02_local_secrets_mastery_02.apk</code> · normalisation : <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Cas MOB-11-8C8F985BD7 · paquet com.huntress.mobile.d11.v8c8f985bd71e · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>03_local_secrets_mastery_03.apk</code> · normalisation : <code>exact</code>.</p></div><p>Le serveur donne l’échéance <code>2026-10-20T20:40:50.744Z</code>. Je la conserve comme limite du mode, pas comme une preuve de décodage.</p><p>Chaque set garde son propre store et son propre answer_id. Je ne transforme pas le Mastery en une seule liste de credentials, car la différence utile est précisément la valeur consommée par chaque APK.</p><details class="script"><summary>Preuves détaillées par set</summary><p>Mastery conserve une ligne par livraison. Le SHA-256 est attaché à l’APK ou au bundle réellement traité.</p><div class="mastery-case"><h4>01 · set1.answer · 01_local_secrets_mastery_01.apk</h4><p>Livraison : <code>01_local_secrets_mastery_01.apk</code> · <code>12704</code> octets · SHA-256 : <code>1e2c243ae0d0f835a75e6757b7ba66c408b9fb1d05e43091f2f53526e2979507</code>.</p><p>Question liée : <code>Cas MOB-11-05D136978A · paquet com.huntress.mobile.d11.v05d136978a2b · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=8c839ee08ef5fe8ffdf4fcfdfa8cfd8bfffaf8fd
+KEY=205 (0xCD)
+01 | 0x8C XOR 0xCD = 0x41 ('A')
+02 | 0x83 XOR 0xCD = 0x4E ('N')
+03 | 0x9E XOR 0xCD = 0x53 ('S')
+04 | 0xE0 XOR 0xCD = 0x2D ('-')
+05 | 0x8E XOR 0xCD = 0x43 ('C')
+06 | 0xF5 XOR 0xCD = 0x38 ('8')
+07 | 0xFE XOR 0xCD = 0x33 ('3')
+08 | 0x8F XOR 0xCD = 0x42 ('B')
+09 | 0xFD XOR 0xCD = 0x30 ('0')
+10 | 0xF4 XOR 0xCD = 0x39 ('9')
+11 | 0xFC XOR 0xCD = 0x31 ('1')
+12 | 0xFD XOR 0xCD = 0x30 ('0')
+13 | 0xFA XOR 0xCD = 0x37 ('7')
+14 | 0x8C XOR 0xCD = 0x41 ('A')
+15 | 0xFD XOR 0xCD = 0x30 ('0')
+16 | 0x8B XOR 0xCD = 0x46 ('F')
+17 | 0xFF XOR 0xCD = 0x32 ('2')
+18 | 0xFA XOR 0xCD = 0x37 ('7')
+19 | 0xF8 XOR 0xCD = 0x35 ('5')
+20 | 0xFD XOR 0xCD = 0x30 ('0')
+DECODED=ANS-C83B09107A0F2750</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-C83B09107A0F2750</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_local_secrets_mastery_02.apk</h4><p>Livraison : <code>02_local_secrets_mastery_02.apk</code> · <code>12704</code> octets · SHA-256 : <code>f7d53d99525f21639b9706024ca4318516eb99cb6cc749b2ce306aed99c5d5d3</code>.</p><p>Question liée : <code>Cas MOB-11-FD9A0962BE · paquet com.huntress.mobile.d11.vfd9a0962be7d · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=5c534e3028592e2f5e2c2b2a245b282b2d582e2c
+KEY=29 (0x1D)
+01 | 0x5C XOR 0x1D = 0x41 ('A')
+02 | 0x53 XOR 0x1D = 0x4E ('N')
+03 | 0x4E XOR 0x1D = 0x53 ('S')
+04 | 0x30 XOR 0x1D = 0x2D ('-')
+05 | 0x28 XOR 0x1D = 0x35 ('5')
+06 | 0x59 XOR 0x1D = 0x44 ('D')
+07 | 0x2E XOR 0x1D = 0x33 ('3')
+08 | 0x2F XOR 0x1D = 0x32 ('2')
+09 | 0x5E XOR 0x1D = 0x43 ('C')
+10 | 0x2C XOR 0x1D = 0x31 ('1')
+11 | 0x2B XOR 0x1D = 0x36 ('6')
+12 | 0x2A XOR 0x1D = 0x37 ('7')
+13 | 0x24 XOR 0x1D = 0x39 ('9')
+14 | 0x5B XOR 0x1D = 0x46 ('F')
+15 | 0x28 XOR 0x1D = 0x35 ('5')
+16 | 0x2B XOR 0x1D = 0x36 ('6')
+17 | 0x2D XOR 0x1D = 0x30 ('0')
+18 | 0x58 XOR 0x1D = 0x45 ('E')
+19 | 0x2E XOR 0x1D = 0x33 ('3')
+20 | 0x2C XOR 0x1D = 0x31 ('1')
+DECODED=ANS-5D32C1679F560E31</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-5D32C1679F560E31</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_local_secrets_mastery_03.apk</h4><p>Livraison : <code>03_local_secrets_mastery_03.apk</code> · <code>12704</code> octets · SHA-256 : <code>285bda0393652e68846064dd01839a68ac9da5500f6c428dbe98fe3f2840f91c</code>.</p><p>Question liée : <code>Cas MOB-11-8C8F985BD7 · paquet com.huntress.mobile.d11.v8c8f985bd71e · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=6d627f0169191d696d141c1f1a6f1c6e681e1e1f
+KEY=44 (0x2C)
+01 | 0x6D XOR 0x2C = 0x41 ('A')
+02 | 0x62 XOR 0x2C = 0x4E ('N')
+03 | 0x7F XOR 0x2C = 0x53 ('S')
+04 | 0x01 XOR 0x2C = 0x2D ('-')
+05 | 0x69 XOR 0x2C = 0x45 ('E')
+06 | 0x19 XOR 0x2C = 0x35 ('5')
+07 | 0x1D XOR 0x2C = 0x31 ('1')
+08 | 0x69 XOR 0x2C = 0x45 ('E')
+09 | 0x6D XOR 0x2C = 0x41 ('A')
+10 | 0x14 XOR 0x2C = 0x38 ('8')
+11 | 0x1C XOR 0x2C = 0x30 ('0')
+12 | 0x1F XOR 0x2C = 0x33 ('3')
+13 | 0x1A XOR 0x2C = 0x36 ('6')
+14 | 0x6F XOR 0x2C = 0x43 ('C')
+15 | 0x1C XOR 0x2C = 0x30 ('0')
+16 | 0x6E XOR 0x2C = 0x42 ('B')
+17 | 0x68 XOR 0x2C = 0x44 ('D')
+18 | 0x1E XOR 0x2C = 0x32 ('2')
+19 | 0x1E XOR 0x2C = 0x32 ('2')
+20 | 0x1F XOR 0x2C = 0x33 ('3')
+DECODED=ANS-E51EA8036C0BD223</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-E51EA8036C0BD223</code></p></div></div></details><div class="sortie"><span class="t">SORTIE OBTENUE · verdict Mastery :</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:38:41+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Les erreurs qui ont réellement compté</h3></div><div class="cp"><p class="regle">Nommer l’erreur qui aurait changé la réponse</p><div class="boite" data-annotation-kind="false-lead"><span class="t">Le rabbit hole du store</span><p>Le nom <code>shared_preferences</code> et la description de l’APK ressemblent à une preuve de stockage. Ils ne le sont pas. Un vrai chemin de lecture devrait relier un nom de store à une clé puis à une valeur consommée; un marqueur seul n’indique ni le fichier, ni la clé, ni l’ordre de priorité des leurres. Je garde donc ce point comme piste non confirmée pour le Single et je rattache la réponse prouvée au JSON attribué.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Le blocage réel des PoC</span><p>Dans ma note de correction, le problème consigné est une discordance d’identité : l’APK est le Day 11 alors que les PoC étaient encore configurés pour le Day 10. Le décodeur XOR savait déjà traiter <code>codec=xor</code>; le rejet venait des contrôles de challenge/jour, exécutés avant ou pendant l’association du puzzle. Changer l’algorithme aurait attaqué la mauvaise couche. La correction consiste à aligner l’identité et le jour, tout en conservant les gardes strictes : schema exact, <code>day=11</code>, attribution de l’artefact et réponse liée à son <code>answer_id</code>.</p><p>Cette note décrit un problème d’outillage, pas une tentative de soumission. Les verdicts archivés Single, Time Trial et Mastery sont présentés séparément plus bas.</p></div><p>Une seconde variante n’est pas une preuve par ressemblance. Je conserve le paquet, son empreinte et son <code>answer_id</code> dans le même fil; la clé reste un entier de 0 à 255, jamais le caractère Unicode correspondant.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Bilan : un secret lisible n’est pas un secret actif</h3></div><div class="cp"><p class="regle">Fermer la preuve sans dépasser ce que les octets montrent</p><p>L’asset Single fournit les octets Base64 et la clé XOR. Le DEX fournit des marqueurs de mécanisme, mais aucune sélection de valeur dans SharedPreferences n’est attestée. Je ferme le candidat par la chaîne asset → Base64 → XOR → format ANS → answer, sans attribuer au code une lecture que je ne vois pas.</p><div class="boite" data-annotation-kind="validation"><span class="t">Chaîne fermée</span><p>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id → ANS-8F2257471DF48D14 → answer</p></div></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Expert</h2><div class="personal-notes-sequence detailed-notes"><div class="public"><b>[2] EXPERT</b> · analyse statique complète, démonstration manuelle, automatisation puis validations séparées.</div><div class="boite enquete-flow" data-annotation-kind="method"><span class="t">LE FIL DE MON ENQUÊTE · DAY 11</span><p>Je ne commence pas par chercher une chaîne ANS-. Je pars de ce que je vois, je formule une piste, puis je vérifie chaque changement de couche avec les octets du challenge.</p><div class="enquete-flow-item"><h4>Observer</h4>Je commence par <code>local_secrets.apk</code> : <code>12704</code> octets, SHA-256 <code>e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</code>. Je veux savoir ce qui est réellement livré avant de donner un sens au nom du challenge.</div><div class="enquete-flow-item"><h4>Comprendre</h4>La route que je dois suivre aujourd’hui est <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>. Elle me dit où regarder ensuite, mais elle ne remplace pas encore la preuve.</div><div class="enquete-flow-item"><h4>Émettre une hypothèse</h4>Le contrat emploie les mots « actif » et « leurres », mais une chaîne lisible dans un APK ne révèle pas à elle seule quel composant la consomme. Je sépare donc deux questions : le contrat associe-t-il cet APK au champ <code>answer</code> ? Et le code montre-t-il vraiment une lecture de SharedPreferences ? La première peut se vérifier par l’attribution GM, l’identité du cas et le puzzle embarqué; la seconde exige un appel de lecture suivi jusqu’à sa valeur. L’énoncé du cas MOB-11-4049003462 parle d’un credential actif et de leurres dans des stores locaux. Je traite cela comme le contrat du challenge, pas comme une preuve de l’implémentation. Ma question vérifiable est plus précise : quelle donnée est attribuée au champ <code>answer</code>, et quel lien observable rattache cette donnée au cas ? Le marqueur <code>shared_preferences</code> est une piste à contrôler; je ne suppose pas encore que LocalSecrets lit ce store.</div><div class="enquete-flow-item"><h4>Expérimenter</h4>Je commence avec une lecture contrôlée de l’archive et de la surface Android. La première commande utile est donc :<pre class="language-bash">rm -rf day11_decoded; apktool d -f 'local_secrets.apk' -o day11_decoded; sed -n '1,120p' day11_decoded/AndroidManifest.xml; rm -rf day11_decoded</pre></div><div class="enquete-flow-item"><h4>Analyser les résultats</h4><div class="sortie"><span class="t">SORTIE OBTENUE · ce que la première passe retourne :</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="11" android:versionName="1.0" package="com.huntress.mobile.d11.v40490034623b" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 11 — Local Secrets" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="11" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="locally stored synthetic credential" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress11" android:host="local-secrets" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>Cette sortie me permet d’ouvrir la couche suivante : Le DEX expose la classe LocalSecrets, CODEC=xor et CONTROL=shared_preferences. Je teste si ce libellé correspond à un véritable accès Android : dans la sortie capturée du Single, aucun appel getSharedPreferences n’apparaît; le contrôle local séparé de Mastery set1 ne trouve pas non plus de getSharedPreferences ni de putString dans LocalSecrets.smali. Ces livraisons restent distinctes : les deux sorties attestent des marqueurs, pas d’une lecture du store.</p></div><div class="enquete-flow-item"><h4>Valider</h4><p>Je ne garde la valeur que lorsque la transformation, le champ et la provenance concordent.</p><div class="sortie"><span class="t">SORTIE OBTENUE · contrôle des livraisons :</span><pre class="language-output">Single · answer=ANS-8F2257471DF48D14
+Time Trial · ANS-57678213871E17EC · Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:37:57+00:00
+Mastery · 3 réponse(s) · Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:38:41+00:00</pre></div></div><div class="enquete-flow-item"><h4>Automatiser</h4><p>Le PoC lit le JSON de l’artefact attribué; il ne fixe pas la clé à 81. Le parseur vérifie le schema et le jour, puis le décodeur contrôle le type et l’intervalle de la clé avant le XOR et le motif final.</p><p>Le script arrive après la lecture manuelle : il vérifie le chemin, il ne le remplace pas.</p></div><div class="enquete-flow-item"><h4>Transmettre</h4><p>Je garde séparées la réponse issue de l’asset, les étiquettes DEX et les validations officielles. L’analyse reste statique; elle ne prouve pas que l’application lit un store Android.</p></div></div><article class="etape"><div class="tt"><b>00.</b><h3>Le contrat fixe le champ, pas encore son stockage</h3></div><div class="cp"><p class="regle">Partir de la livraison et du champ exact avant de lire le code</p><p>Le Single Solve possède 1 champ(s). Le format annoncé est exact : <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Cas MOB-11-4049003462 · paquet com.huntress.mobile.d11.v40490034623b · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>local_secrets.apk</code> · normalisation : <code>exact</code>.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Question de départ</span><p>L’énoncé du cas MOB-11-4049003462 parle d’un credential actif et de leurres dans des stores locaux. Je traite cela comme le contrat du challenge, pas comme une preuve de l’implémentation. Ma question vérifiable est plus précise : quelle donnée est attribuée au champ <code>answer</code>, et quel lien observable rattache cette donnée au cas ? Le marqueur <code>shared_preferences</code> est une piste à contrôler; je ne suppose pas encore que LocalSecrets lit ce store.</p><p>Le champ demandé est <code>answer</code>. La sortie attendue est <code>ANS-8F2257471DF48D14</code> dans la trace officielle du cas.</p></div><p>Le chemin à démontrer est <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>01.</b><h3>Je fige la livraison avant analyse</h3></div><div class="cp"><p class="regle">Authentifier la livraison avant toute interprétation</p><p>Je commence par les octets du Single : <code>local_secrets.apk</code>, <code>12704</code> octets, SHA-256 <code>e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</code>.</p><pre class="language-bash">sha256sum 'local_secrets.apk'
+unzip -t 'local_secrets.apk'
+unzip -l 'local_secrets.apk' | sed -n '1,28p'</pre><div class="sortie"><span class="t">SORTIE OBTENUE · structure et empreinte du Single :</span><pre class="language-output">$ sha256sum local_secrets.apk
+e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd  local_secrets.apk
+
+$ unzip -t 'local_secrets.apk
+Archive:  local_secrets.apk
+    testing: AndroidManifest.xml      OK
+    testing: assets/huntress_puzzle.json   OK
+    testing: classes.dex              OK
+    testing: META-INF/FIXTURE-.SF     OK
+    testing: META-INF/FIXTURE-.RSA    OK
+    testing: META-INF/MANIFEST.MF     OK
+No errors detected in compressed data of local_secrets.apk
+
+$ unzip -l 'local_secrets.apk| sed -n '1,28p'
+Archive:  local_secrets.apk
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3496  1980-01-01 00:00   AndroidManifest.xml
+      108  1980-01-01 00:00   assets/huntress_puzzle.json
+     2604  1980-01-01 00:00   classes.dex
+      422  1980-01-01 00:00   META-INF/FIXTURE-.SF
+     1367  1980-01-01 00:00   META-INF/FIXTURE-.RSA
+      298  1980-01-01 00:00   META-INF/MANIFEST.MF
+---------                     -------
+     8295                     6 files</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · inventaire attribué :</span><pre class="language-output">Single Solve · 1 champ(s)
+answer | local_secrets.apk | 12704 octets | SHA256=e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd
+Time Trial · 1 champ(s)
+answer | 01_local_secrets_time_trial.apk | 12704 octets | SHA256=909919ee65eb3e31225a8bea988fcdbb35204021fdf7d904cfa34e104e245a09
+Mastery · 3 champ(s)
+set1.answer | 01_local_secrets_mastery_01.apk | 12704 octets | SHA256=1e2c243ae0d0f835a75e6757b7ba66c408b9fb1d05e43091f2f53526e2979507
+set2.answer | 02_local_secrets_mastery_02.apk | 12704 octets | SHA256=f7d53d99525f21639b9706024ca4318516eb99cb6cc749b2ce306aed99c5d5d3
+set3.answer | 03_local_secrets_mastery_03.apk | 12704 octets | SHA256=285bda0393652e68846064dd01839a68ac9da5500f6c428dbe98fe3f2840f91c</pre></div><p>Chaque mode garde ses propres octets et son propre champ.</p></div></article><article class="etape"><div class="tt"><b>02.</b><h3>Le piège du premier credential lisible</h3></div><div class="cp"><p class="regle">Formuler l’hypothèse avant de choisir l’outil</p><p>Le contrat emploie les mots « actif » et « leurres », mais une chaîne lisible dans un APK ne révèle pas à elle seule quel composant la consomme. Je sépare donc deux questions : le contrat associe-t-il cet APK au champ <code>answer</code> ? Et le code montre-t-il vraiment une lecture de SharedPreferences ? La première peut se vérifier par l’attribution GM, l’identité du cas et le puzzle embarqué; la seconde exige un appel de lecture suivi jusqu’à sa valeur.</p><div class="boite" data-annotation-kind="hypothesis"><span class="t">Hypothèse de départ</span><p>La piste doit relier l’indice Android à la source qui produit <code>ANS-8F2257471DF48D14</code>. Une chaîne isolée ne suffit pas sans consommateur.</p></div><pre class="language-bash">rm -rf day11_decoded; apktool d -f 'local_secrets.apk' -o day11_decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' day11_decoded/smali | head -n 120; rm -rf day11_decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · premiers marqueurs dans le code décompilé :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"
+
+Puzzle Day 11 : local_secrets.apk!assets/huntress_puzzle.json | codec=xor | code valide
+single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)</pre></div></div></article><article class="etape"><div class="tt"><b>03.</b><h3>Le manifest déclare la surface Android</h3></div><div class="cp"><p class="regle">Lire la surface Android avant de suivre la donnée</p><p>Le manifest décrit une application API 23, demande <code>INTERNET</code>, désactive le débogage et le backup, et déclare deux activités exportées. <code>MainActivity</code> porte le filtre launcher. <code>ChallengeActivity</code> porte <code>VIEW</code>, <code>BROWSABLE</code> et le filtre <code>huntress11://local-secrets/unlock</code>. Un filtre d’intent indique à Android quel composant peut recevoir une URI correspondante; <code>exported=true</code> rend le composant appelable depuis l’extérieur de l’application, sous réserve d’une permission éventuelle. Ici, je ne vois pas de permission sur cette activité. Cela décrit une surface d’entrée, pas une lecture de secret ni une requête que j’aurais exécutée.</p><p><code>INTERNET</code> ne prouve pas qu’un flux réseau est utilisé. De même, <code>usesCleartextTraffic=false</code> est une déclaration de politique Android, pas une observation d’exécution. Je garde ces indices distincts du calcul du champ <code>answer</code>.</p><pre class="language-bash">rm -rf day11_decoded; apktool d -f 'local_secrets.apk' -o day11_decoded; sed -n '1,120p' day11_decoded/AndroidManifest.xml; rm -rf day11_decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · manifest décompilé :</span><pre class="language-output">[apktool-manifest]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;?xml version="1.0" encoding="utf-8"?&gt;
+&lt;manifest android:versionCode="11" android:versionName="1.0" package="com.huntress.mobile.d11.v40490034623b" platformBuildVersionCode="23" platformBuildVersionName="6.0.1"
+  xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;uses-permission android:name="android.permission.INTERNET" /&gt;
+    &lt;application android:theme="@android:style/Theme.Material.Light" android:label="Day 11 — Local Secrets" android:debuggable="false" android:allowBackup="false" android:usesCleartextTraffic="false"&gt;
+        &lt;meta-data android:name="huntress.day" android:value="11" /&gt;
+        &lt;meta-data android:name="huntress.mechanic" android:value="locally stored synthetic credential" /&gt;
+        &lt;activity android:name=".MainActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.MAIN" /&gt;
+                &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+        &lt;activity android:name=".ChallengeActivity" android:exported="true"&gt;
+            &lt;intent-filter&gt;
+                &lt;action android:name="android.intent.action.VIEW" /&gt;
+                &lt;category android:name="android.intent.category.DEFAULT" /&gt;
+                &lt;category android:name="android.intent.category.BROWSABLE" /&gt;
+                &lt;data android:scheme="huntress11" android:host="local-secrets" android:pathPrefix="/unlock" /&gt;
+            &lt;/intent-filter&gt;
+        &lt;/activity&gt;
+    &lt;/application&gt;
+&lt;/manifest&gt;</pre></div><p>La surface d’entrée est maintenant séparée de la valeur. Je poursuis vers la classe ou la ressource indiquée.</p></div></article><article class="etape"><div class="tt"><b>04.</b><h3>LocalSecrets porte les marqueurs compilés</h3></div><div class="cp"><p class="regle">Relier le composant à la classe qui consomme la donnée</p><p>La sortie DEX Single expose les chaînes <code>CODEC=xor</code>, <code>CONTROL=shared_preferences</code> et une description du mécanisme. Ce sont des chaînes compilées : leur présence oriente ma recherche, mais ne constitue pas un appel à l’API Android. Ma recherche ciblée conservée pour le Single ne fournit pas de site d’appel <code>getSharedPreferences</code>; je formule donc une limite, pas une preuve d’absence exhaustive.</p><p>Je peux vérifier plus précisément la classe <code>LocalSecrets</code> dans le smali d’un artefact distinct, Mastery set1 : cette classe expose les constantes et sa méthode descriptive, sans appel <code>getSharedPreferences</code> ni <code>putString</code>. Cette vérification appartient à cette variante; je ne la transfère pas au Single. L’implémentation de SharedPreferences serait une API clé/valeur du contexte Android : pour prouver qu’un credential en vient, il faudrait suivre un appel de lecture, son nom de store, sa clé, puis la branche qui transmet la valeur. Je n’ai pas cette chaîne dans la preuve Single disponible.</p><pre class="language-bash">rm -rf day11_decoded; apktool d -f 'local_secrets.apk' -o day11_decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' day11_decoded/smali | head -n 120; rm -rf day11_decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · smali et marqueurs utiles :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · trace locale :</span><pre class="language-output">Puzzle Day 11 : local_secrets.apk!assets/huntress_puzzle.json | codec=xor | code valide
+single_solve | 1/1 réponse(s) prouvées | 1 APK/ZIP attribué(s)</pre></div><p>La frontière observée est <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>.</p></div></article><article class="etape"><div class="tt"><b>05.</b><h3>Je lis le blob avant le XOR</h3></div><div class="cp"><p class="regle">Lire la donnée et montrer chaque transformation utile</p><p>L’asset du Single contient <code>data=EB8CfGkXY2NkZmVmYBUXZWkVYGU=</code> et <code>key=81</code>. Base64 représente des octets avec des symboles; ce n’est pas le chiffrement. Chaque symbole apporte un indice de 6 bits. Les quatre premiers, <code>EB8C</code>, ont les indices 4, 1, 60 et 2, soit <code>000100 000001 111100 000010</code>. En les concaténant, puis en les recoupant par octets, j’obtiens <code>00010000 00011111 00000010</code>, donc <code>10 1f 02</code>. La figure détaille ce passage réel.</p><figure class="d11-proof-bits"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 126" role="img" aria-labelledby="d11-b64-title d11-b64-desc"><title id="d11-b64-title">Le premier quartet Base64 devient trois octets</title><desc id="d11-b64-desc">E, B, 8, C correspondent aux valeurs 4, 1, 60, 2 et aux sextets 000100, 000001, 111100, 000010. Leur concaténation se découpe en 00010000, 00011111 et 00000010, soit les octets 10, 1f, 02.</desc><text x="8" y="20" fill="#b8cdbf" font-size="13">symboles</text><text x="8" y="44" fill="#b8cdbf" font-size="13">indices</text><text x="8" y="68" fill="#b8cdbf" font-size="13">6 bits</text><text x="8" y="100" fill="#b8cdbf" font-size="13">3 octets</text><g fill="#fbbf24" font-size="15" text-anchor="middle"><text x="112" y="20">E</text><text x="176" y="20">B</text><text x="240" y="20">8</text><text x="304" y="20">C</text></g><g fill="#7dd3fc" font-size="13" text-anchor="middle"><text x="112" y="44">4</text><text x="176" y="44">1</text><text x="240" y="44">60</text><text x="304" y="44">2</text></g><g fill="#c4b5fd" font-family="monospace" font-size="13" text-anchor="middle"><text x="112" y="68">000100</text><text x="176" y="68">000001</text><text x="240" y="68">111100</text><text x="304" y="68">000010</text></g><path d="M80 79H338" stroke="#94a3b8" stroke-width="1"></path><g fill="#4ade80" font-family="monospace" font-size="13" text-anchor="middle"><text x="112" y="100">00010000</text><text x="208" y="100">00011111</text><text x="304" y="100">00000010</text></g><g fill="#b8cdbf" font-size="11" text-anchor="middle"><text x="112" y="119">0x10</text><text x="208" y="119">0x1f</text><text x="304" y="119">0x02</text></g></svg><figcaption>Quatre sextets de 6 bits donnent 24 bits, recoupés en trois octets de 8 bits.</figcaption></figure><p>La chaîne compte 28 caractères, donc sept groupes Base64. Les six premiers groupes complets représentent 18 octets; le dernier quartet est <code>YGU=</code>. Son unique <code>=</code> indique qu’un octet de bourrage n’est pas émis : ses trois symboles de données produisent deux octets. Total : <code>18 + 2 = 20</code>. C’est la taille attendue pour <code>ANS-</code> suivi de 16 caractères ASCII. <code>base64 --decode</code> montre ces octets, puis la commande Python rend visible l’opération XOR position par position.</p><pre class="language-bash">unzip -p 'local_secrets.apk' assets/huntress_puzzle.json 2&gt;/dev/null | jq . || true</pre><div class="sortie"><span class="t">SORTIE OBTENUE · asset JSON du Single :</span><pre class="language-output">{
+  "schema": "huntress.mobile.puzzle.v1",
+  "day": 11,
+  "codec": "xor",
+  "data": "EB8CfGkXY2NkZmVmYBUXZWkVYGU=",
+  "key": 81
+}</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · décodage manuel :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=101f027c69176363646665666015176569156065
+KEY=81 (0x51)
+01 | 0x10 XOR 0x51 = 0x41 ('A')
+02 | 0x1F XOR 0x51 = 0x4E ('N')
+03 | 0x02 XOR 0x51 = 0x53 ('S')
+04 | 0x7C XOR 0x51 = 0x2D ('-')
+05 | 0x69 XOR 0x51 = 0x38 ('8')
+06 | 0x17 XOR 0x51 = 0x46 ('F')
+07 | 0x63 XOR 0x51 = 0x32 ('2')
+08 | 0x63 XOR 0x51 = 0x32 ('2')
+09 | 0x64 XOR 0x51 = 0x35 ('5')
+10 | 0x66 XOR 0x51 = 0x37 ('7')
+11 | 0x65 XOR 0x51 = 0x34 ('4')
+12 | 0x66 XOR 0x51 = 0x37 ('7')
+13 | 0x60 XOR 0x51 = 0x31 ('1')
+14 | 0x15 XOR 0x51 = 0x44 ('D')
+15 | 0x17 XOR 0x51 = 0x46 ('F')
+16 | 0x65 XOR 0x51 = 0x34 ('4')
+17 | 0x69 XOR 0x51 = 0x38 ('8')
+18 | 0x15 XOR 0x51 = 0x44 ('D')
+19 | 0x60 XOR 0x51 = 0x31 ('1')
+20 | 0x65 XOR 0x51 = 0x34 ('4')
+DECODED=ANS-8F2257471DF48D14</pre></div><div class="sortie"><span class="t">SORTIE OBTENUE · contrôle du champ :</span><pre class="language-output">DECODED=ANS-8F2257471DF48D14
+ANSWER_ID=answer
+FORMAT=OK</pre></div><div class="boite" data-annotation-kind="insight"><span class="t">Déclic</span><p>Le marqueur shared_preferences m’oriente vers un store Android, mais le contrôle statique ne montre pas de lecture par LocalSecrets. Je retire ce lien de la conclusion : la transformation démontrée part de assets/huntress_puzzle.json, pas d’une valeur récupérée dans SharedPreferences.</p></div></div></article><article class="etape"><div class="tt"><b>06.</b><h3>L’asset fournit le candidat par XOR</h3></div><div class="cp"><p class="regle">Rattacher la valeur claire au champ exact</p><p>LocalSecrets expose les constantes CODEC=xor et CONTROL=shared_preferences, puis describe() renvoie un libellé. Dans son smali, je ne vois aucun appel getSharedPreferences ou putString : cette classe nomme un mécanisme, elle ne prouve pas qu’elle lit un store. Le candidat Single vient du JSON de puzzle.</p><pre class="language-bash">rm -rf day11_decoded; apktool d -f 'local_secrets.apk' -o day11_decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' day11_decoded/smali | head -n 120; rm -rf day11_decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · sortie réelle · fichier choisi pour DAY11 :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>Je peux maintenant ouvrir la donnée ou la couche suivante de <code>local_secrets.apk</code>. Le résultat ne sera retenu qu’après le contrôle <code>ANS-8F2257471DF48D14</code>.</p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse du Single :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=101f027c69176363646665666015176569156065
+KEY=81 (0x51)
+01 | 0x10 XOR 0x51 = 0x41 ('A')
+02 | 0x1F XOR 0x51 = 0x4E ('N')
+03 | 0x02 XOR 0x51 = 0x53 ('S')
+04 | 0x7C XOR 0x51 = 0x2D ('-')
+05 | 0x69 XOR 0x51 = 0x38 ('8')
+06 | 0x17 XOR 0x51 = 0x46 ('F')
+07 | 0x63 XOR 0x51 = 0x32 ('2')
+08 | 0x63 XOR 0x51 = 0x32 ('2')
+09 | 0x64 XOR 0x51 = 0x35 ('5')
+10 | 0x66 XOR 0x51 = 0x37 ('7')
+11 | 0x65 XOR 0x51 = 0x34 ('4')
+12 | 0x66 XOR 0x51 = 0x37 ('7')
+13 | 0x60 XOR 0x51 = 0x31 ('1')
+14 | 0x15 XOR 0x51 = 0x44 ('D')
+15 | 0x17 XOR 0x51 = 0x46 ('F')
+16 | 0x65 XOR 0x51 = 0x34 ('4')
+17 | 0x69 XOR 0x51 = 0x38 ('8')
+18 | 0x15 XOR 0x51 = 0x44 ('D')
+19 | 0x60 XOR 0x51 = 0x31 ('1')
+20 | 0x65 XOR 0x51 = 0x34 ('4')
+DECODED=ANS-8F2257471DF48D14
+ANSWER_ID=answer
+APK=local_secrets.apk
+SHA256=e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</pre></div><div class="boite" data-annotation-kind="validation"><span class="t">Cas repris</span><p>La route est maintenant fermée : <code>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id</code>. Je ne reporte pas cette valeur vers le Time Trial ou le Mastery ; le cas reste attaché à son paquet et à sa preuve.</p></div></div><figure class="d11-proof-flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 500" role="img" aria-labelledby="d11-flow-title d11-flow-desc"><title id="d11-flow-title">Source réelle du candidat Single et portée du marqueur DEX</title><desc id="d11-flow-desc">Le JSON Single fournit data Base64 et key 81. Le Base64 donne vingt octets; chacun est XORé avec 0x51 pour obtenir vingt caractères ASCII et un candidat ANS. Une branche distincte du DEX expose CONTROL shared_preferences et une description, sans appel de lecture de store observé.</desc><defs><marker id="d11-arrow-flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7dd3fc"></path></marker></defs><text x="14" y="23" fill="#7dd3fc" font-size="14">FLUX DE DÉCODAGE · SINGLE</text><rect x="12" y="36" width="366" height="65" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="26" y="58" fill="#7dd3fc" font-size="14">assets/huntress_puzzle.json</text><text x="26" y="78" fill="#e1eee6" font-size="14">data = EB8CfGkXY2NkZmVmYBUXZWkVYGU=</text><text x="26" y="94" fill="#e1eee6" font-size="14">key = 81 = 0x51</text><path d="M195 102V118" stroke="#7dd3fc" marker-end="url(#d11-arrow-flow)"></path><rect x="12" y="124" width="366" height="58" rx="8" fill="#10202b" stroke="#7dd3fc"></rect><text x="26" y="148" fill="#7dd3fc" font-size="14">Base64 → 20 octets</text><text x="26" y="168" fill="#e1eee6" font-size="14">10 1F 02 7C 69 17 … 60 65</text><path d="M195 183V200" stroke="#7dd3fc" marker-end="url(#d11-arrow-flow)"></path><rect x="12" y="206" width="366" height="58" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="26" y="230" fill="#4dff7c" font-size="14">XOR octet par octet · bᵢ XOR 0x51</text><text x="26" y="250" fill="#e1eee6" font-size="14">0x10 XOR 0x51 = 0x41 = 'A'</text><path d="M195 265V282" stroke="#7dd3fc" marker-end="url(#d11-arrow-flow)"></path><rect x="12" y="288" width="366" height="55" rx="8" fill="#10251b" stroke="#4dff7c"></rect><text x="26" y="312" fill="#4dff7c" font-size="14">20 octets ASCII · ANS-8F2257471DF48D14</text><text x="26" y="331" fill="#e1eee6" font-size="14">motif ANS- + 16 hexadécimaux → answer</text><path d="M12 360H378" stroke="#fbbf24" stroke-dasharray="5 5"></path><text x="14" y="380" fill="#fbbf24" font-size="13">INDICE DEX · HORS DU FLUX DE DÉCODAGE</text><rect x="12" y="391" width="366" height="100" rx="8" fill="#191b22" stroke="#fbbf24" stroke-dasharray="6 5"></rect><text x="26" y="414" fill="#fbbf24" font-size="14">LocalSecrets · CODEC=xor</text><text x="26" y="433" fill="#fbbf24" font-size="14">CONTROL=shared_preferences</text><text x="26" y="454" fill="#e1eee6" font-size="12">describe(): libellé · aucune lecture visible</text><text x="26" y="477" fill="#fb7185" font-size="12">marqueur ≠ preuve que la classe lit le store</text></svg><figcaption>Je sépare la donnée qui calcule le candidat de l’indice DEX. L’archive Single fournit le JSON; le contrôle smali Mastery set1 est une comparaison distincte, pas une preuve d’exécution du Single.</figcaption></figure><details><summary>Branche XOR réellement utilisée par poc.py · contrôles inclus</summary><pre class="language-python">elif codec == "xor":
+    if type(key) is not int or not 0 &lt;= key &lt;= 255:
+        raise ValueError(f"Cle XOR invalide : {origin}")
+    try:
+        encoded = base64.b64decode(re.sub(r"\s+", "", payload), validate=True)
+        answer = bytes(byte ^ key for byte in encoded).decode("ascii")
+    except (binascii.Error, UnicodeError, ValueError) as exc:
+        raise ValueError(f"Base64/XOR du puzzle invalide : {origin}") from exc
+
+if not _ANS.fullmatch(answer):
+    raise ValueError(f"Code decode hors format ANS-[0-9A-F]{{16}} : {origin}")</pre></details><p>J’appelle ensuite la fonction de décodage réelle du PoC sur les valeurs de l’asset Single capturé. Elle retourne exactement le même candidat que le calcul manuel.</p><pre class="language-shell"><span class="prompt">m@vi:$</span> <span class="cmd">python3 -c 'from poc import _decode_payload; print(_decode_payload("xor", "EB8CfGkXY2NkZmVmYBUXZWkVYGU=", "Single asset archive", key=81))'</span></pre><pre class="language-output">ANS-8F2257471DF48D14</pre><p>Base64 n’est ici qu’un encodage de transport : il restitue 20 octets. Pour chaque position, j’applique <code>clairᵢ = chiffréᵢ XOR 0x51</code>. XOR est réversible parce que <code>(x XOR k) XOR k = x</code>; comme la clé est dans le même JSON, cette opération masque les octets mais ne protège pas un secret contre l’analyse statique. </p><figure class="d11-proof-xor"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 112" role="img" aria-labelledby="d11-xor-title d11-xor-desc"><title id="d11-xor-title">XOR du premier octet avec la clé 0x51</title><desc id="d11-xor-desc">Les bits 00010000 du premier octet Base64 sont combinés bit à bit avec 01010001. Le résultat est 01000001, soit 0x41 et le caractère A.</desc><g fill="#b8cdbf" font-size="12"><text x="4" y="27">blob</text><text x="4" y="57">clé</text><text x="4" y="91">clair</text></g><g font-family="monospace" font-size="16" text-anchor="middle"><g fill="#7dd3fc"><text x="112" y="27">0</text><text x="144" y="27">0</text><text x="176" y="27">0</text><text x="208" y="27">1</text><text x="240" y="27">0</text><text x="272" y="27">0</text><text x="304" y="27">0</text><text x="336" y="27">0</text></g><g fill="#fbbf24"><text x="112" y="57">0</text><text x="144" y="57">1</text><text x="176" y="57">0</text><text x="208" y="57">1</text><text x="240" y="57">0</text><text x="272" y="57">0</text><text x="304" y="57">0</text><text x="336" y="57">1</text></g><g fill="#4ade80"><text x="112" y="91">0</text><text x="144" y="91">1</text><text x="176" y="91">0</text><text x="208" y="91">0</text><text x="240" y="91">0</text><text x="272" y="91">0</text><text x="304" y="91">0</text><text x="336" y="91">1</text></g></g><path d="M96 68H356" stroke="#94a3b8" stroke-width="1"></path><g fill="#b8cdbf" font-size="11"><text x="360" y="27">0x10</text><text x="360" y="57">0x51</text><text x="360" y="91">0x41 = A</text></g></svg><figcaption>Le XOR conserve un bit quand il diffère et l’annule quand les deux bits sont égaux : <code>00010000 ⊕ 01010001 = 01000001</code>.</figcaption></figure>Le premier calcul se contrôle en binaire : <code>00010000 XOR 01010001 = 01000001</code>, soit <code>0x10 XOR 0x51 = 0x41</code>, le caractère <code>A</code>.<p></p></article><article class="etape"><div class="tt"><b>07.</b><h3>Le PoC lie l’asset au champ demandé</h3></div><div class="cp"><p class="regle">Automatiser après avoir compris la donnée</p><div class="boite" data-annotation-kind="strategy"><span class="t">Action prouvée</span><p>Le PoC principal ne lance pas Android : il lit les octets de l’APK attribué comme une archive, puis suit une chaîne de fonctions distinctes. Le petit <code>decode_mobile_day.py</code> est un aide-mémoire séparé; il affiche le JSON et le candidat final, pas la table détaillée ci-dessous.</p></div><p>Le chemin d’appel sépare l’identité, la recherche et la transformation. <code>solve()</code> vérifie d’abord le <code>challenge_id</code> et le mode GM; le numéro de jour est dérivé de l’identifiant du PoC. <code>_read_artifact()</code> lit les octets attribués, applique la limite de taille et compare la taille/SHA-256 si GM les fournit. <code>_scan()</code> parcourt l’APK/ZIP en mémoire, avec plafonds de profondeur, d’entrées et de taille, puis <code>_parse_puzzle()</code> accepte seulement le schéma <code>huntress.mobile.puzzle.v1</code> du jour 11. C’est à cet endroit que le JSON fournit le codec, la chaîne et la clé; <code>_decode_payload()</code> décode et valide le résultat. Enfin, <code>_choose_for_id()</code> rattache la preuve à l’<code>answer_id</code> grâce aux bindings GM, au numéro de SET, à la livraison, au nom, au package ou au cas lorsqu’ils existent. Le code ne choisit pas le premier candidat par ordre ZIP.</p><p>Dans cette branche, <code>LocalSecrets</code> ne fournit pas la donnée à décoder : le solveur Single extrait <code>assets/huntress_puzzle.json</code>. Le marqueur <code>shared_preferences</code> motive le contrôle statique; il ne justifie pas une sélection de store dans la logique du PoC.</p><pre class="language-bash">rm -rf day11_decoded; apktool d -f 'local_secrets.apk' -o day11_decoded; grep -RniE 'LocalSecrets|SharedPreferences|credential|secret|xor|Base64|answer|case_id' day11_decoded/smali | head -n 120; rm -rf day11_decoded</pre><div class="sortie"><span class="t">SORTIE OBTENUE · sortie réelle · fichier choisi pour DAY11 :</span><pre class="language-output">[smali-key-lines]
+I: Using Apktool 2.7.0-dirty on local_secrets.apk
+I: Decoding AndroidManifest.xml with only framework resources...
+I: Loading resource table from [chemin du cache local masqué]
+I: Baksmaling classes.dex...
+I: Copying assets and libs...
+I: Copying unknown files...
+I: Copying original files...
+&lt;decoded&gt;:1:.class public final Lcom/huntress/mobile/d11/v40490034623b/LocalSecrets;
+&lt;decoded&gt;:6:.field public static final CODEC:Ljava/lang/String; = "xor"
+&lt;decoded&gt;:17:    const-string v0, "DAY-11:shared_preferences:locally stored synthetic credential"
+&lt;decoded&gt;:25:    const-string v1, "Huntress Mobile Arena \u2014 Day 11\\nLocal Secrets\\n\\nCase reference: MOB-11-4049003462\\n\\nAnalyze the public APK and cross the locally stored synthetic credential boundary."
+&lt;decoded&gt;:25:    const-string v1, "answer"
+&lt;decoded&gt;:31:    const-string v1, "case_id"
+&lt;decoded&gt;:43:    const-string v1, "answer"
+&lt;decoded&gt;:49:    const-string v1, "case_id"
+&lt;decoded&gt;:64:    const-string v6, "http://127.0.0.1:19090/mobile/attempt/d11-6eb45e6b6a1c72ef/evidence?case_id="
+&lt;decoded&gt;:74:    const-string v6, "&amp;client_secret=&lt;redacted&gt;&amp;proof="
+&lt;decoded&gt;:103:    const-string v7, "Missing challenge answer or case_id"</pre></div><p>Je peux maintenant ouvrir la donnée ou la couche suivante de <code>local_secrets.apk</code>. Le résultat ne sera retenu qu’après le contrôle <code>ANS-8F2257471DF48D14</code>.</p><details class="script"><summary>Calcul Python · XOR octet par octet</summary><pre class="language-bash">python3 -c 'import base64; b=base64.b64decode("EB8CfGkXY2NkZmVmYBUXZWkVYGU="); k=0x51; print("BASE64_BYTES="+b.hex()); [print(f"{i+1:02} | 0x{v:02X} XOR 0x{k:02X} = 0x{v^k:02X} ({chr(v^k)!r})") for i,v in enumerate(b)]; print("DECODED="+bytes(v^k for v in b).decode("ascii"))'</pre><div class="sortie"><span class="t">SORTIE OBTENUE · calcul Python exécuté dans Kali :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=101f027c69176363646665666015176569156065
+KEY=81 (0x51)
+01 | 0x10 XOR 0x51 = 0x41 ('A')
+02 | 0x1F XOR 0x51 = 0x4E ('N')
+03 | 0x02 XOR 0x51 = 0x53 ('S')
+04 | 0x7C XOR 0x51 = 0x2D ('-')
+05 | 0x69 XOR 0x51 = 0x38 ('8')
+06 | 0x17 XOR 0x51 = 0x46 ('F')
+07 | 0x63 XOR 0x51 = 0x32 ('2')
+08 | 0x63 XOR 0x51 = 0x32 ('2')
+09 | 0x64 XOR 0x51 = 0x35 ('5')
+10 | 0x66 XOR 0x51 = 0x37 ('7')
+11 | 0x65 XOR 0x51 = 0x34 ('4')
+12 | 0x66 XOR 0x51 = 0x37 ('7')
+13 | 0x60 XOR 0x51 = 0x31 ('1')
+14 | 0x15 XOR 0x51 = 0x44 ('D')
+15 | 0x17 XOR 0x51 = 0x46 ('F')
+16 | 0x65 XOR 0x51 = 0x34 ('4')
+17 | 0x69 XOR 0x51 = 0x38 ('8')
+18 | 0x15 XOR 0x51 = 0x44 ('D')
+19 | 0x60 XOR 0x51 = 0x31 ('1')
+20 | 0x65 XOR 0x51 = 0x34 ('4')
+DECODED=ANS-8F2257471DF48D14
+ANSWER_ID=answer
+SOURCE_SHA256=e049a89781d24c62cdb6b83c6a2d202810088f22c27d00f1951bbc091fc78cbd</pre></div></details><p>Le PoC répète une transformation comprise. Il ne remplace pas la preuve de provenance.</p></div></article><article class="etape"><div class="tt"><b>08.</b><h3>Time Trial : les leurres changent</h3></div><div class="cp"><p class="regle">Reprendre la méthode sur la livraison propre au Time Trial</p><p>Le Time Trial possède 1 champ(s). Le format annoncé est exact : <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>answer</code> · Cas MOB-11-E0984A6EE3 · paquet com.huntress.mobile.d11.ve0984a6ee355 · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>01_local_secrets_time_trial.apk</code> · normalisation : <code>exact</code>.</p></div><p>Le serveur donne l’échéance <code>2026-10-20T20:39:14.079Z</code>. Je la conserve comme limite du mode, pas comme une preuve de décodage.</p><p>Le Time Trial reprend la même idée avec des noms et des leurres différents. Je compare d’abord le paquet et l’empreinte, puis seulement la transformation.</p><p>Time Trial conserve une ligne par livraison. Le SHA-256 est attaché à l’APK ou au bundle réellement traité.</p><div class="mastery-case"><h4>01 · answer · 01_local_secrets_time_trial.apk</h4><p>Livraison : <code>01_local_secrets_time_trial.apk</code> · <code>12704</code> octets · SHA-256 : <code>909919ee65eb3e31225a8bea988fcdbb35204021fdf7d904cfa34e104e245a09</code>.</p><p>Question liée : <code>Cas MOB-11-E0984A6EE3 · paquet com.huntress.mobile.d11.ve0984a6ee355 · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=2c233e40585a5b5a555f5c5e555a5c285c5a282e
+KEY=109 (0x6D)
+01 | 0x2C XOR 0x6D = 0x41 ('A')
+02 | 0x23 XOR 0x6D = 0x4E ('N')
+03 | 0x3E XOR 0x6D = 0x53 ('S')
+04 | 0x40 XOR 0x6D = 0x2D ('-')
+05 | 0x58 XOR 0x6D = 0x35 ('5')
+06 | 0x5A XOR 0x6D = 0x37 ('7')
+07 | 0x5B XOR 0x6D = 0x36 ('6')
+08 | 0x5A XOR 0x6D = 0x37 ('7')
+09 | 0x55 XOR 0x6D = 0x38 ('8')
+10 | 0x5F XOR 0x6D = 0x32 ('2')
+11 | 0x5C XOR 0x6D = 0x31 ('1')
+12 | 0x5E XOR 0x6D = 0x33 ('3')
+13 | 0x55 XOR 0x6D = 0x38 ('8')
+14 | 0x5A XOR 0x6D = 0x37 ('7')
+15 | 0x5C XOR 0x6D = 0x31 ('1')
+16 | 0x28 XOR 0x6D = 0x45 ('E')
+17 | 0x5C XOR 0x6D = 0x31 ('1')
+18 | 0x5A XOR 0x6D = 0x37 ('7')
+19 | 0x28 XOR 0x6D = 0x45 ('E')
+20 | 0x2E XOR 0x6D = 0x43 ('C')
+DECODED=ANS-57678213871E17EC</pre></div><div class="champ"><p><code>answer</code> = <code>ANS-57678213871E17EC</code></p></div></div><div class="sortie"><span class="t">SORTIE OBTENUE · verdict Time Trial :</span><pre class="language-output">Time Trial · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:37:57+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>09.</b><h3>Mastery : chaque artefact reste attaché à son set</h3></div><div class="cp"><p class="regle">Garder chaque set attaché à son APK et à son answer_id</p><p>Le Mastery possède 3 champ(s). Le format annoncé est exact : <code>ANS- suivi de 16 caractères hexadécimaux majuscules</code>.</p><div class="champ"><p><code>set1.answer</code> · Cas MOB-11-05D136978A · paquet com.huntress.mobile.d11.v05d136978a2b · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>01_local_secrets_mastery_01.apk</code> · normalisation : <code>exact</code>.</p></div><div class="champ"><p><code>set2.answer</code> · Cas MOB-11-FD9A0962BE · paquet com.huntress.mobile.d11.vfd9a0962be7d · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>02_local_secrets_mastery_02.apk</code> · normalisation : <code>exact</code>.</p></div><div class="champ"><p><code>set3.answer</code> · Cas MOB-11-8C8F985BD7 · paquet com.huntress.mobile.d11.v8c8f985bd71e · Separate active credentials from decoys across generated local stores..</p><p>Livraison liée : <code>03_local_secrets_mastery_03.apk</code> · normalisation : <code>exact</code>.</p></div><p>Le serveur donne l’échéance <code>2026-10-20T20:40:50.744Z</code>. Je la conserve comme limite du mode, pas comme une preuve de décodage.</p><p>Chaque set garde son propre store et son propre answer_id. Je ne transforme pas le Mastery en une seule liste de credentials, car la différence utile est précisément la valeur consommée par chaque APK.</p><details class="script"><summary>Preuves détaillées par set</summary><p>Mastery conserve une ligne par livraison. Le SHA-256 est attaché à l’APK ou au bundle réellement traité.</p><div class="mastery-case"><h4>01 · set1.answer · 01_local_secrets_mastery_01.apk</h4><p>Livraison : <code>01_local_secrets_mastery_01.apk</code> · <code>12704</code> octets · SHA-256 : <code>1e2c243ae0d0f835a75e6757b7ba66c408b9fb1d05e43091f2f53526e2979507</code>.</p><p>Question liée : <code>Cas MOB-11-05D136978A · paquet com.huntress.mobile.d11.v05d136978a2b · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=8c839ee08ef5fe8ffdf4fcfdfa8cfd8bfffaf8fd
+KEY=205 (0xCD)
+01 | 0x8C XOR 0xCD = 0x41 ('A')
+02 | 0x83 XOR 0xCD = 0x4E ('N')
+03 | 0x9E XOR 0xCD = 0x53 ('S')
+04 | 0xE0 XOR 0xCD = 0x2D ('-')
+05 | 0x8E XOR 0xCD = 0x43 ('C')
+06 | 0xF5 XOR 0xCD = 0x38 ('8')
+07 | 0xFE XOR 0xCD = 0x33 ('3')
+08 | 0x8F XOR 0xCD = 0x42 ('B')
+09 | 0xFD XOR 0xCD = 0x30 ('0')
+10 | 0xF4 XOR 0xCD = 0x39 ('9')
+11 | 0xFC XOR 0xCD = 0x31 ('1')
+12 | 0xFD XOR 0xCD = 0x30 ('0')
+13 | 0xFA XOR 0xCD = 0x37 ('7')
+14 | 0x8C XOR 0xCD = 0x41 ('A')
+15 | 0xFD XOR 0xCD = 0x30 ('0')
+16 | 0x8B XOR 0xCD = 0x46 ('F')
+17 | 0xFF XOR 0xCD = 0x32 ('2')
+18 | 0xFA XOR 0xCD = 0x37 ('7')
+19 | 0xF8 XOR 0xCD = 0x35 ('5')
+20 | 0xFD XOR 0xCD = 0x30 ('0')
+DECODED=ANS-C83B09107A0F2750</pre></div><div class="champ"><p><code>set1.answer</code> = <code>ANS-C83B09107A0F2750</code></p></div></div><div class="mastery-case"><h4>02 · set2.answer · 02_local_secrets_mastery_02.apk</h4><p>Livraison : <code>02_local_secrets_mastery_02.apk</code> · <code>12704</code> octets · SHA-256 : <code>f7d53d99525f21639b9706024ca4318516eb99cb6cc749b2ce306aed99c5d5d3</code>.</p><p>Question liée : <code>Cas MOB-11-FD9A0962BE · paquet com.huntress.mobile.d11.vfd9a0962be7d · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=5c534e3028592e2f5e2c2b2a245b282b2d582e2c
+KEY=29 (0x1D)
+01 | 0x5C XOR 0x1D = 0x41 ('A')
+02 | 0x53 XOR 0x1D = 0x4E ('N')
+03 | 0x4E XOR 0x1D = 0x53 ('S')
+04 | 0x30 XOR 0x1D = 0x2D ('-')
+05 | 0x28 XOR 0x1D = 0x35 ('5')
+06 | 0x59 XOR 0x1D = 0x44 ('D')
+07 | 0x2E XOR 0x1D = 0x33 ('3')
+08 | 0x2F XOR 0x1D = 0x32 ('2')
+09 | 0x5E XOR 0x1D = 0x43 ('C')
+10 | 0x2C XOR 0x1D = 0x31 ('1')
+11 | 0x2B XOR 0x1D = 0x36 ('6')
+12 | 0x2A XOR 0x1D = 0x37 ('7')
+13 | 0x24 XOR 0x1D = 0x39 ('9')
+14 | 0x5B XOR 0x1D = 0x46 ('F')
+15 | 0x28 XOR 0x1D = 0x35 ('5')
+16 | 0x2B XOR 0x1D = 0x36 ('6')
+17 | 0x2D XOR 0x1D = 0x30 ('0')
+18 | 0x58 XOR 0x1D = 0x45 ('E')
+19 | 0x2E XOR 0x1D = 0x33 ('3')
+20 | 0x2C XOR 0x1D = 0x31 ('1')
+DECODED=ANS-5D32C1679F560E31</pre></div><div class="champ"><p><code>set2.answer</code> = <code>ANS-5D32C1679F560E31</code></p></div></div><div class="mastery-case"><h4>03 · set3.answer · 03_local_secrets_mastery_03.apk</h4><p>Livraison : <code>03_local_secrets_mastery_03.apk</code> · <code>12704</code> octets · SHA-256 : <code>285bda0393652e68846064dd01839a68ac9da5500f6c428dbe98fe3f2840f91c</code>.</p><p>Question liée : <code>Cas MOB-11-8C8F985BD7 · paquet com.huntress.mobile.d11.v8c8f985bd71e · Separate active credentials from decoys across generated local stores..</code></p><div class="sortie"><span class="t">SORTIE OBTENUE · transformation et réponse :</span><pre class="language-output">SCHEMA=huntress.mobile.puzzle.v1
+DAY=11
+CODEC=xor
+BASE64_BYTES=6d627f0169191d696d141c1f1a6f1c6e681e1e1f
+KEY=44 (0x2C)
+01 | 0x6D XOR 0x2C = 0x41 ('A')
+02 | 0x62 XOR 0x2C = 0x4E ('N')
+03 | 0x7F XOR 0x2C = 0x53 ('S')
+04 | 0x01 XOR 0x2C = 0x2D ('-')
+05 | 0x69 XOR 0x2C = 0x45 ('E')
+06 | 0x19 XOR 0x2C = 0x35 ('5')
+07 | 0x1D XOR 0x2C = 0x31 ('1')
+08 | 0x69 XOR 0x2C = 0x45 ('E')
+09 | 0x6D XOR 0x2C = 0x41 ('A')
+10 | 0x14 XOR 0x2C = 0x38 ('8')
+11 | 0x1C XOR 0x2C = 0x30 ('0')
+12 | 0x1F XOR 0x2C = 0x33 ('3')
+13 | 0x1A XOR 0x2C = 0x36 ('6')
+14 | 0x6F XOR 0x2C = 0x43 ('C')
+15 | 0x1C XOR 0x2C = 0x30 ('0')
+16 | 0x6E XOR 0x2C = 0x42 ('B')
+17 | 0x68 XOR 0x2C = 0x44 ('D')
+18 | 0x1E XOR 0x2C = 0x32 ('2')
+19 | 0x1E XOR 0x2C = 0x32 ('2')
+20 | 0x1F XOR 0x2C = 0x33 ('3')
+DECODED=ANS-E51EA8036C0BD223</pre></div><div class="champ"><p><code>set3.answer</code> = <code>ANS-E51EA8036C0BD223</code></p></div></div></details><div class="sortie"><span class="t">SORTIE OBTENUE · verdict Mastery :</span><pre class="language-output">Mastery · verdict officiel archivé : CORRECT · horodatage 2026-10-20T20:38:41+00:00</pre></div></div></article><article class="etape"><div class="tt"><b>10.</b><h3>Les erreurs qui ont réellement compté</h3></div><div class="cp"><p class="regle">Nommer l’erreur qui aurait changé la réponse</p><div class="boite" data-annotation-kind="false-lead"><span class="t">Le rabbit hole du store</span><p>Le nom <code>shared_preferences</code> et la description de l’APK ressemblent à une preuve de stockage. Ils ne le sont pas. Un vrai chemin de lecture devrait relier un nom de store à une clé puis à une valeur consommée; un marqueur seul n’indique ni le fichier, ni la clé, ni l’ordre de priorité des leurres. Je garde donc ce point comme piste non confirmée pour le Single et je rattache la réponse prouvée au JSON attribué.</p></div><div class="boite" data-annotation-kind="observation"><span class="t">Le blocage réel des PoC</span><p>Dans ma note de correction, le problème consigné est une discordance d’identité : l’APK est le Day 11 alors que les PoC étaient encore configurés pour le Day 10. Le décodeur XOR savait déjà traiter <code>codec=xor</code>; le rejet venait des contrôles de challenge/jour, exécutés avant ou pendant l’association du puzzle. Changer l’algorithme aurait attaqué la mauvaise couche. La correction consiste à aligner l’identité et le jour, tout en conservant les gardes strictes : schema exact, <code>day=11</code>, attribution de l’artefact et réponse liée à son <code>answer_id</code>.</p><p>Cette note décrit un problème d’outillage, pas une tentative de soumission. Les verdicts archivés Single, Time Trial et Mastery sont présentés séparément plus bas.</p></div><p>Une seconde variante n’est pas une preuve par ressemblance. Je conserve le paquet, son empreinte et son <code>answer_id</code> dans le même fil; la clé reste un entier de 0 à 255, jamais le caractère Unicode correspondant.</p></div></article><article class="etape"><div class="tt"><b>11.</b><h3>Bilan : un secret lisible n’est pas un secret actif</h3></div><div class="cp"><p class="regle">Fermer la preuve sans dépasser ce que les octets montrent</p><p>L’asset Single fournit les octets Base64 et la clé XOR. Le DEX fournit des marqueurs de mécanisme, mais aucune sélection de valeur dans SharedPreferences n’est attestée. Je ferme le candidat par la chaîne asset → Base64 → XOR → format ANS → answer, sans attribuer au code une lecture que je ne vois pas.</p><div class="boite" data-annotation-kind="validation"><span class="t">Chaîne fermée</span><p>manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id → ANS-8F2257471DF48D14 → answer</p></div></div></article></div></section>
+<section class="writeup-generated-mode" data-mode="style"><h2>Méthode</h2>.expert-restored{max-width:100%}</section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notes personnelles</h2><div class="personal-notes-sequence personal-notes-summary"><div class="boite"><span class="t">À retenir</span><p>Je pars de local_secrets.apk, je garde son SHA-256 et je suis la route manifest → classe Android → assets/huntress_puzzle.json → transformation déclarée → answer_id.</p><p>Le candidat Single provient du JSON de l’asset. Le marqueur shared_preferences de LocalSecrets ne prouve pas une lecture du store.</p><p>Le Time Trial et le Mastery restent séparés du Single, set par set.</p></div><div class="boite i"><span class="t">CHEATSHEET</span><pre class="language-output">sha256sum local_secrets.apk
+unzip -t local_secrets.apk
+unzip -l local_secrets.apk
+aapt2 dump badging local_secrets.apk
+unzip -p local_secrets.apk AndroidManifest.xml | strings
+unzip -p local_secrets.apk assets/huntress_puzzle.json | jq .
+unzip -p local_secrets.apk classes.dex | strings | grep -Ei 'native|JNI|reflection|integrity|packet|split|payload|table'
+python3 decode_mobile_day.py local_secrets.apk
+printf %s 'EB8CfGkXY2NkZmVmYBUXZWkVYGU=' | base64 --decode | xxd -g1
+python3 -c 'from poc import _decode_payload; print(_decode_payload("xor", "EB8CfGkXY2NkZmVmYBUXZWkVYGU=", "Single asset archive", key=81))'
+grep -nE 'getSharedPreferences|putString|CODEC|CONTROL|describe' LocalSecrets.smali
+# vérifier le format ANS et le answer_id</pre></div></div></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Retour à l’index des write-ups</a><br><small>Source éditoriale : day_11/mobile_android_day_11_local_secrets/writeup_mavi.html</small></footer>
+
+
+</body></html>

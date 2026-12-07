@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Une archive Prefetch n’affiche pas forcément son nom de programme avec strings : ici le membre .pf commence par le wrapper compressé MAM\x04 · write-up de Mavi pour Huntress CTF 2026">
+  <title>Une archive Prefetch n’affiche pas forcément son nom de programme avec strings : ici le membre .pf commence par le wrapper compressé MAM\x04 · Huntress CTF 2026</title>
+  <style>
+/* ---------------------------------------------------------------- jetons (lisibilité d'abord) */
+:root{
+  --bg:#000; --bg2:#040c06; --bg3:#07150b; --trait:#1b3d25; --trait2:#2b5e3a;
+  --fg:#dcf7e3;        /* texte courant : quasi blanc, contraste maximal */
+  --fg2:#b3e3c1;       /* texte secondaire */
+  --fg3:#86c79a;       /* méta, légendes (contraste > 9:1 sur noir) */
+  --acc:#4dff7c;       /* titres, liens, accents */
+  --neon:#00ff41;      /* bannière, lueur, pluie */
+  --ok:#4dff7c; --warn:#ffc857; --info:#7fdcff; --bad:#ff8080;
+  --halo:0 0 8px rgba(0,255,65,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15.5px/1.78 "IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+::selection{background:var(--neon);color:#000}
+a{color:var(--acc);text-decoration:underline dotted;text-underline-offset:3px}
+a:hover{color:#fff}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---------------------------------------------------------------- en-tête (inchangé dans l'esprit) */
+header{position:relative;overflow:hidden;border-bottom:1px solid var(--trait)}
+#pluie{position:absolute;inset:0;width:100%;height:100%;opacity:.26}
+.tete{position:relative;max-width:1080px;margin:0 auto;padding:34px 16px 30px}
+.boot,.banniere{background:none;border:0;padding:0}
+.boot{margin:0 0 18px;font-size:12.5px;line-height:1.6;color:var(--fg3);white-space:pre-wrap}
+.boot b{color:var(--acc);font-weight:400}
+.boot .ligne{opacity:0;animation:apparait .01s forwards}
+@keyframes apparait{to{opacity:1}}
+.banniere{margin:0;color:var(--neon);text-shadow:var(--halo);font-size:clamp(5.2px,1.45vw,14px);line-height:1.08;white-space:pre;overflow:hidden}
+.sous{margin:16px 0 0;font-size:16px;color:#fff;max-width:74ch}
+.curseur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);vertical-align:-2px;margin-left:4px;animation:clign 1s steps(1) infinite}
+@keyframes clign{50%{opacity:0}}
+.signe{margin-top:14px;font-size:12.5px;color:var(--fg3)} .signe b{color:var(--acc);font-weight:400}
+@media (prefers-reduced-motion:reduce){.curseur{animation:none}.boot .ligne{animation:none;opacity:1}}
+
+/* ---------------------------------------------------------------- menu des 4 publics */
+.menu{position:sticky;top:0;z-index:50;background:rgba(0,0,0,.95);border-bottom:1px solid var(--trait)}
+.menu-in{width:100%;max-width:1080px;margin:0 auto;padding:8px 16px;display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.menu .invite{flex:1 1 auto;min-width:0;color:var(--fg3);font-size:13px;margin-right:4px;overflow-x:auto}
+.menu button{font:inherit;white-space:nowrap;font-size:13.5px;background:transparent;color:var(--fg);border:1px solid var(--trait2);padding:4px 10px;cursor:pointer}
+.menu button:hover{border-color:var(--acc);color:#fff}
+.menu button[aria-selected="true"]{background:var(--neon);color:#000;border-color:var(--neon);box-shadow:0 0 12px rgba(0,255,65,.35)}
+.menu .k{opacity:.75}
+
+/* ---------------------------------------------------------------- corps */
+main{max-width:1080px;margin:0 auto;padding:8px 16px 90px}
+.js .mode{display:none} .js .mode.on{display:block}
+.public{border:1px solid var(--trait2);background:var(--bg2);padding:12px 16px;margin:24px 0 6px}
+.public b{color:var(--acc);font-weight:600}
+.cmd{margin:56px 0 0;color:var(--fg3);font-size:13.5px;overflow-wrap:anywhere}
+.cmd .u{color:var(--acc)} .cmd .p{color:var(--info)}
+h2{font-family:VT323,"IBM Plex Mono",monospace;font-weight:400;font-size:clamp(28px,4.2vw,40px);line-height:1.08;margin:4px 0 12px;color:var(--acc);text-shadow:var(--halo)}
+h2 .n{color:var(--fg3);text-shadow:none}
+h3{font-size:15.5px;color:#fff;margin:26px 0 8px;font-weight:600}
+h3::before{content:"## ";color:var(--fg3)}
+p,li{max-width:80ch}
+strong{color:#fff;font-weight:600}
+em{color:var(--fg2);font-style:italic}
+code{font-family:inherit;color:#fff;background:var(--bg3);border:1px solid var(--trait);padding:0 .3em;overflow-wrap:anywhere}
+ul,ol{padding-left:1.4em} li{margin:.3em 0}
+ul li::marker{content:"› ";color:var(--acc)} ol li::marker{color:var(--acc)}
+.flag{color:#000;background:var(--neon);padding:0 .35em;font-weight:600;overflow-wrap:anywhere}
+.ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .bad{color:var(--bad)} .mut{color:var(--fg3)}
+
+/* fenêtres, sorties, scripts */
+.win{border:1px solid var(--trait2);background:var(--bg2);margin:18px 0}
+.win .barre{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--trait2);padding:4px 10px;font-size:12.5px;color:var(--fg3);background:var(--bg3)}
+.win .barre b{color:var(--acc);font-weight:400}
+.win img{display:block;width:100%;height:auto}
+.legende{font-size:13px;color:var(--fg2);padding:7px 10px;border-top:1px dashed var(--trait)}
+pre{font:13px/1.55 "IBM Plex Mono",ui-monospace,Consolas,monospace;background:var(--bg2);border:1px solid var(--trait);padding:12px 14px;overflow-x:auto;color:var(--fg);margin:14px 0}
+.win pre{margin:0;border:0;background:transparent}
+pre.ascii{color:var(--fg);line-height:1.38;font-size:12.8px}
+.ligne-cmd{font:13px/1.5 "IBM Plex Mono",monospace;padding:8px 12px;border-bottom:1px solid var(--trait);color:#fff;overflow-x:auto;white-space:pre}
+.ligne-cmd .u{color:var(--acc)} .ligne-cmd .p{color:var(--info)}
+details.script{border-top:1px dashed var(--trait)}
+details.script summary{cursor:pointer;padding:7px 12px;color:var(--info);font-size:13px;list-style:none}
+details.script summary::-webkit-details-marker{display:none}
+details.script summary::before{content:"[+] ";color:var(--fg3)}
+details.script[open] summary::before{content:"[-] "}
+details.script pre{border:0;border-top:1px solid var(--trait);margin:0;background:#020703;color:#e9ffef}
+.defile{overflow-x:auto}
+.defile svg{display:block;min-width:640px;width:100%;height:auto}
+
+/* encadrés */
+.boite{border:1px solid var(--trait2);border-left:3px solid var(--acc);background:var(--bg2);padding:10px 14px;margin:18px 0}
+.boite .t{display:block;color:var(--acc);font-size:12.5px;letter-spacing:.06em;margin-bottom:2px}
+.boite.w{border-left-color:var(--warn)} .boite.w .t{color:var(--warn)}
+.boite.i{border-left-color:var(--info)} .boite.i .t{color:var(--info)}
+.boite.b{border-left-color:var(--bad)} .boite.b .t{color:var(--bad)}
+.boite p{margin:.35em 0}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo .boite{margin:0}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.chiffres div{border:1px solid var(--trait2);background:var(--bg2);padding:10px 12px}
+.chiffres b{display:block;font-family:VT323,monospace;font-weight:400;font-size:34px;line-height:1;color:var(--acc);text-shadow:var(--halo)}
+.chiffres span{font-size:12.5px;color:var(--fg2)}
+
+/* étapes des notes */
+.etape{border:1px solid var(--trait2);background:var(--bg2);margin:20px 0;padding:0}
+.etape > .tt{display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--trait2);padding:6px 12px;background:var(--bg3)}
+.etape > .tt b{font-family:VT323,monospace;font-weight:400;font-size:24px;color:var(--acc)}
+.etape > .tt span{color:#fff}
+.etape > .cp{padding:4px 14px 10px}
+.lbl{display:inline-block;font-size:11.5px;letter-spacing:.08em;color:#000;background:var(--fg3);padding:0 6px;margin:12px 0 2px}
+.lbl.r{background:var(--warn)} .lbl.c{background:var(--acc)} .lbl.q{background:var(--info)}
+
+/* tableaux */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{color:var(--fg2);font-weight:400;text-align:left;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em;border-bottom:1px solid var(--trait2);padding:6px 8px}
+td{border-bottom:1px dashed var(--trait);padding:7px 8px;vertical-align:top}
+
+/* article (site cyber) */
+.chapo{font-size:17px;color:#fff;border-left:3px solid var(--acc);padding-left:14px;max-width:78ch}
+.cle{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.cle div{border:1px solid var(--trait2);padding:10px 12px;background:var(--bg2);font-size:14px}
+.cle b{display:block;color:var(--acc);font-weight:600;margin-bottom:2px}
+
+/* invite Kali sur deux lignes */
+.k1{display:block}
+.cmd .k1{margin-bottom:1px}
+/* notes façon CherryTree de mavi */
+.nt{margin-top:18px}
+.nt p{margin:.6em 0}
+.nt h3.h1{font-size:21px;color:#fff;margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--trait2)}
+.nt h3.h1::before{content:""}
+.nt h4{font-size:15.5px;color:var(--acc);margin:22px 0 6px;font-weight:600}
+.nt ul.pts{list-style:none;padding-left:.2em}
+.nt ul.pts li::marker{content:""}
+.nt ul.pts li::before{content:"• ";color:var(--acc)}
+.nt .retenir{border-left:3px solid var(--warn);padding:6px 12px;background:var(--bg2);color:var(--fg)}
+.nt pre.vert,.vert-t{color:#3ad900}
+.nt pre.code{color:#e9ffef}
+
+footer{max-width:1080px;margin:0 auto;padding:22px 16px 40px;border-top:1px solid var(--trait);color:var(--fg3);font-size:12.5px}
+
+/* svg */
+svg .bx{fill:#040c06;stroke:#2b5e3a;stroke-width:1.2}
+svg .bxg{fill:#06190c;stroke:#4dff7c;stroke-width:1.2}
+svg .bxa{fill:#171003;stroke:#ffc857;stroke-width:1.2}
+svg .bxc{fill:#03141b;stroke:#7fdcff;stroke-width:1.2}
+svg text{fill:#dcf7e3;font:12.5px "IBM Plex Mono",Consolas,monospace}
+svg text.t{fill:#4dff7c} svg text.p{fill:#86c79a;font-size:11px}
+svg .fl{stroke:#86c79a;stroke-width:1.3;fill:none} svg .flc{stroke:#7fdcff;stroke-width:1.4;fill:none} svg .pt{fill:#86c79a}
+
+@media (max-width:760px){
+  body{font-size:14.5px}
+  .duo,.cle{grid-template-columns:1fr} .chiffres{grid-template-columns:1fr 1fr}
+  pre{font-size:12px} pre.ascii{font-size:10.5px}
+  .menu .invite{display:none !important} .menu button{padding:3px 7px;font-size:12.5px}
+}
+</style>
+  <style data-generated-writeup="">
+    .writeup-generated-mode{max-width:1080px;margin:0 auto;padding:10px 16px 28px;border-top:1px solid var(--trait)}
+    .writeup-generated-mode h2{margin-top:22px}
+    .writeup-generated-meta{max-width:1080px;margin:0 auto;padding:14px 16px;color:var(--fg3);border:1px solid var(--trait2);background:var(--bg2);font-size:12px}
+    .writeup-generated-meta code{color:var(--info)}
+    .writeup-generated-footer{max-width:1080px;margin:0 auto;padding:24px 16px 48px;border-top:1px solid var(--trait);color:var(--fg3)}
+  </style>
+<style data-writeup-l10n="">.writeup-language-switch{position:sticky;top:0;z-index:90;display:flex;justify-content:flex-end;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,0,0,.96);border-bottom:1px solid #2b5e3a;font:12px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace}.writeup-language-switch span{margin-right:auto;color:#86c79a}.writeup-language-switch a{color:#dcf7e3;text-decoration:none;border:1px solid #2b5e3a;padding:3px 8px}.writeup-language-switch a:hover,.writeup-language-switch a[aria-current=page]{color:#000;background:#4dff7c;border-color:#4dff7c}</style></head>
+<body><nav class="writeup-language-switch" aria-label="Langue · Language · Idioma"><span>Français</span><a href="index.html" aria-current="page">FR</a><a href="index.en.html">EN</a><a href="index.pt.html">PT</a></nav>
+  <header><pre class="boot" aria-label="Journal de démarrage"><span class="ligne">[    0.000000] vi-loader 2026.11 · DAY 26 · Prefetch</span><span class="ligne">[    0.004211] lane · metadata forensics · Windows Prefetch</span><span class="ligne">[    0.009872] MAM/XPRESS → SCCA → nom UTF-16LE</span><span class="ligne">[    0.010003] Single · Time Trial · Mastery · preuves séparées</span></pre><pre class="banniere ascii-compact" aria-label="DAY 26">DAY 26 // BEFORE YOU GO</pre><p class="sous">Une archive Prefetch n’affiche pas forcément son nom de programme avec <code>strings</code> : ici le membre <code>.pf</code> commence par le wrapper compressé <code>MAM\x04</code>. Je suis la décompression jusqu’au champ SCCA qui porte l’identité exécutable.</p><p class="signe">write-up par <b>mavi</b> · preuve attribuée · dérivation contrôlée</p></header>
+  <main>
+    <div class="writeup-generated-meta">Write-up complet · <code>day_26/metadata_forensics_day_26_before_you_go</code></div>
+    <section class="writeup-generated-mode" data-mode="notes"><h2>Mes notes</h2><div class="public"><b>[1] MES NOTES</b> · Je rattache le nom demandé au champ du Prefetch qui le stocke.</div>
+<section><h2>Je pars du membre, pas de son extension</h2><p>Le contrat Single demande <code>prefetch.executable_name</code> pour <code>trace-001.pf</code>. Je pars de ma règle habituelle : archive → membre → structure → champ → <code>answer_id</code>. Le nom <code>.pf</code> indique le type attendu, mais il ne révèle ni l’encodage du contenu ni l’endroit où la valeur est stockée.</p>
+<pre class="language-bash">m@vi:$ sha256sum metadata-day-26-evidence.zip</pre><pre class="language-output">de23c0842380e7db67a452debc91d6732d0e34072dd5f9bd4db8a7f07538eb0a  metadata-day-26-evidence.zip</pre>
+<p>Le SHA-256 fixe l’identité des octets de l’archive. Je consulte ensuite le répertoire central du ZIP : <code>unzip -l</code> inventorie ses membres sans les extraire.</p><pre class="language-bash">m@vi:$ unzip -l metadata-day-26-evidence.zip</pre><pre class="language-output">Archive:  metadata-day-26-evidence.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     3896  2026-01-01 01:00   trace-001.pf
+---------                     -------
+     3896                     1 file</pre>
+<p>Pour regarder le type réel, je passe le membre sur la sortie standard à <code>file</code> :</p><pre class="language-bash">m@vi:$ unzip -p metadata-day-26-evidence.zip trace-001.pf | file -</pre><pre class="language-output">/dev/stdin: data</pre><p><code>file</code> ne reconnaît pas ce préfixe comme un format courant. Je lis les 32 premiers octets. <code>xxd -g 1</code> groupe la sortie octet par octet ; <code>-l 32</code> borne cette inspection.</p><pre class="language-bash">m@vi:$ xxd -g 1 -l 32 trace-001.pf</pre><pre class="language-output">00000000: 4d 41 4d 04 34 3c 00 00 94 a9 a6 ca b7 aa ab 9b  MAM.4&lt;..........
+00000010: b7 cc cc c9 c7 cc cb ac b7 aa ca bc b7 ba ac c9  ................</pre><p><span class="mavi-highlight mavi-highlight--observation">Le membre ne commence pas par <code>SCCA</code> : ses quatre premiers octets sont <code>MAM\x04</code>, puis un entier little-endian. Je ne peux donc pas chercher le nom UTF-16 directement dans le fichier compressé.</span></p></section>
+<section><h2>La taille annoncée mène au décompresseur</h2><p>Les octets 4–7 forment la taille de sortie du wrapper : <code>34 3c 00 00</code> se lit <code>0x00003c34</code>. Little-endian place l’octet de poids faible en premier ; le calcul vaut <code>0x34 + 0x3c × 256 = 52 + 15360 = 15412</code> octets.</p><p>Le PoC reconnaît <code>MAM\x04</code>, lit ce champ avec <code>struct.unpack_from("&lt;I", data, 4)</code> (<code>&lt;</code> little-endian, <code>I</code> entier non signé de 32 bits), puis envoie le corps au décodeur XPRESS Huffman. Il ne suffit pas d’enlever huit octets : le reste doit être décompressé.</p>
+<pre class="language-bash">m@vi:$ strings -el -n 4 trace-001.pf | wc -l</pre><pre class="language-output">0</pre><p><code>strings -e l</code> cherche des caractères UTF-16 little-endian ; <code>-n 4</code> exige au moins quatre caractères. Zéro chaîne ici ne signifie pas que le champ est absent : les données de texte sont compressées. Après décompression, la même recherche trouve la chaîne :</p><pre class="language-bash">m@vi:$ strings -el -n 4 trace.scca | grep -Fx CMD.EXE</pre><pre class="language-output">CMD.EXE</pre><p><code>grep -F</code> traite la valeur littéralement et <code>-x</code> exige que la ligne entière corresponde. Cette sortie confirme sa présence dans le SCCA reconstruit ; l’offset du champ va établir qu’il s’agit bien de la propriété demandée.</p></section><figure class="mavi-figure" style="margin:1rem 0"><svg xmlns="http://www.w3.org/2000/svg" width="100%" height="610" viewBox="0 0 480 610" role="img" aria-labelledby="d26-layout-title d26-layout-desc"><title id="d26-layout-title">Du membre Prefetch au champ exécutable</title><desc id="d26-layout-desc">Le membre trace-001.pf de 3896 octets commence par MAM 04. Son en-tête little-endian annonce 15412 octets décompressés. XPRESS Huffman produit un SCCA version 30 de 15412 octets. L’en-tête SCCA place la version aux offsets 0 à 3, la signature à 4 à 7, la taille à 12 à 15 et le nom de 60 octets UTF-16LE à 16 à 75 : CMD.EXE terminé par NUL.</desc><defs><marker id="d26-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#94a3b8"></path></marker></defs><g font-family="monospace"><text x="24" y="24" fill="#b8cdbf" font-size="16">DU MEMBRE À LA STRUCTURE DÉCOMPRESSÉE</text><rect x="20" y="40" width="440" height="52" rx="5" fill="#7dd3fc" fill-opacity=".12" stroke="#7dd3fc"></rect><text x="240" y="72" text-anchor="middle" fill="#7dd3fc" font-size="18">ZIP · trace-001.pf · 3896 octets</text><path d="M240 92v14" stroke="#94a3b8" stroke-width="2" marker-end="url(#d26-arrow)"></path><rect x="20" y="112" width="440" height="66" rx="5" fill="#c4b5fd" fill-opacity=".12" stroke="#c4b5fd"></rect><text x="240" y="139" text-anchor="middle" fill="#c4b5fd" font-size="18">MAM 04 · u32 little-endian @ 4</text><text x="240" y="164" text-anchor="middle" fill="#e6eee8" font-size="17">0x00003c34 = 15412 octets</text><path d="M240 178v14" stroke="#94a3b8" stroke-width="2" marker-end="url(#d26-arrow)"></path><rect x="20" y="198" width="440" height="66" rx="5" fill="#fbbf24" fill-opacity=".12" stroke="#fbbf24"></rect><text x="240" y="225" text-anchor="middle" fill="#fbbf24" font-size="18">XPRESS Huffman</text><text x="240" y="250" text-anchor="middle" fill="#e6eee8" font-size="16">sortie par blocs ≤ 65536 octets</text><path d="M240 264v14" stroke="#94a3b8" stroke-width="2" marker-end="url(#d26-arrow)"></path><rect x="20" y="284" width="440" height="52" rx="5" fill="#4ade80" fill-opacity=".12" stroke="#4ade80"></rect><text x="240" y="316" text-anchor="middle" fill="#4ade80" font-size="18">SCCA · version 30 · 15412 octets · vérifié</text><text x="24" y="365" fill="#b8cdbf" font-size="16">EN-TÊTE SCCA · ordre des offsets, non à l’échelle</text><rect x="20" y="380" width="440" height="38" rx="4" fill="#7dd3fc" fill-opacity=".1" stroke="#7dd3fc"></rect><text x="240" y="405" text-anchor="middle" fill="#7dd3fc" font-size="17">0–3 · version 30 · 1e 00 00 00</text><rect x="20" y="424" width="440" height="38" rx="4" fill="#7dd3fc" fill-opacity=".1" stroke="#7dd3fc"></rect><text x="240" y="449" text-anchor="middle" fill="#7dd3fc" font-size="17">4–7 · signature SCCA</text><rect x="20" y="468" width="440" height="38" rx="4" fill="#94a3b8" fill-opacity=".08" stroke="#94a3b8"></rect><text x="240" y="493" text-anchor="middle" fill="#b8cdbf" font-size="16">8–11 · champ non interprété ici</text><rect x="20" y="512" width="440" height="38" rx="4" fill="#fbbf24" fill-opacity=".1" stroke="#fbbf24"></rect><text x="240" y="537" text-anchor="middle" fill="#fbbf24" font-size="17">12–15 · taille déclarée · 15412</text><rect x="20" y="556" width="440" height="50" rx="4" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="2"></rect><text x="240" y="578" text-anchor="middle" fill="#4ade80" font-size="16">16–75 · 60 octets · UTF-16LE</text><text x="240" y="598" text-anchor="middle" fill="#e6eee8" font-size="16">CMD.EXE · NUL</text></g></svg><figcaption>Les flèches suivent les transformations observées. Les bandes d’en-tête suivent l’ordre des offsets mais ne sont pas proportionnelles aux longueurs : le champ du nom mesure 60 octets, les entiers d’en-tête quatre.</figcaption></figure><section><h2>Ce que fait XPRESS Huffman dans le PoC</h2><p>Le décodeur produit des blocs de 65&nbsp;536 octets au maximum. Chaque bloc commence par 256 octets contenant 512 longueurs de code Huffman, empaquetées par nibbles. Il trie les symboles non nuls par longueur puis par symbole et construit les codes canoniques. Les codes sont lus bit de poids fort d’abord, à partir de mots de 16 bits chargés little-endian.</p><p>Les symboles de 0 à 255 émettent un octet littéral. Les symboles supérieurs décrivent une référence LZ : une distance dans la sortie déjà produite et une longueur à recopier. La copie peut se chevaucher pour répéter un motif, mais la distance doit rester dans le tampon et la longueur dans le bloc courant. Les extensions de longueur sont intercalées dans le flux ; d’où le préchargement de 16 bits avant la lecture de la distance. Le code refuse les tables tronquées ou sursouscrites, les bits absents, symboles invalides, références hors tampon, copies au-delà du bloc et longueurs finales incohérentes.</p><p>Pour notre membre, 3896 − 8 = 3888 octets alimentent le codec ; il doit produire exactement 15412 octets. L’extrait complet ci-dessous est celui du PoC utilisé pour la dérivation.</p><details class="script"><summary>Afficher le décodeur XPRESS Huffman du PoC</summary><p><code>require</code> interrompt la lecture en levant une erreur si un garde-fou échoue ; <code>MAX_MEMBER</code> borne la taille acceptée avant allocation.</p><pre><code>def _xpress_huffman(data: bytes, expected_size: int) -&gt; bytes:
+    """MS-XCA LZ77+Huffman in memory, 64 KiB output blocks, no native API.
+
+    A block begins with 512 canonical code lengths in 256 nibble-packed bytes.
+    MSB-first bits are pulled from little-endian 16-bit words. Length suffix
+    bytes are physically interleaved with those words; therefore the decoder
+    MUST preload 16 bits before decoding a match's offset, including offset=1.
+    """
+    require(0 &lt; expected_size &lt;= MAX_MEMBER, "Prefetch : taille XPRESS excessive")
+    result = bytearray()
+    position = 0
+    while len(result) &lt; expected_size:
+        require(position + 256 &lt;= len(data), "Prefetch : table Huffman tronquee")
+        packed = data[position:position + 256]
+        position += 256
+        lengths = [((packed[s &gt;&gt; 1] &gt;&gt; (4 * (s &amp; 1))) &amp; 15) for s in range(512)]
+        ordered = sorted((length, symbol) for symbol, length in enumerate(lengths) if length)
+        require(bool(ordered), "Prefetch : table Huffman vide")
+        dictionary: dict[tuple[int, int], int] = {}
+        code = 0
+        last_length = 0
+        for length, symbol in ordered:
+            code &lt;&lt;= length - last_length
+            require(code &lt; 1 &lt;&lt; length, "Prefetch : Huffman sursouscrit")
+            dictionary[length, code] = symbol
+            code += 1
+            last_length = length
+
+        bits_buffer = 0
+        bits_available = 0
+        end_of_block = min(expected_size, (len(result) // 65536 + 1) * 65536)
+
+        def ensure(n: int) -&gt; None:
+            nonlocal position, bits_buffer, bits_available
+            while bits_available &lt; n:
+                require(position + 2 &lt;= len(data), "Prefetch : bitstream XPRESS tronque")
+                word = data[position] | (data[position + 1] &lt;&lt; 8)
+                position += 2
+                bits_buffer = (bits_buffer &lt;&lt; 16) | word
+                bits_available += 16
+
+        def take(n: int) -&gt; int:
+            nonlocal bits_buffer, bits_available
+            ensure(n)
+            value = bits_buffer &gt;&gt; (bits_available - n) if n else 0
+            bits_available -= n
+            bits_buffer &amp;= (1 &lt;&lt; bits_available) - 1
+            return value
+
+        def read_extra_byte() -&gt; int:
+            nonlocal position
+            require(position &lt; len(data), "Prefetch : longueur XPRESS tronquee")
+            value = data[position]
+            position += 1
+            return value
+
+        while len(result) &lt; end_of_block:
+            code = 0
+            symbol = None
+            for length in range(1, 16):
+                code = (code &lt;&lt; 1) | take(1)
+                symbol = dictionary.get((length, code))
+                if symbol is not None:
+                    break
+            require(symbol is not None, "Prefetch : symbole Huffman invalide")
+            if symbol &lt; 256:
+                result.append(symbol)
+                continue
+
+            length = symbol &amp; 15
+            offset_bit_count = (symbol &gt;&gt; 4) &amp; 15
+            ensure(16)  # Crucial: extended lengths are interleaved after words.
+            back_distance = (1 &lt;&lt; offset_bit_count) | take(offset_bit_count)
+            if length == 15:
+                length += read_extra_byte()
+                if length == 270:
+                    lo, hi = read_extra_byte(), read_extra_byte()
+                    length = lo | (hi &lt;&lt; 8)
+            length += 3
+            require(0 &lt; back_distance &lt;= len(result),
+                    "Prefetch : reference LZ avant le debut du flux")
+            require(len(result) + length &lt;= end_of_block,
+                    "Prefetch : copie LZ hors limites du bloc")
+            for _ in range(length):
+                result.append(result[-back_distance])
+
+    require(len(result) == expected_size, "Prefetch : taille decompressee incorrecte")
+    return bytes(result)</code></pre></details>
+<p>Le wrapper lui-même est contrôlé après cette transformation : signature SCCA à l’offset 4, version prise en charge et taille déclarée identique au tampon. Le Prefetch reste une donnée statique : aucune instruction du fichier n’est exécutée.</p></section>
+<section><h2>La structure place le nom aux octets 16–75</h2><p>Les octets décompressés commencent par la version <code>30</code> encodée <code>1e 00 00 00</code>, puis la signature <code>SCCA</code>. À l’offset 12, <code>34 3c 00 00</code> donne une taille déclarée de 15&nbsp;412, égale à la longueur réelle. Le champ du nom commence à l’offset décimal 16 et réserve 60 octets.</p><pre class="language-bash">m@vi:$ xxd -g 1 -l 32 trace.scca</pre><pre class="language-output">00000000: 1e 00 00 00 53 43 43 41 11 00 00 00 34 3c 00 00  ....SCCA....4&lt;..
+00000010: 43 00 4d 00 44 00 2e 00 45 00 58 00 45 00 00 00  C.M.D...E.X.E...</pre><p>Dans les 60 octets à partir de 16, les paires <code>43 00 4d 00 44 00 2e 00 45 00 58 00 45 00</code> sont les caractères <code>CMD.EXE</code> en UTF-16LE. La paire suivante est NUL ; les octets nuls restants complètent le champ fixe. Je lis précisément cette tranche avec Python, après validation de l’en-tête :</p><pre class="language-bash">m@vi:$ python3 parse_scca_header.py trace.scca</pre><pre class="language-output">signature=SCCA version=30 declared_size=15412 actual_size=15412
+name_offset=16 field_bytes=60 encoding=UTF-16LE
+prefetch.executable_name=CMD.EXE</pre>
+<details class="script"><summary>Afficher le parseur Python du champ SCCA</summary><p><code>unpack_from("&lt;I", tampon, offset)</code> lit un u32 little-endian sans décaler manuellement les octets. La tranche <code>[16:76]</code> est exactement 60 octets. Le script exige la signature, une version comprise et cohérence de taille, puis le terminateur du texte.</p><pre><code>from pathlib import Path
+import struct
+import sys
+
+SUPPORTED_VERSIONS = {17, 23, 26, 30, 31}
+
+def executable_name(path: Path) -&gt; str:
+    raw = path.read_bytes()
+    if len(raw) &lt; 84 or raw[4:8] != b"SCCA":
+        raise ValueError("missing Prefetch SCCA header")
+    version = struct.unpack_from("&lt;I", raw, 0)[0]
+    declared = struct.unpack_from("&lt;I", raw, 12)[0]
+    if version not in SUPPORTED_VERSIONS or declared != len(raw):
+        raise ValueError("unsupported version or inconsistent declared size")
+    name_field = raw[16:76]
+    if len(name_field) != 60:
+        raise ValueError("truncated fixed-size executable-name field")
+    text = name_field.decode("utf-16-le")
+    if "\\0" not in text:
+        raise ValueError("executable-name field is not terminated")
+    name = text.split("\\0", 1)[0]
+    if not name or any(ord(char) &lt; 32 for char in name):
+        raise ValueError("invalid executable-name text")
+    print(f"signature=SCCA version={version} declared_size={declared} actual_size={len(raw)}")
+    print("name_offset=16 field_bytes=60 encoding=UTF-16LE")
+    print(f"prefetch.executable_name={name}")
+    return name
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        raise SystemExit("usage: parse_scca_header.py FILE.scca")
+    executable_name(Path(sys.argv[1]))</code></pre></details>
+<details class="script"><summary>Afficher les fonctions d’enveloppe et de sélection du PoC</summary><p>L’enveloppe est décompressée avant que le lecteur ne s’intéresse au champ :</p><pre><code>def _prefetch_unwrap(data: bytes) -&gt; bytes:
+    """Return an authenticated-by-structure SCCA image, never execute it."""
+    if data.startswith(b"MAM\x04"):
+        require(len(data) &gt;= 8, "Prefetch : entete MAM tronque")
+        expanded = struct.unpack_from("&lt;I", data, 4)[0]
+        require(84 &lt;= expanded &lt;= MAX_MEMBER, "Prefetch : taille MAM invalide")
+        data = _xpress_huffman(data[8:], expanded)
+    require(len(data) &gt;= 84 and data[4:8] == b"SCCA",
+            "Prefetch : en-tete SCCA absent apres decompression")
+    version, declared_size = struct.unpack_from("&lt;II", data, 0)[0], struct.unpack_from("&lt;I", data, 12)[0]
+    require(version in (17, 23, 26, 30, 31), "Prefetch : version SCCA non prise en charge")
+    require(declared_size == len(data), "Prefetch : taille SCCA incoherente")
+    return data</code></pre><p>Dans <code>_prefetch_value</code>, la branche utile lit le nom à l’offset 16, décode UTF-16LE, coupe au premier NUL et rejette un nom vide ou un caractère de contrôle. Elle ne prend jamais le basename du .pf :</p><pre><code>def _prefetch_value(field: str, data: bytes, spec: dict) -&gt; str:
+    """Extract only documented fields from the assigned SCCA bytes.
+
+    Unknown properties or output formats raise rather than fabricating an
+    answer. The executable identity is NEVER taken from a .pf filename.
+    """
+    raw = _prefetch_unwrap(data)
+    version = struct.unpack_from("&lt;I", raw, 0)[0]
+    image = raw[16:76]
+    chars = image.decode("utf-16-le", errors="surrogatepass").split("\x00", 1)[0]
+    require(bool(chars) and not any(ord(c) &lt; 32 for c in chars),
+            "Prefetch : executable_name UTF-16 vide ou invalide")
+    values: dict[str, str] = {
+        "executable_name": chars,
+        "version": str(version),
+        "format_version": str(version),
+        "file_size": str(len(raw)),
+        "size_bytes": str(len(raw)),</code></pre></details></section>
+<section><h2>Une valeur propre à chaque livraison</h2><p>Je ne réutilise pas la valeur Single pour le chrono ou les sets : chaque contrat renvoie à son membre, décompressé et contrôlé séparément.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Mode / portée</th><th>answer_id</th><th>Nom dérivé</th><th>Validation archivée</th></tr></thead><tbody><tr><td>Single · 1 question</td><td><code>d26-prefetch-001-prefetch-executable-name</code></td><td><code>CMD.EXE</code></td><td><code>CORRECT</code> · 1 réponse</td></tr><tr><td>Time Trial · 31 questions</td><td><code>d26-prefetch-001-prefetch-executable-name</code></td><td><code>ORCHARD58.EXE</code></td><td><code>CORRECT</code> · 31 réponses</td></tr><tr><td>Mastery · set 1/10 · 31 questions</td><td><code>set1.d26-prefetch-001-prefetch-executable-name</code></td><td><code>BROKER.EXE</code></td><td><code>ACCEPTED</code> · 31 réponses</td></tr><tr><td>Mastery · sets 2–9</td><td><code>setN.d26-prefetch-001-prefetch-executable-name</code></td><td>tableau ci-dessous</td><td><code>ACCEPTED</code> · 31 réponses chacun</td></tr><tr><td>Mastery · set 10/10</td><td><code>set10.d26-prefetch-001-prefetch-executable-name</code></td><td><code>LAUNCHER.EXE</code></td><td><code>CORRECT</code> · 31 réponses</td></tr></tbody></table></div><p>Le journal Single lie explicitement <code>CMD.EXE</code> à la question et à son verdict. Le Time Trial valide 31 réponses ; mon analyse du ZIP associé retrouve <code>ORCHARD58.EXE</code>. Le Mastery archive neuf sets <code>ACCEPTED</code>, puis le dixième <code>CORRECT</code>. Pour le champ D26, j’ai reparsé chacun des dix membres et comparé la valeur à la fonction du PoC. Les journaux n’archivent pas dix lignes de valeur indépendantes : je présente les noms Mastery comme valeurs recalculées depuis les artefacts correspondants, pas comme extraits du verdict.</p>
+<details class="script answer-list"><summary>Afficher les dix artefacts Prefetch du Mastery</summary><div class="table-scroll"><table class="tableau"><thead><tr><th>Set</th><th>answer_id</th><th>executable_name</th><th>Taille .pf</th><th>SHA-256 du membre</th></tr></thead><tbody>
+<tr><td>01</td><td><code>set1.d26-prefetch-001-prefetch-executable-name</code></td><td><code>BROKER.EXE</code></td><td>15316</td><td><code>63d2239f4919f640945695bb1536e215d81a152ebe8adc75d0f35165b556b5bb</code></td></tr><tr><td>02</td><td><code>set2.d26-prefetch-001-prefetch-executable-name</code></td><td><code>NOTIFIER.EXE</code></td><td>15320</td><td><code>df8c5cec29dcacb53470902033f624ff6040aa514098bdce2957058480f5b85e</code></td></tr><tr><td>03</td><td><code>set3.d26-prefetch-001-prefetch-executable-name</code></td><td><code>HELPER.EXE</code></td><td>15316</td><td><code>7a509642e4809b516d7410d11c9565bdef076dead148ccb4ce6baf1e10d03cc4</code></td></tr><tr><td>04</td><td><code>set4.d26-prefetch-001-prefetch-executable-name</code></td><td><code>PACKAGER.EXE</code></td><td>15320</td><td><code>d523c988b27d529bd6646e128239d961972d54aa68422de7f2433ee2cd7b921b</code></td></tr><tr><td>05</td><td><code>set5.d26-prefetch-001-prefetch-executable-name</code></td><td><code>MAILCLIENT.EXE</code></td><td>15324</td><td><code>3cfedc21ccf6ecf1a9977f5b842a5588c3dace43a2e6c6dafa876bc439f3387d</code></td></tr><tr><td>06</td><td><code>set6.d26-prefetch-001-prefetch-executable-name</code></td><td><code>CINDER68.EXE</code></td><td>15320</td><td><code>82551506f59224ffbeb7f73e8873b1b995768535f987287ea5b5d7447e50c127</code></td></tr><tr><td>07</td><td><code>set7.d26-prefetch-001-prefetch-executable-name</code></td><td><code>MAILCLIENT.EXE</code></td><td>15324</td><td><code>2dd516afb09fbda4900ec7a914753aa0d092c65727b8d1f50522d9bce0fba833</code></td></tr><tr><td>08</td><td><code>set8.d26-prefetch-001-prefetch-executable-name</code></td><td><code>TELEMETRY.EXE</code></td><td>15322</td><td><code>db09e4b6ff9246d1cdf704be4a0635ecbea637b71fd9405601ec3541b0c6a52f</code></td></tr><tr><td>09</td><td><code>set9.d26-prefetch-001-prefetch-executable-name</code></td><td><code>RAVEN41.EXE</code></td><td>15318</td><td><code>479e8fc137f5a1ca02c02e33d1fae793e6e458397bfc7d550ca36d50099758f4</code></td></tr><tr><td>10</td><td><code>set10.d26-prefetch-001-prefetch-executable-name</code></td><td><code>LAUNCHER.EXE</code></td><td>15320</td><td><code>2c965554f5293e8c5e49362458db085fce5c28f9923264c43079bd4a919640a8</code></td></tr>
+</tbody></table></div><p>Chaque empreinte ci-dessus porte sur le membre compressé d’un set, distincte du ZIP imbriqué et du ZIP Mastery extérieur.</p></details></section>
+<section><h2>À garder pour la prochaine enquête</h2><p>Le basename indique quel fichier viser ; le champ validé établit la réponse. Le wrapper MAM explique l’absence de chaînes visibles, le codec reconstruit le flux, puis la structure SCCA localise la propriété. Sur le Single, cette propriété vaut <code>CMD.EXE</code>.</p><p><span class="mavi-highlight mavi-highlight--decision">Je conserve deux validations séparées : XPRESS doit produire la longueur annoncée, puis SCCA doit valider son en-tête avant que je lise les 60 octets du nom.</span></p></section></section>
+<section class="writeup-generated-mode" data-mode="expert"><h2>Expert</h2><div class="public"><b>[2] EXPERT</b> · Contrat, format, implémentation et limites de preuve.</div>
+<h2>Question et règle de sortie</h2><div class="table-scroll"><table class="tableau"><thead><tr><th>answer_id</th><th>Cible</th><th>Champ</th><th>Format exact</th><th>Single</th></tr></thead><tbody><tr><td><code>d26-prefetch-001-prefetch-executable-name</code></td><td><code>trace-001.pf</code></td><td><code>prefetch.executable_name</code></td><td><code>exact_text</code> · valeur littérale dérivée, sans guillemets</td><td><code>CMD.EXE</code></td></tr></tbody></table></div>
+<p>La sélection passe par le champ SCCA à l’offset 16. Le parseur valide la signature, la version supportée, la taille déclarée, la largeur fixe du champ, son encodage UTF-16LE et son terminateur nul. Une propriété absente ou incohérente déclenche une erreur ; elle n’est pas devinée à partir du nom de fichier.</p>
+<h2>Deux niveaux de contrôle</h2><p>Le PoC reconnaît le wrapper <code>MAM\x04</code>, lit la longueur décompressée, la borne, puis appelle <code>_xpress_huffman</code>. Ce décodeur reconstruit une table Huffman canonique par bloc, déroule les symboles littéraux et les références LZ, et exige la longueur finale exacte. <code>_prefetch_unwrap</code> vérifie ensuite <code>SCCA</code>, les versions 17/23/26/30/31 prises en charge et la cohérence de taille.</p><p>Pour le champ demandé, <code>_prefetch_value</code> n’a pas besoin de parcourir les chemins chargés ou les horaires : il lit <code>raw[16:76]</code>, décode en UTF-16LE, coupe au premier NUL et refuse un nom vide ou des caractères de contrôle. Le code du codec et de ces contrôles est visible et repliable dans Mes notes.</p>
+<h2>Modes avec preuve distincte</h2><div class="table-scroll"><table class="tableau"><thead><tr><th>Mode</th><th>Contrat archivé</th><th>Validation</th><th>Valeur D26</th></tr></thead><tbody><tr><td><code>single_solve</code></td><td>1 question</td><td><code>CORRECT</code> · 1 réponse</td><td><code>CMD.EXE</code></td></tr><tr><td><code>time_trial</code></td><td>31 questions</td><td><code>CORRECT</code> · 31 réponses</td><td><code>ORCHARD58.EXE</code></td></tr><tr><td><code>mastery</code></td><td>310 questions · 10 × 31</td><td>9 <code>ACCEPTED</code>, puis set 10 <code>CORRECT</code></td><td>10 valeurs relues depuis leurs membres et comparées au PoC</td></tr></tbody></table></div><p>Chaque valeur chrono/Mastery est recalculée sur son propre ZIP et routée vers le même champ de la livraison correspondante. Le journal Mastery prouve l’état des sets et leur couverture, mais n’archive pas chaque valeur D26 comme une ligne autonome ; la comparaison au PoC reste une vérification d’artefact, pas une transcription du verdict serveur.</p>
+<h2>Pièges et connaissances réutilisables</h2><ul><li>Les entiers MAM et SCCA sont little-endian. Le bitstream XPRESS, lui, est lu MSB-first à partir de mots de 16 bits chargés little-endian : ne pas confondre boutisme des champs et ordre de consommation des codes.</li><li>Les références LZ ne peuvent remonter avant la sortie déjà produite ni dépasser le bloc de sortie de 64 KiB. Les copies chevauchantes sont permises pour répéter une séquence.</li><li>Le champ nom a une largeur fixe de 60 octets. Le NUL est le terminateur UTF-16LE ; le reste du champ ne fait pas partie du nom.</li><li><code>strings</code> ne décompresse pas un wrapper. Son résultat vide dans MAM n’établit pas l’absence du champ.</li><li><code>unzip -l</code> inventorie le ZIP ; <code>unzip -p</code> lit un membre sur stdout. <code>xxd -g 1 -l N</code> montre N octets avec offset. <code>struct.unpack_from("&lt;I", data, offset)</code> lit un u32 little-endian à un offset absolu.</li></ul></section>
+    <section class="writeup-generated-mode" data-mode="personal"><h2>Notes personnelles</h2><div class="personal-notes-sequence detailed-notes"><div class="boite"><span class="t">Mon réflexe sur ce format</span><p>Je pars du contrat et je rattache la réponse à la structure qui la porte. <code>CMD.EXE</code> ne vient ni du basename <code>trace-001.pf</code>, ni d’une recherche approximative : je décompresse MAM, valide SCCA, puis décode le champ fixe de 60 octets en UTF-16LE. L’archive, son membre et le fichier reconstruit ont chacun leur taille et leur hash propres.</p><p>Le point de bascule est <code>MAM\x04</code>. Tant que je lis la couche compressée, un <code>strings</code> vide ne ferme aucune question. Après XPRESS, les octets du champ se lisent par paires et le NUL borne exactement le nom.</p></div><div class="boite i"><span class="t">CHEATSHEET · Prefetch</span><pre>unzip -l evidence.zip\nunzip -p evidence.zip trace-001.pf | file -\nxxd -g 1 -l 32 trace-001.pf\nstrings -el -n 4 trace-001.pf\nMAM: u32 little-endian @ 4 → taille de sortie\nXPRESS: blocs ≤ 64 KiB → SCCA\nSCCA: version @ 0 · signature @ 4 · taille @ 12\nnom: [16:76] · UTF-16LE · NUL requis\npython3 parse_scca_header.py trace.scca</pre><p>Je garde une frontière par set Mastery : même famille d’answer_id, nouvel artefact, nouveau calcul, nouvelle preuve.</p></div></div><section class="mavi-reuse-card"><div class="public"><b>MÉMO RÉUTILISABLE V8</b> · DAY 26 · nom exécutable Prefetch</div><h2>Ce que je réutilise pour nom exécutable Prefetch</h2><p>Je garde cette chaîne : <code>MAM → XPRESS Huffman → SCCA → UTF-16LE</code>. Elle me dit où lire, quelle représentation transformer et quel contrôle doit fermer l’incertitude avant de relier la valeur à l’<code>answer_id</code>.</p><p>Les commandes exécutées et leurs sorties réelles restent dans Mes notes ; cette carte sert de rappel rapide quand je réutilise la méthode.</p><div class="table-scroll"><table class="tableau"><thead><tr><th>Commande / recette</th><th>Arguments et rôle</th><th>Contrôle ou limite</th></tr></thead><tbody><tr><td><code>unzip -p metadata-day-26-evidence.zip trace-001.pf | xxd -g 1 -l 32</code></td><td>voir MAM et taille de sortie</td><td>ne pas chercher SCCA avant décompression</td></tr><tr><td><code>strings -el -n 4 trace-001.pf | wc -l</code></td><td>contrôle négatif</td><td>0 ne prouve pas l'absence du nom compressé</td></tr><tr><td><code>python3 parse_scca_header.py trace.scca</code></td><td>valider SCCA et [16:76] UTF-16LE</td><td>CMD.EXE déjà obtenu et comparé</td></tr></tbody></table></div><p><strong>PoC à retrouver :</strong> <code>_xpress_huffman / _prefetch_unwrap / _prefetch_value</code>. Je relis d’abord cette fonction pour comprendre son entrée, sa transformation et ses garde-fous ; je ne remplace pas sa sortie par une supposition.</p><div class="mavi-highlight mavi-highlight--decision"><b>Pièges à garder :</b> Endian des champs et ordre MSB-first du bitstream XPRESS sont deux choses distinctes.</div></section></section>
+  </main>
+  <footer class="writeup-generated-footer"><a href="../../index.html">← Retour à l’index des write-ups</a><br><small>Source éditoriale : metadata_forensics_day_26_before_you_go/writeup_mavi.html</small></footer>
+
+
+</body></html>
